@@ -1,0 +1,67 @@
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { PROPS, type Prop } from '../shared/decor'
+import type { Point } from '../shared/types'
+
+interface Part {
+  mesh: THREE.Mesh
+  lit: THREE.Material
+  dim: THREE.Material
+}
+
+const loader = new GLTFLoader()
+const cache = new Map<string, Promise<THREE.Group>>()
+const dimmed = new Map<THREE.Material, THREE.Material>()
+
+const load = (model: string) => {
+  const cached = cache.get(model)
+  if (cached) return cached
+  const scene = loader.loadAsync(`${import.meta.env.BASE_URL}models/props/${model}.glb`).then((gltf) => gltf.scene)
+  cache.set(model, scene)
+  return scene
+}
+
+const dim = (material: THREE.Material, shadow: number) => {
+  const cached = dimmed.get(material)
+  if (cached) return cached
+  const copy = material.clone() as THREE.MeshStandardMaterial
+  copy.color.multiplyScalar(shadow)
+  copy.emissive.multiplyScalar(shadow)
+  dimmed.set(material, copy)
+  return copy
+}
+
+export class Props {
+  readonly group = new THREE.Group()
+  private readonly items: { spot: Prop; seen: boolean; parts: Part[] }[]
+
+  constructor(private readonly shadow: number) {
+    this.items = PROPS.map((spot) => ({ spot, seen: true, parts: [] }))
+    this.items.forEach((item) => void this.place(item))
+  }
+
+  light(isSeen: (point: Point) => boolean): void {
+    this.items.forEach((item) => {
+      item.seen = isSeen(item.spot)
+      this.paint(item)
+    })
+  }
+
+  private async place(item: (typeof this.items)[number]): Promise<void> {
+    const { model, x, y, turn, lift } = item.spot
+    const object = (await load(model)).clone()
+    object.position.set(x, lift, y)
+    object.rotation.y = (turn * Math.PI) / 2
+    object.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return
+      const lit = child.material as THREE.Material
+      item.parts.push({ mesh: child, lit, dim: dim(lit, this.shadow) })
+    })
+    this.paint(item)
+    this.group.add(object)
+  }
+
+  private paint({ seen, parts }: (typeof this.items)[number]): void {
+    parts.forEach(({ mesh, lit, dim }) => (mesh.material = seen ? lit : dim))
+  }
+}

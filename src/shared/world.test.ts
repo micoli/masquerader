@@ -38,10 +38,11 @@ describe('world', () => {
     const world = new World()
     fill(world, ['a', 'b', 'c', 'd'])
     world.start()
-    for (let i = 0; i < 200; i++) {
-      world.setInput('b', { x: -1, y: 0 })
-      world.step(1 / 30)
-    }
+    // South first, to walk past the candelabra.
+    world.setInput('b', { x: 0, y: 1 })
+    run(world, 0.3)
+    world.setInput('b', { x: -1, y: 0 })
+    run(world, 7)
     expect(world.snapshotFor('a').players.map((p) => p.id)).not.toContain('b')
   })
 

@@ -1,14 +1,13 @@
 import * as THREE from 'three'
-import { isWall, MAP_HEIGHT, MAP_WIDTH, SPAWN } from '../shared/map'
+import { isWall, MAP_HEIGHT, MAP_WIDTH } from '../shared/map'
 import type { Point } from '../shared/types'
 import { canSee } from '../shared/visibility'
-import { createVentGrates } from './ventGrates'
+import { Props } from './props'
 
 const WALL_HEIGHT = 0.9
 const FLOOR_COLORS = [new THREE.Color(0x8a5a3b), new THREE.Color(0x7a4e33)]
 const WALL_COLOR = new THREE.Color(0xc9b79c)
 const SHADOW = 0.18
-const BUTTON_HEIGHT = 0.4
 
 interface Tile extends Point {
   color: THREE.Color
@@ -37,10 +36,7 @@ export class Manor {
   readonly group = new THREE.Group()
   private readonly layers: { tiles: Tile[]; mesh: THREE.InstancedMesh }[]
   private viewKey: string | null = null
-  private readonly button = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.55, BUTTON_HEIGHT, 20),
-    new THREE.MeshStandardMaterial({ color: 0xa4161a }),
-  )
+  private readonly props = new Props(SHADOW)
 
   constructor() {
     const floor = cells
@@ -55,8 +51,7 @@ export class Manor {
       { tiles: floor, mesh: floorMesh },
       { tiles: walls, mesh: buildTiles(walls, WALL_HEIGHT) },
     ]
-    this.button.position.set(SPAWN.x, BUTTON_HEIGHT / 2, SPAWN.y)
-    this.group.add(createVentGrates(), this.button, ...this.layers.map((layer) => layer.mesh))
+    this.group.add(this.props.group, ...this.layers.map((layer) => layer.mesh))
   }
 
   // Without a viewer, the whole manor is lit.
@@ -64,10 +59,12 @@ export class Manor {
     const key = viewer ? `${viewer.x.toFixed(1)},${viewer.y.toFixed(1)},${range}` : 'all'
     if (key === this.viewKey) return
     this.viewKey = key
+    const isSeen = (point: Point) => !viewer || canSee(viewer, point, range)
+    this.props.light(isSeen)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {
       tiles.forEach((tile, i) => {
-        const seen = !viewer || canSee(viewer, { x: tile.x + 0.5, y: tile.y + 0.5 }, range)
+        const seen = isSeen({ x: tile.x + 0.5, y: tile.y + 0.5 })
         mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : SHADOW))
       })
       mesh.instanceColor!.needsUpdate = true
@@ -75,8 +72,6 @@ export class Manor {
   }
 
   dispose(): void {
-    this.button.geometry.dispose()
-    this.button.material.dispose()
     this.layers.forEach(({ mesh }) => {
       mesh.geometry.dispose()
       ;(mesh.material as THREE.Material).dispose()

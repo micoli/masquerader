@@ -2,8 +2,10 @@ import * as THREE from 'three'
 import type { PlayerInfo, PlayerState, Point } from '../shared/types'
 import { loadCharacter } from './characters'
 import { createMask } from './mask'
+import { createNameTag, disposeNameTag } from './nameTag'
 
 const SCALE = 1.6
+const NAME_HEIGHT = 1.65
 const SMOOTHING = 15
 const FADE_SECONDS = 0.15
 const GHOST_LIFT = 0.35
@@ -21,12 +23,15 @@ export class PlayerMesh {
   private clip = 'idle'
   private skins: THREE.Material[] = []
   private ghost = false
+  private readonly nameTag: THREE.Sprite
 
-  constructor({ color, character }: PlayerInfo) {
+  constructor({ name, color, character }: PlayerInfo) {
     this.material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 })
     const disc = new THREE.Mesh(discGeometry, this.material)
     disc.position.y = 0.02
-    this.group.add(disc)
+    this.nameTag = createNameTag(name)
+    this.nameTag.position.y = NAME_HEIGHT
+    this.group.add(disc, this.nameTag)
     this.group.visible = false
     void this.dress(character)
   }
@@ -45,6 +50,7 @@ export class PlayerMesh {
   }
 
   lie({ x, y }: Point): void {
+    this.nameTag.visible = false
     this.group.position.set(x, 0, y)
     this.group.visible = true
   }
@@ -61,6 +67,7 @@ export class PlayerMesh {
 
   dispose(): void {
     this.material.dispose()
+    disposeNameTag(this.nameTag)
     this.skins.forEach((skin) => skin.dispose())
   }
 

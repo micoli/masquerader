@@ -1,4 +1,5 @@
-import { isWall, MAP_WIDTH } from './map'
+import { isBlocked } from './decor'
+import { MAP_WIDTH } from './map'
 import type { Point } from './types'
 
 const NEIGHBOURS = [
@@ -20,7 +21,7 @@ export const findPath = (from: Point, goal: Point): Point[] => {
   for (const cell of queue) {
     for (const offset of NEIGHBOURS) {
       const next = { x: cell.x + offset.x, y: cell.y + offset.y }
-      if (isWall(next.x, next.y) || parents.has(indexOf(next))) continue
+      if (isBlocked(next.x, next.y) || parents.has(indexOf(next))) continue
       parents.set(indexOf(next), cell)
       queue.push(next)
     }
