@@ -1,0 +1,23 @@
+import type { Settings } from '../shared/settings'
+import type { Action, Point, Snapshot } from '../shared/types'
+
+export interface SessionState {
+  snapshot: Snapshot | null
+  error: 'full' | 'hostLeft' | null
+}
+
+export interface HostControls {
+  start: () => void
+  backToLobby: () => void
+  addBot: () => void
+  removeBot: () => void
+  configure: (changes: Partial<Settings>) => void
+}
+
+export interface Session {
+  controls?: HostControls
+  subscribe: (listener: (state: SessionState) => void) => () => void
+  sendInput: (input: Point) => void
+  act: (action: Action) => void
+  leave: () => void | Promise<void>
+}

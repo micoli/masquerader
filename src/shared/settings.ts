@@ -1,0 +1,35 @@
+export interface Settings {
+  impostors: number
+  killCooldown: number
+  taskCount: number
+  discussionSeconds: number
+  votingSeconds: number
+  confirmEjects: boolean
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  impostors: 1,
+  killCooldown: 30,
+  taskCount: 4,
+  discussionSeconds: 15,
+  votingSeconds: 120,
+  confirmEjects: true,
+}
+
+export const SETTING_CHOICES = {
+  impostors: [1, 2],
+  killCooldown: [10, 20, 30, 45, 60],
+  taskCount: [2, 3, 4, 5, 6],
+  discussionSeconds: [0, 15, 30, 60],
+  votingSeconds: [30, 60, 120, 180],
+}
+
+export const sanitize = (settings: Settings, changes: Partial<Settings>): Settings => {
+  const next = { ...settings }
+  for (const key of Object.keys(SETTING_CHOICES) as (keyof typeof SETTING_CHOICES)[]) {
+    const value = changes[key]
+    if (value !== undefined && SETTING_CHOICES[key].includes(value)) next[key] = value
+  }
+  if (typeof changes.confirmEjects === 'boolean') next.confirmEjects = changes.confirmEjects
+  return next
+}

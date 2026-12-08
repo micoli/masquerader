@@ -1,0 +1,122 @@
+import type { Settings } from './settings'
+import type { Place } from './places'
+
+export type Point = { x: number; y: number }
+export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
+export type Role = 'crewmate' | 'impostor'
+
+export type Action =
+  | { kind: 'kill' }
+  | { kind: 'report' }
+  | { kind: 'completeTask'; id: string }
+  | { kind: 'sabotage'; target: SabotageKind }
+  | { kind: 'repair' }
+  | { kind: 'vent' }
+  | { kind: 'crawl'; to: number }
+  | { kind: 'emergency' }
+  | { kind: 'vote'; target: string | null }
+  | { kind: 'chat'; text: string }
+
+export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery'
+
+export interface TaskView {
+  id: string
+  kind: TaskKind
+  step: number
+  steps: number
+  station: Place | null
+}
+
+export type SabotageKind = 'lights' | 'boiler'
+
+export interface SabotageView {
+  kind: SabotageKind
+  seconds: number | null
+  stations: Place[]
+}
+
+export interface VentView {
+  inside: boolean
+  exits: (Place & { id: number })[]
+}
+
+export interface PlayerInfo {
+  id: string
+  name: string
+  color: string
+  character: string
+  bot: boolean
+  connected: boolean
+  waiting: boolean
+  dead: boolean
+}
+
+export interface PlayerState {
+  id: string
+  x: number
+  y: number
+  angle: number
+  moving: boolean
+  ghost: boolean
+  vented: boolean
+}
+
+export interface Body extends Point {
+  id: string
+}
+
+export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'noIdea'
+
+export type ChatEntry = { from: string } & ({ text: string } | { remark: Remark; about: string | null })
+
+export type Stage = 'discussion' | 'voting' | 'result'
+
+export interface VoteResult {
+  votes: Record<string, string | null>
+  ejected: string | null
+  role: Role | null
+}
+
+export interface MeetingView {
+  caller: string
+  body: string | null
+  stage: Stage
+  seconds: number
+  voted: string[]
+  ownVote: string | null | undefined
+  chat: ChatEntry[]
+  result: VoteResult | null
+}
+
+export interface Actions {
+  kill: string | null
+  killCooldown: number
+  report: boolean
+  emergency: boolean
+  use: string | null
+  repair: boolean
+  vent: boolean
+  sabotage: boolean
+  sabotageCooldown: number
+}
+
+export interface Snapshot {
+  phase: Phase
+  selfId: string
+  settings: Settings
+  roster: PlayerInfo[]
+  players: PlayerState[]
+  bodies: Body[]
+  role: Role | null
+  alive: boolean
+  partners: string[]
+  actions: Actions
+  tasks: TaskView[]
+  progress: number
+  sight: number
+  sabotage: SabotageView | null
+  vent: VentView | null
+  meeting: MeetingView | null
+  winner: Role | null
+  roles: Record<string, Role> | null
+}

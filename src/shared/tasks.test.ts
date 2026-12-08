@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import { collides } from './movement'
+import { findPath } from './path'
+import { SPAWN } from './map'
+import { TEMPLATES, type Task } from './tasks'
+import { World } from './world'
+
+interface Internals {
+  players: Map<string, { x: number; y: number; alive: boolean; tasks: Task[] }>
+}
+
+const startRound = () => {
+  const world = new World()
+  ;['a', 'b', 'c', 'd'].forEach((id) => world.add(id, id))
+  world.forcedRoles.set('a', 'impostor')
+  world.start()
+  return { world, players: (world as unknown as Internals).players }
+}
+
+const doAll = (world: World, players: Internals['players'], id: string) => {
+  const player = players.get(id)!
+  player.tasks.forEach((task) => {
+    task.stations.forEach(({ x, y }) => {
+      Object.assign(player, { x, y })
+      world.act(id, { kind: 'completeTask', id: task.id })
+    })
+  })
+}
+
+describe('tasks', () => {
+  it('puts every station within reach', () => {
+    TEMPLATES.flatMap((t) => t.stations).forEach((station) => {
+      expect(collides(station.x, station.y)).toBe(false)
+      expect(findPath(SPAWN, station).length).toBeGreaterThan(0)
+    })
+  })
+
+  it('only counts a task done at its station', () => {
+    const { world, players } = startRound()
+    const [task] = players.get('b')!.tasks
+    world.act('b', { kind: 'completeTask', id: task.id })
+    expect(world.snapshotFor('b').progress).toBe(0)
+  })
+
+  it('ignores the impostor', () => {
+    const { world, players } = startRound()
+    doAll(world, players, 'a')
+    expect(world.snapshotFor('a').progress).toBe(0)
+  })
+
+  it('gives the crew the win once every task is done, ghosts included', () => {
+    const { world, players } = startRound()
+    players.get('b')!.alive = false
+    ;['b', 'c', 'd'].forEach((id) => doAll(world, players, id))
+    expect(world.snapshotFor('a').winner).toBe('crewmate')
+  })
+
+  it('lets bots finish their tasks', () => {
+    const world = new World()
+    for (let i = 0; i < 4; i++) world.addBot()
+    world.add('human', 'human')
+    world.forcedRoles.set('human', 'impostor')
+    world.start()
+    for (let i = 0; i < 6000 && world.phase !== 'ended'; i++) {
+      world.step(0.1)
+      if (world.phase === 'meeting') world.act('human', { kind: 'vote', target: null })
+    }
+    expect(world.snapshotFor('human').winner).toBe('crewmate')
+  })
+})

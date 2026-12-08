@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { GuestSession } from '../net/guestSession'
+import { HostSession } from '../net/hostSession'
+import type { Session } from '../net/session'
+import { createTrysteroTransport } from '../net/trysteroTransport'
+import { DebugGrid } from './DebugGrid'
+import { GameScreen } from './GameScreen'
+import { Home } from './Home'
+import { invitedCode, inviteUrl, isAutoJoin, rememberCode } from './invite'
+import { isLocalHost } from './isLocalHost'
+import { loadPlayerName, loadPlayerToken } from './storage'
+
+const debugPlayers = isLocalHost(location.hostname) ? Number(new URLSearchParams(location.search).get('debug')) : 0
+
+interface Game {
+  session: Session
+  code: string
+}
+
+const joinGame = (code: string, name: string): Game => {
+  // A reload then takes the player straight back to their place.
+  history.replaceState(null, '', inviteUrl(code))
+  return { code, session: new GuestSession(createTrysteroTransport(code), name, loadPlayerToken()) }
+}
+
+const joinInvitedGame = () => {
+  const code = invitedCode()
+  if (!code || !isAutoJoin() || debugPlayers) return null
+  return joinGame(code, loadPlayerName())
+}
+
+export const App = () => {
+  const [game, setGame] = useState<Game | null>(joinInvitedGame)
+
+  if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
+
+  if (!game) {
+    return (
+      <Home
+        onCreate={(name, code) => setGame({ code, session: new HostSession(createTrysteroTransport(code), name) })}
+        onJoin={(name, code) => setGame(joinGame(code, name))}
+      />
+    )
+  }
+
+  const quit = () => {
+    game.session.leave()
+    rememberCode(game.code)
+    setGame(null)
+  }
+
+  return (
+    <main className="fullscreen">
+      <GameScreen session={game.session} code={game.code} active shareable onQuit={quit} />
+    </main>
+  )
+}

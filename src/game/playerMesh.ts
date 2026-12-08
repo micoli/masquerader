@@ -1,0 +1,107 @@
+import * as THREE from 'three'
+import type { PlayerInfo, PlayerState, Point } from '../shared/types'
+import { loadCharacter } from './characters'
+import { createMask } from './mask'
+
+const SCALE = 1.6
+const SMOOTHING = 15
+const FADE_SECONDS = 0.15
+const GHOST_LIFT = 0.35
+const FALL_SECONDS = 0.35
+const LYING_HEIGHT = 0.2
+const GHOST_OPACITY = 0.4
+
+const discGeometry = new THREE.RingGeometry(0.32, 0.42, 24).rotateX(-Math.PI / 2)
+
+export class PlayerMesh {
+  readonly group = new THREE.Group()
+  private readonly material: THREE.MeshStandardMaterial
+  private mixer: THREE.AnimationMixer | null = null
+  private actions: Record<string, THREE.AnimationAction> = {}
+  private clip = 'idle'
+  private skins: THREE.Material[] = []
+  private ghost = false
+
+  constructor({ color, character }: PlayerInfo) {
+    this.material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 })
+    const disc = new THREE.Mesh(discGeometry, this.material)
+    disc.position.y = 0.02
+    this.group.add(disc)
+    this.group.visible = false
+    void this.dress(character)
+  }
+
+  apply(state: PlayerState, dt: number): void {
+    const target = new THREE.Vector3(state.x, 0, state.y)
+    // A player coming into view must not slide from where they were last seen.
+    if (!this.group.visible) this.group.position.copy(target)
+    target.y = state.ghost ? GHOST_LIFT : 0
+    this.group.position.lerp(target, Math.min(1, dt * SMOOTHING))
+    this.haunt(state.ghost || state.vented)
+    this.group.rotation.y = Math.atan2(Math.cos(state.angle), Math.sin(state.angle))
+    this.group.visible = true
+    this.play(state.moving ? 'walk' : 'idle')
+    this.mixer?.update(dt)
+  }
+
+  lie({ x, y }: Point): void {
+    this.group.position.set(x, 0, y)
+    this.group.visible = true
+  }
+
+  fall(dt: number): void {
+    const progress = Math.min(1, -this.group.rotation.x / (Math.PI / 2) + dt / FALL_SECONDS)
+    this.group.rotation.x = (-Math.PI / 2) * progress
+    this.group.position.y = LYING_HEIGHT * progress
+  }
+
+  hide(): void {
+    this.group.visible = false
+  }
+
+  dispose(): void {
+    this.material.dispose()
+    this.skins.forEach((skin) => skin.dispose())
+  }
+
+  private haunt(ghost: boolean): void {
+    if (ghost === this.ghost) return
+    this.ghost = ghost
+    this.fade()
+  }
+
+  private fade(): void {
+    this.skins.forEach((skin) => {
+      skin.transparent = this.ghost
+      skin.opacity = this.ghost ? GHOST_OPACITY : 1
+      skin.needsUpdate = true
+    })
+  }
+
+  private play(clip: string): void {
+    if (clip === this.clip) return
+    this.actions[this.clip]?.fadeOut(FADE_SECONDS)
+    this.actions[clip]?.reset().fadeIn(FADE_SECONDS).play()
+    this.clip = clip
+  }
+
+  private async dress(character: string): Promise<void> {
+    const { model, animations } = await loadCharacter(character)
+    const mask = createMask(this.material)
+    model.add(mask)
+    model.updateMatrixWorld(true)
+    model.getObjectByName('head')?.attach(mask)
+    model.scale.setScalar(SCALE)
+    // Cloned models share their materials, which must differ for a ghost.
+    model.traverse((object) => {
+      if (!(object instanceof THREE.SkinnedMesh)) return
+      object.material = object.material.clone()
+      this.skins.push(object.material)
+    })
+    this.fade()
+    this.mixer = new THREE.AnimationMixer(model)
+    this.actions = Object.fromEntries(animations.map((a) => [a.name, this.mixer!.clipAction(a)]))
+    this.actions[this.clip]?.play()
+    this.group.add(model)
+  }
+}
