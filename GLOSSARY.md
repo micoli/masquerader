@@ -89,6 +89,10 @@ _Avoid_: Mission, objective
 The spot of a building where a task step or a sabotage repair is done.
 _Avoid_: Task point, waypoint
 
+**Station window**:
+The window a player opens at a station to do a task step or a repair, which hides the centre of their screen.
+_Avoid_: Mini-game, modal, popup
+
 **Sabotage**:
 A disruption triggered by an impostor that the crew has to repair: the lights or the boiler.
 

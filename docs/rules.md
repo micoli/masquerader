@@ -57,6 +57,16 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - Impostors are given tasks like everyone, but cannot complete them.
 - Progress is the share of steps done by crewmates who are present in the round.
 
+## Station window
+
+- A task step or the lights repair is done in a station window, in the lobby as in a round.
+- The window covers about 70 % of the screen at its centre, hiding the player and their surroundings; a band of the building stays visible all around it, with no dimming.
+- The task list, the current room, the sabotage alert and the menu stay visible; the action buttons are hidden.
+- The window closes with the cross at its top left, the Escape key, or the first movement: a key already held when it opened is ignored until released. The touch pad stays usable and moves the player as it closes the window.
+- A meeting or the player's death closes it; a sabotage does not.
+- Closing it loses the attempt in progress; steps already done are kept.
+- Nothing shows other players that someone has a window open.
+
 ## Sabotage
 
 - Only impostors sabotage, one at a time, once the cooldown is over. A dead impostor can still do it.
