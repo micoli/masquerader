@@ -40,7 +40,8 @@ export interface Outcome {
 
 const furnishingAt = (model: string, turn: number, cell: Cell, b: BuildingJson): FurnishingJson | string => {
   if (!isOrnament(model)) {
-    const [width, height] = MODEL_SIZES[model] ?? [1, 1]
+    const [baseWidth, baseHeight] = MODEL_SIZES[model] ?? [1, 1]
+    const [width, height] = turn % 2 ? [baseHeight, baseWidth] : [baseWidth, baseHeight]
     return { kind: 'furniture', model, x: cell.x, y: cell.y, ...(turn && { turn }), ...(width > 1 && { width }), ...(height > 1 && { height }) }
   }
   if (!model.startsWith('painting-')) return { kind: 'ornament', model, x: cell.x + 0.5, y: cell.y + 0.5, ...(turn && { turn }) }

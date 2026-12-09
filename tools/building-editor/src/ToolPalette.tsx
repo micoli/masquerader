@@ -10,7 +10,7 @@ interface Props {
 }
 
 const TOOLS: { tool: Tool; label: string; hint: string }[] = [
-  { tool: 'select', label: 'Select', hint: 'Pick an item; drag furniture to move it' },
+  { tool: 'select', label: 'Select', hint: 'Pick an item and drag it; arrows nudge it, R turns furniture' },
   { tool: 'room', label: 'Room', hint: 'Drag a rectangle' },
   { tool: 'corridor', label: 'Corridor', hint: 'Drag a rectangle' },
   { tool: 'furniture', label: 'Furniture', hint: 'Click to place the chosen model' },

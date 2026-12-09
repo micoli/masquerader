@@ -117,3 +117,51 @@ export const blankBuilding = (id: string): BuildingJson => ({
   sabotage: { lights: [], boiler: [] },
   furnishings: [],
 })
+
+const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height
+
+const shifted = (item: FurnishingJson, dx: number, dy: number): FurnishingJson => ({ ...item, x: item.x + dx, y: item.y + dy })
+
+const replacePlace = (b: BuildingJson, s: Selection, place: PlaceJson): BuildingJson => {
+  if (s.type === 'station') {
+    const templates = b.templates.map((t, i) =>
+      i === s.template ? { ...t, stations: t.stations.map((p, step) => (step === s.step ? place : p)) } : t,
+    )
+    return { ...b, templates }
+  }
+  if (s.type === 'vent') {
+    return { ...b, passages: b.passages.map((vents, i) => (i === s.passage ? vents.map((p, k) => (k === s.index ? place : p)) : vents)) }
+  }
+  if (s.type === 'sabotage') {
+    return { ...b, sabotage: { ...b.sabotage, [s.kind]: b.sabotage[s.kind].map((p, k) => (k === s.index ? place : p)) } }
+  }
+  return b
+}
+
+// Moves the selection by a number of cells; points that sit in a room corner land in the corner nearest to the target cell.
+export const move = (b: BuildingJson, s: Selection, dx: number, dy: number, target?: { x: number; y: number }): BuildingJson => {
+  if (s.type === 'furnishing') {
+    return { ...b, furnishings: b.furnishings.map((item, i) => (i === s.index ? shifted(item, dx, dy) : item)) }
+  }
+  if (s.type === 'corridor') {
+    return { ...b, corridors: b.corridors.map((c, i) => (i === s.index ? { ...c, x: c.x + dx, y: c.y + dy } : c)) }
+  }
+  if (s.type === 'room') {
+    const room = b.rooms[s.name]!
+    const moved = { ...room, x: room.x + dx, y: room.y + dy }
+    const furnishings = b.furnishings.map((item) => (inside(room, item.x, item.y) ? shifted(item, dx, dy) : item))
+    return { ...b, rooms: { ...b.rooms, [s.name]: moved }, furnishings }
+  }
+  const room = target && roomAt(b, target.x, target.y)
+  if (!target || !room) return b
+  return replacePlace(b, s, cornerAt(b, room, target.x, target.y))
+}
+
+// A quarter turn; a furniture footprint turns with its model, around its top-left cell.
+export const rotate = (b: BuildingJson, index: number): BuildingJson => {
+  const item = b.furnishings[index]
+  if (!item) return b
+  const turn = (((item.turn ?? 0) + 1) % 4)
+  if (item.kind === 'ornament') return updateFurnishing(b, index, { turn })
+  return updateFurnishing(b, index, { turn, width: item.height ?? 1, height: item.width ?? 1 })
+}

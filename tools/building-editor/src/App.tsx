@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { checkBuilding } from '../../../src/shared/buildingCheck'
 import type { PlaceJson } from '../../../src/shared/buildingSchema'
 import { listBuildings, listModels, loadBuilding, saveBuilding } from './api'
-import { blankBuilding, remove, updateFurnishing, type Selection } from './edits'
+import { blankBuilding, move, remove, rotate, type Selection } from './edits'
 import { compiled } from './geometry'
 import { Inspector } from './Inspector'
 import { IssuesPanel } from './IssuesPanel'
@@ -13,6 +13,12 @@ import type { Outcome, ToolOptions } from './tools'
 import { useDraft } from './useDraft'
 
 const INITIAL: ToolOptions = { tool: 'select', model: 'chair', turn: 0, kind: 'wires', sabotage: 'lights', passage: 0 }
+const ARROWS: Record<string, { x: number; y: number }> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+}
 const NAME = /^[a-z][a-z0-9-]{0,31}$/
 
 const problemsOf = (json: Parameters<typeof checkBuilding>[0]): string[] => {
@@ -105,11 +111,13 @@ export const App = () => {
         draft.change(remove(json, selection))
         return setSelection(null)
       }
-      if (event.key.toLowerCase() !== 'r') return
-      if (selection?.type === 'furnishing') {
-        const turn = json.furnishings[selection.index]?.turn ?? 0
-        return draft.change(updateFurnishing(json, selection.index, { turn: (turn + 1) % 4 }))
+      const step = ARROWS[event.key]
+      if (step && selection && selection.type !== 'station' && selection.type !== 'vent' && selection.type !== 'sabotage') {
+        event.preventDefault()
+        return draft.change(move(json, selection, step.x, step.y))
       }
+      if (event.key.toLowerCase() !== 'r') return
+      if (selection?.type === 'furnishing') return draft.change(rotate(json, selection.index))
       setOptions((current) => ({ ...current, turn: (current.turn + 1) % 4 }))
     }
     window.addEventListener('keydown', press)

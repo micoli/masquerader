@@ -1,6 +1,6 @@
 import type { BuildingJson } from '../../../src/shared/buildingSchema'
 import type { Rect } from '../../../src/shared/furnish'
-import { remove, renameRoom, updateFurnishing, updateRect, type Selection } from './edits'
+import { remove, renameRoom, rotate, updateFurnishing, updateRect, type Selection } from './edits'
 
 interface Props {
   json: BuildingJson
@@ -76,8 +76,9 @@ export const Inspector = ({ json, selection, models, onChange, onSelect }: Props
           )}
         </>
       )}
+      {selection?.type === 'furnishing' && <button onClick={() => onChange(rotate(json, selection.index))}>Rotate ↻ (R)</button>}
       {(selection?.type === 'station' || selection?.type === 'vent' || selection?.type === 'sabotage') && (
-        <p className="hint">Station, vent and sabotage points sit in a room corner. Erase and click again to move one.</p>
+        <p className="hint">Station, vent and sabotage points sit in a room corner: drag one into another room or corner.</p>
       )}
       {selection && (
         <button
