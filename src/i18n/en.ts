@@ -91,6 +91,7 @@ export const en: Messages = {
   recording: 'Recording',
   recorded: 'Recording done',
   stayStill: 'Do not move while recording!',
+  carryingTray: 'You are carrying a tray',
   take: 'Take the tray',
   deliver: 'Put the tray down',
   crewWins: 'The guests win!',

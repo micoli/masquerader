@@ -85,6 +85,9 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .chat input { flex: 1; min-width: 0; }
 .end { align-items: center; justify-content: center; }
 
+.carrying { position: absolute; top: 0.5rem; left: 50%; translate: -50% 0; z-index: 2; padding: 0.4rem 0.9rem; border-radius: 999px; background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.7); color: #fde68a; font-weight: 700; white-space: nowrap; pointer-events: none; backdrop-filter: blur(8px); animation: carry 1.6s ease-in-out infinite alternate; }
+@keyframes carry { to { box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); } }
+@media (prefers-reduced-motion: reduce) { .carrying { animation: none; } }
 .task-list { position: absolute; top: 6.8rem; left: 0.5rem; max-width: 45%; padding: 0.5rem 0.8rem; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); font-size: 0.8rem; pointer-events: none; }
 .task-list label { display: flex; flex-direction: column; }
 .task-list ul { list-style: none; margin: 0.2rem 0 0; padding: 0; }

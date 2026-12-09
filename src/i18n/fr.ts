@@ -89,6 +89,7 @@ export const fr = {
   recording: 'Enregistrement en cours',
   recorded: 'Gravure terminée',
   stayStill: 'Ne bougez pas pendant l’enregistrement !',
+  carryingTray: 'Vous portez un plateau',
   take: 'Prendre le plateau',
   deliver: 'Déposer le plateau',
   crewWins: 'Les invités gagnent !',

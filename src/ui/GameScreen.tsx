@@ -3,8 +3,9 @@ import { readKeyboard } from '../game/input'
 import { GameRenderer } from '../game/renderer'
 import { useI18n } from '../i18n/language'
 import type { Session, SessionState } from '../net/session'
-import type { Action } from '../shared/types'
+import type { Action, TaskKind } from '../shared/types'
 import { ActionButtons } from './ActionButtons'
+import { CarryingBadge } from './CarryingBadge'
 import { DeathFlash } from './DeathFlash'
 import { EndScreen } from './EndScreen'
 import { HostBar } from './HostBar'
@@ -20,6 +21,7 @@ import { SabotageButtons } from './SabotageButtons'
 import { TaskList } from './TaskList'
 import { TaskModal } from './tasks/TaskModal'
 import { TouchPad } from './TouchPad'
+import { taskLabel } from './taskLabel'
 import { useCues } from './useCues'
 
 const INPUT_MS = 50
@@ -41,9 +43,10 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   const activeRef = useRef(active)
   const stickRef = useRef({ x: 0, y: 0 })
   const [state, setState] = useState<SessionState>({ snapshot: null, error: null })
-  const taskNamesRef = useRef(t.taskNames)
+  const label = useCallback((kind: TaskKind, step: number) => taskLabel(t, kind, step), [t])
+  const labelRef = useRef(label)
   activeRef.current = active
-  taskNamesRef.current = t.taskNames
+  labelRef.current = label
   const { snapshot } = state
   const deaths = useCues(snapshot, active)
   const act = useCallback((action: Action) => session.act(action), [session])
@@ -59,7 +62,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
 
   useEffect(() => {
     const renderer = new GameRenderer(containerRef.current!)
-    renderer.setTaskNames(taskNamesRef.current)
+    renderer.setTaskLabel(labelRef.current)
     rendererRef.current = renderer
     const unsubscribe = session.subscribe((next) => {
       if (next.snapshot) renderer.update(next.snapshot)
@@ -78,7 +81,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
     }
   }, [session])
 
-  useEffect(() => rendererRef.current?.setTaskNames(t.taskNames), [t.taskNames])
+  useEffect(() => rendererRef.current?.setTaskLabel(label), [label])
 
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
@@ -92,6 +95,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}
+      {snapshot && <CarryingBadge snapshot={snapshot} />}
       {snapshot?.phase === 'playing' && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
       {snapshot && <SabotageButtons snapshot={snapshot} onAct={act} />}
       {openTask === REPAIR && use === REPAIR && (

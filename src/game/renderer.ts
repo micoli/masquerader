@@ -23,7 +23,7 @@ export class GameRenderer {
   private readonly timer = new THREE.Timer()
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
-  private taskNames: Record<TaskKind, string> = { wires: '', swipe: '', keypad: '', targets: '', transfer: '', delivery: '' }
+  private taskLabel: (kind: TaskKind, step: number) => string = () => ''
 
   constructor(private readonly container: HTMLElement) {
     container.appendChild(this.renderer.domElement)
@@ -37,8 +37,8 @@ export class GameRenderer {
     this.renderer.setAnimationLoop((time) => this.render(time))
   }
 
-  setTaskNames(names: Record<TaskKind, string>): void {
-    this.taskNames = names
+  setTaskLabel(label: (kind: TaskKind, step: number) => string): void {
+    this.taskLabel = label
   }
 
   update(snapshot: Snapshot): void {
@@ -107,7 +107,9 @@ export class GameRenderer {
     if (this.snapshot) this.syncMeshes(this.snapshot, dt)
     const playing = this.snapshot?.phase === 'playing' ? this.snapshot : null
     const marked = playing ?? (this.snapshot?.phase === 'lobby' ? this.snapshot : null)
-    const stations = marked?.tasks.flatMap(({ kind, station }) => (station ? [{ ...propOf(station), label: this.taskNames[kind] }] : []))
+    const stations = marked?.tasks.flatMap(({ kind, step, station }) =>
+      station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : [],
+    )
     this.markers.sync(stations ?? [], time)
     this.alarms.sync(playing?.sabotage?.stations.map(propOf) ?? [], time)
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)

@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import { useI18n } from '../i18n/language'
 import type { Snapshot } from '../shared/types'
+import { taskLabel } from './taskLabel'
 
 const SMALL_SCREEN = 600
 
@@ -29,7 +30,7 @@ export const TaskList = ({ snapshot }: { snapshot: Snapshot }) => {
         {tasks.map(({ id, kind, step, steps, station }) => (
           <li key={id} className={station ? undefined : 'done'}>
             {station ? `${t.rooms[station.room]} : ` : '✓ '}
-            {t.taskNames[kind]}
+            {taskLabel(t, kind, step)}
             {steps > 1 && ` (${step}/${steps})`}
           </li>
         ))}

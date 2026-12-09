@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { TaskView } from '../../shared/types'
+import { taskLabel } from '../taskLabel'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
 import { SwipeGame } from './SwipeGame'
@@ -62,9 +63,9 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
   }
 
   return (
-    <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={t.taskNames[task.kind]}>
+    <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={taskLabel(t, task.kind, task.step)}>
       <header>
-        <h3>{t.taskNames[task.kind]}</h3>
+        <h3>{taskLabel(t, task.kind, task.step)}</h3>
         <button aria-label={t.close} onClick={onClose}>
           ✕
         </button>
