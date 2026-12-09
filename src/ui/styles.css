@@ -414,6 +414,7 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 @media (prefers-reduced-motion: reduce) { .lobby-panel .waiting { animation: none; } }
 .lobby-panel .building { position: static; translate: none; border-radius: var(--radius-sm); white-space: normal; flex-wrap: wrap; }
 .lobby-panel .practice-role { position: static; translate: none; }
+.screen[data-phase='lobby'] .task-modal { top: max(7.4rem, calc(50% - 20rem)); translate: -50% 0; height: min(40rem, calc(100% - 7.9rem)); }
 .lobby-panel .practice-role button { width: 100%; background: none; font-weight: 500; color: var(--muted); }
 .lobby-panel .settings { flex-direction: column; padding: 0.2rem 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .lobby-panel .settings[open] > label { margin: 0; padding: 0.3rem 0.2rem; border: 0; border-radius: 0; background: none; }
