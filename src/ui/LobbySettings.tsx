@@ -11,7 +11,7 @@ export const LobbySettings = ({ settings, onChange }: Props) => {
 
   return (
     <details className="settings">
-      <summary>⚙</summary>
+      <summary>⚙ {t.advancedSettings}</summary>
       {(Object.keys(SETTING_CHOICES) as (keyof typeof SETTING_CHOICES)[]).map((key) => (
         <label key={key}>
           {t[key]}

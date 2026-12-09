@@ -11,11 +11,11 @@ import { CarryingBadge } from './CarryingBadge'
 import { DeathFlash } from './DeathFlash'
 import { EndScreen } from './EndScreen'
 import { HostBar } from './HostBar'
+import { LobbyPanel } from './LobbyPanel'
 import { InviteButton } from './InviteButton'
 import { MeetingPanel } from './MeetingPanel'
 import { MuteButton } from './MuteButton'
 import { Notice } from './Notice'
-import { PracticeRoleToggle } from './PracticeRoleToggle'
 import { RepairModal } from './RepairModal'
 import { RoleBanner } from './RoleBanner'
 import { Roster } from './Roster'
@@ -94,13 +94,13 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
         {shareable && <InviteButton code={code} />}
         <MuteButton />
       </div>
-      {snapshot && !snapshot.meeting && <Roster snapshot={snapshot} />}
+      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}
-      {snapshot?.phase === 'lobby' && <PracticeRoleToggle snapshot={snapshot} onAct={act} />}
+      {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
-      {snapshot && (snapshot.phase === 'lobby' || snapshot.phase === 'ended') &&
+      {snapshot && snapshot.phase === 'ended' &&
         (snapshot.buildingVote ? (
           <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={act} />
         ) : (
@@ -131,7 +131,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       )}
       {snapshot?.meeting && <MeetingPanel snapshot={snapshot} meeting={snapshot.meeting} onAct={act} />}
       {snapshot?.winner && <EndScreen snapshot={snapshot} winner={snapshot.winner} />}
-      <Notice state={state} session={session} />
+      <Notice state={state} />
       {deaths > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={deaths} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <TouchPad onChange={(stick) => (stickRef.current = stick)} />}
