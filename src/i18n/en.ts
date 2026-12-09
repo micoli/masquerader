@@ -21,6 +21,8 @@ export const en: Messages = {
   waiting: 'A round is being played, you will join the next one.',
   waitingHost: 'Waiting for the host…',
   start: 'Start the round',
+  corridor: 'Corridor',
+  corridorBetween: (rooms: string[]) => `Corridor between ${rooms.slice(0, -1).join(', ')} and ${rooms.at(-1)}`,
   gameSettings: 'New game',
   bots: 'Bots',
   connectedPlayers: 'Connected players',

@@ -17,6 +17,7 @@ import { MeetingPanel } from './MeetingPanel'
 import { MuteButton } from './MuteButton'
 import { Notice } from './Notice'
 import { RepairModal } from './RepairModal'
+import { RoomBadge } from './RoomBadge'
 import { RoleBanner } from './RoleBanner'
 import { Roster } from './Roster'
 import { SabotageAlert } from './SabotageAlert'
@@ -95,6 +96,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
         <MuteButton />
       </div>
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
+      {snapshot && !snapshot.meeting && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}

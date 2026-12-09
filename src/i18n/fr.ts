@@ -19,6 +19,8 @@ export const fr = {
   waiting: 'Une manche est en cours, vous jouerez à la suivante.',
   waitingHost: "En attente de l'hôte…",
   start: 'Lancer la manche',
+  corridor: 'Couloir',
+  corridorBetween: (rooms: string[]) => `Couloir entre ${rooms.slice(0, -1).join(', ')} et ${rooms.at(-1)}`,
   gameSettings: 'Nouvelle partie',
   bots: 'Bots',
   connectedPlayers: 'Joueurs connectés',
