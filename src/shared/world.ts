@@ -177,6 +177,7 @@ export class World {
     if (action.kind === 'vote') return this.vote(player, action.target)
     if (action.kind === 'proposeBuilding') return this.proposeBuilding(player, action.id)
     if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
+    if (action.kind === 'practiceRole') return this.practiceRole(player, action.impostor)
     const actions = this.actionsFor(player)
     if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(action.target) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
@@ -297,7 +298,11 @@ export class World {
       sabotageCooldown: 0,
     }
     if (!player || player.waiting) return none
-    if (this.phase === 'lobby') return { ...none, use: this.taskAt(player, practice())?.id ?? null }
+    if (this.phase === 'lobby') {
+      const use = this.taskAt(player, practice())?.id ?? null
+      if (player.role !== 'impostor') return { ...none, use }
+      return this.impostorActions({ ...none, use }, player)
+    }
     if (this.phase !== 'playing') return none
     const impostor = player.role === 'impostor'
     // Ghosts keep working on their tasks, and dead impostors keep sabotaging.
@@ -321,6 +326,17 @@ export class World {
         this.emergencyCooldown === 0 &&
         this.sabotage?.kind !== 'boiler' &&
         distance(player, spawn()) <= BUTTON_RANGE,
+    }
+  }
+
+  // Exploring the lobby as an impostor: vents and sabotage work, nothing else does.
+  private impostorActions(base: Actions, player: Player): Actions {
+    const vent = !!player.vent || !!ventNear(player)
+    return {
+      ...base,
+      vent,
+      repair: this.canRepairLights(player),
+      sabotage: !this.sabotage,
     }
   }
 
@@ -387,10 +403,12 @@ export class World {
   }
 
   private stepSabotage(dt: number): void {
-    if (!this.sabotage || this.phase !== 'playing') return
+    if (!this.sabotage || !this.isRoaming()) return
     const outcome = this.sabotage.step(dt, this.all().filter((p) => p.alive && !p.waiting && !p.vent))
     if (outcome === 'repaired') this.repair()
-    if (outcome === 'exploded') this.end('impostor')
+    if (outcome !== 'exploded') return
+    if (this.phase === 'lobby') return this.repair()
+    this.end('impostor')
   }
 
   private toggleVent(player: Player): void {
@@ -403,7 +421,7 @@ export class World {
 
   private crawl(player: Player, to: number): void {
     const target = vents()[to]
-    if (this.phase !== 'playing' || !player.vent || !target || !linkedTo(player.vent).includes(target)) return
+    if (!this.isRoaming() || !player.vent || !target || !linkedTo(player.vent).includes(target)) return
     this.enterVent(player, target)
     player.vent = target
   }
@@ -453,6 +471,16 @@ export class World {
     if (!this.meeting || !voter.alive) return
     if (target !== null && !this.players.get(target)?.alive) return
     this.meeting.vote(voter.id, target)
+  }
+
+  private isRoaming(): boolean {
+    return this.phase === 'playing' || this.phase === 'lobby'
+  }
+
+  private practiceRole(player: Player, impostor: boolean): void {
+    if (this.phase !== 'lobby') return
+    if (!impostor && player.vent) player.vent = null
+    player.role = impostor ? 'impostor' : null
   }
 
   private voters(): string[] {

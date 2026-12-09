@@ -37,7 +37,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
     </button>
   )
 
-  if (!alive || phase === 'lobby') return <div className="actions">{use}</div>
+  if (!alive || (phase === 'lobby' && role !== 'impostor')) return <div className="actions">{use}</div>
 
   if (vent) {
     return (
@@ -59,10 +59,12 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       {use}
       {actions.vent && <button onClick={() => onAct({ kind: 'vent' })}>{t.vent} <kbd>V</kbd></button>}
       {actions.emergency && <button onClick={() => onAct({ kind: 'emergency' })}>{t.emergency} <kbd>E</kbd></button>}
-      <button disabled={!actions.report} onClick={() => onAct({ kind: 'report' })}>
-        {t.report} <kbd>R</kbd>
-      </button>
-      {role === 'impostor' && (
+      {phase === 'playing' && (
+        <button disabled={!actions.report} onClick={() => onAct({ kind: 'report' })}>
+          {t.report} <kbd>R</kbd>
+        </button>
+      )}
+      {role === 'impostor' && phase === 'playing' && (
         <button className="primary" disabled={!actions.kill} onClick={() => onAct({ kind: 'kill' })}>
           {t.kill} <kbd>F</kbd>{actions.killCooldown > 0 && ` ${actions.killCooldown}s`}
         </button>

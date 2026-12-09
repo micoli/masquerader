@@ -15,6 +15,7 @@ import { InviteButton } from './InviteButton'
 import { MeetingPanel } from './MeetingPanel'
 import { MuteButton } from './MuteButton'
 import { Notice } from './Notice'
+import { PracticeRoleToggle } from './PracticeRoleToggle'
 import { RepairModal } from './RepairModal'
 import { RoleBanner } from './RoleBanner'
 import { Roster } from './Roster'
@@ -97,6 +98,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}
+      {snapshot?.phase === 'lobby' && <PracticeRoleToggle snapshot={snapshot} onAct={act} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
       {snapshot && (snapshot.phase === 'lobby' || snapshot.phase === 'ended') &&
         (snapshot.buildingVote ? (
@@ -104,7 +106,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
         ) : (
           <BuildingPicker snapshot={snapshot} onAct={act} />
         ))}
-      {snapshot?.phase === 'playing' && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
+      {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
       {snapshot && <SabotageButtons snapshot={snapshot} onAct={act} />}
       {openTask === REPAIR && use === REPAIR && (
         <RepairModal

@@ -18,6 +18,7 @@ export type Action =
   | { kind: 'chat'; text: string }
   | { kind: 'proposeBuilding'; id: string }
   | { kind: 'voteBuilding'; agree: boolean }
+  | { kind: 'practiceRole'; impostor: boolean }
 
 export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery'
 

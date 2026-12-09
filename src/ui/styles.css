@@ -86,6 +86,8 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .end { align-items: center; justify-content: center; }
 
 .building { position: absolute; top: 3.4rem; left: 50%; translate: -50% 0; z-index: 4; display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); white-space: nowrap; font-size: 0.85rem; }
+.practice-role { position: absolute; top: 6.4rem; left: 50%; translate: -50% 0; z-index: 4; }
+.practice-role button { font-size: 0.8rem; }
 .building button { font-size: 0.8rem; }
 .carrying { position: absolute; top: 0.5rem; left: 50%; translate: -50% 0; z-index: 2; padding: 0.4rem 0.9rem; border-radius: 999px; background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.7); color: #fde68a; font-weight: 700; white-space: nowrap; pointer-events: none; backdrop-filter: blur(8px); animation: carry 1.6s ease-in-out infinite alternate; }
 @keyframes carry { to { box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); } }

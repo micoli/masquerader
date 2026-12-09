@@ -90,6 +90,8 @@ export const en: Messages = {
     crypt: 'Crypt',
   },
   buildings: { manor: 'The manor', abbey: 'The abbey' },
+  practiceImpostor: 'Explore as impostor',
+  practiceCrewmate: 'Explore as guest',
   building: 'Building',
   proposeBuilding: 'Propose',
   buildingProposal: (name, building) => `${name} proposes: ${building}`,

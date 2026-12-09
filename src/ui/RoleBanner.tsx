@@ -6,7 +6,7 @@ export const RoleBanner = ({ snapshot }: { snapshot: Snapshot }) => {
   const { t } = useI18n()
   const { role, partners, roster, alive, phase } = snapshot
 
-  if (!role || phase !== 'playing') return null
+  if (!role || (phase !== 'playing' && phase !== 'lobby')) return null
 
   return (
     <div className={`role-banner ${role}`}>

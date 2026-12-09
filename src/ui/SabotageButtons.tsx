@@ -10,7 +10,7 @@ export const SabotageButtons = ({ snapshot, onAct }: Props) => {
   const { t } = useI18n()
   const { role, phase, actions } = snapshot
 
-  if (role !== 'impostor' || phase !== 'playing') return null
+  if (role !== 'impostor' || (phase !== 'playing' && phase !== 'lobby')) return null
 
   return (
     <div className="sabotage-buttons">

@@ -123,7 +123,7 @@ export class GameRenderer {
       station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : [],
     )
     this.markers.sync(stations ?? [], time)
-    this.alarms.sync(playing?.sabotage?.stations.map(propOf) ?? [], time)
+    this.alarms.sync(marked?.sabotage?.stations.map(propOf) ?? [], time)
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
     this.manor.light(self && !self.ghost && playing ? self : null, this.snapshot?.sight ?? 0)
     if (self) this.focus.lerp(new THREE.Vector3(self.x, 0, self.y), Math.min(1, dt * 10))

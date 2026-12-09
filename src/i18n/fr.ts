@@ -88,6 +88,8 @@ export const fr = {
     crypt: 'Crypte',
   } as Record<string, string>,
   buildings: { manor: 'Le manoir', abbey: "L'abbaye" } as Record<string, string>,
+  practiceImpostor: 'Explorer en imposteur',
+  practiceCrewmate: 'Explorer en invité',
   building: 'Bâtiment',
   proposeBuilding: 'Proposer',
   buildingProposal: (name: string, building: string) => `${name} propose : ${building}`,
