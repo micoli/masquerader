@@ -24,6 +24,7 @@ import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
 import { SPAWN } from './map'
 import { Meeting } from './meeting'
 import { float, move } from './movement'
+import { propOf } from './decor'
 import { distance, type Player } from './player'
 import { isAt, Sabotage, SABOTAGE_STATIONS } from './sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
@@ -316,7 +317,8 @@ export class World {
   private taskAt(player: Player, tasks = player.tasks): Task | undefined {
     return tasks.find((task) => {
       const station = stationOf(task)
-      return station && distance(player, station) <= TASK_RANGE
+      if (!station) return false
+      return distance(player, station) <= TASK_RANGE || distance(player, propOf(station)) <= TASK_RANGE
     })
   }
 
