@@ -87,7 +87,6 @@ const kitchen = [
   furniture('chair', 5, 25),
   furniture('chair', 5, 27, NORTH),
   furniture('boiler', 7, 25),
-  furniture('boiler', 8, 25),
   furniture('barrel', 5, 28),
   furniture('barrel', 6, 28),
 ]
@@ -104,8 +103,6 @@ const brewery = [
   ...[28, 29, 33, 34].map((x) => furniture('barrel', x, 23)),
   ...[25, 26, 27, 29].map((y) => furniture('barrel', 35, y)),
   furniture('boiler', 29, 25),
-  furniture('boiler', 34, 25),
-  furniture('boiler', 30, 27),
 ]
 
 export const ABBEY: BuildingDef = {
