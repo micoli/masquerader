@@ -37,7 +37,6 @@ a { color: var(--accent); }
 .home > .hero { position: absolute; top: clamp(1.5rem, 12vh, 7rem); left: 50%; translate: -50% 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
 .home form button:disabled { background: rgba(13, 11, 20, 0.7); }
 .home h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(135deg, #c4b5fd, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.home label { display: flex; gap: 0.5rem; align-items: center; }
 .home form { display: flex; gap: 0.5rem; }
 .home form input { width: 8rem; text-align: center; letter-spacing: 0.2em; text-transform: uppercase; }
 .language-switch { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.25rem; }

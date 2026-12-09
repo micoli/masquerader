@@ -45,10 +45,14 @@ export const Home = ({ onCreate, onJoin }: Props) => {
         </h1>
         <BlurFocusText text={t.tagline} />
       </header>
-      <label>
-        {t.nickname}
-        <input type="text" value={name} maxLength={NAME_LENGTH} onChange={(e) => rename(e.target.value)} />
-      </label>
+      <input
+        type="text"
+        aria-label={t.nickname}
+        placeholder={t.nickname}
+        value={name}
+        maxLength={NAME_LENGTH}
+        onChange={(e) => rename(e.target.value)}
+      />
       <button className="primary" onClick={() => onCreate(playerName, createCode())}>
         {t.createGame}
       </button>
