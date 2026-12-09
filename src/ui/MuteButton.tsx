@@ -13,7 +13,7 @@ export const MuteButton = () => {
 
   return (
     <button aria-pressed={muted} aria-label={t.mute} title={t.mute} onClick={toggle}>
-      {muted ? '🔇' : '🔊'}
+      {muted ? '🔇' : '🔊'} {t.mute}
     </button>
   )
 }

@@ -133,6 +133,7 @@ export const en: Messages = {
   lightsHint: 'Flip every switch back up.',
   repair: 'Repair',
   mute: 'Mute',
+  menu: 'Menu',
   killed: 'You were murdered',
   lightsPanel: 'Fuse box',
 }

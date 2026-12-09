@@ -131,6 +131,7 @@ export const fr = {
   lightsHint: 'Relevez tous les interrupteurs.',
   repair: 'Réparer',
   mute: 'Couper le son',
+  menu: 'Menu',
   killed: 'Vous avez été assassiné',
   lightsPanel: 'Tableau électrique',
 }

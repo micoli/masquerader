@@ -21,7 +21,7 @@ export const InviteButton = ({ code }: { code: string }) => {
   return (
     <>
       <button title={t.invite} onClick={invite}>
-        {code} ⧉
+        {t.invite} : {code} ⧉
       </button>
       {open && <InviteDialog code={code} copied={copied} onClose={() => setOpen(false)} />}
     </>

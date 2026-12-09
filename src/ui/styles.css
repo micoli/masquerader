@@ -42,7 +42,10 @@ a { color: var(--accent); }
 .fullscreen .screen { height: 100%; }
 .screen { container-type: size; position: relative; overflow: hidden; min-height: 0; border: 1px solid transparent; }
 .viewport { position: absolute; inset: 0; }
-.top { position: absolute; top: 0.5rem; left: 0.5rem; display: flex; gap: 0.5rem; }
+.top-menu { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 5; }
+.burger { font-size: 1.2rem; line-height: 1; padding: 0.45rem 0.7rem; }
+.menu-panel { position: absolute; top: calc(100% + 0.4rem); left: 0; display: flex; flex-direction: column; gap: 0.3rem; min-width: 11rem; padding: 0.4rem; border-radius: var(--radius); background: var(--glass-solid); border: 1px solid var(--border); backdrop-filter: blur(8px); box-shadow: 0 12px 30px #000a; }
+.menu-panel button { text-align: left; white-space: nowrap; }
 .roster { position: absolute; top: 3.2rem; right: 0.5rem; margin: 0; padding: 0.5rem 0.8rem; list-style: none; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); border-radius: var(--radius); font-size: 0.85rem; pointer-events: none; }
 .roster i { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 50%; border: 1px solid #fff8; }
 .notice { position: absolute; top: 3.5rem; left: 50%; translate: -50% 0; margin: 0; padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); border-radius: var(--radius); text-align: center; font-weight: 500; }
@@ -181,7 +184,6 @@ body { user-select: none; -webkit-user-select: none; overscroll-behavior: none; 
 input, .chat ol { user-select: text; -webkit-user-select: text; }
 button { touch-action: manipulation; }
 kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 0.75; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3em; }
-.top { z-index: 3; }
 .task-list summary { cursor: pointer; font-weight: 700; pointer-events: auto; }
 .death-flash { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; background: radial-gradient(#7d0f12ee, #000e); font-size: 1.6rem; text-align: center; pointer-events: none; animation: death 2.2s forwards; }
 .death-flash span { font-size: 5rem; animation: stab 0.35s ease-in; }

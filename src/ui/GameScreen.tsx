@@ -12,9 +12,7 @@ import { DeathFlash } from './DeathFlash'
 import { EndScreen } from './EndScreen'
 import { HostBar } from './HostBar'
 import { LobbyPanel } from './LobbyPanel'
-import { InviteButton } from './InviteButton'
 import { MeetingPanel } from './MeetingPanel'
-import { MuteButton } from './MuteButton'
 import { Notice } from './Notice'
 import { RepairModal } from './RepairModal'
 import { RoomBadge } from './RoomBadge'
@@ -23,6 +21,7 @@ import { Roster } from './Roster'
 import { SabotageAlert } from './SabotageAlert'
 import { SabotageButtons } from './SabotageButtons'
 import { TaskList } from './TaskList'
+import { TopMenu } from './TopMenu'
 import { TaskModal } from './tasks/TaskModal'
 import { TouchPad } from './TouchPad'
 import { taskLabel } from './taskLabel'
@@ -90,11 +89,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
-      <div className="top">
-        {onQuit && <button onClick={onQuit}>{t.quit}</button>}
-        {shareable && <InviteButton code={code} />}
-        <MuteButton />
-      </div>
+      <TopMenu code={code} shareable={shareable} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
