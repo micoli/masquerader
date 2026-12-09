@@ -62,7 +62,7 @@ export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
         </section>
       )}
 
-      <section>
+      <section className="connected">
         <h4>
           {t.connectedPlayers}
           <span className="count">{present.length}</span>

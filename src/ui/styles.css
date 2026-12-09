@@ -229,6 +229,7 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .lobby-panel .choices button { flex: 1; padding: 0.55rem 0.4rem; background: rgba(255, 255, 255, 0.04); }
 .lobby-panel .choices button.chosen { background: rgba(167, 139, 250, 0.22); border-color: var(--accent); box-shadow: 0 0 14px rgba(167, 139, 250, 0.3); }
 .lobby-panel .bots { flex-direction: row; justify-content: space-between; align-items: center; margin: 0.6rem 0; }
+.lobby-panel section:not(.bots) + .connected { margin-top: 0.6rem; }
 .lobby-panel .stepper { display: flex; align-items: center; gap: 0.2rem; padding: 0.15rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); }
 .lobby-panel .stepper button { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; line-height: 1; }
 .lobby-panel .stepper strong { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
@@ -239,7 +240,9 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .lobby-panel .players small { margin-left: auto; color: var(--muted); font-size: 0.7rem; }
 .lobby-panel .start { width: 100%; flex: none; padding: 0.7rem; font-size: 1rem; background: linear-gradient(135deg, #f43f5e, #db2777); box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35); }
 .lobby-panel .start:disabled { background: rgba(255, 255, 255, 0.06); border: 1px dashed var(--border); color: var(--muted); box-shadow: none; opacity: 1; }
-.lobby-panel .waiting { margin: 0; text-align: center; color: var(--muted); font-style: italic; }
+.lobby-panel .waiting { margin: 0 0 1rem; color: #c4b5fd; font-size: 1rem; font-weight: 700; text-align: center; animation: waiting 1.6s ease-in-out infinite; }
+@keyframes waiting { 0%, 100% { opacity: 0.6; text-shadow: none; } 50% { opacity: 1; text-shadow: 0 0 12px rgba(167, 139, 250, 0.8); } }
+@media (prefers-reduced-motion: reduce) { .lobby-panel .waiting { animation: none; } }
 .lobby-panel .building { position: static; translate: none; border-radius: var(--radius-sm); white-space: normal; flex-wrap: wrap; }
 .lobby-panel .practice-role { position: static; translate: none; }
 .lobby-panel .practice-role button { width: 100%; background: none; font-weight: 500; color: var(--muted); }
