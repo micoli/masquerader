@@ -25,6 +25,7 @@ export const en: Messages = {
   corridorBetween: (rooms: string[]) => `Corridor between ${rooms.slice(0, -1).join(', ')} and ${rooms.at(-1)}`,
   gameSettings: 'New game',
   bots: 'Bots',
+  playerTally: (humans: number, bots: number) => `${humans} player${humans > 1 ? 's' : ''} · ${bots} bot${bots > 1 ? 's' : ''}`,
   connectedPlayers: 'Connected players',
   advancedSettings: 'Round settings',
   backToLobby: 'Back to lobby',

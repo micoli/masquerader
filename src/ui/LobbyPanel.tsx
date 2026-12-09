@@ -18,6 +18,7 @@ export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
   const { t } = useI18n()
   const present = sortRoster(snapshot.roster).filter((player) => player.connected)
   const bots = snapshot.roster.filter((player) => player.bot).length
+  const humans = present.filter((player) => !player.bot).length
   const missing = MIN_PLAYERS - snapshot.roster.length
 
   return (
@@ -25,6 +26,7 @@ export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
       <summary>
         <span className="mask">🎭</span>
         {t.gameSettings}
+        <small className="tally">{t.playerTally(humans, bots)}</small>
       </summary>
 
       <section>

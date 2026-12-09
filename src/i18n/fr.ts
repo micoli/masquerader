@@ -23,6 +23,7 @@ export const fr = {
   corridorBetween: (rooms: string[]) => `Couloir entre ${rooms.slice(0, -1).join(', ')} et ${rooms.at(-1)}`,
   gameSettings: 'Nouvelle partie',
   bots: 'Bots',
+  playerTally: (humans: number, bots: number) => `${humans} joueur${humans > 1 ? 's' : ''} · ${bots} bot${bots > 1 ? 's' : ''}`,
   connectedPlayers: 'Joueurs connectés',
   advancedSettings: 'Réglages de la manche',
   backToLobby: 'Retour au salon',
