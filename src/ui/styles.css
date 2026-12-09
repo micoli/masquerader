@@ -220,7 +220,7 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .lobby-panel .stepper { display: flex; align-items: center; gap: 0.2rem; padding: 0.15rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); }
 .lobby-panel .stepper button { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; line-height: 1; }
 .lobby-panel .stepper strong { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
-.lobby-panel .players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; max-height: 9rem; overflow: auto; }
+.lobby-panel .players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-bottom: 1.2rem; }
 .lobby-panel .players li { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lobby-panel .players li.bot { color: var(--muted); }
 .lobby-panel .players i { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid #fff8; }
