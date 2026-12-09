@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { SilverTray } from './SilverTray'
 import { TaskLayout } from './TaskLayout'
+import './DeliveryGame.css'
 
 const SPARKS = 10
 

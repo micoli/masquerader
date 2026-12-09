@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { playNote } from '../audio/sound'
 import { TaskLayout } from './TaskLayout'
+import './PianoGame.css'
 
 const NOTES = [262, 294, 330, 349, 392]
 const ROUNDS = [3, 4]

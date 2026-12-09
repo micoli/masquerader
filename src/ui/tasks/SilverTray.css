@@ -1,0 +1,5 @@
+.silver-tray { position: absolute; z-index: 1; left: 50%; bottom: 1.5rem; width: 6rem; height: 4rem; margin-left: -3rem; }
+.cloche { position: absolute; left: 10%; right: 10%; bottom: 0.45rem; height: 3rem; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: radial-gradient(ellipse at 35% 30%, #fff 0 8%, #e8eaee 22%, #a9adb5 62%, #6e727a); box-shadow: inset -6px -4px 10px rgba(0, 0, 0, 0.3); transform-origin: 90% 100%; }
+.cloche::before { content: ''; position: absolute; left: 50%; top: -0.55rem; width: 0.8rem; height: 0.7rem; margin-left: -0.4rem; border-radius: 50% 50% 30% 30%; background: radial-gradient(circle at 35% 30%, #fbe7a1, #d4a23f 55%, #7a5512); }
+.platter { position: absolute; left: 0; right: 0; bottom: 0; height: 0.7rem; border-radius: 50%; background: linear-gradient(#f4f5f7, #9ea2aa); box-shadow: 0 0 0 1px #d4a23f, 0 4px 6px #000a; }
+@media (prefers-reduced-motion: reduce) { .silver-tray, .cloche { animation: none; } }

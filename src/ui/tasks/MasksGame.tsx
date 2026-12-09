@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/language'
 import { shuffle } from './shuffle'
 import { TaskLayout } from './TaskLayout'
 import { VenetianMask, type MaskLook } from './VenetianMask'
+import './MasksGame.css'
 
 const LOOKS: MaskLook[] = [
   { color: '#b3122e', trim: '#e8c46a', ornament: 'gem' },

@@ -1,0 +1,28 @@
+.champagne { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; width: 100%; padding: 1.4rem 1rem 1rem; }
+.flutes { display: flex; align-items: flex-end; gap: 1.6rem; }
+.flute { position: relative; display: flex; flex-direction: column; align-items: center; opacity: 0.55; transition: opacity 0.3s; }
+.flute.current, .flute.filled { opacity: 1; }
+.bowl { position: relative; width: 2.6rem; height: 6.5rem; overflow: hidden; border-radius: 0.4rem 0.4rem 1.3rem 1.3rem / 0.4rem 0.4rem 2.6rem 2.6rem; background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.12)); box-shadow: inset 0 0 0 1.5px rgba(232, 240, 255, 0.55); }
+.wine { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--level) * 100%); background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.7) 0 1.5px, transparent 2px) 0 0 / 0.7rem 0.9rem, linear-gradient(#fff3c4, #f0cf6e 18%, #d9a93a); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.85); }
+.flute.filled .wine { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.85), 0 0 14px rgba(255, 200, 100, 0.6); animation: bubbles 1.2s linear infinite; }
+.flute.spilled .bowl { box-shadow: inset 0 0 0 1.5px rgba(240, 138, 154, 0.9), 0 0 12px rgba(240, 138, 154, 0.6); }
+.target-band { position: absolute; left: -1px; right: -1px; bottom: calc((var(--target) - var(--tolerance)) * 100%); height: calc(var(--tolerance) * 200%); border-top: 2px dashed #f6d98a; border-bottom: 2px dashed #f6d98a; background: rgba(246, 217, 138, 0.15); }
+.stem { width: 0.25rem; height: 2.2rem; background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25)); }
+.foot { width: 2.2rem; height: 0.4rem; border-radius: 50%; background: rgba(232, 240, 255, 0.5); }
+.stream { position: absolute; z-index: 1; left: 50%; top: -1.4rem; width: 4px; margin-left: -2px; height: calc(1.4rem + (1 - var(--level)) * 6.5rem); border-radius: 2px; background: linear-gradient(#fff3c4, #f0cf6e); box-shadow: 0 0 6px rgba(255, 220, 140, 0.8); }
+@keyframes bubbles { to { background-position: 0 -0.9rem, 0 0; } }
+.flutes { position: relative; }
+.champagne.won { animation: panel-glow 1s ease-in-out; }
+.champagne.won .flute:first-child { animation: clink-left 0.7s ease-in-out; }
+.champagne.won .flute:nth-child(2) { animation: clink-middle 0.7s ease-in-out; }
+.champagne.won .flute:nth-child(3) { animation: clink-right 0.7s ease-in-out; }
+@keyframes clink-left { 45% { translate: 1.1rem -0.6rem; rotate: 14deg; } }
+@keyframes clink-middle { 45% { translate: 0 -1rem; } }
+@keyframes clink-right { 45% { translate: -1.1rem -0.6rem; rotate: -14deg; } }
+.toast-sparks { position: absolute; left: 50%; top: 0; pointer-events: none; }
+.toast-sparks i { position: absolute; width: 0.35rem; height: 0.35rem; margin: -0.175rem; border-radius: 50%; background: #fde68a; box-shadow: 0 0 6px #fbbf24; opacity: 0; animation: catch-burst 0.55s ease-out 0.3s; }
+@media (prefers-reduced-motion: reduce) { .flute.filled .wine, .champagne.won, .champagne.won .flute { transition: none; animation: none; } }
+@media (max-height: 520px) {
+  .bowl { height: 5rem; }
+  .stem { height: 1.2rem; }
+}

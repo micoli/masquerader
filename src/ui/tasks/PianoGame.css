@@ -1,0 +1,21 @@
+.piano { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; width: 100%; padding: 1rem 1rem 1.2rem; }
+.music-stand { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; min-width: 9rem; padding: 0.35rem 0.9rem 0.5rem; border-radius: 6px; background: linear-gradient(#24140b, #120804); box-shadow: inset 0 0 0 1px #b8893a, 0 3px 8px #000a; }
+.music-stand small { font-family: Georgia, 'Times New Roman', serif; font-style: italic; color: #f6d98a; }
+.piano-keys { position: relative; display: flex; padding: 0.5rem 0.5rem 0.6rem; border-radius: 6px; background: linear-gradient(#1a0d07, #0c0503); box-shadow: inset 0 3px 6px #000, 0 0 0 2px #6e442a; }
+.piano-key { position: relative; width: 2.6rem; height: 7rem; padding: 0; border: 1px solid #8a7a5a; border-radius: 0 0 6px 6px; background: linear-gradient(#fffdf6, #e8dcc0 85%, #cbbd9c); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12), 0 3px 4px #000a; transition: background 0.1s, box-shadow 0.1s; }
+.piano-key:hover:not(:disabled) { background: linear-gradient(#fffdf6, #e8dcc0 85%, #cbbd9c); border-color: #8a7a5a; }
+.piano-keys.playable .piano-key:hover:not(:disabled) { filter: brightness(1.04); }
+.piano-keys:not(.playable) .piano-key { cursor: default; }
+.piano-key.lit, .piano-key.lit:hover:not(:disabled) { background: linear-gradient(#fff6d8, #f6d98a 70%, #d4a23f); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1), 0 0 18px 4px rgba(255, 200, 100, 0.7); }
+.piano-key:active:not(:disabled) { transform: translateY(2px); }
+.piano.won { animation: panel-glow 1s ease-in-out; }
+.piano.won .piano-key { animation: key-wave 0.35s ease-in-out calc(var(--i) * 110ms); }
+@keyframes key-wave { 50% { background: linear-gradient(#fff6d8, #f6d98a 70%, #d4a23f); box-shadow: 0 0 18px 4px rgba(255, 200, 100, 0.7); translate: 0 2px; } }
+.flying-note { position: absolute; z-index: 3; left: calc(0.5rem + (var(--i) + 0.5) * 2.6rem); top: 0; margin-left: -0.4em; font-style: normal; font-size: 1.4rem; color: #f6d98a; text-shadow: 0 0 8px #fbbf24; pointer-events: none; opacity: 0; animation: note-fly 0.6s ease-out calc(var(--i) * 110ms); }
+@keyframes note-fly { 0% { opacity: 0; translate: 0 0.5rem; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0.4rem -2.2rem; rotate: 15deg; } }
+.sharp { position: absolute; z-index: 2; top: 0.5rem; left: calc(0.5rem + var(--at) * 2.6rem - 0.8rem); width: 1.6rem; height: 4.3rem; border-radius: 0 0 4px 4px; background: linear-gradient(#3a2a22, #0c0806); box-shadow: 0 3px 4px #000c; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .piano.won, .piano.won .piano-key, .flying-note { transition: none; animation: none; } }
+@media (max-height: 520px) {
+  .piano-key { height: 5.5rem; }
+  .sharp { height: 3.3rem; }
+}

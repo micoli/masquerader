@@ -1,0 +1,14 @@
+.swipe { --card-w: 3.6rem; --card-h: 2.4rem; --track-h: 0.8rem; position: relative; width: 100%; padding: 1.4rem 1rem; overflow: hidden; }
+.swipe input { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: var(--card-h); padding: 0; border: none; background: transparent; }
+.swipe input::-webkit-slider-runnable-track { height: var(--track-h); border-radius: 999px; background: linear-gradient(#0c0503, #2a170c); box-shadow: inset 0 2px 4px #000, 0 0 0 2px #b8893a, 0 0 0 3px #5a3c0c; }
+.swipe input::-moz-range-track { height: var(--track-h); border-radius: 999px; background: linear-gradient(#0c0503, #2a170c); box-shadow: inset 0 2px 4px #000, 0 0 0 2px #b8893a, 0 0 0 3px #5a3c0c; }
+.swipe input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--card-w); height: var(--card-h); margin-top: calc((var(--track-h) - var(--card-h)) / 2); border-radius: 4px; border: 2px solid #c8962e; background: radial-gradient(circle at 76% 50%, #c0213a 0 0.35rem, #7a0e20 0.45rem, transparent 0.5rem), linear-gradient(135deg, #fffaf0, #ecdcb4); box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px #d4a23f, 0 4px 10px #000b; cursor: grab; }
+.swipe input::-moz-range-thumb { box-sizing: border-box; width: var(--card-w); height: var(--card-h); border-radius: 4px; border: 2px solid #c8962e; background: radial-gradient(circle at 76% 50%, #c0213a 0 0.35rem, #7a0e20 0.45rem, transparent 0.5rem), linear-gradient(135deg, #fffaf0, #ecdcb4); box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px #d4a23f, 0 4px 10px #000b; cursor: grab; }
+.swipe.granted input::-webkit-slider-thumb { box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px #d4a23f, 0 0 18px 4px rgba(255, 200, 100, 0.8); }
+.swipe.granted input::-moz-range-thumb { box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px #d4a23f, 0 0 18px 4px rgba(255, 200, 100, 0.8); }
+.swipe .ghost { position: absolute; top: 50%; left: calc(1rem + var(--card-w) / 2); width: var(--card-w); height: var(--card-h); border-radius: 4px; translate: -50% -50%; pointer-events: none; background: rgba(255, 250, 240, 0.18); border: 2px dashed rgba(246, 217, 138, 0.8); box-shadow: 0 0 12px 2px rgba(255, 200, 100, 0.35); animation: ghost linear both; }
+@keyframes ghost { to { left: calc(100% - 1rem - var(--card-w) / 2); } }
+.swipe .sweep { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 220, 140, 0.7) 50%, transparent 70%); translate: -100% 0; animation: sweep 0.7s ease-out 0.05s both; }
+@keyframes sweep { to { translate: 100% 0; } }
+.access { font-family: Georgia, 'Times New Roman', serif; font-variant: small-caps; color: #f6d98a; letter-spacing: 0.1em; animation: rise 0.4s ease-out both; text-shadow: 0 0 12px rgba(255, 200, 100, 0.6); }
+@media (prefers-reduced-motion: reduce) { .swipe .sweep, .access { animation: none; } }

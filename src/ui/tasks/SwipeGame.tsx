@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
+import './SwipeGame.css'
 
 const MIN_MS = 400
 const MAX_MS = 1500

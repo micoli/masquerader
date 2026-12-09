@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { ChampagneFlute } from './ChampagneFlute'
 import { TaskLayout } from './TaskLayout'
+import './ChampagneGame.css'
 
 const FLUTES = 3
 const POUR_PER_SECOND = 0.3

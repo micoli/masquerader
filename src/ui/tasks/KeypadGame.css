@@ -1,0 +1,20 @@
+.code { display: inline-block; font-family: var(--digits); font-style: normal; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 2px #000; }
+.vault { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.1rem 1rem 1.3rem; }
+.dial { display: flex; gap: 0.3rem; padding: 0.35rem 0.5rem; border-radius: 6px; background: radial-gradient(circle at 35% 30%, #fbe7a1, #d4a23f 50%, #7a5512); box-shadow: 0 3px 8px #000a, inset 0 -2px 3px rgba(0, 0, 0, 0.35); font-family: var(--digits); font-size: 1.4rem; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.dial span { width: 1.5rem; line-height: 2rem; text-align: center; color: #6b5a44; border-radius: 3px; background: linear-gradient(#0c0503, #24140b 50%, #0c0503); box-shadow: inset 0 2px 4px #000; }
+.keypad { display: grid; grid-template-columns: repeat(3, 3.2rem); justify-content: center; gap: 0.7rem 0.9rem; }
+.code span, .dial span[style] { color: var(--tone); }
+.keypad button { position: relative; width: 3.2rem; height: 3.2rem; padding: 0; border-radius: 50%; border: 3px solid #c8962e; color: var(--tone); background: radial-gradient(circle at 50% 40%, #2a1a12, #0c0604 70%); box-shadow: 0 0 0 1px #5a3c0c, inset 0 0 0 2px color-mix(in srgb, var(--tone) 55%, transparent), 0 4px 8px #000b; font-family: var(--digits); font-size: 1.35rem; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 0 8px color-mix(in srgb, var(--tone) 60%, transparent); }
+.keypad button:hover:not(:disabled) { background: radial-gradient(circle at 50% 40%, #2a1a12, #0c0604 70%); border-color: #f0c766; filter: brightness(1.2); }
+.keypad button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 1px #5a3c0c, inset 0 0 0 2px color-mix(in srgb, var(--tone) 55%, transparent), 0 1px 3px #000b; }
+.keypad button:last-child { grid-column: 2; }
+.keypad.sparkle button { animation: sparkle 0.55s ease-in-out infinite; animation-delay: var(--delay); }
+.keypad.sparkle button::after { content: '✦'; position: absolute; top: -0.35rem; right: -0.15rem; font-size: 0.9rem; color: #fde68a; text-shadow: 0 0 6px #fbbf24; animation: twinkle 0.55s ease-in-out infinite; animation-delay: var(--delay); }
+@keyframes sparkle { 0%, 100% { border-color: #c8962e; filter: none; } 50% { border-color: #fde68a; filter: brightness(1.5) drop-shadow(0 0 10px rgba(251, 191, 36, 0.9)); } }
+@keyframes twinkle { 0%, 100% { opacity: 0; scale: 0.3; rotate: 0deg; } 50% { opacity: 1; scale: 1.2; rotate: 45deg; } }
+@media (prefers-reduced-motion: reduce) { .keypad.sparkle button, .keypad.sparkle button::after { animation: none; } }
+@media (max-height: 520px) {
+  .vault { padding: 0.8rem 1rem; gap: 0.7rem; }
+  .keypad { grid-template-columns: repeat(5, 3.2rem); }
+  .keypad button:last-child { grid-column: auto; }
+}

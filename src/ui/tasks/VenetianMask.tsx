@@ -1,3 +1,5 @@
+import './VenetianMask.css'
+
 export interface MaskLook {
   color: string
   trim: string

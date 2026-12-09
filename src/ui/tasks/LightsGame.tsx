@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { drawLightsPuzzle, sameLights } from './lightsPattern'
 import { TaskLayout } from './TaskLayout'
+import './LightsGame.css'
 
 const SWITCHES = 5
 

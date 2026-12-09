@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
 import { Gramophone } from './Gramophone'
 import { Waveform } from './Waveform'
+import './TransferGame.css'
 
 const DURATION_MS = 8000
 

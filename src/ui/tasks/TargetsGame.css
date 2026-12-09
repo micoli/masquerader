@@ -1,0 +1,28 @@
+.butterfly { position: absolute; padding: 0.3rem 0.4rem; line-height: 1; translate: -50% -50%; font-size: 1.3rem; animation: release 0.95s ease-in both; }
+@keyframes release {
+  0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  30% { transform: translate(calc(var(--dx) * 0.2), -20px) rotate(120deg) scale(1.3); }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(520deg) scale(0.6); opacity: 0; }
+}
+.dust { position: absolute; inset: 0; pointer-events: none; }
+.dust i { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 6px 2px rgba(251, 191, 36, 0.8); opacity: 0; animation: dust 0.9s ease-out both; }
+@keyframes dust { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -11rem); } }
+.targets { position: relative; overflow: hidden; width: 100%; height: 15rem; touch-action: none; }
+.targets.manor-panel { background: radial-gradient(circle at 82% 16%, #fff6d8 0 0.9rem, rgba(255, 236, 190, 0.35) 1.1rem, transparent 3.2rem), radial-gradient(circle at 12% 14%, #fff 0 1px, transparent 2px), radial-gradient(circle at 30% 30%, #fff 0 1px, transparent 2px), radial-gradient(circle at 55% 10%, #fff 0 1px, transparent 2px), radial-gradient(circle at 66% 36%, #fff 0 1px, transparent 2px), radial-gradient(circle at 42% 22%, #ffffffaa 0 1px, transparent 2px), radial-gradient(ellipse 22% 26% at 10% 100%, #0c1d14 97%, transparent), radial-gradient(ellipse 30% 20% at 45% 104%, #0f2418 97%, transparent), radial-gradient(ellipse 24% 30% at 88% 100%, #0c1d14 97%, transparent), linear-gradient(#0a0f2c, #1b2150 65%, #2b2550); }
+.targets button { position: absolute; padding: 0.3rem 0.4rem; font-size: 1.3rem; line-height: 1; background: none; border: none; translate: -50% -50%; }
+.targets button:hover:not(:disabled) { background: none; }
+.targets .flap, .butterfly, .catch .caught-flap { filter: hue-rotate(var(--hue)) drop-shadow(0 0 6px rgba(255, 230, 160, 0.75)); }
+.targets .flap { display: inline-block; animation: flap 0.45s ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.55); } }
+.catch { position: absolute; padding: 0.3rem 0.4rem; line-height: 1; font-size: 1.3rem; translate: -50% -50%; pointer-events: none; }
+.catch .caught-flap { display: inline-block; animation: caught 0.55s ease-in forwards; }
+.catch::after { content: ''; position: absolute; left: 50%; top: 50%; width: 2.6rem; height: 2.6rem; margin: -1.3rem 0 0 -1.3rem; border-radius: 50%; border: 2px solid #fde68a; box-shadow: 0 0 10px rgba(251, 191, 36, 0.8), inset 0 0 8px rgba(251, 191, 36, 0.6); animation: catch-ring 0.5s ease-out forwards; }
+.catch i { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 6px 2px rgba(251, 191, 36, 0.85); animation: catch-burst 0.6s ease-out forwards; }
+@keyframes caught { 0% { transform: scale(1); } 35% { transform: scale(1.7) rotate(-12deg); } 100% { transform: scale(0) rotate(200deg); opacity: 0; } }
+@keyframes catch-ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes catch-burst { from { transform: rotate(var(--angle)) translateX(0.3rem); opacity: 1; } to { transform: rotate(var(--angle)) translateX(2.4rem) scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .catch { display: none; } }
+@media (prefers-reduced-motion: reduce) { .butterfly, .dust i { animation: none; } }
+@media (max-height: 520px) {
+  .targets { height: 13rem; }
+}

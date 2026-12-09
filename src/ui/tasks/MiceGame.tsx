@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
+import './MiceGame.css'
 
 const HOLES = 6
 const GOAL = 8

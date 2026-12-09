@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
 import { shuffle } from './shuffle'
 import { WireCables, type Picked, type Side, type Terminals } from './WireCables'
+import './WiresGame.css'
 
 const WIRES = ['#c1122f', '#2453c4', '#e8a917', '#1f8a55']
 

@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
 import { shuffle } from './shuffle'
+import './KeypadGame.css'
 
 const LENGTH = 5
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]

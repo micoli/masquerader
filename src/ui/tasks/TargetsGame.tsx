@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
+import './TargetsGame.css'
 
 const COUNT = 6
 const DUST = 28

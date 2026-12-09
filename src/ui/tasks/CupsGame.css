@@ -1,0 +1,12 @@
+.cups { position: relative; width: 100%; height: 9rem; overflow: hidden; }
+.cup { position: absolute; z-index: 1; left: calc((var(--slot) + 0.5) * 33.333%); bottom: 1.5rem; width: 5.4rem; height: 5.2rem; margin-left: -2.7rem; padding: 0; border: none; background: none; transition: left var(--swap) ease-in-out, transform var(--swap) ease-in-out; }
+.cup:hover:not(:disabled) { background: none; }
+.cup:disabled { opacity: 1; cursor: default; }
+.cup .cloche { transition: transform 0.35s ease-out, filter 0.15s; }
+.cup.lifted .cloche { transform: translateY(-1.9rem) rotate(-8deg); }
+.cup.pickable:hover .cloche { filter: brightness(1.15); transform: translateY(-0.2rem); }
+.cup.swap-front { z-index: 2; transform: translateY(0.7rem) scale(1.1); }
+.cup.swap-back { z-index: 0; transform: translateY(-0.7rem) scale(0.88); filter: brightness(0.8); }
+.ring { position: absolute; left: 50%; bottom: 0.45rem; translate: -50% 0; font-size: 1.4rem; line-height: 1; filter: drop-shadow(0 0 6px rgba(255, 220, 140, 0.9)); }
+.cups::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2rem; background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(200, 150, 46, 0.12) 14px 15px), linear-gradient(#f3ead8, #d6c7a6); border-top: 3px solid #c8962e; box-shadow: 0 -3px 8px #0006; }
+@media (prefers-reduced-motion: reduce) { .cup, .cup .cloche { animation: none; transition: none; } }
