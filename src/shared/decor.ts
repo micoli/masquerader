@@ -138,8 +138,8 @@ const STUDY = [
 ]
 
 const BOILER_ROOM = [
-  furniture('boiler', 3, 24),
-  furniture('boiler', 6, 24),
+  furniture('boiler', 3, 25),
+  furniture('boiler', 6, 25),
   furniture('barrel', 1, 25),
   furniture('barrel', 1, 26),
   furniture('barrel', 5, 28),
