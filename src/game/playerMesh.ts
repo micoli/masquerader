@@ -83,6 +83,9 @@ export class PlayerMesh {
       skin.opacity = this.ghost ? GHOST_OPACITY : 1
       skin.needsUpdate = true
     })
+    this.group.traverse((object) => {
+      if (object instanceof THREE.Mesh && object.material !== this.material) object.castShadow = !this.ghost
+    })
   }
 
   private play(clip: string): void {
@@ -105,10 +108,10 @@ export class PlayerMesh {
       object.material = object.material.clone()
       this.skins.push(object.material)
     })
+    this.group.add(model)
     this.fade()
     this.mixer = new THREE.AnimationMixer(model)
     this.actions = Object.fromEntries(animations.map((a) => [a.name, this.mixer!.clipAction(a)]))
     this.actions[this.clip]?.play()
-    this.group.add(model)
   }
 }

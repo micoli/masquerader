@@ -54,6 +54,8 @@ export class Props {
     object.rotation.y = (turn * Math.PI) / 2
     object.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return
+      child.castShadow = true
+      child.receiveShadow = true
       const lit = child.material as THREE.Material
       item.parts.push({ mesh: child, lit, dim: dim(lit, this.shadow) })
     })

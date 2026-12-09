@@ -10,12 +10,15 @@ import { StationMarkers } from './stationMarkers'
 const VIEW_SIZE = 12
 // A portrait phone keeps at least this much of the manor from side to side.
 const VIEW_WIDTH = 9
+const SHADOW_RANGE = 14
+const SUN_OFFSET = new THREE.Vector3(6, 8, -2)
 const CAMERA_OFFSET = new THREE.Vector3(14, 14, 14)
 
 export class GameRenderer {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true })
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+  private readonly sun: THREE.DirectionalLight
   private manor = new Manor()
   private buildingId = building().id
   private readonly markers = new StationMarkers(0xffd60a)
@@ -29,10 +32,18 @@ export class GameRenderer {
 
   constructor(private readonly container: HTMLElement) {
     container.appendChild(this.renderer.domElement)
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.scene.background = new THREE.Color(0x0d0b14)
     const sun = new THREE.DirectionalLight(0xfff1d6, 1.6)
-    sun.position.set(4, 10, 7)
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.1), sun, this.manor.group, this.markers.group, this.alarms.group)
+    sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048)
+    Object.assign(sun.shadow.camera, { left: -SHADOW_RANGE, right: SHADOW_RANGE, top: SHADOW_RANGE, bottom: -SHADOW_RANGE, near: 1, far: 60 })
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.shadow.bias = -0.0004
+    sun.shadow.normalBias = 0.03
+    this.sun = sun
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.9), sun, sun.target, this.manor.group, this.markers.group, this.alarms.group)
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -127,6 +138,8 @@ export class GameRenderer {
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
     this.manor.light(self && !self.ghost && playing ? self : null, this.snapshot?.sight ?? 0)
     if (self) this.focus.lerp(new THREE.Vector3(self.x, 0, self.y), Math.min(1, dt * 10))
+    this.sun.target.position.copy(this.focus)
+    this.sun.position.copy(this.focus).add(SUN_OFFSET)
     this.camera.position.copy(this.focus).add(CAMERA_OFFSET)
     this.camera.lookAt(this.focus)
     this.renderer.render(this.scene, this.camera)

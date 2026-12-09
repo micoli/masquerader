@@ -25,6 +25,8 @@ const bordersFloor = ({ x, y }: Point) =>
 const buildTiles = (tiles: Tile[], height: number): THREE.InstancedMesh => {
   const geometry = new THREE.BoxGeometry(1, height, 1)
   const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial(), tiles.length)
+  mesh.receiveShadow = true
+  mesh.castShadow = height > 0.5
   const matrix = new THREE.Matrix4()
   tiles.forEach(({ x, y, color }, i) => {
     mesh.setMatrixAt(i, matrix.makeTranslation(x + 0.5, height / 2, y + 0.5))
