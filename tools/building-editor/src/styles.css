@@ -1,0 +1,26 @@
+:root { color-scheme: dark; --bg: #0d0b14; --panel: #1a1726; --border: rgba(255, 255, 255, 0.12); --text: #f5f3fa; --muted: #a59fba; --accent: #a78bfa; font-family: ui-sans-serif, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+button, select, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.6rem; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+button.on, button.primary { background: var(--accent); color: #120d24; border-color: var(--accent); }
+.editor { display: grid; grid-template: 'bar bar bar' auto 'palette stage side' 1fr / 13rem 1fr 18rem; height: 100vh; }
+.toolbar { grid-area: bar; display: flex; gap: 0.5rem; align-items: center; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+.status { color: var(--muted); margin-left: 0.5rem; }
+.palette, .side { overflow: auto; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.palette { grid-area: palette; border-right: 1px solid var(--border); }
+.side { grid-area: side; border-left: 1px solid var(--border); }
+.stage { grid-area: stage; overflow: auto; padding: 1rem; }
+canvas { display: block; cursor: crosshair; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+.hint { color: var(--muted); font-size: 0.8rem; margin: 0; }
+label { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+label input, label select { width: 7rem; }
+.models { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.models button { font-size: 0.75rem; padding: 0.15rem 0.4rem; }
+h3 { margin: 0.4rem 0 0.2rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.issues ul { margin: 0; padding-left: 1.1rem; font-size: 0.8rem; }
+.issues.bad h3 { color: #ff7a7a; }
+.inspector { display: flex; flex-direction: column; gap: 0.4rem; }
+.loading { padding: 2rem; }

@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "glb-viewer", "runtimeExecutable": "npm", "runtimeArgs": ["run", "glb-viewer"], "port": 5190 },
+    { "name": "building-editor", "runtimeExecutable": "npm", "runtimeArgs": ["run", "building-editor"], "port": 5191 },
     { "name": "game", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 5173 },
     {
       "name": "lan",
