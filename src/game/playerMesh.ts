@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { PlayerInfo, PlayerState, Point } from '../shared/types'
+import { createBlobShadow } from './blobShadow'
 import { loadCharacter } from './characters'
 import { createMask } from './mask'
 import { createNameTag, disposeNameTag } from './nameTag'
@@ -16,21 +17,6 @@ const GHOST_OPACITY = 0.4
 const BLOB_RADIUS = 0.5
 const BLOB_OPACITY = 0.45
 
-const blobTexture = (() => {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 64
-  const ctx = canvas.getContext('2d')!
-  const gradient = ctx.createRadialGradient(32, 32, 4, 32, 32, 32)
-  gradient.addColorStop(0, 'rgba(0,0,0,1)')
-  gradient.addColorStop(1, 'rgba(0,0,0,0)')
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, 64, 64)
-  return new THREE.CanvasTexture(canvas)
-})()
-
-const blobGeometry = new THREE.PlaneGeometry(BLOB_RADIUS * 2, BLOB_RADIUS * 2).rotateX(-Math.PI / 2)
-const blobMaterial = new THREE.MeshBasicMaterial({ map: blobTexture, transparent: true, opacity: BLOB_OPACITY, depthWrite: false })
-
 const discGeometry = new THREE.RingGeometry(0.32, 0.42, 24).rotateX(-Math.PI / 2)
 
 export class PlayerMesh {
@@ -42,7 +28,7 @@ export class PlayerMesh {
   private skins: THREE.Material[] = []
   private ghost = false
   private readonly nameTag: THREE.Sprite
-  private readonly blob = new THREE.Mesh(blobGeometry, blobMaterial)
+  private readonly blob = createBlobShadow(BLOB_RADIUS, BLOB_OPACITY)
 
   constructor({ name, color, character }: PlayerInfo) {
     this.material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 })

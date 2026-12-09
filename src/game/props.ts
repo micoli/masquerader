@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { props, type Prop } from '../shared/decor'
+import { createBlobShadow } from './blobShadow'
 import type { Point } from '../shared/types'
 
 interface Part {
@@ -8,6 +9,12 @@ interface Part {
   lit: THREE.Material
   dim: THREE.Material
 }
+
+// Furniture that gets a soft contact shadow on the floor, whatever the sun does.
+const CONTACT_SHADOWS: Record<string, { radius: number; opacity: number }> = {
+  chair: { radius: 0.5, opacity: 0.5 },
+}
+const hidden = new THREE.MeshBasicMaterial({ visible: false })
 
 const loader = new GLTFLoader()
 const cache = new Map<string, Promise<THREE.Group>>()
@@ -59,6 +66,13 @@ export class Props {
       const lit = child.material as THREE.Material
       item.parts.push({ mesh: child, lit, dim: dim(lit, this.shadow) })
     })
+    const contact = CONTACT_SHADOWS[model]
+    if (contact) {
+      const blob = createBlobShadow(contact.radius, contact.opacity)
+      blob.position.set(x, 0.02, y)
+      item.parts.push({ mesh: blob, lit: blob.material as THREE.Material, dim: hidden })
+      this.group.add(blob)
+    }
     this.paint(item)
     this.group.add(object)
   }
