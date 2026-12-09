@@ -39,10 +39,12 @@ export const Home = ({ onCreate, onJoin }: Props) => {
   return (
     <main className="home">
       <LanguageSwitch />
-      <h1>
-        <img src={`${import.meta.env.BASE_URL}title.png`} alt={t.title} />
-      </h1>
-      <BlurFocusText text={t.tagline} />
+      <header className="hero">
+        <h1>
+          <img src={`${import.meta.env.BASE_URL}title.png`} alt={t.title} />
+        </h1>
+        <BlurFocusText text={t.tagline} />
+      </header>
       <label>
         {t.nickname}
         <input type="text" value={name} maxLength={NAME_LENGTH} onChange={(e) => rename(e.target.value)} />
