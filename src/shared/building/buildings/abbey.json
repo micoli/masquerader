@@ -3,6 +3,7 @@
   "width": 37,
   "height": 31,
   "spawnRoom": "cloister",
+  "wallSkin": "stone",
   "rooms": {
     "scriptorium": {"x":1,"y":1,"width":10,"height":7},
     "belfry": {"x":14,"y":1,"width":9,"height":5},

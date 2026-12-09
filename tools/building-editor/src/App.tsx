@@ -140,6 +140,8 @@ export const App = () => {
         status={status}
         view={view}
         onView={setView}
+        wallSkin={json.wallSkin}
+        onWallSkin={(wallSkin) => draft.change({ ...json, wallSkin })}
         onOpen={(id) => guard() && void open(id)}
         onCreate={create}
         onSave={save}

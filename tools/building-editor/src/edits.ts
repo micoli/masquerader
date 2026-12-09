@@ -110,6 +110,7 @@ export const blankBuilding = (id: string): BuildingJson => ({
   width: 30,
   height: 20,
   spawnRoom: 'hall',
+  wallSkin: 'plaster',
   rooms: { hall: { x: 8, y: 6, width: 12, height: 8 } },
   corridors: [],
   templates: [],

@@ -1,4 +1,4 @@
-import type { BuildingJson, FurnishingJson, PlaceJson } from './buildingSchema'
+import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
 import { centerOf, furniture, NORTH, ornament, placer, SOUTH, type Place, type Prop, type Rect, type Room } from './furnish'
 import type { Point, SabotageKind, TaskKind } from '../core/types'
 
@@ -9,6 +9,7 @@ export interface BuildingDef {
   rooms: Record<Room, Rect>
   corridors: Rect[]
   spawnRoom: Room
+  wallSkin: WallSkin
   templates: { kind: TaskKind; stations: Place[] }[]
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
@@ -52,6 +53,7 @@ export const fromJson = (json: BuildingJson): BuildingDef => {
     rooms: json.rooms,
     corridors: json.corridors,
     spawnRoom: json.spawnRoom,
+    wallSkin: json.wallSkin,
     templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(at) })),
     passages: json.passages.map((places) => places.map(at)),
     sabotage: { lights: json.sabotage.lights.map(at), boiler: json.sabotage.boiler.map(at) },

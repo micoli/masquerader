@@ -3,6 +3,7 @@
   "width": 39,
   "height": 30,
   "spawnRoom": "ballroom",
+  "wallSkin": "plaster",
   "rooms": {
     "library": {"x":1,"y":1,"width":9,"height":7},
     "gallery": {"x":13,"y":1,"width":13,"height":7},

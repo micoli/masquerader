@@ -1,5 +1,5 @@
 import { compile, fromJson, withBuilding } from './building'
-import type { BuildingJson, PlaceJson } from './buildingSchema'
+import { WALL_SKINS, type BuildingJson, type PlaceJson } from './buildingSchema'
 import { PLAYER_RADIUS } from '../core/config'
 import { isBlocked } from './decor'
 import { isWall } from './map'
@@ -19,6 +19,7 @@ const references = (json: BuildingJson): PlaceJson[] => [
 const structure = (json: BuildingJson): string[] => {
   const issues: string[] = []
   if (!json.rooms[json.spawnRoom]) issues.push(`Unknown spawn room "${json.spawnRoom}"`)
+  if (!WALL_SKINS.includes(json.wallSkin)) issues.push(`Unknown wall skin "${json.wallSkin}"`)
   const unknown = new Set(references(json).filter(({ room }) => !json.rooms[room]).map(({ room }) => room))
   unknown.forEach((room) => issues.push(`A station or vent points at the unknown room "${room}"`))
   return issues

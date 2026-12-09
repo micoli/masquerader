@@ -1,6 +1,10 @@
 import type { Rect } from './furnish'
 import type { SabotageKind, TaskKind } from '../core/types'
 
+export const WALL_SKINS = ['plaster', 'stone', 'brick'] as const
+
+export type WallSkin = (typeof WALL_SKINS)[number]
+
 export interface PlaceJson {
   room: string
   right?: boolean
@@ -18,6 +22,7 @@ export interface BuildingJson {
   rooms: Record<string, Rect>
   corridors: Rect[]
   spawnRoom: string
+  wallSkin: WallSkin
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
   passages: PlaceJson[][]
   sabotage: Record<SabotageKind, PlaceJson[]>
