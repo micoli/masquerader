@@ -70,7 +70,7 @@ export class World {
   }
 
   add(id: string, name: string, bot = false): boolean {
-    if (this.players.size >= MAX_PLAYERS) return false
+    if (this.players.size >= MAX_PLAYERS && (bot || !this.ejectBot())) return false
     const player: Player = {
       id,
       name: name.trim().slice(0, NAME_LENGTH) || '?',
@@ -95,6 +95,15 @@ export class World {
     }
     this.players.set(id, player)
     this.spawn(player, this.players.size - 1)
+    return true
+  }
+
+  // A full game gives a seat to a human by sending a bot away.
+  private ejectBot(): boolean {
+    const bot = this.all().findLast((p) => p.bot)
+    if (!bot) return false
+    this.players.delete(bot.id)
+    this.checkVictory()
     return true
   }
 

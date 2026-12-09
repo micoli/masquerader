@@ -35,6 +35,27 @@ describe('world', () => {
     expect(new Set(roster.map((p) => p.character)).size).toBe(MAX_PLAYERS)
   })
 
+  it('sends a bot away to seat a human in a full game', () => {
+    const world = new World()
+    fill(world, ['a', 'b', 'c'])
+    for (let i = 0; i < MAX_PLAYERS - 3; i++) world.addBot()
+    expect(world.add('newcomer', 'x')).toBe(true)
+    const { roster } = world.snapshotFor('a')
+    expect(roster).toHaveLength(MAX_PLAYERS)
+    expect(roster.filter((p) => p.bot)).toHaveLength(MAX_PLAYERS - 4)
+    expect(roster.some((p) => p.id === 'newcomer')).toBe(true)
+  })
+
+  it('refuses a human when a full game has no bot, and never ejects for a bot', () => {
+    const world = new World()
+    for (let i = 0; i < MAX_PLAYERS - 1; i++) world.add(`p${i}`, 'x')
+    world.addBot()
+    world.addBot()
+    expect(world.snapshotFor('p0').roster.filter((p) => p.bot)).toHaveLength(1)
+    expect(world.add('extra', 'x')).toBe(true)
+    expect(world.add('late', 'x')).toBe(false)
+  })
+
   it('only sends visible players during a round', () => {
     const world = new World()
     fill(world, ['a', 'b', 'c', 'd'])

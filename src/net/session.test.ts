@@ -61,12 +61,15 @@ describe('sessions', () => {
     expect(second.state.current.snapshot?.roster).toHaveLength(4)
   })
 
-  it('turns away guests when the game is full', () => {
+  it('seats a guest in place of a bot when the game is full', () => {
     const hub = new LocalHub()
     const host = new HostSession(hub.connect('host'), 'Host')
     for (let i = 0; i < 9; i++) host.controls.addBot()
     const { state } = joinAs(hub, 'g1', 't1')
     flush()
-    expect(state.current.error).toBe('full')
+    expect(state.current.error).toBeNull()
+    const roster = state.current.snapshot?.roster ?? []
+    expect(roster).toHaveLength(10)
+    expect(roster.filter((p) => p.bot)).toHaveLength(8)
   })
 })
