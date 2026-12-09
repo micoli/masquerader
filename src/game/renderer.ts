@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { propOf } from '../shared/decor'
 import { SPAWN } from '../shared/map'
-import type { Snapshot } from '../shared/types'
+import type { Snapshot, TaskKind } from '../shared/types'
 import { Manor } from './manor'
 import { PlayerMesh } from './playerMesh'
 import { StationMarkers } from './stationMarkers'
@@ -22,6 +23,7 @@ export class GameRenderer {
   private readonly timer = new THREE.Timer()
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
+  private taskNames: Record<TaskKind, string> = { wires: '', swipe: '', keypad: '', targets: '', transfer: '', delivery: '' }
 
   constructor(private readonly container: HTMLElement) {
     container.appendChild(this.renderer.domElement)
@@ -33,6 +35,10 @@ export class GameRenderer {
     this.resizeObserver.observe(container)
     this.resize()
     this.renderer.setAnimationLoop((time) => this.render(time))
+  }
+
+  setTaskNames(names: Record<TaskKind, string>): void {
+    this.taskNames = names
   }
 
   update(snapshot: Snapshot): void {
@@ -100,8 +106,10 @@ export class GameRenderer {
     const dt = this.timer.getDelta()
     if (this.snapshot) this.syncMeshes(this.snapshot, dt)
     const playing = this.snapshot?.phase === 'playing' ? this.snapshot : null
-    this.markers.sync(playing?.tasks.flatMap((task) => task.station ?? []) ?? [], time)
-    this.alarms.sync(playing?.sabotage?.stations ?? [], time)
+    const marked = playing ?? (this.snapshot?.phase === 'lobby' ? this.snapshot : null)
+    const stations = marked?.tasks.flatMap(({ kind, station }) => (station ? [{ ...propOf(station), label: this.taskNames[kind] }] : []))
+    this.markers.sync(stations ?? [], time)
+    this.alarms.sync(playing?.sabotage?.stations.map(propOf) ?? [], time)
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
     this.manor.light(self && !self.ghost && playing ? self : null, this.snapshot?.sight ?? 0)
     if (self) this.focus.lerp(new THREE.Vector3(self.x, 0, self.y), Math.min(1, dt * 10))

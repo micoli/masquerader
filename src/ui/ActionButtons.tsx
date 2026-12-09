@@ -29,7 +29,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
     return () => window.removeEventListener('keydown', press)
   }, [active, actions.use, actions.repair, onAct, onUse])
 
-  if (phase !== 'playing') return null
+  if (phase !== 'playing' && phase !== 'lobby') return null
 
   const use = (actions.use || actions.repair) && (
     <button className="primary" onClick={onUse}>
@@ -37,7 +37,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
     </button>
   )
 
-  if (!alive) return <div className="actions">{use}</div>
+  if (!alive || phase === 'lobby') return <div className="actions">{use}</div>
 
   if (vent) {
     return (

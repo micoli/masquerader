@@ -68,3 +68,26 @@ describe('tasks', () => {
     expect(world.snapshotFor('human').winner).toBe('crewmate')
   })
 })
+
+describe('practice in the lobby', () => {
+  const lobby = () => {
+    const world = new World()
+    world.add('a', 'a')
+    return { world, player: (world as unknown as Internals).players.get('a')! }
+  }
+
+  it('offers every station and never validates them', () => {
+    const { world, player } = lobby()
+    const stations = TEMPLATES.flatMap((template) => template.stations)
+    expect(world.snapshotFor('a').tasks.map((task) => task.station)).toEqual(stations)
+    const before = world.snapshotFor('a').tasks
+    stations.forEach(({ x, y }) => {
+      Object.assign(player, { x, y })
+      const { actions } = world.snapshotFor('a')
+      expect(actions.use).not.toBeNull()
+      world.act('a', { kind: 'completeTask', id: actions.use! })
+    })
+    expect(world.snapshotFor('a').tasks).toEqual(before)
+    expect(world.snapshotFor('a').progress).toBe(0)
+  })
+})

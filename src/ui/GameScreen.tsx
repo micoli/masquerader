@@ -37,10 +37,13 @@ interface Props {
 export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }: Props) => {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
+  const rendererRef = useRef<GameRenderer | null>(null)
   const activeRef = useRef(active)
   const stickRef = useRef({ x: 0, y: 0 })
   const [state, setState] = useState<SessionState>({ snapshot: null, error: null })
+  const taskNamesRef = useRef(t.taskNames)
   activeRef.current = active
+  taskNamesRef.current = t.taskNames
   const { snapshot } = state
   const deaths = useCues(snapshot, active)
   const act = useCallback((action: Action) => session.act(action), [session])
@@ -56,6 +59,8 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
 
   useEffect(() => {
     const renderer = new GameRenderer(containerRef.current!)
+    renderer.setTaskNames(taskNamesRef.current)
+    rendererRef.current = renderer
     const unsubscribe = session.subscribe((next) => {
       if (next.snapshot) renderer.update(next.snapshot)
       setState(next)
@@ -69,8 +74,11 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       clearInterval(timer)
       unsubscribe()
       renderer.dispose()
+      rendererRef.current = null
     }
   }, [session])
+
+  useEffect(() => rendererRef.current?.setTaskNames(t.taskNames), [t.taskNames])
 
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
@@ -99,6 +107,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
         <TaskModal
           key={`${task.id}-${task.step}`}
           task={task}
+          practice={snapshot?.phase === 'lobby'}
           onDone={() => {
             act({ kind: 'completeTask', id: task.id })
             setOpenTask(null)

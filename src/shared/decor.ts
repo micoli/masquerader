@@ -44,11 +44,19 @@ const TASK_MODELS: Record<TaskKind, string> = {
 
 const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve' }
 
+const isSouthern = ({ room, y }: Point & { room: Room }) => y > ROOMS[room].y + ROOMS[room].height / 2
+
 // A station prop stands between its station and the nearest of the north and south walls.
-const beside = (model: string, { room, x, y }: Point & { room: Room }) => {
-  const south = y > ROOMS[room].y + ROOMS[room].height / 2
-  return furniture(model, Math.floor(x), Math.floor(y) + (south ? 1 : -1), south ? NORTH : SOUTH)
+const beside = (model: string, station: Point & { room: Room }) => {
+  const south = isSouthern(station)
+  return furniture(model, Math.floor(station.x), Math.floor(station.y) + (south ? 1 : -1), south ? NORTH : SOUTH)
 }
+
+// Centre of the prop that stands at a station.
+export const propOf = (station: Point & { room: Room }): Point => ({
+  x: Math.floor(station.x) + 0.5,
+  y: Math.floor(station.y) + (isSouthern(station) ? 1.5 : -0.5),
+})
 
 const STATION_PROPS = [
   ...TEMPLATES.flatMap(({ kind, stations }) => stations.map((station) => beside(TASK_MODELS[kind], station))),

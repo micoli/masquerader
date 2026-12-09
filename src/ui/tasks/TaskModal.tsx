@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { TaskView } from '../../shared/types'
 import { DeliveryGame } from './DeliveryGame'
@@ -17,17 +18,34 @@ const GAMES = {
 
 interface Props {
   task: TaskView
+  practice?: boolean
   onDone: () => void
   onClose: () => void
 }
 
-export const TaskModal = ({ task, onDone, onClose }: Props) => {
+export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
   const { t } = useI18n()
+  const [round, setRound] = useState(0)
+  const [succeeded, setSucceeded] = useState(false)
+  const done = practice ? () => setSucceeded(true) : onDone
+
+  const retry = () => {
+    setSucceeded(false)
+    setRound(round + 1)
+  }
 
   const game = () => {
-    if (task.kind === 'delivery') return <DeliveryGame step={task.step} onDone={onDone} />
+    if (succeeded) {
+      return (
+        <>
+          <p>{t.practiceDone}</p>
+          <button onClick={retry}>{t.retry}</button>
+        </>
+      )
+    }
+    if (task.kind === 'delivery') return <DeliveryGame key={round} step={task.step} onDone={done} />
     const Game = GAMES[task.kind]
-    return <Game onDone={onDone} />
+    return <Game key={round} onDone={done} />
   }
 
   return (
@@ -38,6 +56,7 @@ export const TaskModal = ({ task, onDone, onClose }: Props) => {
           ✕
         </button>
       </header>
+      {practice && <small>{t.practice}</small>}
       {game()}
     </div>
   )

@@ -97,6 +97,12 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .wires div { display: flex; flex-direction: column; gap: 0.6rem; }
 .wire { width: 4rem; height: 2.2rem; }
 .wire.picked { outline: 3px solid #fff; outline-offset: 2px; }
+.wave { width: 100%; height: 4.5rem; padding: 0.4rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.wave rect { fill: rgba(255, 255, 255, 0.18); }
+.wave rect.recorded { fill: var(--accent); }
+.recording { color: #fb7185; font-weight: 700; animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .recording { animation: none; } }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; width: 100%; }
 .targets { position: relative; width: 100%; height: 12rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); touch-action: none; }

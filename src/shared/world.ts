@@ -27,7 +27,7 @@ import { float, move } from './movement'
 import { distance, type Player } from './player'
 import { isAt, Sabotage, SABOTAGE_STATIONS } from './sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
-import { assignTasks, progressOf, stationOf, viewOf, type Task } from './tasks'
+import { assignTasks, PRACTICE, progressOf, stationOf, viewOf, type Task } from './tasks'
 import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Role, SabotageKind, Snapshot, VentView } from './types'
 import { linkedTo, ventNear, VENTS, type Vent } from './vents'
 import { canSee } from './visibility'
@@ -175,7 +175,7 @@ export class World {
     if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
     if (action.kind === 'crawl') return this.crawl(player, action.to)
     if (action.kind === 'completeTask') {
-      if (actions.use !== action.id || player.role !== 'crewmate') return
+      if (this.phase !== 'playing' || actions.use !== action.id || player.role !== 'crewmate') return
       return this.advance(player, action.id)
     }
     if (action.kind === 'kill' && actions.kill) return this.kill(player, this.players.get(actions.kill)!)
@@ -238,7 +238,7 @@ export class World {
       alive: !dead,
       partners: impostor ? all.filter((p) => p !== self && p.role === 'impostor').map((p) => p.id) : [],
       actions: this.actionsFor(self),
-      tasks: self?.tasks.map(viewOf) ?? [],
+      tasks: this.phase === 'lobby' ? PRACTICE.map(viewOf) : (self?.tasks.map(viewOf) ?? []),
       progress: this.progress() ?? 0,
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view() ?? null,
@@ -285,7 +285,9 @@ export class World {
       sabotage: false,
       sabotageCooldown: 0,
     }
-    if (!player || this.phase !== 'playing' || player.waiting) return none
+    if (!player || player.waiting) return none
+    if (this.phase === 'lobby') return { ...none, use: this.taskAt(player, PRACTICE)?.id ?? null }
+    if (this.phase !== 'playing') return none
     const impostor = player.role === 'impostor'
     // Ghosts keep working on their tasks, and dead impostors keep sabotaging.
     const remote = {
@@ -311,8 +313,8 @@ export class World {
     }
   }
 
-  private taskAt(player: Player): Task | undefined {
-    return player.tasks.find((task) => {
+  private taskAt(player: Player, tasks = player.tasks): Task | undefined {
+    return tasks.find((task) => {
       const station = stationOf(task)
       return station && distance(player, station) <= TASK_RANGE
     })

@@ -20,6 +20,11 @@ export const TEMPLATES: { kind: TaskKind; stations: Place[] }[] = [
   { kind: 'delivery', stations: [place('boilerRoom'), place('chapel')] },
 ]
 
+// In the lobby every station can be tried, one entry per station, but nothing counts.
+export const PRACTICE: Task[] = TEMPLATES.flatMap(({ kind, stations }, index) =>
+  stations.map((_, step) => ({ id: `practice-${index}-${step}`, kind, stations, step })),
+)
+
 export const assignTasks = (count: number, random: () => number): Task[] =>
   TEMPLATES.map((template, index) => ({ template, index, order: random() }))
     .sort((a, b) => a.order - b.order)

@@ -1,30 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { Waveform } from './Waveform'
 
-const STEP_MS = 100
-const STEPS = 80
+const DURATION_MS = 8000
 
 export const TransferGame = ({ onDone }: { onDone: () => void }) => {
   const { t } = useI18n()
   const [started, setStarted] = useState(false)
-  const [done, setDone] = useState(0)
-  // The parent passes a new callback on every snapshot, which must not restart the timer.
+  const [elapsed, setElapsed] = useState(0)
+  // The parent passes a new callback on every snapshot, which must not restart the recording.
   const doneRef = useRef(onDone)
   doneRef.current = onDone
 
   useEffect(() => {
     if (!started) return
-    let step = 0
-    const timer = setInterval(() => {
-      setDone(++step)
-      if (step < STEPS) return
-      clearInterval(timer)
-      doneRef.current()
-    }, STEP_MS)
-    return () => clearInterval(timer)
+    const begin = performance.now()
+    let frame = 0
+    const tick = (now: number) => {
+      const time = now - begin
+      setElapsed(time)
+      if (time >= DURATION_MS) return doneRef.current()
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
   }, [started])
 
   if (!started) return <button onClick={() => setStarted(true)}>{t.transferStart}</button>
 
-  return <progress value={done} max={STEPS} />
+  return (
+    <>
+      <p className="recording">● {t.recording}</p>
+      <Waveform progress={Math.min(1, elapsed / DURATION_MS)} time={elapsed} />
+      <strong>{t.stayStill}</strong>
+    </>
+  )
 }
