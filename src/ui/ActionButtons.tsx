@@ -31,8 +31,8 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
 
   if (phase !== 'playing' && phase !== 'lobby') return null
 
-  const use = (actions.use || actions.repair) && (
-    <button className="primary" onClick={onUse}>
+  const use = (
+    <button className="primary" disabled={!actions.use && !actions.repair} onClick={onUse}>
       {actions.repair ? t.repair : t.use} <kbd>E</kbd>
     </button>
   )
