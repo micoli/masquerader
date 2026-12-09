@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { readKeyboard } from '../../game/input'
+import { ignoreHeldKeys, readKeyboard } from '../../game/input'
 import { GameRenderer } from '../../game/renderer'
 import { useI18n } from '../../i18n/language'
 import type { Session, SessionState } from '../../net/session'
-import type { Action, TaskKind } from '../../shared/core/types'
+import type { Action, Point, TaskKind } from '../../shared/core/types'
 import { ActionButtons } from '../hud/ActionButtons'
 import { BuildingPicker } from '../lobby/BuildingPicker'
 import { BuildingVotePanel } from '../lobby/BuildingVotePanel'
@@ -29,6 +29,7 @@ import { useCues } from '../audio/useCues'
 
 const INPUT_MS = 50
 const REPAIR = 'repair'
+const STILL: Point = { x: 0, y: 0 }
 
 interface Props {
   session: Session
@@ -44,7 +45,10 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   const containerRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<GameRenderer | null>(null)
   const activeRef = useRef(active)
-  const stickRef = useRef({ x: 0, y: 0 })
+  const stickRef = useRef(STILL)
+  // A stick held when a station window opens does not count until it is released.
+  const stickIgnoredRef = useRef(false)
+  const windowOpenRef = useRef(false)
   const [state, setState] = useState<SessionState>({ snapshot: null, error: null })
   const label = useCallback((kind: TaskKind, step: number) => taskLabel(t, kind, step), [t])
   const labelRef = useRef(label)
@@ -55,13 +59,38 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   const act = useCallback((action: Action) => session.act(action), [session])
   const [openTask, setOpenTask] = useState<string | null>(null)
   const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? null)
-  const openUsable = useCallback(() => setOpenTask(use), [use])
+  const openUsable = useCallback(() => {
+    ignoreHeldKeys()
+    const stick = stickRef.current
+    stickIgnoredRef.current = Boolean(stick.x || stick.y)
+    setOpenTask(use)
+  }, [use])
+  const closeWindow = useCallback(() => setOpenTask(null), [])
   // Walking away or a meeting closes the task.
   const task = openTask === use ? snapshot?.tasks.find((candidate) => candidate.id === use) : undefined
+  const repairing = openTask === REPAIR && use === REPAIR
+  const windowOpen = repairing || Boolean(task)
+  const alive = snapshot?.alive
+  windowOpenRef.current = windowOpen
 
   useEffect(() => {
     if (openTask && openTask !== use) setOpenTask(null)
   }, [openTask, use])
+
+  useEffect(() => {
+    if (alive === false) setOpenTask(null)
+  }, [alive])
+
+  useEffect(() => {
+    if (!windowOpen || !active) return
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.stopPropagation()
+      setOpenTask(null)
+    }
+    window.addEventListener('keydown', escape, true)
+    return () => window.removeEventListener('keydown', escape, true)
+  }, [windowOpen, active])
 
   useEffect(() => {
     const renderer = new GameRenderer(containerRef.current!)
@@ -71,10 +100,15 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       if (next.snapshot) renderer.update(next.snapshot)
       setState(next)
     })
-    const timer = setInterval(() => {
+    const direction = (): Point => {
       const stick = stickRef.current
-      if (stick.x || stick.y) return session.sendInput(stick)
-      session.sendInput(activeRef.current ? readKeyboard() : { x: 0, y: 0 })
+      if (!stickIgnoredRef.current && (stick.x || stick.y)) return stick
+      return activeRef.current ? readKeyboard() : STILL
+    }
+    const timer = setInterval(() => {
+      const next = direction()
+      if (windowOpenRef.current && (next.x || next.y)) setOpenTask(null)
+      session.sendInput(next)
     }, INPUT_MS)
     return () => {
       clearInterval(timer)
@@ -93,7 +127,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
-      {snapshot && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
+      {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}
       {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
@@ -104,14 +138,14 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
           <BuildingPicker snapshot={snapshot} onAct={act} />
         ))}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
-      {snapshot && <SabotageButtons snapshot={snapshot} onAct={act} />}
-      {openTask === REPAIR && use === REPAIR && (
+      {snapshot && !windowOpen && <SabotageButtons snapshot={snapshot} onAct={act} />}
+      {repairing && (
         <RepairModal
           onDone={() => {
             act({ kind: 'repair' })
             setOpenTask(null)
           }}
-          onClose={() => setOpenTask(null)}
+          onClose={closeWindow}
         />
       )}
       {task && (
@@ -123,7 +157,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
             act({ kind: 'completeTask', id: task.id })
             setOpenTask(null)
           }}
-          onClose={() => setOpenTask(null)}
+          onClose={closeWindow}
         />
       )}
       {snapshot?.meeting && <MeetingPanel snapshot={snapshot} meeting={snapshot.meeting} onAct={act} />}
@@ -131,7 +165,12 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       <Notice state={state} />
       {deaths > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={deaths} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
-      {snapshot && !snapshot.meeting && <TouchPad onChange={(stick) => (stickRef.current = stick)} />}
+      {snapshot && !snapshot.meeting && <TouchPad
+          onChange={(stick) => {
+            stickRef.current = stick
+            if (!stick.x && !stick.y) stickIgnoredRef.current = false
+          }}
+        />}
     </section>
   )
 }

@@ -1,17 +1,29 @@
 import type { Point } from '../shared/core/types'
 
 const pressed = new Set<string>()
+const ignored = new Set<string>()
 
 const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement && target.type === 'text'
 
 window.addEventListener('keydown', (event) => {
   if (!isTextField(event.target)) pressed.add(event.code)
 })
-window.addEventListener('keyup', (event) => pressed.delete(event.code))
-window.addEventListener('blur', () => pressed.clear())
+window.addEventListener('keyup', (event) => {
+  pressed.delete(event.code)
+  ignored.delete(event.code)
+})
+window.addEventListener('blur', () => {
+  pressed.clear()
+  ignored.clear()
+})
+
+// Keys held at this moment stop counting until they are released.
+export const ignoreHeldKeys = () => pressed.forEach((key) => ignored.add(key))
+
+const isDown = (key: string) => pressed.has(key) && !ignored.has(key)
 
 const axis = (negative: string[], positive: string[]): number =>
-  Number(positive.some((key) => pressed.has(key))) - Number(negative.some((key) => pressed.has(key)))
+  Number(positive.some(isDown)) - Number(negative.some(isDown))
 
 // The isometric camera shows the manor rotated by 45°.
 export const toWorld = (right: number, up: number): Point => ({

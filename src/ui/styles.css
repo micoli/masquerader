@@ -57,7 +57,7 @@ a { color: var(--accent); }
 .roster i { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 50%; border: 1px solid #fff8; }
 .notice { position: absolute; top: 3.5rem; left: 50%; translate: -50% 0; margin: 0; padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); border-radius: var(--radius); text-align: center; font-weight: 500; }
 .bar { position: absolute; bottom: 1rem; left: 50%; translate: -50% 0; display: flex; gap: 0.5rem; white-space: nowrap; }
-.touch-pad { display: none; position: absolute; bottom: 1.2rem; left: 1rem; width: 8rem; height: 8rem; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px); touch-action: none; }
+.touch-pad { display: none; position: absolute; z-index: 3; bottom: 1.2rem; left: 1rem; width: 8rem; height: 8rem; border-radius: 50%; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px); touch-action: none; }
 @media (pointer: coarse) { .touch-pad { display: block; } kbd { display: none; } }
 .touch-pad i { position: absolute; width: 3rem; height: 3rem; border-radius: 50%; background: #fff6; translate: -50% -50%; pointer-events: none; }
 
@@ -106,10 +106,10 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .task-list label { display: flex; flex-direction: column; }
 .task-list ul { list-style: none; margin: 0.2rem 0 0; padding: 0; }
 .task-list li.done { color: var(--success); }
-.task-modal { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 2; width: min(19rem, 94%); display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 60px #000a; text-align: center; }
-.task-modal header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.task-modal { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 2; width: 70%; height: 70%; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 60px #000a; text-align: center; }
+.task-modal header { width: 100%; display: grid; grid-template-columns: 2.5rem 1fr 2.5rem; align-items: center; }
 .task-modal h3, .task-modal p { margin: 0; }
-.task-modal > div { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.task-modal > div { flex: 1; width: min(19rem, 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; }
 .task-modal .validated { pointer-events: none; }
 .task-modal.celebrating { border-color: var(--success); transition: border-color 0.2s; }
 .task-modal input[type='range'], .task-modal progress { width: 100%; }

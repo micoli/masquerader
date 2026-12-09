@@ -65,10 +65,10 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
   return (
     <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={taskLabel(t, task.kind, task.step)}>
       <header>
-        <h3>{taskLabel(t, task.kind, task.step)}</h3>
         <button aria-label={t.close} onClick={onClose}>
           ✕
         </button>
+        <h3>{taskLabel(t, task.kind, task.step)}</h3>
       </header>
       {practice && <small>{t.practice}</small>}
       <div className={validated ? 'validated' : undefined}>{game()}</div>

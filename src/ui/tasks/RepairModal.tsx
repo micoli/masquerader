@@ -12,10 +12,10 @@ export const RepairModal = ({ onDone, onClose }: Props) => {
   return (
     <div className="task-modal" role="dialog" aria-label={t.lightsPanel}>
       <header>
-        <h3>{t.lightsPanel}</h3>
         <button aria-label={t.close} onClick={onClose}>
           ✕
         </button>
+        <h3>{t.lightsPanel}</h3>
       </header>
       <LightsGame onDone={onDone} />
     </div>
