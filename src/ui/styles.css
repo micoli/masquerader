@@ -132,9 +132,15 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .electron { fill: #fff; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #9fe8ff); }
 .recording { color: #fb7185; font-weight: 700; animation: blink 1s steps(2, start) infinite; }
 @keyframes blink { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .recording, .wave.done rect.recorded { animation: none; } .electron { display: none; } }
+@media (prefers-reduced-motion: reduce) { .recording, .wave.done rect.recorded, .keypad.sparkle button, .keypad.sparkle button::after { animation: none; } .electron { display: none; } }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
-.keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; width: 100%; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: 100%; max-width: 12.5rem; }
+.keypad button { position: relative; padding: 0.7rem 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.keypad button:last-child { grid-column: 2; }
+.keypad.sparkle button { animation: sparkle 0.55s ease-in-out infinite; animation-delay: var(--delay); }
+.keypad.sparkle button::after { content: '✦'; position: absolute; top: -0.35rem; right: -0.15rem; font-size: 0.9rem; color: #fde68a; text-shadow: 0 0 6px #fbbf24; animation: twinkle 0.55s ease-in-out infinite; animation-delay: var(--delay); }
+@keyframes sparkle { 0%, 100% { background: var(--surface-hi); box-shadow: none; } 50% { background: #fde68a; color: #422006; box-shadow: 0 0 14px 3px rgba(251, 191, 36, 0.85); } }
+@keyframes twinkle { 0%, 100% { opacity: 0; scale: 0.3; rotate: 0deg; } 50% { opacity: 1; scale: 1.2; rotate: 45deg; } }
 .targets { position: relative; width: 100%; height: 12rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); touch-action: none; }
 .targets button { position: absolute; padding: 0.1rem 0.3rem; }
 .grid .screen:only-child { grid-column: 1 / -1; }

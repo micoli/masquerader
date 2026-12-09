@@ -11,12 +11,11 @@ import { WiresGame } from './WiresGame'
 
 const GAMES = {
   swipe: SwipeGame,
-  keypad: KeypadGame,
   targets: TargetsGame,
 }
 
 // These games play their own celebration; the others fall back to confetti.
-const OWN_CELEBRATION: TaskKind[] = ['wires', 'transfer']
+const OWN_CELEBRATION: TaskKind[] = ['wires', 'transfer', 'keypad']
 
 const VALIDATED_MS = 1000
 
@@ -62,6 +61,7 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
     }
     if (task.kind === 'delivery') return <DeliveryGame key={round} step={task.step} onDone={done} />
     if (task.kind === 'wires') return <WiresGame key={round} validated={validated} onDone={done} />
+    if (task.kind === 'keypad') return <KeypadGame key={round} validated={validated} onDone={done} />
     if (task.kind === 'transfer') return <TransferGame key={round} validated={validated} onDone={done} />
     const Game = GAMES[task.kind]
     return <Game key={round} onDone={done} />
