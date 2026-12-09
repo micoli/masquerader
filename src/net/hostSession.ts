@@ -1,5 +1,5 @@
-import type { Action, Point } from '../shared/types'
-import { World } from '../shared/world'
+import type { Action, Point } from '../shared/core/types'
+import { World } from '../shared/core/world'
 import type { HostControls, Session, SessionState } from './session'
 import { startTicker } from './ticker'
 import type { Transport } from './transport'

@@ -1,4 +1,4 @@
-import type { Action, Point, Snapshot } from '../shared/types'
+import type { Action, Point, Snapshot } from '../shared/core/types'
 
 export type Message =
   | { type: 'host' }

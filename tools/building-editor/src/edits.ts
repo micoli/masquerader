@@ -1,6 +1,6 @@
-import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/shared/buildingSchema'
-import type { Rect } from '../../../src/shared/furnish'
-import type { SabotageKind, TaskKind } from '../../../src/shared/types'
+import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
+import type { Rect } from '../../../src/shared/building/furnish'
+import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 
 export type Selection =
   | { type: 'room'; name: string }

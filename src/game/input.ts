@@ -1,4 +1,4 @@
-import type { Point } from '../shared/types'
+import type { Point } from '../shared/core/types'
 
 const pressed = new Set<string>()
 

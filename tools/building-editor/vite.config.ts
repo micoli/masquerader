@@ -4,12 +4,12 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
-import { formatBuilding } from '../../src/shared/buildingFormat'
-import type { BuildingJson } from '../../src/shared/buildingSchema'
+import { formatBuilding } from '../../src/shared/building/buildingFormat'
+import type { BuildingJson } from '../../src/shared/building/buildingSchema'
 
 const editorDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(editorDir, '../..')
-const buildingsDir = resolve(rootDir, 'src/shared/buildings')
+const buildingsDir = resolve(rootDir, 'src/shared/building/buildings')
 const propsDir = resolve(rootDir, 'public/models/props')
 const VALID_ID = /^[a-z][a-z0-9-]{0,31}$/
 

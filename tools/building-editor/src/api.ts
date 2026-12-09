@@ -1,4 +1,4 @@
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 
 const json = async <T>(response: Response): Promise<T> => {
   const body = await response.json()

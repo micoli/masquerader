@@ -3,12 +3,12 @@ import { GuestSession } from '../net/guestSession'
 import { HostSession } from '../net/hostSession'
 import type { Session } from '../net/session'
 import { createTrysteroTransport } from '../net/trysteroTransport'
-import { DebugGrid } from './DebugGrid'
-import { GameScreen } from './GameScreen'
-import { Home } from './Home'
-import { invitedCode, inviteUrl, isAutoJoin, rememberCode } from './invite'
-import { isLocalHost } from './isLocalHost'
-import { loadPlayerName, loadPlayerToken } from './storage'
+import { DebugGrid } from './debug/DebugGrid'
+import { GameScreen } from './screens/GameScreen'
+import { Home } from './screens/Home'
+import { invitedCode, inviteUrl, isAutoJoin, rememberCode } from './common/invite'
+import { isLocalHost } from './debug/isLocalHost'
+import { loadPlayerName, loadPlayerToken } from './common/storage'
 
 const debugPlayers = isLocalHost(location.hostname) ? Number(new URLSearchParams(location.search).get('debug')) : 0
 

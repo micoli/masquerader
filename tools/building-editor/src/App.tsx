@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { checkBuilding } from '../../../src/shared/buildingCheck'
-import type { PlaceJson } from '../../../src/shared/buildingSchema'
+import { checkBuilding } from '../../../src/shared/building/buildingCheck'
+import type { PlaceJson } from '../../../src/shared/building/buildingSchema'
 import { listBuildings, listModels, loadBuilding, saveBuilding } from './api'
 import { blankBuilding, move, remove, rotate, type Selection } from './edits'
 import { compiled } from './geometry'

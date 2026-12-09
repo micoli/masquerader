@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 
 interface Draft {
   json: BuildingJson | null

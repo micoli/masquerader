@@ -1,5 +1,5 @@
-import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/shared/buildingSchema'
-import type { SabotageKind, TaskKind } from '../../../src/shared/types'
+import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
+import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import {
   addFurnishing,
   addRoom,

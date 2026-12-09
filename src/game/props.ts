@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { props, type Prop } from '../shared/decor'
+import { props, type Prop } from '../shared/building/decor'
 import { createBlobShadow } from './blobShadow'
-import type { Point } from '../shared/types'
+import type { Point } from '../shared/core/types'
 
 interface Part {
   mesh: THREE.Mesh

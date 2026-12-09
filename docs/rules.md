@@ -1,6 +1,6 @@
 # Rules
 
-What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the values live in `src/shared/config.ts` and `src/shared/settings.ts`.
+What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the values live in `src/shared/core/config.ts` and `src/shared/core/settings.ts`.
 
 ## Players
 

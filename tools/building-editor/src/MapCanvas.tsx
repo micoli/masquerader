@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
-import type { Building } from '../../../src/shared/building'
-import type { BuildingJson, PlaceJson } from '../../../src/shared/buildingSchema'
+import type { Building } from '../../../src/shared/building/building'
+import type { BuildingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
 import { CELL, draw } from './draw'
 import type { Selection } from './edits'
 import type { Cell, Outcome, ToolOptions } from './tools'

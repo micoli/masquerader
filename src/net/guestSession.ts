@@ -1,4 +1,4 @@
-import type { Action, Point } from '../shared/types'
+import type { Action, Point } from '../shared/core/types'
 import type { Session, SessionState } from './session'
 import type { Transport } from './transport'
 

@@ -1,5 +1,5 @@
-import type { Building } from '../../../src/shared/building'
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { Building } from '../../../src/shared/building/building'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import type { Selection } from './edits'
 import { alphaOf } from './focus'
 import { colourOf } from './geometry'

@@ -1,0 +1,601 @@
+import { Bot } from '../bots/bot'
+import { BotDirector } from '../bots/botDirector'
+import { BUILDING_IDS, useBuilding } from '../building/building'
+import { BuildingVote } from '../rules/buildingVote'
+import {
+  BUTTON_RANGE,
+  DARK_SIGHT_RANGE,
+  EMERGENCIES_PER_PLAYER,
+  EMERGENCY_COOLDOWN,
+  IMPOSTOR_SIGHT_RANGE,
+  KILL_RANGE,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  NAME_LENGTH,
+  OPENING_KILL_COOLDOWN,
+  OPENING_SABOTAGE_COOLDOWN,
+  PLAYER_SPEED,
+  REJOIN_SECONDS,
+  REPORT_RANGE,
+  SABOTAGE_COOLDOWN,
+  SIGHT_RANGE,
+  TASK_RANGE,
+  TWO_IMPOSTOR_PLAYERS,
+} from './config'
+import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
+import { spawn } from '../building/map'
+import { Meeting } from '../rules/meeting'
+import { float, move } from '../space/movement'
+import { distance, type Player } from './player'
+import { isAt, Sabotage, sabotageStations } from '../rules/sabotage'
+import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
+import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
+import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Role, SabotageKind, Snapshot, VentView } from './types'
+import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
+import { canSee } from '../space/visibility'
+
+const SPAWN_RADIUS = 2.5
+
+export class World {
+  phase: Phase = 'lobby'
+  settings: Settings = DEFAULT_SETTINGS
+  revealAll = false
+  readonly forcedRoles = new Map<string, Role>()
+  private readonly players = new Map<string, Player>()
+  private bodies: Body[] = []
+  private meeting: Meeting | null = null
+  private buildingId = 'manor'
+  private buildingVote: BuildingVote | null = null
+  private winner: Role | null = null
+  private emergencyCooldown = 0
+  private sabotage: Sabotage | null = null
+  private sabotageCooldown = 0
+  private botCount = 0
+  private readonly director = new BotDirector({
+    players: () => this.all(),
+    sabotage: () => this.sabotage,
+    actionsFor: (player) => this.actionsFor(player),
+    act: (id, action) => this.act(id, action),
+    advance: (player, taskId) => this.advance(player, taskId),
+    watches: (viewer, target) => this.watches(viewer, target),
+    random: () => this.random(),
+  })
+
+  constructor(private readonly random: () => number = Math.random) {
+    useBuilding(this.buildingId)
+  }
+
+  has(id: string): boolean {
+    return this.players.has(id)
+  }
+
+  add(id: string, name: string, bot = false): boolean {
+    if (this.players.size >= MAX_PLAYERS && (bot || !this.ejectBot())) return false
+    const player: Player = {
+      id,
+      name: name.trim().slice(0, NAME_LENGTH) || '?',
+      color: this.pickFree(COLORS, 'color'),
+      character: this.pickFree(CHARACTERS, 'character'),
+      bot,
+      connected: true,
+      waiting: this.phase !== 'lobby',
+      ...spawn(),
+      angle: 0,
+      moving: false,
+      input: { x: 0, y: 0 },
+      away: 0,
+      brain: bot ? new Bot(this.random) : null,
+      role: null,
+      alive: true,
+      announced: false,
+      killCooldown: 0,
+      emergencies: 0,
+      tasks: [],
+      vent: null,
+    }
+    this.players.set(id, player)
+    this.spawn(player, this.players.size - 1)
+    return true
+  }
+
+  // A full game gives a seat to a human by sending a bot away.
+  private ejectBot(): boolean {
+    const bot = this.all().findLast((p) => p.bot)
+    if (!bot) return false
+    this.players.delete(bot.id)
+    this.checkVictory()
+    return true
+  }
+
+  addBot(): void {
+    if (this.phase !== 'lobby') return
+    const taken = new Set(this.all().map((p) => p.name))
+    const name = BOT_NAMES.find((candidate) => !taken.has(candidate)) ?? 'Bot'
+    this.add(`bot-${++this.botCount}`, name, true)
+  }
+
+  removeBot(): void {
+    if (this.phase !== 'lobby') return
+    const bot = this.all().findLast((p) => p.bot)
+    if (bot) this.players.delete(bot.id)
+  }
+
+  configure(changes: Partial<Settings>): void {
+    if (this.phase === 'lobby') this.settings = sanitize(this.settings, changes)
+  }
+
+  disconnect(id: string): void {
+    const player = this.players.get(id)
+    if (!player) return
+    if (this.phase === 'lobby' || player.waiting) return void this.players.delete(id)
+    player.connected = false
+    player.input = { x: 0, y: 0 }
+    player.away = 0
+  }
+
+  reconnect(id: string): void {
+    const player = this.players.get(id)
+    if (player) player.connected = true
+  }
+
+  setInput(id: string, { x, y }: Point): void {
+    const player = this.players.get(id)
+    if (!player || !Number.isFinite(x) || !Number.isFinite(y)) return
+    const length = Math.max(1, Math.hypot(x, y))
+    player.input = { x: x / length, y: y / length }
+  }
+
+  start(): void {
+    const players = this.all()
+    if (this.phase !== 'lobby' || players.length < MIN_PLAYERS) return
+    this.phase = 'playing'
+    this.assignRoles(players)
+    players.forEach((player) => {
+      player.alive = true
+      player.announced = false
+      player.emergencies = EMERGENCIES_PER_PLAYER
+      player.tasks = assignTasks(this.settings.taskCount, this.random)
+      player.brain?.forget()
+    })
+    this.sabotage = null
+    this.gather()
+  }
+
+  backToLobby(): void {
+    if (this.phase === 'lobby') return
+    this.phase = 'lobby'
+    this.meeting = null
+    this.winner = null
+    this.sabotage = null
+    this.bodies = []
+    this.players.forEach((player) => {
+      if (!player.connected) return void this.players.delete(player.id)
+      player.waiting = false
+      player.alive = true
+      player.announced = false
+      player.role = null
+      player.tasks = []
+    })
+    this.respawn()
+  }
+
+  act(id: string, action: Action): void {
+    const player = this.players.get(id)
+    if (!player || player.waiting) return
+    if (action.kind === 'chat') return this.chat(player, action.text)
+    if (action.kind === 'vote') return this.vote(player, action.target)
+    if (action.kind === 'proposeBuilding') return this.proposeBuilding(player, action.id)
+    if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
+    if (action.kind === 'practiceRole') return this.practiceRole(player, action.impostor)
+    const actions = this.actionsFor(player)
+    if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(action.target) : undefined
+    if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
+    if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
+    if (action.kind === 'crawl') return this.crawl(player, action.to)
+    if (action.kind === 'completeTask') {
+      if (this.phase !== 'playing' || actions.use !== action.id || player.role !== 'crewmate') return
+      return this.advance(player, action.id)
+    }
+    if (action.kind === 'kill' && actions.kill) return this.kill(player, this.players.get(actions.kill)!)
+    if (action.kind === 'report' && actions.report) return this.callMeeting(player, this.reportable(player)!.id)
+    if (action.kind !== 'emergency' || !actions.emergency) return
+    player.emergencies--
+    this.callMeeting(player, null)
+  }
+
+  step(dt: number): void {
+    this.expire(dt)
+    this.stepBuildingVote(dt)
+    if (this.phase === 'meeting') return this.stepMeeting(dt)
+    if (this.phase === 'ended') return
+    this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
+    this.sabotageCooldown = Math.max(0, this.sabotageCooldown - dt)
+    this.director.tick(dt)
+    this.players.forEach((player) => {
+      if (!player.connected || player.waiting || player.vent) return
+      player.killCooldown = Math.max(0, player.killCooldown - dt)
+      if (player.brain) player.input = this.director.steer(player as Player & { brain: Bot }, dt)
+      this.walk(player, dt)
+    })
+    this.players.forEach((player) => {
+      if (this.phase !== 'playing' || !player.connected || !player.brain) return
+      this.director.act(player as Player & { brain: Bot }, dt)
+    })
+    this.stepSabotage(dt)
+  }
+
+  snapshotFor(selfId: string): Snapshot {
+    const self = this.players.get(selfId)
+    const all = this.all()
+    const dead = !!self && !self.alive
+    const impostor = self?.role === 'impostor'
+    return {
+      phase: this.phase,
+      building: this.buildingId,
+      buildingVote: this.buildingVote?.viewFor(selfId) ?? null,
+      selfId,
+      settings: this.settings,
+      roster: all.map(({ id, name, color, character, bot, connected, waiting, alive, announced }) => ({
+        id,
+        name,
+        color,
+        character,
+        bot,
+        connected,
+        waiting,
+        dead: !alive && (dead || announced || this.phase === 'ended'),
+      })),
+      players: this.visibleTo(self, all).map(({ id, x, y, angle, moving, alive, vent }) => ({
+        id,
+        x,
+        y,
+        angle,
+        moving,
+        ghost: !alive,
+        vented: !!vent,
+      })),
+      bodies: this.bodies.filter((body) => this.revealAll || dead || (!!self && !self.waiting && canSee(self, body, this.sightOf(self)))),
+      role: self?.role ?? null,
+      alive: !dead,
+      partners: impostor ? all.filter((p) => p !== self && p.role === 'impostor').map((p) => p.id) : [],
+      actions: this.actionsFor(self),
+      tasks: this.phase === 'lobby' ? practice().map(viewOf) : (self?.tasks.map(viewOf) ?? []),
+      progress: this.progress() ?? 0,
+      sight: self ? this.sightOf(self) : SIGHT_RANGE,
+      sabotage: this.sabotage?.view() ?? null,
+      vent: this.ventView(self),
+      meeting: this.meeting?.viewFor(selfId, dead) ?? null,
+      winner: this.winner,
+      roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
+    }
+  }
+
+  private all(): Player[] {
+    return [...this.players.values()]
+  }
+
+  private assignRoles(players: Player[]): void {
+    const count = players.length >= TWO_IMPOSTOR_PLAYERS ? this.settings.impostors : 1
+    const shuffled = players
+      .map((player) => ({ player, order: this.forcedRoles.get(player.id) === 'impostor' ? -1 : this.random() }))
+      .sort((a, b) => a.order - b.order)
+      .map(({ player }) => player)
+    const eligible = shuffled.filter((p) => this.forcedRoles.get(p.id) !== 'crewmate')
+    const impostors = new Set(eligible.slice(0, count))
+    players.forEach((player) => (player.role = impostors.has(player) ? 'impostor' : 'crewmate'))
+  }
+
+  private walk(player: Player, dt: number): void {
+    const { x, y } = player.input
+    player.moving = x !== 0 || y !== 0
+    if (!player.moving) return
+    player.angle = Math.atan2(y, x)
+    const step = player.alive ? move : float
+    Object.assign(player, step(player, x * PLAYER_SPEED * dt, y * PLAYER_SPEED * dt))
+  }
+
+  private actionsFor(player: Player | undefined): Actions {
+    const none = {
+      kill: null,
+      killCooldown: 0,
+      report: false,
+      emergency: false,
+      use: null,
+      repair: false,
+      vent: false,
+      sabotage: false,
+      sabotageCooldown: 0,
+    }
+    if (!player || player.waiting) return none
+    if (this.phase === 'lobby') {
+      const use = this.taskAt(player, practice())?.id ?? null
+      if (player.role !== 'impostor') return { ...none, use }
+      return this.impostorActions({ ...none, use }, player)
+    }
+    if (this.phase !== 'playing') return none
+    const impostor = player.role === 'impostor'
+    // Ghosts keep working on their tasks, and dead impostors keep sabotaging.
+    const remote = {
+      ...none,
+      use: impostor ? null : (this.taskAt(player)?.id ?? null),
+      sabotage: impostor && !this.sabotage && this.sabotageCooldown === 0,
+      sabotageCooldown: impostor ? Math.ceil(this.sabotageCooldown) : 0,
+    }
+    if (!player.alive) return remote
+    if (player.vent) return { ...remote, vent: true, killCooldown: Math.ceil(player.killCooldown) }
+    return {
+      ...remote,
+      repair: this.canRepairLights(player),
+      vent: impostor && !!ventNear(player),
+      kill: player.killCooldown > 0 ? null : (this.victimOf(player)?.id ?? null),
+      killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
+      report: !!this.reportable(player),
+      emergency:
+        player.emergencies > 0 &&
+        this.emergencyCooldown === 0 &&
+        this.sabotage?.kind !== 'boiler' &&
+        distance(player, spawn()) <= BUTTON_RANGE,
+    }
+  }
+
+  // Exploring the lobby as an impostor: vents and sabotage work, nothing else does.
+  private impostorActions(base: Actions, player: Player): Actions {
+    const vent = !!player.vent || !!ventNear(player)
+    return {
+      ...base,
+      vent,
+      repair: this.canRepairLights(player),
+      sabotage: !this.sabotage,
+    }
+  }
+
+  private canRepairLights(player: Player): boolean {
+    return this.sabotage?.kind === 'lights' && isAt(player, sabotageStations('lights')[0])
+  }
+
+  private taskAt(player: Player, tasks = player.tasks): Task | undefined {
+    return tasks.find((task) => {
+      const station = stationOf(task)
+      return station && distance(player, station) <= TASK_RANGE
+    })
+  }
+
+  private advance(player: Player, taskId: string): void {
+    const task = player.tasks.find((t) => t.id === taskId)
+    if (!task || !stationOf(task)) return
+    task.step++
+    this.checkVictory()
+  }
+
+  private progress(): number | null {
+    return progressOf(this.all().flatMap((p) => (p.role === 'crewmate' && !p.waiting ? p.tasks : [])))
+  }
+
+  private victimOf(killer: Player): Player | undefined {
+    if (killer.role !== 'impostor') return undefined
+    return this.all()
+      .filter((p) => p.role === 'crewmate' && p.alive && !p.waiting)
+      .filter((p) => distance(killer, p) <= KILL_RANGE && canSee(killer, p))
+      .sort((a, b) => distance(killer, a) - distance(killer, b))[0]
+  }
+
+  private reportable(player: Player): Body | undefined {
+    return this.bodies.find((body) => distance(player, body) <= REPORT_RANGE && canSee(player, body, this.sightOf(player)))
+  }
+
+  private kill(killer: Player, victim: Player): void {
+    this.director.witness(killer, 'sawKill', killer, victim)
+    victim.alive = false
+    this.bodies.push({ id: victim.id, x: victim.x, y: victim.y })
+    killer.x = victim.x
+    killer.y = victim.y
+    killer.killCooldown = this.settings.killCooldown
+    this.checkVictory()
+  }
+
+  private sightOf(player: Player): number {
+    if (player.role === 'impostor') return IMPOSTOR_SIGHT_RANGE
+    return this.sabotage?.kind === 'lights' ? DARK_SIGHT_RANGE : SIGHT_RANGE
+  }
+
+  private watches(viewer: Player, target: Point): boolean {
+    return canSee(viewer, target, this.sightOf(viewer))
+  }
+
+  private startSabotage(kind: SabotageKind): void {
+    if (sabotageStations(kind)) this.sabotage = new Sabotage(kind)
+  }
+
+  private repair(): void {
+    this.sabotage = null
+    this.sabotageCooldown = SABOTAGE_COOLDOWN
+  }
+
+  private stepSabotage(dt: number): void {
+    if (!this.sabotage || !this.isRoaming()) return
+    const outcome = this.sabotage.step(dt, this.all().filter((p) => p.alive && !p.waiting && !p.vent))
+    if (outcome === 'repaired') this.repair()
+    if (outcome !== 'exploded') return
+    if (this.phase === 'lobby') return this.repair()
+    this.end('impostor')
+  }
+
+  private toggleVent(player: Player): void {
+    if (player.vent) return void (player.vent = null)
+    const vent = ventNear(player)!
+    this.director.witness(player, 'sawVent', player)
+    this.enterVent(player, vent)
+    player.vent = vent
+  }
+
+  private crawl(player: Player, to: number): void {
+    const target = vents()[to]
+    if (!this.isRoaming() || !player.vent || !target || !linkedTo(player.vent).includes(target)) return
+    this.enterVent(player, target)
+    player.vent = target
+  }
+
+  private enterVent(player: Player, { x, y }: Vent): void {
+    Object.assign(player, { x, y, moving: false, input: { x: 0, y: 0 } })
+  }
+
+  private ventView(player: Player | undefined): VentView | null {
+    if (!player?.vent) return null
+    return { inside: true, exits: linkedTo(player.vent) }
+  }
+
+  private callMeeting(caller: Player, bodyId: string | null): void {
+    const body = this.bodies.find((b) => b.id === bodyId)
+    this.phase = 'meeting'
+    // A meeting stops the countdown of the boiler; the lights stay out.
+    if (this.sabotage?.kind === 'boiler') this.repair()
+    this.meeting = new Meeting(caller.id, bodyId, this.settings)
+    this.players.forEach((player) => {
+      player.announced = !player.alive
+      player.input = { x: 0, y: 0 }
+      player.moving = false
+    })
+    this.director.recall(body)
+    this.bodies = []
+  }
+
+  private stepMeeting(dt: number): void {
+    const meeting = this.meeting!
+    this.director.deliberate(meeting, dt)
+    const done = meeting.step(dt, this.all().filter((p) => !p.waiting), (id) => this.players.get(id)?.role ?? null)
+    if (!done) return
+    const ejected = meeting.result?.ejected ? this.players.get(meeting.result.ejected) : undefined
+    if (ejected) {
+      ejected.alive = false
+      ejected.announced = true
+    }
+    this.meeting = null
+    this.phase = 'playing'
+    this.players.forEach((player) => player.brain?.forget())
+    this.gather()
+    this.checkVictory()
+  }
+
+  private vote(voter: Player, target: string | null): void {
+    if (!this.meeting || !voter.alive) return
+    if (target !== null && !this.players.get(target)?.alive) return
+    this.meeting.vote(voter.id, target)
+  }
+
+  private isRoaming(): boolean {
+    return this.phase === 'playing' || this.phase === 'lobby'
+  }
+
+  private practiceRole(player: Player, impostor: boolean): void {
+    if (this.phase !== 'lobby') return
+    if (!impostor && player.vent) player.vent = null
+    player.role = impostor ? 'impostor' : null
+  }
+
+  private voters(): string[] {
+    return this.all()
+      .filter((p) => !p.bot && p.connected && !p.waiting)
+      .map((p) => p.id)
+  }
+
+  private canChangeBuilding(): boolean {
+    return this.phase === 'lobby' || this.phase === 'ended'
+  }
+
+  private proposeBuilding(player: Player, id: string): void {
+    if (!this.canChangeBuilding() || this.buildingVote || player.bot) return
+    if (!BUILDING_IDS.includes(id) || id === this.buildingId) return
+    this.buildingVote = new BuildingVote(id, player.id)
+  }
+
+  private voteBuilding(player: Player, agree: boolean): void {
+    if (!this.buildingVote || player.bot) return
+    this.buildingVote.cast(player.id, !!agree)
+  }
+
+  private stepBuildingVote(dt: number): void {
+    const vote = this.buildingVote
+    if (!vote) return
+    if (!this.canChangeBuilding()) return void (this.buildingVote = null)
+    const outcome = vote.step(dt, this.voters())
+    if (!outcome) return
+    this.buildingVote = null
+    if (outcome === 'accepted') this.changeBuilding(vote.building)
+  }
+
+  private changeBuilding(id: string): void {
+    this.buildingId = id
+    useBuilding(id)
+    this.respawn()
+  }
+
+  private chat(player: Player, text: string): void {
+    const trimmed = String(text).trim()
+    if (!this.meeting || !trimmed) return
+    this.meeting.say({ from: player.id, text: trimmed }, !player.alive)
+  }
+
+  private expire(dt: number): void {
+    this.players.forEach((player) => {
+      if (player.connected) return
+      player.away += dt
+      player.moving = false
+      if (player.away < REJOIN_SECONDS) return
+      this.players.delete(player.id)
+      this.checkVictory()
+    })
+  }
+
+  private checkVictory(): void {
+    if (this.phase === 'lobby' || this.phase === 'ended') return
+    if (this.progress() === 1) return this.end('crewmate')
+    const living = this.all().filter((p) => p.alive && !p.waiting)
+    const impostors = living.filter((p) => p.role === 'impostor').length
+    if (impostors > 0 && impostors < living.length - impostors) return
+    this.end(impostors ? 'impostor' : 'crewmate')
+  }
+
+  private end(winner: Role): void {
+    this.winner = winner
+    this.phase = 'ended'
+    this.meeting = null
+  }
+
+  private visibleTo(self: Player | undefined, all: Player[]): Player[] {
+    const present = all.filter((p) => !p.waiting)
+    if (this.revealAll || this.phase === 'lobby' || this.phase === 'ended') return present
+    if (!self || self.waiting) return []
+    if (!self.alive) return present
+    return present.filter((p) => p === self || (p.alive && !p.vent && this.watches(self, p)))
+  }
+
+  private gather(): void {
+    this.bodies = []
+    this.emergencyCooldown = EMERGENCY_COOLDOWN
+    this.sabotageCooldown = OPENING_SABOTAGE_COOLDOWN
+    this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
+    this.respawn()
+  }
+
+  private respawn(): void {
+    this.all().forEach((player, index) => this.spawn(player, index))
+  }
+
+  private spawn(player: Player, index: number): void {
+    const bearing = (index / MAX_PLAYERS) * Math.PI * 2
+    const { x, y } = spawn()
+    player.x = x + Math.cos(bearing) * SPAWN_RADIUS
+    player.y = y + Math.sin(bearing) * SPAWN_RADIUS
+    player.angle = bearing + Math.PI
+    player.input = { x: 0, y: 0 }
+    player.moving = false
+    player.vent = null
+    player.brain?.reset()
+  }
+
+  private pickFree(options: string[], key: 'color' | 'character'): string {
+    const used = new Set(this.all().map((p) => p[key]))
+    const free = options.filter((option) => !used.has(option))
+    return free[Math.floor(this.random() * free.length)]
+  }
+}

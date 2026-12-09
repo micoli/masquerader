@@ -1,5 +1,5 @@
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
-import type { Rect } from '../../../src/shared/furnish'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
+import type { Rect } from '../../../src/shared/building/furnish'
 import { remove, renameRoom, rotate, updateFurnishing, updateRect, type Selection } from './edits'
 
 interface Props {

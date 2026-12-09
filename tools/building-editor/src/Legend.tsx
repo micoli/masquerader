@@ -1,4 +1,4 @@
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { colourOf } from './geometry'
 
 const ENTRIES: { label: string; mark: string; colour: string; className?: string }[] = [

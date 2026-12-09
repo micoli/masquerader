@@ -1,5 +1,5 @@
-import type { Settings } from '../shared/settings'
-import type { Action, Point, Snapshot } from '../shared/types'
+import type { Settings } from '../shared/core/settings'
+import type { Action, Point, Snapshot } from '../shared/core/types'
 
 export interface SessionState {
   snapshot: Snapshot | null

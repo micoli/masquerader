@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Manor } from '../../../src/game/manor'
-import { withBuilding, type Building } from '../../../src/shared/building'
+import { withBuilding, type Building } from '../../../src/shared/building/building'
 
 interface StageOptions {
   // Editing keeps the left button for the tools, so the camera uses the others.

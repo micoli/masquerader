@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Building } from '../../../src/shared/building'
-import type { BuildingJson, PlaceJson } from '../../../src/shared/buildingSchema'
+import type { Building } from '../../../src/shared/building/building'
+import type { BuildingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
 import { move as moveSelection, type Selection } from './edits'
 import { pick } from './hit'
 import { click, drawRect, erase, type Cell, type Outcome, type ToolOptions } from './tools'

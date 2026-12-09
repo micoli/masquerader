@@ -1,5 +1,5 @@
-import { compile, fromJson, type Building } from '../../../src/shared/building'
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import { compile, fromJson, type Building } from '../../../src/shared/building/building'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 
 export const MODEL_SIZES: Record<string, [number, number]> = {
   'dining-table': [2, 1],

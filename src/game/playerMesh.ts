@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { PlayerInfo, PlayerState, Point } from '../shared/types'
+import type { PlayerInfo, PlayerState, Point } from '../shared/core/types'
 import { createBlobShadow } from './blobShadow'
 import { loadCharacter } from './characters'
 import { createMask } from './mask'

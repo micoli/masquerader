@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { Building } from '../../../src/shared/building'
+import type { Building } from '../../../src/shared/building/building'
 import { ManorStage } from './manorStage'
 
 const REBUILD_DELAY_MS = 250

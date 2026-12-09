@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { isWall, mapHeight, mapWidth } from '../shared/map'
-import type { Point } from '../shared/types'
-import { canSee } from '../shared/visibility'
+import { isWall, mapHeight, mapWidth } from '../shared/building/map'
+import type { Point } from '../shared/core/types'
+import { canSee } from '../shared/space/visibility'
 import { Props } from './props'
 
 const WALL_HEIGHT = 0.9

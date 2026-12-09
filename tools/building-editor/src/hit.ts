@@ -1,5 +1,5 @@
-import type { Building } from '../../../src/shared/building'
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { Building } from '../../../src/shared/building/building'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import type { Selection } from './edits'
 
 const near = (a: { x: number; y: number }, x: number, y: number) => Math.floor(a.x) === x && Math.floor(a.y) === y

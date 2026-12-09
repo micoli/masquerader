@@ -1,0 +1,93 @@
+import { CHAT_HISTORY, CHAT_LENGTH, RESULT_SECONDS } from '../core/config'
+import type { Settings } from '../core/settings'
+import type { ChatEntry, MeetingView, Role, Stage, VoteResult } from '../core/types'
+
+export interface Voter {
+  id: string
+  alive: boolean
+  connected: boolean
+}
+
+export const tally = (votes: Map<string, string | null>): string | null => {
+  const counts = new Map<string | null, number>()
+  votes.forEach((target) => counts.set(target, (counts.get(target) ?? 0) + 1))
+  const [first, second] = [...counts].sort((a, b) => b[1] - a[1])
+  if (!first || first[1] === second?.[1]) return null
+  return first[0]
+}
+
+export class Meeting {
+  stage: Stage
+  result: VoteResult | null = null
+  private remaining: number
+  private readonly votes = new Map<string, string | null>()
+  private readonly chat: (ChatEntry & { dead: boolean })[] = []
+
+  constructor(
+    readonly caller: string,
+    readonly body: string | null,
+    private readonly settings: Settings,
+  ) {
+    this.stage = settings.discussionSeconds ? 'discussion' : 'voting'
+    this.remaining = settings.discussionSeconds || settings.votingSeconds
+  }
+
+  hasVoted(id: string): boolean {
+    return this.votes.has(id)
+  }
+
+  // Players someone claims to have caught in the act.
+  accused(): string[] {
+    return this.chat.flatMap((entry) =>
+      'remark' in entry && (entry.remark === 'sawKill' || entry.remark === 'sawVent') && entry.about
+        ? [entry.about]
+        : [],
+    )
+  }
+
+  vote(voter: string, target: string | null): void {
+    if (this.stage !== 'voting' || this.votes.has(voter)) return
+    this.votes.set(voter, target)
+  }
+
+  say(entry: ChatEntry, dead: boolean): void {
+    this.chat.push('text' in entry ? { ...entry, dead, text: entry.text.slice(0, CHAT_LENGTH) } : { ...entry, dead })
+    if (this.chat.length > CHAT_HISTORY) this.chat.shift()
+  }
+
+  // Returns true once the result has been shown long enough.
+  step(dt: number, voters: Voter[], roleOf: (id: string) => Role | null): boolean {
+    this.remaining -= dt
+    const expected = voters.filter((v) => v.alive && v.connected)
+    const everyoneVoted = this.stage === 'voting' && expected.every((v) => this.votes.has(v.id))
+    if (this.remaining > 0 && !everyoneVoted) return false
+    if (this.stage === 'result') return true
+    if (this.stage === 'discussion') {
+      this.stage = 'voting'
+      this.remaining = this.settings.votingSeconds
+      return false
+    }
+    const ejected = tally(this.votes)
+    this.result = {
+      votes: Object.fromEntries(this.votes),
+      ejected,
+      role: ejected && this.settings.confirmEjects ? roleOf(ejected) : null,
+    }
+    this.stage = 'result'
+    this.remaining = RESULT_SECONDS
+    return false
+  }
+
+  viewFor(id: string, dead: boolean): MeetingView {
+    return {
+      caller: this.caller,
+      body: this.body,
+      stage: this.stage,
+      seconds: Math.max(0, Math.ceil(this.remaining)),
+      voted: [...this.votes.keys()],
+      ownVote: this.votes.get(id),
+      chat: this.chat.filter((entry) => dead || !entry.dead).map(({ dead: _, ...entry }) => entry),
+      result: this.result,
+    }
+  }
+}

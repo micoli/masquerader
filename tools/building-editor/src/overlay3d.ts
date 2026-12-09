@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import type { Building } from '../../../src/shared/building'
-import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { Building } from '../../../src/shared/building/building'
+import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import type { Selection } from './edits'
 import { alphaOf, type Layer } from './focus'
 import type { Cell, Tool } from './tools'

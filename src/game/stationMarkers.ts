@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Point } from '../shared/types'
+import type { Point } from '../shared/core/types'
 import { createNameTag, disposeNameTag } from './nameTag'
 
 const geometry = new THREE.OctahedronGeometry(0.25)

@@ -1,4 +1,4 @@
-import type { SabotageKind, TaskKind } from '../../../src/shared/types'
+import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import { isPlaceable } from './geometry'
 import type { Tool, ToolOptions } from './tools'
 
