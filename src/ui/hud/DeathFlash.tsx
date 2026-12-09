@@ -1,12 +1,12 @@
 import { useI18n } from '../../i18n/language'
 
-export const DeathFlash = () => {
+export const DeathFlash = ({ ghost }: { ghost: boolean }) => {
   const { t } = useI18n()
 
   return (
     <div className="death-flash" role="alert">
-      <span aria-hidden>🔪</span>
-      <strong>{t.killed}</strong>
+      <span aria-hidden>{ghost ? '👻' : '🔪'}</span>
+      <strong>{ghost ? t.ghost : t.killed}</strong>
     </div>
   )
 }

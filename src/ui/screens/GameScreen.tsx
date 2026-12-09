@@ -55,7 +55,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   activeRef.current = active
   labelRef.current = label
   const { snapshot } = state
-  const deaths = useCues(snapshot, active)
+  const death = useCues(snapshot, active)
   const act = useCallback((action: Action) => session.act(action), [session])
   const [openTask, setOpenTask] = useState<string | null>(null)
   const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? null)
@@ -163,7 +163,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       {snapshot?.meeting && <MeetingPanel snapshot={snapshot} meeting={snapshot.meeting} onAct={act} />}
       {snapshot?.winner && <EndScreen snapshot={snapshot} winner={snapshot.winner} />}
       <Notice state={state} />
-      {deaths > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={deaths} />}
+      {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <TouchPad
           onChange={(stick) => {
