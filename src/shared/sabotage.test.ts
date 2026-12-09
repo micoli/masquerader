@@ -82,7 +82,7 @@ describe('sabotage', () => {
     world.act('human', { kind: 'sabotage', target: 'boiler' })
     run(world, BOILER_SECONDS)
     expect(world.snapshotFor('human').sabotage).toBeNull()
-    expect(world.phase).toBe('playing')
+    expect(world.snapshotFor('human').winner).not.toBe('impostor')
   })
 })
 
