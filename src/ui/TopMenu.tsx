@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/language'
+import { inviteUrl } from './invite'
 import { InviteButton } from './InviteButton'
+import { InviteDialog } from './InviteDialog'
 import { MuteButton } from './MuteButton'
 
 interface Props {
@@ -12,6 +14,8 @@ interface Props {
 export const TopMenu = ({ code, shareable, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  const [inviting, setInviting] = useState(false)
+  const [copied, setCopied] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -29,6 +33,16 @@ export const TopMenu = ({ code, shareable, onQuit }: Props) => {
     }
   }, [open])
 
+  const invite = () => {
+    setOpen(false)
+    setInviting(true)
+    setCopied(false)
+    navigator.clipboard?.writeText(inviteUrl(code)).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    )
+  }
+
   return (
     <div className="top-menu" ref={root}>
       <button className="burger" aria-expanded={open} aria-label={t.menu} title={t.menu} onClick={() => setOpen(!open)}>
@@ -36,12 +50,13 @@ export const TopMenu = ({ code, shareable, onQuit }: Props) => {
       </button>
       {open && (
         <div className="menu-panel">
-          {shareable && <InviteButton code={code} />}
+          {shareable && <InviteButton code={code} onInvite={invite} />}
           <MuteButton />
           <hr />
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>
       )}
+      {inviting && <InviteDialog code={code} copied={copied} onClose={() => setInviting(false)} />}
     </div>
   )
 }

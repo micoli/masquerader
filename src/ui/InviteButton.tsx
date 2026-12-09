@@ -1,29 +1,22 @@
-import { useState, type MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
 import { useI18n } from '../i18n/language'
-import { inviteUrl } from './invite'
-import { InviteDialog } from './InviteDialog'
 
-export const InviteButton = ({ code }: { code: string }) => {
+interface Props {
+  code: string
+  onInvite: () => void
+}
+
+export const InviteButton = ({ code, onInvite }: Props) => {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   const invite = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
     currentTarget.blur()
-    setOpen(true)
-    setCopied(false)
-    navigator.clipboard?.writeText(inviteUrl(code)).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    )
+    onInvite()
   }
 
   return (
-    <>
-      <button title={t.invite} onClick={invite}>
-        {t.invite} : {code} ⧉
-      </button>
-      {open && <InviteDialog code={code} copied={copied} onClose={() => setOpen(false)} />}
-    </>
+    <button title={t.invite} onClick={invite}>
+      {t.invite} : {code} ⧉
+    </button>
   )
 }
