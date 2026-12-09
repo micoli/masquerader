@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { TaskLayout } from './TaskLayout'
 
 const MIN_MS = 400
 const MAX_MS = 1500
@@ -31,9 +32,14 @@ export const SwipeGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <>
-      <p>{t.swipeHint}</p>
-      <div className={validated ? 'swipe granted' : 'swipe'}>
+    <TaskLayout
+      hint={t.swipeHint}
+      status={
+        (validated && <strong className="access">✓ {t.accessGranted}</strong>) ||
+        (failed && <span className="swipe-failed">{t.swipeFailed}</span>)
+      }
+    >
+      <div className={validated ? 'swipe manor-panel granted' : 'swipe manor-panel'}>
         <input
           type="range"
           value={value}
@@ -46,8 +52,6 @@ export const SwipeGame = ({ validated, onDone }: { validated: boolean; onDone: (
         )}
         {validated && <span className="sweep" />}
       </div>
-      {validated && <strong className="access">✓ {t.accessGranted}</strong>}
-      {failed && <p role="status">{t.swipeFailed}</p>}
-    </>
+    </TaskLayout>
   )
 }

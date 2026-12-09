@@ -52,8 +52,8 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
     if (succeeded) {
       return (
         <>
-          <p>{t.practiceDone}</p>
-          <button onClick={retry}>{t.retry}</button>
+          <p className="manor-hint">{t.practiceDone}</p>
+          <button className="brass-button" onClick={retry}>{t.retry}</button>
         </>
       )
     }

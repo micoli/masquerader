@@ -4,13 +4,16 @@ import { HostSession } from '../net/hostSession'
 import type { Session } from '../net/session'
 import { createTrysteroTransport } from '../net/trysteroTransport'
 import { DebugGrid } from './debug/DebugGrid'
+import { MinigameGallery } from './debug/MinigameGallery'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
 import { invitedCode, inviteUrl, isAutoJoin, rememberCode } from './common/invite'
 import { isLocalHost } from './debug/isLocalHost'
 import { loadPlayerName, loadPlayerToken } from './common/storage'
 
-const debugPlayers = isLocalHost(location.hostname) ? Number(new URLSearchParams(location.search).get('debug')) : 0
+const debugParams = isLocalHost(location.hostname) ? new URLSearchParams(location.search) : new URLSearchParams()
+const debugPlayers = Number(debugParams.get('debug'))
+const debugMinigame = debugParams.get('minigame')
 
 interface Game {
   session: Session
@@ -32,6 +35,7 @@ const joinInvitedGame = () => {
 export const App = () => {
   const [game, setGame] = useState<Game | null>(joinInvitedGame)
 
+  if (debugMinigame !== null) return <MinigameGallery name={debugMinigame} />
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
   if (!game) {

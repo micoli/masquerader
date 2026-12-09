@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { TaskLayout } from './TaskLayout'
+import { Gramophone } from './Gramophone'
 import { Waveform } from './Waveform'
 
 const DURATION_MS = 8000
@@ -26,13 +28,21 @@ export const TransferGame = ({ validated, onDone }: { validated: boolean; onDone
     return () => cancelAnimationFrame(frame)
   }, [started])
 
-  if (!started) return <button onClick={() => setStarted(true)}>{t.transferStart}</button>
+  const progress = Math.min(1, elapsed / DURATION_MS)
 
   return (
-    <>
-      <p className={validated ? 'recorded' : 'recording'}>{validated ? `✓ ${t.recorded}` : `● ${t.recording}`}</p>
-      <Waveform progress={Math.min(1, elapsed / DURATION_MS)} time={elapsed} done={validated} />
-      {!validated && <strong>{t.stayStill}</strong>}
-    </>
+    <TaskLayout hint={t.stayStill} status={validated && <span className="recorded">✓ {t.recorded}</span>}>
+      <div className="phonograph manor-panel">
+        <Gramophone progress={progress} spinning={started && !validated} armDown={started && !validated} />
+        {started ? (
+          <>
+            <p className={validated ? 'recording over' : 'recording'}>● {t.recording}</p>
+            <Waveform progress={progress} time={elapsed} done={validated} />
+          </>
+        ) : (
+          <button className="brass-button" onClick={() => setStarted(true)}>{t.transferStart}</button>
+        )}
+      </div>
+    </TaskLayout>
   )
 }

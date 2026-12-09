@@ -46,6 +46,7 @@ const Cable = ({ path, color, className }: { path: string; color: string; classN
   <g className={className}>
     <path d={path} className="cable-shadow" />
     <path d={path} stroke={color} className="cable" />
+    <path d={path} className="cable-braid" />
   </g>
 )
 

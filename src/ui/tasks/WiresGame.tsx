@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { TaskLayout } from './TaskLayout'
 import { shuffle } from './shuffle'
 import { WireCables, type Picked, type Side, type Terminals } from './WireCables'
 
-const WIRES = ['#e5383b', '#2f6fed', '#ffd60a', '#2b9348']
+const WIRES = ['#c1122f', '#2453c4', '#e8a917', '#1f8a55']
 
 export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: () => void }) => {
   const { t } = useI18n()
@@ -16,16 +17,23 @@ export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: (
   )
 
   useLayoutEffect(() => {
-    const frame = board.current!.getBoundingClientRect()
-    const anchor = (color: string, side: Side) => {
-      const rect = board.current!.querySelector(`[data-side="${side}"][data-color="${color}"]`)!.getBoundingClientRect()
-      return { x: (side === 'left' ? rect.right : rect.left) - frame.left, y: rect.top + rect.height / 2 - frame.top }
+    const element = board.current!
+    const measure = () => {
+      const frame = element.getBoundingClientRect()
+      const anchor = (color: string, side: Side) => {
+        const rect = element.querySelector(`[data-side="${side}"][data-color="${color}"]`)!.getBoundingClientRect()
+        return { x: (side === 'left' ? rect.right : rect.left) - frame.left, y: rect.top + rect.height / 2 - frame.top }
+      }
+      setLayout({
+        width: frame.width,
+        height: frame.height,
+        terminals: Object.fromEntries(WIRES.map((color) => [color, { left: anchor(color, 'left'), right: anchor(color, 'right') }])),
+      })
     }
-    setLayout({
-      width: frame.width,
-      height: frame.height,
-      terminals: Object.fromEntries(WIRES.map((color) => [color, { left: anchor(color, 'left'), right: anchor(color, 'right') }])),
-    })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [])
 
   // A wire can be picked from either side; picking another one switches to it.
@@ -43,7 +51,7 @@ export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: (
       data-side={side}
       data-color={color}
       className={picked?.color === color && picked.side === side ? 'wire picked' : 'wire'}
-      style={{ background: color }}
+      style={{ '--gem': color } as CSSProperties}
       aria-label={color}
       disabled={joined.includes(color)}
       onClick={() => choose(color, side)}
@@ -51,13 +59,12 @@ export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: (
   )
 
   return (
-    <>
-      <p>{t.wiresHint}</p>
-      <div className="wires" ref={board}>
+    <TaskLayout hint={t.wiresHint}>
+      <div className="wires manor-panel" ref={board}>
         {layout && <WireCables {...layout} targets={targets} joined={joined} picked={picked} energized={validated} />}
         <div>{WIRES.map((color) => wire(color, 'left'))}</div>
         <div>{targets.map((color) => wire(color, 'right'))}</div>
       </div>
-    </>
+    </TaskLayout>
   )
 }

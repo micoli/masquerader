@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
+import { TaskLayout } from './TaskLayout'
 
 const COUNT = 6
 const DUST = 28
@@ -7,6 +8,8 @@ const SPEED = 7
 const TURN_RATE = 2.2
 const MIN = 5
 const MAX = 85
+const HUE_STEP = 360 / COUNT
+const BURST = 8
 
 const randomPercent = () => MIN + Math.random() * (MAX - MIN)
 const spread = (range: number) => (Math.random() - 0.5) * range
@@ -55,7 +58,10 @@ export const TargetsGame = ({ validated, onDone }: { validated: boolean; onDone:
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
+      // A caught butterfly stays where it was caught, so the release starts from there.
       flights.current.forEach((flight, id) => {
+        const node = nodes.current.get(id)
+        if (!node) return
         flight.turn = Math.max(-TURN_RATE, Math.min(TURN_RATE, flight.turn + spread(8) * dt))
         flight.angle += flight.turn * dt
         flight.x += Math.cos(flight.angle) * SPEED * dt
@@ -64,8 +70,6 @@ export const TargetsGame = ({ validated, onDone }: { validated: boolean; onDone:
         if (flight.y < MIN || flight.y > MAX) flight.angle = -flight.angle
         flight.x = Math.max(MIN, Math.min(MAX, flight.x))
         flight.y = Math.max(MIN, Math.min(MAX, flight.y))
-        const node = nodes.current.get(id)
-        if (!node) return
         node.style.left = `${flight.x}%`
         node.style.top = `${flight.y}%`
       })
@@ -81,31 +85,36 @@ export const TargetsGame = ({ validated, onDone }: { validated: boolean; onDone:
     if (next.every((item) => item.caught)) onDone()
   }
 
-  const place = (id: number): CSSProperties => ({ left: `${flights.current[id].x}%`, top: `${flights.current[id].y}%` })
+  const place = (id: number): CSSProperties =>
+    ({ left: `${flights.current[id].x}%`, top: `${flights.current[id].y}%`, '--hue': `${id * HUE_STEP}deg` }) as CSSProperties
 
   return (
-    <>
-      <p>{t.targetsHint}</p>
-      <div className="targets">
+    <TaskLayout hint={t.targetsHint}>
+      <div className="targets manor-panel">
         {butterflies.map(({ id, caught, release }) =>
           validated ? (
             <span key={id} className="butterfly release" style={{ ...place(id), ...release } as CSSProperties}>
               🦋
             </span>
+          ) : caught ? (
+            <span key={id} className="catch" style={place(id)} aria-hidden="true">
+              <span className="caught-flap">🦋</span>
+              {Array.from({ length: BURST }, (_, index) => (
+                <i key={index} style={{ '--angle': `${(index * 360) / BURST}deg` } as CSSProperties} />
+              ))}
+            </span>
           ) : (
-            !caught && (
-              <button
-                key={id}
-                ref={(node) => {
-                  if (node) nodes.current.set(id, node)
-                  else nodes.current.delete(id)
-                }}
-                style={place(id)}
-                onPointerDown={() => hit(id)}
-              >
-                <span className="flap">🦋</span>
-              </button>
-            )
+            <button
+              key={id}
+              ref={(node) => {
+                if (node) nodes.current.set(id, node)
+                else nodes.current.delete(id)
+              }}
+              style={place(id)}
+              onPointerDown={() => hit(id)}
+            >
+              <span className="flap">🦋</span>
+            </button>
           ),
         )}
         {validated && (
@@ -116,6 +125,6 @@ export const TargetsGame = ({ validated, onDone }: { validated: boolean; onDone:
           </div>
         )}
       </div>
-    </>
+    </TaskLayout>
   )
 }

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
+import { TaskLayout } from './TaskLayout'
 import { shuffle } from './shuffle'
 
 const LENGTH = 5
@@ -31,18 +32,23 @@ export const KeypadGame = ({ validated, onDone }: { validated: boolean; onDone: 
   }
 
   return (
-    <>
-      <p>
-        {t.keypadHint} : <strong className="code">{colored(code)}</strong>
-      </p>
-      <output className="code">{colored(typed.padEnd(LENGTH, '·'))}</output>
-      <div className={validated ? 'keypad sparkle' : 'keypad'}>
-        {digits.map((digit, index) => (
-          <button key={digit} style={{ ...tone(digit), '--delay': `${((index * 7) % 10) * 70}ms` } as CSSProperties} onClick={() => press(digit)}>
-            {digit}
-          </button>
-        ))}
+    <TaskLayout
+      hint={
+        <>
+          {t.keypadHint} : <strong className="code">{colored(code)}</strong>
+        </>
+      }
+    >
+      <div className="vault manor-panel">
+        <output className="dial">{colored(typed.padEnd(LENGTH, '·'))}</output>
+        <div className={validated ? 'keypad sparkle' : 'keypad'}>
+          {digits.map((digit, index) => (
+            <button key={digit} style={{ ...tone(digit), '--delay': `${((index * 7) % 10) * 70}ms` } as CSSProperties} onClick={() => press(digit)}>
+              {digit}
+            </button>
+          ))}
+        </div>
       </div>
-    </>
+    </TaskLayout>
   )
 }
