@@ -252,3 +252,9 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .lobby-panel .settings summary::after { content: ''; margin-left: auto; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: -45deg; transition: rotate 0.2s, translate 0.2s; }
 .lobby-panel .settings[open] > summary::after { rotate: 45deg; translate: 0 -0.1rem; }
 @media (prefers-reduced-motion: reduce) { .lobby-panel .settings summary::after { transition: none; } }
+
+.blur-focus { margin: 0; text-align: center; }
+.blur-focus .word { display: inline-block; }
+.blur-focus b { font-weight: inherit; display: inline-block; white-space: pre; animation: blur-focus 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.06s); }
+@keyframes blur-focus { 0%, 100% { filter: blur(0); opacity: 1; } 50% { filter: blur(7px); opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .blur-focus b { animation: none; } }

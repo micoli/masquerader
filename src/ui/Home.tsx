@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useI18n } from '../i18n/language'
 import { NAME_LENGTH } from '../shared/config'
+import { BlurFocusText } from './BlurFocusText'
 import { CODE_LENGTH, invitedCode } from './invite'
 import { isLocalHost } from './isLocalHost'
 import { LanguageSwitch } from './LanguageSwitch'
@@ -41,7 +42,7 @@ export const Home = ({ onCreate, onJoin }: Props) => {
       <h1>
         <img src={`${import.meta.env.BASE_URL}title.png`} alt={t.title} />
       </h1>
-      <p>{t.tagline}</p>
+      <BlurFocusText text={t.tagline} />
       <label>
         {t.nickname}
         <input type="text" value={name} maxLength={NAME_LENGTH} onChange={(e) => rename(e.target.value)} />
