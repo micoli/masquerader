@@ -63,6 +63,7 @@ export const en: Messages = {
   send: 'Send',
   taskCount: 'Tasks per player',
   use: 'Use',
+  spaceKey: 'Space',
   practice: 'Practice mode: nothing is validated',
   practiceDone: 'Done! (practice, not counted)',
   retry: 'Play again',

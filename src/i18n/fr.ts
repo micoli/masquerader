@@ -61,6 +61,7 @@ export const fr = {
   send: 'Envoyer',
   taskCount: 'Tâches par joueur',
   use: 'Utiliser',
+  spaceKey: 'Espace',
   practice: 'Mode essai : rien n’est validé',
   practiceDone: 'Réussi ! (essai, non comptabilisé)',
   retry: 'Rejouer',

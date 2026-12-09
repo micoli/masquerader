@@ -21,7 +21,9 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       if (event.repeat || event.target instanceof HTMLInputElement) return
       const kind = KEYS[event.code]
       if (kind) return onAct({ kind })
-      if (event.code !== 'KeyE') return
+      if (event.code !== 'Space') return
+      // Space would otherwise click the focused button or scroll the page.
+      event.preventDefault()
       if (actions.use || actions.repair) return onUse()
       onAct({ kind: 'emergency' })
     }
@@ -33,7 +35,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
 
   const use = (
     <button className="primary" disabled={!actions.use && !actions.repair} onClick={onUse}>
-      {actions.repair ? t.repair : t.use} <kbd>E</kbd>
+      {actions.repair ? t.repair : t.use} <kbd>{t.spaceKey}</kbd>
     </button>
   )
 
@@ -58,7 +60,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
     <div className="actions">
       {use}
       {actions.vent && <button onClick={() => onAct({ kind: 'vent' })}>{t.vent} <kbd>V</kbd></button>}
-      {actions.emergency && <button onClick={() => onAct({ kind: 'emergency' })}>{t.emergency} <kbd>E</kbd></button>}
+      {actions.emergency && <button onClick={() => onAct({ kind: 'emergency' })}>{t.emergency} <kbd>{t.spaceKey}</kbd></button>}
       {phase === 'playing' && (
         <button disabled={!actions.report} onClick={() => onAct({ kind: 'report' })}>
           {t.report} <kbd>R</kbd>
