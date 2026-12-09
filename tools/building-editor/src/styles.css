@@ -34,3 +34,7 @@ h3 { margin: 0.4rem 0 0.2rem; font-size: 0.8rem; text-transform: uppercase; lett
 .legend i.ring { background: none; border: 2px solid #fff; }
 .preview { height: 16rem; flex: none; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .preview canvas { display: block; }
+.stage.full { padding: 0; overflow: hidden; }
+.view3d { width: 100%; height: 100%; }
+.view3d canvas { display: block; cursor: crosshair; }
+.views { display: flex; gap: 0.25rem; margin-left: 0.5rem; }

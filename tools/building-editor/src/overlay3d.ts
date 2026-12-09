@@ -1,0 +1,137 @@
+import * as THREE from 'three'
+import type { Building } from '../../../src/shared/building'
+import type { BuildingJson } from '../../../src/shared/buildingSchema'
+import type { Selection } from './edits'
+import type { Cell } from './tools'
+import type { Drag } from './usePointerTools'
+
+const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D' }
+const ABOVE = 10
+
+interface Scene {
+  json: BuildingJson
+  built: Building | null
+  selection: Selection | null
+  hover: Cell | null
+  drag: Drag | null
+}
+
+const textures = new Map<string, THREE.CanvasTexture>()
+
+const textureOf = (text: string, colour: string): THREE.CanvasTexture => {
+  const key = `${text}|${colour}`
+  const cached = textures.get(key)
+  if (cached) return cached
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')!
+  ctx.font = 'bold 40px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.lineWidth = 8
+  ctx.strokeStyle = '#000'
+  ctx.strokeText(text, 128, 34)
+  ctx.fillStyle = colour
+  ctx.fillText(text, 128, 34)
+  const texture = new THREE.CanvasTexture(canvas)
+  textures.set(key, texture)
+  return texture
+}
+
+const label = (text: string, colour: string, x: number, y: number, z: number, size: number): THREE.Sprite => {
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textureOf(text, colour), depthTest: false }))
+  sprite.scale.set(size * 4, size, 1)
+  sprite.position.set(x, y, z)
+  sprite.renderOrder = ABOVE + 1
+  return sprite
+}
+
+const flat = (x: number, z: number, width: number, depth: number, colour: number, opacity: number): THREE.Mesh => {
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, depth),
+    new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthTest: false }),
+  )
+  mesh.rotation.x = -Math.PI / 2
+  mesh.position.set(x + width / 2, 0.07, z + depth / 2)
+  mesh.renderOrder = ABOVE
+  return mesh
+}
+
+const frame = (x: number, z: number, width: number, depth: number, height: number, colour: number): THREE.LineSegments => {
+  const box = new THREE.BoxGeometry(width, height, depth)
+  const lines = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: colour, depthTest: false }))
+  box.dispose()
+  lines.position.set(x + width / 2, height / 2, z + depth / 2)
+  lines.renderOrder = ABOVE
+  return lines
+}
+
+const pin = (x: number, z: number, colour: number, text: string, selected: boolean): THREE.Object3D[] => {
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.36, 20),
+    new THREE.MeshBasicMaterial({ color: colour, depthTest: false }),
+  )
+  disc.rotation.x = -Math.PI / 2
+  disc.position.set(x, 0.08, z)
+  disc.renderOrder = ABOVE
+  const parts: THREE.Object3D[] = [disc, label(text, '#000000', x, 0.2, z, 0.34)]
+  if (selected) parts.push(frame(x - 0.5, z - 0.5, 1, 1, 0.1, 0xffffff))
+  return parts
+}
+
+export const buildOverlay = ({ json, built, selection, hover, drag }: Scene): THREE.Group => {
+  const group = new THREE.Group()
+  Object.entries(json.rooms).forEach(([name, r]) => {
+    const selected = selection?.type === 'room' && selection.name === name
+    group.add(frame(r.x, r.y, r.width, r.height, 0.04, selected ? 0xffffff : 0xd8c39a))
+    group.add(label(name + (json.spawnRoom === name ? ' ★' : ''), '#f1e6c8', r.x + r.width / 2, 0.4, r.y + 0.5, 0.45))
+  })
+  json.corridors.forEach((c, i) => {
+    if (selection?.type === 'corridor' && selection.index === i) group.add(frame(c.x, c.y, c.width, c.height, 0.1, 0xffffff))
+  })
+
+  if (built) {
+    if (selection?.type === 'furnishing') {
+      const prop = built.furnishings[selection.index]
+      if (prop?.cells.length) prop.cells.forEach((c) => group.add(frame(c.x, c.y, 1, 1, 1.1, 0xffffff)))
+      else if (prop) group.add(frame(prop.x - 0.4, prop.y - 0.4, 0.8, 0.8, 0.6, 0xffffff))
+    }
+    built.templates.forEach(({ kind, stations }, template) =>
+      stations.forEach((s, step) =>
+        group.add(
+          ...pin(s.x, s.y, 0xffd60a, TASK_LETTER[kind] ?? '?', selection?.type === 'station' && selection.template === template && selection.step === step),
+        ),
+      ),
+    )
+    built.passages.forEach((vents, passage) =>
+      vents.forEach((v, index) =>
+        group.add(...pin(v.x, v.y, 0x9aa0b4, String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index)),
+      ),
+    )
+    ;(['lights', 'boiler'] as const).forEach((kind) =>
+      built.sabotage[kind].forEach((s, index) =>
+        group.add(...pin(s.x, s.y, 0xff4d4d, kind === 'lights' ? 'L' : 'B', selection?.type === 'sabotage' && selection.kind === kind && selection.index === index)),
+      ),
+    )
+    group.add(...pin(built.spawn.x, built.spawn.y, 0x34d399, '★', false))
+  }
+
+  if (drag) {
+    const x = Math.min(drag.from.x, drag.to.x)
+    const z = Math.min(drag.from.y, drag.to.y)
+    group.add(flat(x, z, Math.abs(drag.from.x - drag.to.x) + 1, Math.abs(drag.from.y - drag.to.y) + 1, 0xa78bfa, 0.45))
+  }
+  if (hover) group.add(flat(hover.x, hover.y, 1, 1, 0xffffff, 0.25))
+  return group
+}
+
+export const disposeOverlay = (group: THREE.Group): void => {
+  group.traverse((child) => {
+    if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
+      child.geometry.dispose()
+      ;(child.material as THREE.Material).dispose()
+    }
+    if (child instanceof THREE.Sprite) child.material.dispose()
+  })
+}

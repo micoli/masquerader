@@ -8,6 +8,7 @@ import { Inspector } from './Inspector'
 import { IssuesPanel } from './IssuesPanel'
 import { Legend } from './Legend'
 import { MapCanvas } from './MapCanvas'
+import { MapView3D } from './MapView3D'
 import { Preview3D } from './Preview3D'
 import { Toolbar } from './Toolbar'
 import { ToolPalette } from './ToolPalette'
@@ -40,6 +41,7 @@ export const App = () => {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [pending, setPending] = useState<PlaceJson | null>(null)
   const [status, setStatus] = useState('')
+  const [view, setView] = useState<'plan' | '3d'>('plan')
 
   const open = useCallback(
     async (id: string) => {
@@ -136,27 +138,41 @@ export const App = () => {
         dirty={draft.dirty}
         canUndo={draft.canUndo}
         status={status}
+        view={view}
+        onView={setView}
         onOpen={(id) => guard() && void open(id)}
         onCreate={create}
         onSave={save}
         onUndo={draft.undo}
       />
       <ToolPalette options={options} models={models} pending={!!pending} onChange={setOptions} />
-      <main className="stage">
-        <MapCanvas
-          json={json}
-          built={built}
-          options={options}
-          selection={selection}
-          pending={pending}
-          onOutcome={apply}
-          onSelect={setSelection}
-        />
+      <main className={view === '3d' ? 'stage full' : 'stage'}>
+        {view === 'plan' ? (
+          <MapCanvas
+            json={json}
+            built={built}
+            options={options}
+            selection={selection}
+            pending={pending}
+            onOutcome={apply}
+            onSelect={setSelection}
+          />
+        ) : (
+          <MapView3D
+            json={json}
+            built={built}
+            options={options}
+            selection={selection}
+            pending={pending}
+            onOutcome={apply}
+            onSelect={setSelection}
+          />
+        )}
       </main>
       <Legend json={json} />
       <div className="side">
         <IssuesPanel issues={issues} />
-        <Preview3D built={built} />
+        {view === 'plan' && <Preview3D built={built} />}
         <Inspector json={json} selection={selection} models={models} onChange={draft.change} onSelect={setSelection} />
       </div>
     </div>
