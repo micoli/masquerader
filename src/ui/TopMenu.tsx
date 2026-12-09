@@ -36,9 +36,10 @@ export const TopMenu = ({ code, shareable, onQuit }: Props) => {
       </button>
       {open && (
         <div className="menu-panel">
-          {onQuit && <button onClick={onQuit}>{t.quit}</button>}
           {shareable && <InviteButton code={code} />}
           <MuteButton />
+          <hr />
+          {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>
       )}
     </div>
