@@ -2,8 +2,13 @@ import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { TaskView } from '../../shared/core/types'
 import { taskLabel } from './taskLabel'
+import { ChampagneGame } from './ChampagneGame'
+import { CupsGame } from './CupsGame'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
+import { MasksGame } from './MasksGame'
+import { MiceGame } from './MiceGame'
+import { PianoGame } from './PianoGame'
 import { SwipeGame } from './SwipeGame'
 import { TargetsGame } from './TargetsGame'
 import { TransferGame } from './TransferGame'
@@ -15,6 +20,11 @@ const GAMES = {
   keypad: KeypadGame,
   targets: TargetsGame,
   transfer: TransferGame,
+  mice: MiceGame,
+  cups: CupsGame,
+  piano: PianoGame,
+  champagne: ChampagneGame,
+  masks: MasksGame,
 }
 
 const VALIDATED_MS = 1000

@@ -21,7 +21,7 @@ export type Action =
   | { kind: 'voteBuilding'; agree: boolean }
   | { kind: 'practiceRole'; impostor: boolean }
 
-export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery'
+export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks'
 
 export interface TaskView {
   id: string

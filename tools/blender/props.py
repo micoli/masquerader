@@ -242,6 +242,38 @@ def tray_table():
     return parts + [cyl(x, y, 0.6, 0.04, 0.11, "glass", 6, top=0.05) for x, y in ((0.1, -0.07), (0.18, 0.08))]
 
 
+def mouse_hole():
+    parts = [box(0, 0.25, 0, 0.8, 0.14, 0.5, "wood_dark"), box(0, 0.17, 0, 0.84, 0.04, 0.1, "wood"), box(0, 0.165, 0.46, 0.84, 0.05, 0.05, "wood")]
+    parts += [box(0, 0.17, 0.1, 0.2, 0.03, 0.16, "black"), cyl(0, 0.17, 0.2, 0.1, 0.03, "black", 8)]
+    parts += [box(-0.2, -0.12, 0, 0.26, 0.14, 0.03, "wood_light"), box(-0.2, -0.12, 0.03, 0.2, 0.02, 0.02, "steel"), box(-0.29, -0.12, 0.03, 0.02, 0.12, 0.02, "steel")]
+    return parts + [cyl(0.2, -0.1, 0, 0.09, 0.08, "flame", 3)]
+
+
+def cloche_table():
+    parts = table(0.75, 0.6, 0.5, cloth="white")
+    for x in (-0.22, 0, 0.22):
+        parts += [cyl(x, 0, 0.57, 0.1, 0.015, "steel", 10), cyl(x, 0, 0.585, 0.09, 0.1, "steel", 10, top=0.02), cyl(x, 0, 0.685, 0.02, 0.025, "gold", 6)]
+    return parts
+
+
+def champagne_tower():
+    parts = table(0.7, 0.6, 0.5, cloth="white")
+    levels = (((-0.16, -0.08), (0, -0.08), (0.16, -0.08), (-0.08, 0.08), (0.08, 0.08)), ((-0.08, 0), (0.08, 0)), ((0, 0),))
+    for level, glasses in enumerate(levels):
+        z = 0.58 + level * 0.13
+        for x, y in glasses:
+            parts += [cyl(x, y, z, 0.035, 0.01, "glass", 6), cyl(x, y, z + 0.01, 0.008, 0.06, "glass", 4), cyl(x, y, z + 0.07, 0.025, 0.04, "gold", 6, top=0.06)]
+    return parts + [cyl(0.24, 0.12, 0.58, 0.045, 0.2, "green", 8), cyl(0.24, 0.12, 0.78, 0.018, 0.08, "gold", 6)]
+
+
+def mask_stand():
+    parts = [cyl(0, 0, 0, 0.18, 0.04, "wood_dark", 8), cyl(0, 0, 0.04, 0.03, 0.62, "brass", 6), box(0, 0, 0.62, 0.62, 0.04, 0.04, "brass")]
+    for x, color in ((-0.22, "red"), (0, "blue"), (0.22, "green")):
+        parts += [box(x, -0.03, 0.66, 0.18, 0.03, 0.08, color), box(x - 0.045, -0.05, 0.69, 0.04, 0.01, 0.025, "black"), box(x + 0.045, -0.05, 0.69, 0.04, 0.01, 0.025, "black"),
+                  box(x, -0.03, 0.74, 0.02, 0.02, 0.05, "gold")]
+    return parts
+
+
 def fuse_box():
     parts = [box(0, 0.12, 0, 0.14, 0.12, 0.5, "iron"), box(0, 0.08, 0.42, 0.66, 0.22, 0.56, "iron"), box(0, -0.04, 0.47, 0.54, 0.025, 0.46, "stone_dark")]
     parts += [box(-0.18 + 0.12 * k, -0.065, 0.6, 0.06, 0.04, 0.17, "black") for k in range(4)]
@@ -270,7 +302,7 @@ def bed():
 MODELS = {
     "bed": bed,
     "bell": bell, "vent": vent, "wire-box": wire_box, "card-reader": card_reader, "safe": safe, "butterflies": butterflies,
-    "gramophone": gramophone, "tray-table": tray_table, "fuse-box": fuse_box, "valve": valve,
+    "gramophone": gramophone, "tray-table": tray_table, "mouse-hole": mouse_hole, "cloche-table": cloche_table, "champagne-tower": champagne_tower, "mask-stand": mask_stand, "fuse-box": fuse_box, "valve": valve,
     "dining-table": dining_table, "table": lambda: table(0.85, 0.85) + candle(0, 0, 0.57), "chair": chair,
     "armchair": armchair, "sofa": lambda: armchair(1.5, "red"), "bookshelf": bookshelf, "desk": desk,
     "painting-portrait": lambda: painting("night", "wood_dark", "portrait"), "painting-landscape": lambda: painting("sky", "leaf", "landscape"),

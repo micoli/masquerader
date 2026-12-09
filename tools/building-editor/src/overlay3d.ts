@@ -6,7 +6,7 @@ import { alphaOf, type Layer } from './focus'
 import type { Cell, Tool } from './tools'
 import type { Drag } from './usePointerTools'
 
-const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D' }
+const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D', mice: 'M', cups: 'C', piano: 'P', champagne: 'H', masks: 'A' }
 const ABOVE = 10
 
 interface Scene {

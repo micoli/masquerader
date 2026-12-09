@@ -101,6 +101,11 @@ const TASK_MODELS: Record<TaskKind, string> = {
   targets: 'butterflies',
   transfer: 'gramophone',
   delivery: 'tray-table',
+  mice: 'mouse-hole',
+  cups: 'cloche-table',
+  piano: 'piano',
+  champagne: 'champagne-tower',
+  masks: 'mask-stand',
 }
 
 const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve' }

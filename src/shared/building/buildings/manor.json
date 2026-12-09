@@ -35,6 +35,11 @@
     {"kind":"keypad","stations":[{"room":"kitchen"}]},
     {"kind":"targets","stations":[{"room":"conservatory","right":true}]},
     {"kind":"transfer","stations":[{"room":"gallery","right":true}]},
+    {"kind":"mice","stations":[{"room":"kitchen","right":true,"bottom":true}]},
+    {"kind":"cups","stations":[{"room":"diningRoom"}]},
+    {"kind":"piano","stations":[{"room":"ballroom","right":true,"bottom":true}]},
+    {"kind":"champagne","stations":[{"room":"ballroom"}]},
+    {"kind":"masks","stations":[{"room":"gallery","bottom":true}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"diningRoom","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"boilerRoom"},{"room":"chapel"}]}
   ],

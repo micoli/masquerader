@@ -34,19 +34,26 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', unlock)
 }
 
+const tone = (audio: AudioContext, wave: OscillatorType, frequency: number, start: number, duration: number) => {
+  const at = audio.currentTime + start
+  const oscillator = audio.createOscillator()
+  const gain = audio.createGain()
+  oscillator.type = wave
+  oscillator.frequency.value = frequency
+  gain.gain.setValueAtTime(VOLUME, at)
+  gain.gain.exponentialRampToValueAtTime(0.001, at + duration)
+  oscillator.connect(gain).connect(audio.destination)
+  oscillator.start(at)
+  oscillator.stop(at + duration)
+}
+
 export const play = (cue: Cue) => {
   if (!context || isMuted()) return
   const { wave, notes } = TUNES[cue]
-  for (const [frequency, start, duration] of notes) {
-    const at = context.currentTime + start
-    const oscillator = context.createOscillator()
-    const gain = context.createGain()
-    oscillator.type = wave
-    oscillator.frequency.value = frequency
-    gain.gain.setValueAtTime(VOLUME, at)
-    gain.gain.exponentialRampToValueAtTime(0.001, at + duration)
-    oscillator.connect(gain).connect(context.destination)
-    oscillator.start(at)
-    oscillator.stop(at + duration)
-  }
+  for (const [frequency, start, duration] of notes) tone(context, wave, frequency, start, duration)
+}
+
+export const playNote = (frequency: number, duration = 0.5) => {
+  if (!context || isMuted()) return
+  tone(context, 'triangle', frequency, 0, duration)
 }

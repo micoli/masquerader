@@ -36,6 +36,11 @@
     {"kind":"keypad","stations":[{"room":"scriptorium","right":true}]},
     {"kind":"targets","stations":[{"room":"herbGarden","right":true}]},
     {"kind":"transfer","stations":[{"room":"belfry","right":true}]},
+    {"kind":"mice","stations":[{"room":"brewery","right":true}]},
+    {"kind":"cups","stations":[{"room":"refectory","bottom":true}]},
+    {"kind":"piano","stations":[{"room":"cloister"}]},
+    {"kind":"champagne","stations":[{"room":"kitchen"}]},
+    {"kind":"masks","stations":[{"room":"cloister","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"refectory","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"brewery"},{"room":"dormitory","bottom":true}]}
   ],
