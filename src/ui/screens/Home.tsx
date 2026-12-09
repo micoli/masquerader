@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type PointerEvent } from 'react'
 import { useI18n } from '../../i18n/language'
 import { NAME_LENGTH } from '../../shared/core/config'
 import { BlurFocusText } from './BlurFocusText'
@@ -8,6 +8,16 @@ import { LanguageSwitch } from '../menu/LanguageSwitch'
 import { loadPlayerName, savePlayerName } from '../common/storage'
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+const followPointer = ({ currentTarget, clientX, clientY }: PointerEvent<HTMLElement>) => {
+  currentTarget.style.setProperty('--pointer-x', `${clientX / currentTarget.clientWidth}`)
+  currentTarget.style.setProperty('--pointer-y', `${clientY / currentTarget.clientHeight}`)
+}
+
+const centerPointer = ({ currentTarget }: PointerEvent<HTMLElement>) => {
+  currentTarget.style.removeProperty('--pointer-x')
+  currentTarget.style.removeProperty('--pointer-y')
+}
 
 const createCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(CODE_LENGTH)))
@@ -37,7 +47,7 @@ export const Home = ({ onCreate, onJoin }: Props) => {
   }
 
   return (
-    <main className="home">
+    <main className="home" onPointerMove={followPointer} onPointerLeave={centerPointer}>
       <LanguageSwitch />
       <header className="hero">
         <h1>
