@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import type { Building } from '../../../src/shared/building'
 import type { BuildingJson } from '../../../src/shared/buildingSchema'
 import type { Selection } from './edits'
-import type { Cell } from './tools'
+import { alphaOf, type Layer } from './focus'
+import type { Cell, Tool } from './tools'
 import type { Drag } from './usePointerTools'
 
 const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D' }
@@ -12,6 +13,7 @@ interface Scene {
   json: BuildingJson
   built: Building | null
   selection: Selection | null
+  tool: Tool
   hover: Cell | null
   drag: Drag | null
 }
@@ -80,41 +82,56 @@ const pin = (x: number, z: number, colour: number, text: string, selected: boole
   return parts
 }
 
-export const buildOverlay = ({ json, built, selection, hover, drag }: Scene): THREE.Group => {
+const fade = (objects: THREE.Object3D[], alpha: number): THREE.Object3D[] => {
+  if (alpha === 1) return objects
+  objects.forEach((object) =>
+    object.traverse((child) => {
+      const material = (child as THREE.Mesh).material as THREE.Material | undefined
+      if (!material) return
+      material.transparent = true
+      material.opacity *= alpha
+    }),
+  )
+  return objects
+}
+
+export const buildOverlay = ({ json, built, selection, tool, hover, drag }: Scene): THREE.Group => {
   const group = new THREE.Group()
+  const add = (layer: Layer, ...objects: THREE.Object3D[]) => group.add(...fade(objects, alphaOf(tool, layer)))
   Object.entries(json.rooms).forEach(([name, r]) => {
     const selected = selection?.type === 'room' && selection.name === name
-    group.add(frame(r.x, r.y, r.width, r.height, 0.04, selected ? 0xffffff : 0xd8c39a))
-    group.add(label(name + (json.spawnRoom === name ? ' ★' : ''), '#f1e6c8', r.x + r.width / 2, 0.4, r.y + 0.5, 0.45))
+    add('rooms', frame(r.x, r.y, r.width, r.height, 0.04, selected ? 0xffffff : 0xd8c39a))
+    add('rooms', label(name + (json.spawnRoom === name ? ' ★' : ''), '#f1e6c8', r.x + r.width / 2, 0.4, r.y + 0.5, 0.45))
   })
   json.corridors.forEach((c, i) => {
-    if (selection?.type === 'corridor' && selection.index === i) group.add(frame(c.x, c.y, c.width, c.height, 0.1, 0xffffff))
+    if (selection?.type === 'corridor' && selection.index === i) add('rooms', frame(c.x, c.y, c.width, c.height, 0.1, 0xffffff))
   })
 
   if (built) {
     if (selection?.type === 'furnishing') {
       const prop = built.furnishings[selection.index]
-      if (prop?.cells.length) prop.cells.forEach((c) => group.add(frame(c.x, c.y, 1, 1, 1.1, 0xffffff)))
-      else if (prop) group.add(frame(prop.x - 0.4, prop.y - 0.4, 0.8, 0.8, 0.6, 0xffffff))
+      if (prop?.cells.length) prop.cells.forEach((c) => add('furniture', frame(c.x, c.y, 1, 1, 1.1, 0xffffff)))
+      else if (prop) add('furniture', frame(prop.x - 0.4, prop.y - 0.4, 0.8, 0.8, 0.6, 0xffffff))
     }
     built.templates.forEach(({ kind, stations }, template) =>
       stations.forEach((s, step) =>
-        group.add(
+        add(
+          'stations',
           ...pin(s.x, s.y, 0xffd60a, TASK_LETTER[kind] ?? '?', selection?.type === 'station' && selection.template === template && selection.step === step),
         ),
       ),
     )
     built.passages.forEach((vents, passage) =>
       vents.forEach((v, index) =>
-        group.add(...pin(v.x, v.y, 0x9aa0b4, String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index)),
+        add('vents', ...pin(v.x, v.y, 0x9aa0b4, String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index)),
       ),
     )
     ;(['lights', 'boiler'] as const).forEach((kind) =>
       built.sabotage[kind].forEach((s, index) =>
-        group.add(...pin(s.x, s.y, 0xff4d4d, kind === 'lights' ? 'L' : 'B', selection?.type === 'sabotage' && selection.kind === kind && selection.index === index)),
+        add('sabotage', ...pin(s.x, s.y, 0xff4d4d, kind === 'lights' ? 'L' : 'B', selection?.type === 'sabotage' && selection.kind === kind && selection.index === index)),
       ),
     )
-    group.add(...pin(built.spawn.x, built.spawn.y, 0x34d399, '★', false))
+    add('spawn', ...pin(built.spawn.x, built.spawn.y, 0x34d399, '★', false))
   }
 
   if (drag) {

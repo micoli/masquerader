@@ -4,6 +4,7 @@ import type { Building } from '../../../src/shared/building'
 import type { BuildingJson, PlaceJson } from '../../../src/shared/buildingSchema'
 import type { Selection } from './edits'
 import { ManorStage } from './manorStage'
+import { alphaOf } from './focus'
 import { buildOverlay, disposeOverlay } from './overlay3d'
 import type { Cell, Outcome, ToolOptions } from './tools'
 import { usePointerTools } from './usePointerTools'
@@ -49,9 +50,13 @@ export const MapView3D = (props: Props) => {
       current.scene.remove(overlay.current)
       disposeOverlay(overlay.current)
     }
-    overlay.current = buildOverlay({ json, built, selection, hover, drag })
+    overlay.current = buildOverlay({ json, built, selection, tool: props.options.tool, hover, drag })
     current.scene.add(overlay.current)
-  }, [json, built, selection, hover, drag])
+  }, [json, built, selection, props.options.tool, hover, drag])
+
+  useEffect(() => {
+    stage.current?.setFurnitureAlpha(alphaOf(props.options.tool, 'furniture'))
+  }, [props.options.tool])
 
   const cellOf = (event: MouseEvent): Cell | null => {
     const ground = stage.current?.groundAt(event.clientX, event.clientY)

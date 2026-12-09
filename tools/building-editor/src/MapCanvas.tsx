@@ -28,8 +28,8 @@ export const MapCanvas = (props: Props) => {
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d')
-    if (ctx) draw(ctx, { json, built, selection, hover, drag })
-  }, [json, built, selection, hover, drag, pending])
+    if (ctx) draw(ctx, { json, built, selection, tool: props.options.tool, hover, drag })
+  }, [json, built, selection, props.options.tool, hover, drag, pending])
 
   return (
     <canvas

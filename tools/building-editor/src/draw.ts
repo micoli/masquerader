@@ -1,8 +1,9 @@
 import type { Building } from '../../../src/shared/building'
 import type { BuildingJson } from '../../../src/shared/buildingSchema'
 import type { Selection } from './edits'
+import { alphaOf } from './focus'
 import { colourOf } from './geometry'
-import type { Cell } from './tools'
+import type { Cell, Tool } from './tools'
 
 export const CELL = 24
 
@@ -10,6 +11,7 @@ interface Scene {
   json: BuildingJson
   built: Building | null
   selection: Selection | null
+  tool: Tool
   hover: Cell | null
   drag: { from: Cell; to: Cell } | null
 }
@@ -31,7 +33,8 @@ const marker = (ctx: CanvasRenderingContext2D, x: number, y: number, colour: str
   ctx.fillText(label, x * CELL, y * CELL + 1)
 }
 
-export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, hover, drag }: Scene) => {
+export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, tool, hover, drag }: Scene) => {
+  const alpha = (layer: Parameters<typeof alphaOf>[1]) => alphaOf(tool, layer)
   ctx.fillStyle = '#16131f'
   ctx.fillRect(0, 0, json.width * CELL, json.height * CELL)
 
@@ -43,6 +46,7 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, ho
   for (let x = 0; x <= json.width; x++) ctx.strokeRect(x * CELL, 0, 0, json.height * CELL)
   for (let y = 0; y <= json.height; y++) ctx.strokeRect(0, y * CELL, json.width * CELL, 0)
 
+  ctx.globalAlpha = alpha('rooms')
   ctx.font = '13px sans-serif'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'top'
@@ -61,7 +65,9 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, ho
     ctx.strokeRect(c.x * CELL, c.y * CELL, c.width * CELL, c.height * CELL)
   })
 
+  ctx.globalAlpha = 1
   if (built) {
+    ctx.globalAlpha = alpha('furniture')
     built.furnishings.forEach((prop, i) => {
       const selected = selection?.type === 'furnishing' && selection.index === i
       ctx.fillStyle = colourOf(prop.model)
@@ -80,30 +86,35 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, ho
         ctx.fillText(prop.model.slice(0, 4), first.x * CELL + 3, first.y * CELL + 3)
         return
       }
-      ctx.globalAlpha = 0.55
+      ctx.globalAlpha = alpha('furniture') * 0.55
       ctx.beginPath()
       ctx.arc(prop.x * CELL, prop.y * CELL, CELL * 0.3, 0, Math.PI * 2)
       ctx.fill()
-      ctx.globalAlpha = 1
+      ctx.globalAlpha = alpha('furniture')
       ctx.stroke()
     })
+    ctx.globalAlpha = alpha('stations')
     built.templates.forEach(({ kind, stations }, template) =>
       stations.forEach((s, step) =>
         marker(ctx, s.x, s.y, '#ffd60a', TASK_LETTER[kind] ?? '?', selection?.type === 'station' && selection.template === template && selection.step === step),
       ),
     )
+    ctx.globalAlpha = alpha('vents')
     built.passages.forEach((vents, passage) =>
       vents.forEach((v, index) =>
         marker(ctx, v.x, v.y, '#9aa0b4', String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index),
       ),
     )
+    ctx.globalAlpha = alpha('sabotage')
     ;(['lights', 'boiler'] as const).forEach((kind) =>
       built.sabotage[kind].forEach((s, index) =>
         marker(ctx, s.x, s.y, '#ff4d4d', kind === 'lights' ? 'L' : 'B', selection?.type === 'sabotage' && selection.kind === kind && selection.index === index),
       ),
     )
+    ctx.globalAlpha = alpha('spawn')
     marker(ctx, built.spawn.x, built.spawn.y, '#34d399', '★', false)
   }
+  ctx.globalAlpha = 1
 
   if (drag) {
     ctx.strokeStyle = '#a78bfa'

@@ -16,6 +16,8 @@ export class ManorStage {
   readonly controls: OrbitControls
   private manor: Manor | null = null
   private framed = ''
+  private furnitureAlpha = 1
+  private faded: THREE.Material[] = []
   private readonly observer: ResizeObserver
 
   constructor(
@@ -49,10 +51,16 @@ export class ManorStage {
     this.manor = withBuilding(built, () => new Manor())
     this.manor.light(null, 0)
     this.scene.add(this.manor.group)
+    this.applyFurnitureAlpha()
     const key = `${built.id}:${built.width}x${built.height}`
     if (key === this.framed) return
     this.framed = key
     this.frame(built)
+  }
+
+  setFurnitureAlpha(alpha: number): void {
+    this.furnitureAlpha = alpha
+    this.applyFurnitureAlpha()
   }
 
   // Ground point under a screen position, as map coordinates.
@@ -70,9 +78,33 @@ export class ManorStage {
     this.observer.disconnect()
     this.renderer.setAnimationLoop(null)
     this.controls.dispose()
+    this.faded.forEach((material) => material.dispose())
     this.manor?.dispose()
     this.renderer.dispose()
     this.renderer.domElement.remove()
+  }
+
+  // Props share cached materials, so they fade through per-mesh copies.
+  private applyFurnitureAlpha(): void {
+    this.faded.forEach((material) => material.dispose())
+    this.faded = []
+    this.manor?.group.traverse((object) => {
+      if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh) return
+      const original = (object.userData.original ??= object.material) as THREE.Material | THREE.Material[]
+      if (this.furnitureAlpha === 1) {
+        object.material = original
+        return
+      }
+      const copies = [original].flat().map((material) => {
+        const copy = material.clone()
+        copy.transparent = true
+        copy.opacity = this.furnitureAlpha
+        copy.depthWrite = false
+        this.faded.push(copy)
+        return copy
+      })
+      object.material = Array.isArray(original) ? copies : copies[0]!
+    })
   }
 
   private frame({ width, height }: Building): void {
