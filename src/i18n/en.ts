@@ -82,7 +82,7 @@ export const en: Messages = {
     chapel: 'Chapel',
   },
   wiresHint: 'Connect each colour to the same colour.',
-  swipeHint: 'Swipe the card steadily, neither too fast nor too slow.',
+  swipeHint: 'Swipe the card by following the ghost: neither faster nor slower.',
   accessGranted: 'Access granted',
   swipeFailed: 'Missed, try again.',
   keypadHint: 'Enter the code',

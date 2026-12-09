@@ -127,6 +127,8 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .swipe { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-sm); }
 .swipe input { width: 100%; }
 .swipe.granted input { accent-color: var(--success); }
+.swipe .ghost { position: absolute; top: 50%; left: 8px; width: 16px; height: 16px; border-radius: 50%; translate: -50% -50%; pointer-events: none; background: rgba(255, 255, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.7); box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.4); animation: ghost linear both; }
+@keyframes ghost { to { left: calc(100% - 8px); } }
 .swipe .sweep { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(167, 243, 208, 0.9) 50%, transparent 70%); translate: -100% 0; animation: sweep 0.7s ease-out 0.05s both; }
 @keyframes sweep { to { translate: 100% 0; } }
 .access { color: var(--success); letter-spacing: 0.08em; text-transform: uppercase; animation: rise 0.4s ease-out both; text-shadow: 0 0 12px rgba(52, 211, 153, 0.6); }
@@ -148,14 +150,18 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 @keyframes ding { 0% { opacity: 0; transform: translateY(0) scale(0.3); } 40% { opacity: 1; transform: translateY(1.6rem) scale(1.3) rotate(40deg); } 100% { opacity: 0; transform: translateY(3.6rem) scale(0.6) rotate(90deg); } }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: 100%; max-width: 12.5rem; }
-.keypad button { position: relative; padding: 0.7rem 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.code span { color: var(--tone); }
+.keypad button { color: var(--tone); border-color: color-mix(in srgb, var(--tone) 45%, transparent); position: relative; padding: 0.7rem 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .keypad button:last-child { grid-column: 2; }
 .keypad.sparkle button { animation: sparkle 0.55s ease-in-out infinite; animation-delay: var(--delay); }
 .keypad.sparkle button::after { content: '✦'; position: absolute; top: -0.35rem; right: -0.15rem; font-size: 0.9rem; color: #fde68a; text-shadow: 0 0 6px #fbbf24; animation: twinkle 0.55s ease-in-out infinite; animation-delay: var(--delay); }
 @keyframes sparkle { 0%, 100% { background: var(--surface-hi); box-shadow: none; } 50% { background: #fde68a; color: #422006; box-shadow: 0 0 14px 3px rgba(251, 191, 36, 0.85); } }
 @keyframes twinkle { 0%, 100% { opacity: 0; scale: 0.3; rotate: 0deg; } 50% { opacity: 1; scale: 1.2; rotate: 45deg; } }
 .targets { position: relative; overflow: hidden; width: 100%; height: 12rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); touch-action: none; }
-.targets button { position: absolute; padding: 0.1rem 0.3rem; }
+.targets button { position: absolute; padding: 0.3rem 0.4rem; font-size: 1.3rem; line-height: 1; background: none; border: none; translate: -50% -50%; }
+.targets button:hover:not(:disabled) { background: none; }
+.targets .flap { display: inline-block; animation: flap 0.45s ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.55); } }
 .grid .screen:only-child { grid-column: 1 / -1; }
 
 .sabotage-alert { position: absolute; top: 6.5rem; right: 0.5rem; max-width: 50%; display: flex; flex-direction: column; padding: 0.4rem 0.8rem; background: rgba(159, 18, 57, 0.9); border: 1px solid rgba(244, 63, 94, 0.6); border-radius: var(--radius); text-align: right; font-weight: 600; font-size: 0.85rem; pointer-events: none; }

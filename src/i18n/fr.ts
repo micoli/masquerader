@@ -80,7 +80,7 @@ export const fr = {
     chapel: 'Chapelle',
   },
   wiresHint: 'Reliez chaque couleur à la même couleur.',
-  swipeHint: 'Passez le carton d’un geste régulier, ni trop vite ni trop lentement.',
+  swipeHint: 'Passez le carton en suivant le fantôme : ni plus vite, ni plus lentement.',
   accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',
   keypadHint: 'Composez le code',
