@@ -150,9 +150,10 @@ const DINING_ROOM = [
   northWall('painting-portrait', 'diningRoom', 15.5),
   northWall('painting-landscape', 'diningRoom', 23.5),
   furniture('fireplace', 21, 22, SOUTH, 2),
-  ...[16, 18, 20].map((x) => furniture('dining-table', x, 24, SOUTH, 2)),
-  ...[16, 20].map((x) => furniture('chair', x, 23)),
-  ...[16, 18, 20].map((x) => furniture('chair', x, 25, NORTH)),
+  ...[16, 18, 20].map((x) => furniture('dining-table', x, 25, SOUTH, 2)),
+  furniture('chair', 17, 24),
+  ...[17, 19, 21].map((x) => furniture('chair', x, 26, NORTH)),
+  furniture('chair', 22, 25, WEST),
   furniture('candelabra', 13, 22),
   furniture('candelabra', 25, 22),
 ]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PLAYER_RADIUS } from './config'
 import { isBlocked } from './decor'
-import { centerOf, isWall, MAP_HEIGHT, MAP_WIDTH, ROOMS, SPAWN } from './map'
+import { isWall, MAP_HEIGHT, MAP_WIDTH, ROOMS, SPAWN } from './map'
 import { collides } from './movement'
 import { findPath } from './path'
 import { SABOTAGE_STATIONS } from './sabotage'
@@ -29,7 +29,6 @@ describe('decor', () => {
       ...TEMPLATES.flatMap((template) => template.stations),
       ...Object.values(SABOTAGE_STATIONS).flat(),
       ...VENTS,
-      ...Object.values(ROOMS).map(centerOf),
     ]
     expect(destinations.filter(({ x, y }) => collides(x, y))).toEqual([])
   })
@@ -50,5 +49,10 @@ describe('decor', () => {
       ])
       .filter(({ x, y }) => !isWall(x, y))
     expect(doorways.filter(({ x, y }) => isBlocked(x, y))).toEqual([])
+  })
+
+  it('leaves two free rows between the dining table and the fireplace', () => {
+    const lane = [19, 20, 21, 22, 23, 24].flatMap((x) => [{ x, y: 23 }, { x, y: 24 }])
+    expect(lane.filter(({ x, y }) => isBlocked(x, y))).toEqual([])
   })
 })
