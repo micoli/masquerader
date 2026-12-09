@@ -1,11 +1,9 @@
 import { BOILER_SECONDS, TASK_RANGE } from './config'
-import { place, type Place } from './places'
+import { building } from './building'
+import type { Place } from './places'
 import type { Point, SabotageKind, SabotageView } from './types'
 
-export const SABOTAGE_STATIONS: Record<SabotageKind, Place[]> = {
-  lights: [place('study', false, true)],
-  boiler: [place('boilerRoom', true, true), place('conservatory', false, true)],
-}
+export const sabotageStations = (kind: SabotageKind): Place[] => building().sabotage[kind]
 
 export const isAt = (position: Point, station: Point): boolean =>
   Math.hypot(position.x - station.x, position.y - station.y) <= TASK_RANGE
@@ -18,7 +16,7 @@ export class Sabotage {
   }
 
   get stations(): Place[] {
-    return SABOTAGE_STATIONS[this.kind]
+    return sabotageStations(this.kind)
   }
 
   // The boiler needs one player on each of its stations at the same time; the lights are switched back on by hand.

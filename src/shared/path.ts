@@ -1,5 +1,5 @@
 import { isBlocked } from './decor'
-import { MAP_WIDTH } from './map'
+import { mapWidth } from './map'
 import type { Point } from './types'
 
 const NEIGHBOURS = [
@@ -9,7 +9,7 @@ const NEIGHBOURS = [
   { x: 0, y: -1 },
 ]
 
-const indexOf = ({ x, y }: Point) => y * MAP_WIDTH + x
+const indexOf = ({ x, y }: Point) => y * mapWidth() + x
 const cellOf = ({ x, y }: Point): Point => ({ x: Math.floor(x), y: Math.floor(y) })
 
 // Cell centres to walk through, in order; empty when the goal cannot be reached.

@@ -5,6 +5,8 @@ import { useI18n } from '../i18n/language'
 import type { Session, SessionState } from '../net/session'
 import type { Action, TaskKind } from '../shared/types'
 import { ActionButtons } from './ActionButtons'
+import { BuildingPicker } from './BuildingPicker'
+import { BuildingVotePanel } from './BuildingVotePanel'
 import { CarryingBadge } from './CarryingBadge'
 import { DeathFlash } from './DeathFlash'
 import { EndScreen } from './EndScreen'
@@ -96,6 +98,12 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       {snapshot && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
+      {snapshot && (snapshot.phase === 'lobby' || snapshot.phase === 'ended') &&
+        (snapshot.buildingVote ? (
+          <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={act} />
+        ) : (
+          <BuildingPicker snapshot={snapshot} onAct={act} />
+        ))}
       {snapshot?.phase === 'playing' && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
       {snapshot && <SabotageButtons snapshot={snapshot} onAct={act} />}
       {openTask === REPAIR && use === REPAIR && (

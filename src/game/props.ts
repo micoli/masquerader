@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { PROPS, type Prop } from '../shared/decor'
+import { props, type Prop } from '../shared/decor'
 import type { Point } from '../shared/types'
 
 interface Part {
@@ -36,7 +36,7 @@ export class Props {
   private readonly items: { spot: Prop; seen: boolean; parts: Part[] }[]
 
   constructor(private readonly shadow: number) {
-    this.items = PROPS.map((spot) => ({ spot, seen: true, parts: [] }))
+    this.items = props().map((spot) => ({ spot, seen: true, parts: [] }))
     this.items.forEach((item) => void this.place(item))
   }
 

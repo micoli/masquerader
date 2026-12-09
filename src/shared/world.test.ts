@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MAX_PLAYERS, REJOIN_SECONDS } from './config'
-import { centerOf, isWall, ROOMS, SPAWN } from './map'
+import { isWall, rooms, spawn } from './map'
+import { centerOf } from './furnish'
 import { collides } from './movement'
 import { findPath } from './path'
 import { canSee } from './visibility'
@@ -14,7 +15,7 @@ const run = (world: World, seconds: number) => {
 
 describe('manor', () => {
   it('connects every room to the ballroom', () => {
-    Object.values(ROOMS).forEach((room) => expect(findPath(SPAWN, centerOf(room)).length).toBeGreaterThan(0))
+    Object.values(rooms()).forEach((room) => expect(findPath(spawn(), centerOf(room)).length).toBeGreaterThan(0))
   })
 
   it('blocks sight through walls', () => {

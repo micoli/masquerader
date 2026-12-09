@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { collides } from './movement'
 import { findPath } from './path'
-import { SPAWN } from './map'
-import { TEMPLATES, type Task } from './tasks'
+import { spawn } from './map'
+import { templates, type Task } from './tasks'
 import { World } from './world'
 
 interface Internals {
@@ -29,9 +29,9 @@ const doAll = (world: World, players: Internals['players'], id: string) => {
 
 describe('tasks', () => {
   it('puts every station within reach', () => {
-    TEMPLATES.flatMap((t) => t.stations).forEach((station) => {
+    templates().flatMap((t) => t.stations).forEach((station) => {
       expect(collides(station.x, station.y)).toBe(false)
-      expect(findPath(SPAWN, station).length).toBeGreaterThan(0)
+      expect(findPath(spawn(), station).length).toBeGreaterThan(0)
     })
   })
 
@@ -78,7 +78,7 @@ describe('practice in the lobby', () => {
 
   it('offers every station and never validates them', () => {
     const { world, player } = lobby()
-    const stations = TEMPLATES.flatMap((template) => template.stations)
+    const stations = templates().flatMap((template) => template.stations)
     expect(world.snapshotFor('a').tasks.map((task) => task.station)).toEqual(stations)
     const before = world.snapshotFor('a').tasks
     stations.forEach(({ x, y }) => {

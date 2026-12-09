@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { propOf } from '../shared/decor'
-import { SPAWN } from '../shared/map'
+import { building, useBuilding } from '../shared/building'
+import { spawn } from '../shared/map'
 import type { Snapshot, TaskKind } from '../shared/types'
 import { Manor } from './manor'
 import { PlayerMesh } from './playerMesh'
@@ -15,11 +16,12 @@ export class GameRenderer {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true })
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
-  private readonly manor = new Manor()
+  private manor = new Manor()
+  private buildingId = building().id
   private readonly markers = new StationMarkers(0xffd60a)
   private readonly alarms = new StationMarkers(0xff3030)
   private readonly meshes = new Map<string, PlayerMesh>()
-  private readonly focus = new THREE.Vector3(SPAWN.x, 0, SPAWN.y)
+  private readonly focus = new THREE.Vector3(spawn().x, 0, spawn().y)
   private readonly timer = new THREE.Timer()
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
@@ -43,6 +45,7 @@ export class GameRenderer {
 
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
+    if (snapshot.building !== this.buildingId) this.rebuild(snapshot.building)
   }
 
   dispose(): void {
@@ -55,6 +58,15 @@ export class GameRenderer {
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
+  }
+
+  private rebuild(id: string): void {
+    if (!useBuilding(id)) return
+    this.buildingId = id
+    this.scene.remove(this.manor.group)
+    this.manor.dispose()
+    this.manor = new Manor()
+    this.scene.add(this.manor.group)
   }
 
   private resize(): void {

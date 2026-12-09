@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { isWall, MAP_HEIGHT, MAP_WIDTH } from '../shared/map'
+import { isWall, mapHeight, mapWidth } from '../shared/map'
 import type { Point } from '../shared/types'
 import { canSee } from '../shared/visibility'
 import { Props } from './props'
@@ -13,10 +13,11 @@ interface Tile extends Point {
   color: THREE.Color
 }
 
-const cells = Array.from({ length: MAP_WIDTH * MAP_HEIGHT }, (_, i) => ({
-  x: i % MAP_WIDTH,
-  y: Math.floor(i / MAP_WIDTH),
-}))
+const cellsOfMap = () =>
+  Array.from({ length: mapWidth() * mapHeight() }, (_, i) => ({
+    x: i % mapWidth(),
+    y: Math.floor(i / mapWidth()),
+  }))
 
 const bordersFloor = ({ x, y }: Point) =>
   [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => !isWall(x + dx, y + dy)))
@@ -39,6 +40,7 @@ export class Manor {
   private readonly props = new Props(SHADOW)
 
   constructor() {
+    const cells = cellsOfMap()
     const floor = cells
       .filter(({ x, y }) => !isWall(x, y))
       .map((cell) => ({ ...cell, color: FLOOR_COLORS[(cell.x + cell.y) % 2] }))

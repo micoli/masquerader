@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { OPENING_KILL_COOLDOWN } from './config'
 import type { Player } from './player'
-import { VENTS } from './vents'
+import { vents } from './vents'
 import { World } from './world'
 
 const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647
@@ -36,7 +36,7 @@ describe('bots', () => {
     const { world, players, put } = startRound('crewmate')
     isolate(players, ['bot-1', 'human'])
     run(world, OPENING_KILL_COOLDOWN + 1)
-    const [vent] = VENTS
+    const [vent] = vents()
     put('bot-1', vent.x - 3, vent.y - 2)
     put('human', vent.x - 4, vent.y - 4)
     run(world, 5, () => !players.get('human')!.alive)

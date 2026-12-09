@@ -25,3 +25,4 @@ export const REJOIN_SECONDS = 60
 export const NAME_LENGTH = 32
 export const CHAT_LENGTH = 200
 export const CHAT_HISTORY = 50
+export const BUILDING_VOTE_SECONDS = 15

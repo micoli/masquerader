@@ -16,6 +16,8 @@ export type Action =
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
   | { kind: 'chat'; text: string }
+  | { kind: 'proposeBuilding'; id: string }
+  | { kind: 'voteBuilding'; agree: boolean }
 
 export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery'
 
@@ -88,6 +90,15 @@ export interface MeetingView {
   result: VoteResult | null
 }
 
+export interface BuildingVoteView {
+  building: string
+  proposer: string
+  seconds: number
+  agree: number
+  against: number
+  ownVote: boolean | null
+}
+
 export interface Actions {
   kill: string | null
   killCooldown: number
@@ -102,6 +113,8 @@ export interface Actions {
 
 export interface Snapshot {
   phase: Phase
+  building: string
+  buildingVote: BuildingVoteView | null
   selfId: string
   settings: Settings
   roster: PlayerInfo[]

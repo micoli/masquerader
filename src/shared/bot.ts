@@ -1,6 +1,6 @@
 import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from './config'
 import { isBlocked } from './decor'
-import { ROOMS } from './map'
+import { rooms } from './map'
 import { findPath } from './path'
 import type { Point, Remark } from './types'
 
@@ -116,8 +116,8 @@ export class Bot {
 
   // A free spot in a random room: furniture may stand on the room's centre.
   private pickRoom(): Point {
-    const rooms = Object.values(ROOMS)
-    const { x, y, width, height } = rooms[Math.floor(this.random() * rooms.length)]
+    const all = Object.values(rooms())
+    const { x, y, width, height } = all[Math.floor(this.random() * all.length)]
     for (;;) {
       const spot = { x: x + 0.5 + Math.floor(this.random() * width), y: y + 0.5 + Math.floor(this.random() * height) }
       if (!isBlocked(spot.x, spot.y)) return spot

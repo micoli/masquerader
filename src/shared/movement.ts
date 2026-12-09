@@ -1,6 +1,6 @@
 import { PLAYER_RADIUS } from './config'
 import { isBlocked } from './decor'
-import { MAP_HEIGHT, MAP_WIDTH } from './map'
+import { mapHeight, mapWidth } from './map'
 import type { Point } from './types'
 
 const OFFSETS = [-PLAYER_RADIUS, PLAYER_RADIUS]
@@ -15,6 +15,6 @@ export const move = ({ x, y }: Point, dx: number, dy: number): Point => {
 }
 
 export const float = ({ x, y }: Point, dx: number, dy: number): Point => ({
-  x: Math.min(MAP_WIDTH, Math.max(0, x + dx)),
-  y: Math.min(MAP_HEIGHT, Math.max(0, y + dy)),
+  x: Math.min(mapWidth(), Math.max(0, x + dx)),
+  y: Math.min(mapHeight(), Math.max(0, y + dy)),
 })

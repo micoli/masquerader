@@ -1,5 +1,7 @@
 import { Bot } from './bot'
 import { BotDirector } from './botDirector'
+import { BUILDING_IDS, useBuilding } from './building'
+import { BuildingVote } from './buildingVote'
 import {
   BUTTON_RANGE,
   DARK_SIGHT_RANGE,
@@ -21,15 +23,15 @@ import {
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
-import { SPAWN } from './map'
+import { spawn } from './map'
 import { Meeting } from './meeting'
 import { float, move } from './movement'
 import { distance, type Player } from './player'
-import { isAt, Sabotage, SABOTAGE_STATIONS } from './sabotage'
+import { isAt, Sabotage, sabotageStations } from './sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
-import { assignTasks, PRACTICE, progressOf, stationOf, viewOf, type Task } from './tasks'
+import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from './tasks'
 import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Role, SabotageKind, Snapshot, VentView } from './types'
-import { linkedTo, ventNear, VENTS, type Vent } from './vents'
+import { linkedTo, ventNear, vents, type Vent } from './vents'
 import { canSee } from './visibility'
 
 const SPAWN_RADIUS = 2.5
@@ -42,6 +44,8 @@ export class World {
   private readonly players = new Map<string, Player>()
   private bodies: Body[] = []
   private meeting: Meeting | null = null
+  private buildingId = 'manor'
+  private buildingVote: BuildingVote | null = null
   private winner: Role | null = null
   private emergencyCooldown = 0
   private sabotage: Sabotage | null = null
@@ -57,7 +61,9 @@ export class World {
     random: () => this.random(),
   })
 
-  constructor(private readonly random: () => number = Math.random) {}
+  constructor(private readonly random: () => number = Math.random) {
+    useBuilding(this.buildingId)
+  }
 
   has(id: string): boolean {
     return this.players.has(id)
@@ -73,7 +79,7 @@ export class World {
       bot,
       connected: true,
       waiting: this.phase !== 'lobby',
-      ...SPAWN,
+      ...spawn(),
       angle: 0,
       moving: false,
       input: { x: 0, y: 0 },
@@ -169,6 +175,8 @@ export class World {
     if (!player || player.waiting) return
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'vote') return this.vote(player, action.target)
+    if (action.kind === 'proposeBuilding') return this.proposeBuilding(player, action.id)
+    if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
     const actions = this.actionsFor(player)
     if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(action.target) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
@@ -187,6 +195,7 @@ export class World {
 
   step(dt: number): void {
     this.expire(dt)
+    this.stepBuildingVote(dt)
     if (this.phase === 'meeting') return this.stepMeeting(dt)
     if (this.phase === 'ended') return
     this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
@@ -212,6 +221,8 @@ export class World {
     const impostor = self?.role === 'impostor'
     return {
       phase: this.phase,
+      building: this.buildingId,
+      buildingVote: this.buildingVote?.viewFor(selfId) ?? null,
       selfId,
       settings: this.settings,
       roster: all.map(({ id, name, color, character, bot, connected, waiting, alive, announced }) => ({
@@ -238,7 +249,7 @@ export class World {
       alive: !dead,
       partners: impostor ? all.filter((p) => p !== self && p.role === 'impostor').map((p) => p.id) : [],
       actions: this.actionsFor(self),
-      tasks: this.phase === 'lobby' ? PRACTICE.map(viewOf) : (self?.tasks.map(viewOf) ?? []),
+      tasks: this.phase === 'lobby' ? practice().map(viewOf) : (self?.tasks.map(viewOf) ?? []),
       progress: this.progress() ?? 0,
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view() ?? null,
@@ -286,7 +297,7 @@ export class World {
       sabotageCooldown: 0,
     }
     if (!player || player.waiting) return none
-    if (this.phase === 'lobby') return { ...none, use: this.taskAt(player, PRACTICE)?.id ?? null }
+    if (this.phase === 'lobby') return { ...none, use: this.taskAt(player, practice())?.id ?? null }
     if (this.phase !== 'playing') return none
     const impostor = player.role === 'impostor'
     // Ghosts keep working on their tasks, and dead impostors keep sabotaging.
@@ -300,7 +311,7 @@ export class World {
     if (player.vent) return { ...remote, vent: true, killCooldown: Math.ceil(player.killCooldown) }
     return {
       ...remote,
-      repair: this.sabotage?.kind === 'lights' && isAt(player, SABOTAGE_STATIONS.lights[0]),
+      repair: this.canRepairLights(player),
       vent: impostor && !!ventNear(player),
       kill: player.killCooldown > 0 ? null : (this.victimOf(player)?.id ?? null),
       killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
@@ -309,8 +320,12 @@ export class World {
         player.emergencies > 0 &&
         this.emergencyCooldown === 0 &&
         this.sabotage?.kind !== 'boiler' &&
-        distance(player, SPAWN) <= BUTTON_RANGE,
+        distance(player, spawn()) <= BUTTON_RANGE,
     }
+  }
+
+  private canRepairLights(player: Player): boolean {
+    return this.sabotage?.kind === 'lights' && isAt(player, sabotageStations('lights')[0])
   }
 
   private taskAt(player: Player, tasks = player.tasks): Task | undefined {
@@ -363,7 +378,7 @@ export class World {
   }
 
   private startSabotage(kind: SabotageKind): void {
-    if (SABOTAGE_STATIONS[kind]) this.sabotage = new Sabotage(kind)
+    if (sabotageStations(kind)) this.sabotage = new Sabotage(kind)
   }
 
   private repair(): void {
@@ -387,7 +402,7 @@ export class World {
   }
 
   private crawl(player: Player, to: number): void {
-    const target = VENTS[to]
+    const target = vents()[to]
     if (this.phase !== 'playing' || !player.vent || !target || !linkedTo(player.vent).includes(target)) return
     this.enterVent(player, target)
     player.vent = target
@@ -438,6 +453,43 @@ export class World {
     if (!this.meeting || !voter.alive) return
     if (target !== null && !this.players.get(target)?.alive) return
     this.meeting.vote(voter.id, target)
+  }
+
+  private voters(): string[] {
+    return this.all()
+      .filter((p) => !p.bot && p.connected && !p.waiting)
+      .map((p) => p.id)
+  }
+
+  private canChangeBuilding(): boolean {
+    return this.phase === 'lobby' || this.phase === 'ended'
+  }
+
+  private proposeBuilding(player: Player, id: string): void {
+    if (!this.canChangeBuilding() || this.buildingVote || player.bot) return
+    if (!BUILDING_IDS.includes(id) || id === this.buildingId) return
+    this.buildingVote = new BuildingVote(id, player.id)
+  }
+
+  private voteBuilding(player: Player, agree: boolean): void {
+    if (!this.buildingVote || player.bot) return
+    this.buildingVote.cast(player.id, !!agree)
+  }
+
+  private stepBuildingVote(dt: number): void {
+    const vote = this.buildingVote
+    if (!vote) return
+    if (!this.canChangeBuilding()) return void (this.buildingVote = null)
+    const outcome = vote.step(dt, this.voters())
+    if (!outcome) return
+    this.buildingVote = null
+    if (outcome === 'accepted') this.changeBuilding(vote.building)
+  }
+
+  private changeBuilding(id: string): void {
+    this.buildingId = id
+    useBuilding(id)
+    this.respawn()
   }
 
   private chat(player: Player, text: string): void {
@@ -494,8 +546,9 @@ export class World {
 
   private spawn(player: Player, index: number): void {
     const bearing = (index / MAX_PLAYERS) * Math.PI * 2
-    player.x = SPAWN.x + Math.cos(bearing) * SPAWN_RADIUS
-    player.y = SPAWN.y + Math.sin(bearing) * SPAWN_RADIUS
+    const { x, y } = spawn()
+    player.x = x + Math.cos(bearing) * SPAWN_RADIUS
+    player.y = y + Math.sin(bearing) * SPAWN_RADIUS
     player.angle = bearing + Math.PI
     player.input = { x: 0, y: 0 }
     player.moving = false

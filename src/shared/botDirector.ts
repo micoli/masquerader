@@ -1,12 +1,12 @@
 import { towards, type Bot } from './bot'
 import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from './config'
-import { SPAWN } from './map'
+import { spawn } from './map'
 import type { Meeting } from './meeting'
 import { distance, type Player } from './player'
 import type { Sabotage } from './sabotage'
 import { stationOf } from './tasks'
 import type { Action, Actions, Point, Remark } from './types'
-import { linkedTo, VENTS } from './vents'
+import { linkedTo, vents } from './vents'
 
 const CHASE_RANGE = 2
 const FLEE_VENT_RANGE = 8
@@ -124,7 +124,7 @@ export class BotDirector {
   private goalOf(bot: Thinker): Point | null {
     if (bot.brain.fleeing) return this.escapeRoute(bot) ?? null
     const crew = bot.alive && bot.role === 'crewmate'
-    if (crew && this.hasProof(bot) && bot.emergencies > 0) return SPAWN
+    if (crew && this.hasProof(bot) && bot.emergencies > 0) return spawn()
     const sabotage = this.scene.sabotage()
     if (sabotage && crew) {
       // Bots split between the stations of a sabotage.
@@ -152,7 +152,7 @@ export class BotDirector {
   }
 
   private escapeRoute(bot: Thinker) {
-    return VENTS.filter((vent) => distance(bot, vent) <= FLEE_VENT_RANGE).sort(
+    return vents().filter((vent) => distance(bot, vent) <= FLEE_VENT_RANGE).sort(
       (a, b) => distance(bot, a) - distance(bot, b),
     )[0]
   }

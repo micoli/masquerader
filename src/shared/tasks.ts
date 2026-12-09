@@ -1,4 +1,5 @@
-import { place, type Place } from './places'
+import { building } from './building'
+import type { Place } from './places'
 import type { TaskKind, TaskView } from './types'
 
 export interface Task {
@@ -8,25 +9,24 @@ export interface Task {
   step: number
 }
 
-export const TEMPLATES: { kind: TaskKind; stations: Place[] }[] = [
-  { kind: 'wires', stations: [place('library')] },
-  { kind: 'wires', stations: [place('boilerRoom', false, true)] },
-  { kind: 'swipe', stations: [place('study', true)] },
-  { kind: 'keypad', stations: [place('chapel', true, true)] },
-  { kind: 'keypad', stations: [place('kitchen')] },
-  { kind: 'targets', stations: [place('conservatory', true)] },
-  { kind: 'transfer', stations: [place('gallery', true)] },
-  { kind: 'delivery', stations: [place('kitchen', false, true), place('diningRoom', true, true)] },
-  { kind: 'delivery', stations: [place('boilerRoom'), place('chapel')] },
-]
+export const templates = () => building().templates
 
 // In the lobby every station can be tried, one entry per station, but nothing counts.
-export const PRACTICE: Task[] = TEMPLATES.flatMap(({ kind, stations }, index) =>
-  stations.map((_, step) => ({ id: `practice-${index}-${step}`, kind, stations, step })),
-)
+const practices = new Map<string, Task[]>()
+
+export const practice = (): Task[] => {
+  const { id, templates } = building()
+  const cached = practices.get(id)
+  if (cached) return cached
+  const entries = templates.flatMap(({ kind, stations }, index) =>
+    stations.map((_, step) => ({ id: `practice-${index}-${step}`, kind, stations, step })),
+  )
+  practices.set(id, entries)
+  return entries
+}
 
 export const assignTasks = (count: number, random: () => number): Task[] =>
-  TEMPLATES.map((template, index) => ({ template, index, order: random() }))
+  templates().map((template, index) => ({ template, index, order: random() }))
     .sort((a, b) => a.order - b.order)
     .slice(0, count)
     .map(({ template, index }) => ({ id: `task-${index}`, ...template, step: 0 }))
