@@ -259,7 +259,16 @@ def valve():
     return parts + [wheel, *spokes]
 
 
+def bed():
+    parts = [box(0, 0, 0.1, 1.9, 0.9, 0.12, "wood")]
+    parts += [box(x, y, 0, 0.09, 0.09, 0.16, "wood_dark") for x, y in corners(1.8, 0.8)]
+    parts += [box(0, 0, 0.22, 1.8, 0.8, 0.14, "cream")]
+    parts += [box(0.22, 0, 0.36, 1.35, 0.84, 0.05, "red"), box(-0.58, 0, 0.36, 0.3, 0.7, 0.07, "white")]
+    return parts + [box(-0.93, 0, 0.1, 0.07, 0.94, 0.62, "wood_dark"), box(0.93, 0, 0.1, 0.05, 0.94, 0.3, "wood_dark")]
+
+
 MODELS = {
+    "bed": bed,
     "bell": bell, "vent": vent, "wire-box": wire_box, "card-reader": card_reader, "safe": safe, "butterflies": butterflies,
     "gramophone": gramophone, "tray-table": tray_table, "fuse-box": fuse_box, "valve": valve,
     "dining-table": dining_table, "table": lambda: table(0.85, 0.85) + candle(0, 0, 0.57), "chair": chair,

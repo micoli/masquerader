@@ -69,10 +69,10 @@ const cloister = [
 ]
 
 const dormitory = [
-  furniture('sofa', 29, 12, SOUTH, 2),
-  furniture('sofa', 29, 15, SOUTH, 2),
-  furniture('sofa', 33, 15, SOUTH, 2),
-  furniture('sofa', 33, 17, NORTH, 2),
+  furniture('bed', 29, 12, SOUTH, 2),
+  furniture('bed', 29, 15, SOUTH, 2),
+  furniture('bed', 33, 15, SOUTH, 2),
+  furniture('bed', 33, 17, NORTH, 2),
   furniture('candelabra', 28, 11),
   furniture('candelabra', 35, 19),
   furniture('clock', 35, 14, WEST),
