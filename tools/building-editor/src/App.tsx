@@ -6,7 +6,9 @@ import { blankBuilding, move, remove, rotate, type Selection } from './edits'
 import { compiled } from './geometry'
 import { Inspector } from './Inspector'
 import { IssuesPanel } from './IssuesPanel'
+import { Legend } from './Legend'
 import { MapCanvas } from './MapCanvas'
+import { Preview3D } from './Preview3D'
 import { Toolbar } from './Toolbar'
 import { ToolPalette } from './ToolPalette'
 import type { Outcome, ToolOptions } from './tools'
@@ -151,8 +153,10 @@ export const App = () => {
           onSelect={setSelection}
         />
       </main>
+      <Legend json={json} />
       <div className="side">
         <IssuesPanel issues={issues} />
+        <Preview3D built={built} />
         <Inspector json={json} selection={selection} models={models} onChange={draft.change} onSelect={setSelection} />
       </div>
     </div>
