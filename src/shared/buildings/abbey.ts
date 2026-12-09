@@ -76,9 +76,8 @@ const dormitory = [
 
 const cellar = [
   ...[25, 26, 27].map((y) => furniture('barrel', 1, y)),
-  furniture('barrel', 6, 25),
-  furniture('barrel', 7, 25),
-  furniture('barrel', 7, 26),
+  furniture('boiler', 4, 25),
+  furniture('boiler', 7, 25),
   furniture('barrel', 4, 28),
   furniture('barrel', 5, 28),
 ]
