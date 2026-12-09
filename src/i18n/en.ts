@@ -83,6 +83,7 @@ export const en: Messages = {
   },
   wiresHint: 'Connect each colour to the same colour.',
   swipeHint: 'Swipe the card steadily, neither too fast nor too slow.',
+  accessGranted: 'Access granted',
   swipeFailed: 'Missed, try again.',
   keypadHint: 'Enter the code',
   targetsHint: 'Catch every butterfly.',

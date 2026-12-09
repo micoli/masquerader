@@ -81,6 +81,7 @@ export const fr = {
   },
   wiresHint: 'Reliez chaque couleur à la même couleur.',
   swipeHint: 'Passez le carton d’un geste régulier, ni trop vite ni trop lentement.',
+  accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',
   keypadHint: 'Composez le code',
   targetsHint: 'Attrapez tous les papillons.',

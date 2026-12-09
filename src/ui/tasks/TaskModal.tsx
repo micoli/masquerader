@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { TaskKind, TaskView } from '../../shared/types'
-import { Confetti } from './Confetti'
+import type { TaskView } from '../../shared/types'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
 import { SwipeGame } from './SwipeGame'
@@ -10,12 +9,12 @@ import { TransferGame } from './TransferGame'
 import { WiresGame } from './WiresGame'
 
 const GAMES = {
+  wires: WiresGame,
   swipe: SwipeGame,
+  keypad: KeypadGame,
   targets: TargetsGame,
+  transfer: TransferGame,
 }
-
-// These games play their own celebration; the others fall back to confetti.
-const OWN_CELEBRATION: TaskKind[] = ['wires', 'transfer', 'keypad']
 
 const VALIDATED_MS = 1000
 
@@ -42,8 +41,6 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
     setTimeout(() => finish.current(), VALIDATED_MS)
   }
 
-  const confetti = validated && !OWN_CELEBRATION.includes(task.kind)
-
   const retry = () => {
     setValidated(false)
     setSucceeded(false)
@@ -59,12 +56,9 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
         </>
       )
     }
-    if (task.kind === 'delivery') return <DeliveryGame key={round} step={task.step} onDone={done} />
-    if (task.kind === 'wires') return <WiresGame key={round} validated={validated} onDone={done} />
-    if (task.kind === 'keypad') return <KeypadGame key={round} validated={validated} onDone={done} />
-    if (task.kind === 'transfer') return <TransferGame key={round} validated={validated} onDone={done} />
+    if (task.kind === 'delivery') return <DeliveryGame key={round} step={task.step} validated={validated} onDone={done} />
     const Game = GAMES[task.kind]
-    return <Game key={round} onDone={done} />
+    return <Game key={round} validated={validated} onDone={done} />
   }
 
   return (
@@ -76,8 +70,7 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
         </button>
       </header>
       {practice && <small>{t.practice}</small>}
-      <div className={confetti ? 'validated dimmed' : validated ? 'validated' : undefined}>{game()}</div>
-      {confetti && <Confetti />}
+      <div className={validated ? 'validated' : undefined}>{game()}</div>
     </div>
   )
 }
