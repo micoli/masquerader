@@ -1,12 +1,13 @@
 import { useI18n } from '../i18n/language'
 import type { Snapshot } from '../shared/types'
+import { sortRoster } from './sortRoster'
 
 export const Roster = ({ snapshot }: { snapshot: Snapshot }) => {
   const { t } = useI18n()
 
   return (
     <ul className="roster">
-      {snapshot.roster.map(({ id, name, color, bot, connected, dead }) => (
+      {sortRoster(snapshot.roster).map(({ id, name, color, bot, connected, dead }) => (
         <li key={id} className={dead ? 'dead' : undefined}>
           <i style={{ background: color }} />
           {name}

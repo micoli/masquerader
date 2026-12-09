@@ -6,6 +6,7 @@ import type { Action, Snapshot } from '../shared/types'
 import { BuildingVotePanel } from './BuildingVotePanel'
 import { LobbySettings } from './LobbySettings'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
+import { sortRoster } from './sortRoster'
 
 interface Props {
   snapshot: Snapshot
@@ -15,7 +16,7 @@ interface Props {
 
 export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
   const { t } = useI18n()
-  const present = snapshot.roster.filter((player) => player.connected)
+  const present = sortRoster(snapshot.roster).filter((player) => player.connected)
   const bots = snapshot.roster.filter((player) => player.bot).length
   const missing = MIN_PLAYERS - snapshot.roster.length
 
