@@ -1,0 +1,105 @@
+# Rules
+
+What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the values live in `src/shared/config.ts` and `src/shared/settings.ts`.
+
+## Players
+
+- A game holds 4 to 10 players, humans or bots. A round cannot start with fewer than 4.
+- The host plays too. The game ends for everyone when the host leaves.
+- A name has at most 32 characters. Every player gets a colour and a character that nobody else has.
+- A joining human takes the seat of the last bot when the game is full. A bot never takes a seat from anyone, and a game full of humans turns the newcomer away.
+
+## Lobby
+
+- Only the host starts a round, adds or removes bots, and changes the round settings.
+- Anyone can practise: every station of the building can be tried, a player can walk as an impostor to use vents and sabotages, and nothing counts. A boiler that explodes in the lobby is simply repaired.
+- Players can vote for another building, see [Building vote](#building-vote).
+
+## Round settings
+
+Only the listed values can be chosen, and only in the lobby.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Impostors | 1, 2 | 1 |
+| Kill cooldown (s) | 10, 20, 30, 45, 60 | 30 |
+| Tasks per player | 2, 3, 4, 5, 6 | 4 |
+| Discussion (s) | 0, 15, 30, 60 | 15 |
+| Vote (s) | 30, 60, 120, 180 | 120 |
+| Reveal the role of the ejected | yes, no | yes |
+
+Two impostors need at least 7 players; below that, there is one whatever the setting says.
+
+## Start of a round and after each meeting
+
+- Roles are drawn at random; one player forced as impostor or crewmate for debugging is honoured first.
+- Everyone starts alive with one use of the emergency button and a task list: distinct tasks drawn from the building, up to the number set.
+- Everyone is placed on a ring around the spawn point.
+- Cooldowns start again: kills at 10 s (or the kill cooldown if it is shorter), the first sabotage at 15 s, the emergency button at 15 s.
+
+## Movement and sight
+
+- A player walks at 7 cells per second, with a radius of 0.3. Furniture and walls block movement.
+- Crewmates see up to 6 cells, impostors up to 8. While the lights are out, crewmates see up to 2.5 cells and impostors are not affected.
+- Walls block sight, furniture does not. A wall itself can be seen.
+- A player only receives what they can see: other players, bodies. Ghosts see everything. In the lobby and at the end of a round everyone sees everyone.
+
+## Kill, report, emergency
+
+- An impostor kills the nearest living crewmate within 1.3 cells and in sight, once their cooldown is over. The killer takes the victim's place and leaves a body. Impostors cannot kill impostors.
+- A living player within 2.5 cells and in sight of a body can report it. Reporting calls a meeting.
+- A living player within 1.5 cells of the spawn point can ring the emergency button, once per player and round, 15 s after the start or the end of a meeting. It is locked while the boiler is sabotaged.
+
+## Tasks
+
+- A task has one or more steps, each at its own station, to be done in order. A crewmate does a step from within 1.5 cells of its station.
+- Ghosts keep doing their tasks, and those count.
+- Impostors are given tasks like everyone, but cannot complete them.
+- Progress is the share of steps done by crewmates who are present in the round.
+
+## Sabotage
+
+- Only impostors sabotage, one at a time, once the cooldown is over. A dead impostor can still do it.
+- After a repair, the next sabotage waits 30 s.
+- **Lights**: crewmates' sight shortens until a living player switches them on at the panel (within 1.5 cells).
+- **Boiler**: the impostors win after 45 s unless two different players are at its two stations (within 1.5 cells) at the same time.
+- A meeting stops a boiler sabotage and repairs it. The lights stay out.
+
+## Vents
+
+- An impostor within 1.2 cells of a vent can enter it, and leave it again. Inside, they are invisible and cannot move, kill or report.
+- From a vent, they can crawl to the other vents of the same passage.
+
+## Meetings
+
+- A meeting starts with a discussion (skipped when set to 0 s), then a vote, then 6 s of result. It ends early when every living, connected player has voted.
+- Living players chat, up to 200 characters a message, and the last 50 messages are kept. Ghosts chat among themselves and only ghosts read them.
+- Votes are secret until the vote closes. A vote cannot be changed. A vote can target a living player or skip.
+- The most voted target is ejected. A tie, or a skip in the lead, ejects nobody. The ejected player becomes a ghost, and their role is shown when it is set to be revealed.
+- A meeting removes all the bodies.
+
+## Victory
+
+The round is checked after every kill, ejection, task step and departure.
+
+- The crewmates win when every task is done, or when no impostor is left alive.
+- The impostors win when they are at least as many as the living crewmates, or when a boiler sabotage is not repaired.
+- At the end the roles are shown. The host takes everyone back to the lobby.
+
+## Joining and leaving
+
+- A human who joins during a round is a waiting player: they cannot act, and take part in the next round.
+- A guest who loses the connection is away: their place stays and they can take it back within 60 s, on the same device. After that they are removed, and victory is checked again.
+- A waiting player or a player in the lobby who leaves is removed at once.
+
+## Building vote
+
+- Any human can propose another building in the lobby or after a round, one proposal at a time. Bots cannot propose or vote.
+- The proposer votes yes. Humans have 15 s to vote, and the vote ends early once every human has voted.
+- The building changes if at least half of the votes cast are yes. A vote nobody answered is rejected.
+
+## Bots
+
+- A bot only knows what it saw: it reports bodies it sees, rings the bell when it has proof, and votes for who it saw killing or venting, and speaks in canned messages.
+- Crewmate bots do their tasks and repair sabotages. Impostor bots hunt isolated crewmates, sabotage, vent and flee.
+- An impostor bot never gives another impostor away.

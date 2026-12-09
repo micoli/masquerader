@@ -29,14 +29,51 @@ _Avoid_: Traitor, killer
 A dead or ejected player, who no longer votes and can only talk to other ghosts.
 _Avoid_: Spectator
 
+**Roster**:
+The list of the players of a game, humans first then bots, each alphabetically.
+_Avoid_: Scoreboard
+
 ### Setting
 
+**Building**:
+A place made of rooms and corridors where rounds take place, chosen by the players.
+_Avoid_: Map, level
+
 **Manor**:
-The place where a game takes place, hosting a masked ball.
-_Avoid_: Ship, station
+The default building, hosting a masked ball.
+_Avoid_: Ship
+
+**Abbey**:
+The second building, whose rooms fit a monastic setting.
+
+**Room**:
+A named area of a building.
+
+**Corridor**:
+A walkable link between rooms, named after the rooms it links.
+_Avoid_: Hallway
 
 **Lobby**:
-The waiting phase before a round, where the host sets the rules.
+The waiting phase before a round, where the host sets the rules and anyone can practise.
+
+**Round settings**:
+The rules the host chooses in the lobby for the next round.
+_Avoid_: Options, preferences
+
+**Building vote**:
+A proposal to change the building, put to the human players.
+
+**Practice**:
+Trying tasks, vents and sabotages in the lobby, with no effect on any round.
+_Avoid_: Tutorial, training
+
+**Waiting player**:
+A player who joined during a round and takes part from the next one.
+_Avoid_: Spectator, late joiner
+
+**Sight**:
+How far a player sees through open space; walls block it.
+_Avoid_: Fog of war, vision
 
 **Round**:
 One play from role assignment to the victory of a side.
@@ -45,14 +82,25 @@ _Avoid_: Match
 ### Actions
 
 **Task**:
-A short chore assigned to a crewmate at a given place on the map.
+A short chore of one or more steps, each done at a station, assigned to a crewmate.
 _Avoid_: Mission, objective
 
+**Station**:
+The spot of a building where a task step or a sabotage repair is done.
+_Avoid_: Task point, waypoint
+
 **Sabotage**:
-A disruption triggered by an impostor that the crew has to repair.
+A disruption triggered by an impostor that the crew has to repair: the lights or the boiler.
+
+**Lights**:
+The sabotage that shortens the crew's sight until someone switches them back on.
+
+**Boiler**:
+The sabotage that ends the round in favour of the impostors unless two players repair it in time.
 
 **Vent**:
-A hidden passage only impostors can use.
+A hidden opening only impostors can use, linked to other vents of its passage.
+_Avoid_: Tunnel
 
 **Body**:
 What remains of a killed player until a meeting is called.
