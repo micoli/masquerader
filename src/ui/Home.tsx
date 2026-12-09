@@ -38,7 +38,9 @@ export const Home = ({ onCreate, onJoin }: Props) => {
   return (
     <main className="home">
       <LanguageSwitch />
-      <h1>{t.title}</h1>
+      <h1>
+        <img src={`${import.meta.env.BASE_URL}title.png`} alt={t.title} />
+      </h1>
       <p>{t.tagline}</p>
       <label>
         {t.nickname}
