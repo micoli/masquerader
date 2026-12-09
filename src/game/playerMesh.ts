@@ -13,6 +13,24 @@ const FALL_SECONDS = 0.35
 const LYING_HEIGHT = 0.2
 const GHOST_OPACITY = 0.4
 
+const BLOB_RADIUS = 0.5
+const BLOB_OPACITY = 0.45
+
+const blobTexture = (() => {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const ctx = canvas.getContext('2d')!
+  const gradient = ctx.createRadialGradient(32, 32, 4, 32, 32, 32)
+  gradient.addColorStop(0, 'rgba(0,0,0,1)')
+  gradient.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 64, 64)
+  return new THREE.CanvasTexture(canvas)
+})()
+
+const blobGeometry = new THREE.PlaneGeometry(BLOB_RADIUS * 2, BLOB_RADIUS * 2).rotateX(-Math.PI / 2)
+const blobMaterial = new THREE.MeshBasicMaterial({ map: blobTexture, transparent: true, opacity: BLOB_OPACITY, depthWrite: false })
+
 const discGeometry = new THREE.RingGeometry(0.32, 0.42, 24).rotateX(-Math.PI / 2)
 
 export class PlayerMesh {
@@ -24,6 +42,7 @@ export class PlayerMesh {
   private skins: THREE.Material[] = []
   private ghost = false
   private readonly nameTag: THREE.Sprite
+  private readonly blob = new THREE.Mesh(blobGeometry, blobMaterial)
 
   constructor({ name, color, character }: PlayerInfo) {
     this.material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 })
@@ -31,7 +50,8 @@ export class PlayerMesh {
     disc.position.y = 0.02
     this.nameTag = createNameTag(name, color)
     this.nameTag.position.y = NAME_HEIGHT
-    this.group.add(disc, this.nameTag)
+    this.blob.position.y = 0.015
+    this.group.add(this.blob, disc, this.nameTag)
     this.group.visible = false
     void this.dress(character)
   }
@@ -51,6 +71,7 @@ export class PlayerMesh {
 
   lie({ x, y }: Point): void {
     this.nameTag.visible = false
+    this.blob.visible = false
     this.group.position.set(x, 0, y)
     this.group.visible = true
   }
@@ -74,6 +95,7 @@ export class PlayerMesh {
   private haunt(ghost: boolean): void {
     if (ghost === this.ghost) return
     this.ghost = ghost
+    this.blob.visible = !ghost
     this.fade()
   }
 
