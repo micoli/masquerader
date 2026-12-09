@@ -25,7 +25,7 @@ export class GameRenderer {
 
   constructor(private readonly container: HTMLElement) {
     container.appendChild(this.renderer.domElement)
-    this.scene.background = new THREE.Color(0x0b0714)
+    this.scene.background = new THREE.Color(0x0d0b14)
     const sun = new THREE.DirectionalLight(0xfff1d6, 1.6)
     sun.position.set(4, 10, 7)
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1), sun, this.manor.group, this.markers.group, this.alarms.group)

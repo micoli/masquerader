@@ -29,7 +29,7 @@ export class PlayerMesh {
     this.material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 })
     const disc = new THREE.Mesh(discGeometry, this.material)
     disc.position.y = 0.02
-    this.nameTag = createNameTag(name)
+    this.nameTag = createNameTag(name, color)
     this.nameTag.position.y = NAME_HEIGHT
     this.group.add(disc, this.nameTag)
     this.group.visible = false
