@@ -92,17 +92,47 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .task-modal { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 2; width: min(19rem, 94%); display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 60px #000a; text-align: center; }
 .task-modal header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .task-modal h3, .task-modal p { margin: 0; }
+.task-modal > div:not(.confetti) { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.task-modal .validated { pointer-events: none; }
+.task-modal .dimmed { opacity: 0.5; transition: opacity 0.25s; }
+.task-modal.celebrating { border-color: var(--success); transition: border-color 0.2s; }
+.confetti { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.confetti i { position: absolute; top: 50%; left: 50%; opacity: 0; animation: confetti 1s cubic-bezier(0.25, 0.6, 0.4, 1) both; }
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  35% { opacity: 1; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--peak))) rotate(calc(var(--spin) * 0.4)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x) * 1.15), calc(-50% + var(--fall))) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 .task-modal input[type='range'], .task-modal progress { width: 100%; }
-.wires { display: flex; justify-content: space-between; width: 100%; }
-.wires div { display: flex; flex-direction: column; gap: 0.6rem; }
-.wire { width: 4rem; height: 2.2rem; }
+.wires { position: relative; display: flex; justify-content: space-between; width: 100%; padding: 0.4rem 0 4rem; }
+.wires > div { display: flex; flex-direction: column; gap: 2.4rem; }
+.wire { position: relative; z-index: 1; width: 3.2rem; height: 2.2rem; }
+.wire:disabled { opacity: 1; }
+.cables { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cable, .cable-shadow { fill: none; stroke-linecap: round; }
+.cable { stroke-width: 5; }
+.cable-shadow { stroke: #000; stroke-opacity: 0.55; stroke-width: 8; }
+.bare-tip { fill: #d4a373; stroke: #000; stroke-opacity: 0.6; }
+.sway { animation: sway 2.4s ease-in-out infinite alternate; }
+.sway:nth-child(2n) { animation-delay: -0.8s; }
+.sway:nth-child(3n) { animation-delay: -1.6s; }
+@keyframes sway { from { rotate: -5deg; } to { rotate: 5deg; } }
+@media (prefers-reduced-motion: reduce) { .sway { animation: none; } }
 .wire.picked { outline: 3px solid #fff; outline-offset: 2px; }
 .wave { width: 100%; height: 4.5rem; padding: 0.4rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .wave rect { fill: rgba(255, 255, 255, 0.18); }
 .wave rect.recorded { fill: var(--accent); }
+.wave.done { border-color: var(--success); box-shadow: 0 0 24px rgba(52, 211, 153, 0.35); transition: box-shadow 0.3s; }
+.wave.done rect.recorded { fill: var(--success); transform-box: fill-box; transform-origin: center; animation: green-wave 0.6s ease-in-out both; filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.9)); }
+@keyframes green-wave { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(1.7); } }
+.recorded { color: var(--success); font-weight: 700; }
+.energized .cable { filter: drop-shadow(0 0 6px currentColor); }
+.energized .current { fill: none; stroke: #fff; stroke-opacity: 0.35; stroke-width: 2; stroke-linecap: round; }
+.electron { fill: #fff; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #9fe8ff); }
 .recording { color: #fb7185; font-weight: 700; animation: blink 1s steps(2, start) infinite; }
 @keyframes blink { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .recording { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .recording, .wave.done rect.recorded { animation: none; } .electron { display: none; } }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; width: 100%; }
 .targets { position: relative; width: 100%; height: 12rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); touch-action: none; }

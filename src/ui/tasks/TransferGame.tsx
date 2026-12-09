@@ -4,7 +4,7 @@ import { Waveform } from './Waveform'
 
 const DURATION_MS = 8000
 
-export const TransferGame = ({ onDone }: { onDone: () => void }) => {
+export const TransferGame = ({ validated, onDone }: { validated: boolean; onDone: () => void }) => {
   const { t } = useI18n()
   const [started, setStarted] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -30,9 +30,9 @@ export const TransferGame = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <>
-      <p className="recording">● {t.recording}</p>
-      <Waveform progress={Math.min(1, elapsed / DURATION_MS)} time={elapsed} />
-      <strong>{t.stayStill}</strong>
+      <p className={validated ? 'recorded' : 'recording'}>{validated ? `✓ ${t.recorded}` : `● ${t.recording}`}</p>
+      <Waveform progress={Math.min(1, elapsed / DURATION_MS)} time={elapsed} done={validated} />
+      {!validated && <strong>{t.stayStill}</strong>}
     </>
   )
 }

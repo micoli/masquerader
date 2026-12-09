@@ -86,6 +86,7 @@ export const fr = {
   targetsHint: 'Attrapez tous les papillons.',
   transferStart: 'Démarrer la gravure',
   recording: 'Enregistrement en cours',
+  recorded: 'Gravure terminée',
   stayStill: 'Ne bougez pas pendant l’enregistrement !',
   take: 'Prendre le plateau',
   deliver: 'Déposer le plateau',

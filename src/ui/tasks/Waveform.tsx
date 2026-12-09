@@ -9,10 +9,11 @@ const level = (index: number, time: number) => {
 interface Props {
   progress: number
   time: number
+  done?: boolean
 }
 
-export const Waveform = ({ progress, time }: Props) => (
-  <svg className="wave" viewBox={`0 0 ${BARS * 6} 60`} role="img" aria-hidden="true">
+export const Waveform = ({ progress, time, done }: Props) => (
+  <svg className={done ? 'wave done' : 'wave'} viewBox={`0 0 ${BARS * 6} 60`} role="img" aria-hidden="true">
     {Array.from({ length: BARS }, (_, index) => {
       const recorded = index / BARS < progress
       const height = recorded ? 56 * level(index, time) : 4
@@ -20,6 +21,7 @@ export const Waveform = ({ progress, time }: Props) => (
         <rect
           key={index}
           className={recorded ? 'recorded' : undefined}
+          style={done ? { animationDelay: `${index * 14}ms` } : undefined}
           x={index * 6 + 1}
           y={30 - height / 2}
           width={4}

@@ -88,6 +88,7 @@ export const en: Messages = {
   targetsHint: 'Catch every butterfly.',
   transferStart: 'Start cutting',
   recording: 'Recording',
+  recorded: 'Recording done',
   stayStill: 'Do not move while recording!',
   take: 'Take the tray',
   deliver: 'Put the tray down',
