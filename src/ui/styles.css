@@ -216,11 +216,11 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .lobby-panel .choices { display: flex; gap: 0.4rem; }
 .lobby-panel .choices button { flex: 1; padding: 0.55rem 0.4rem; background: rgba(255, 255, 255, 0.04); }
 .lobby-panel .choices button.chosen { background: rgba(167, 139, 250, 0.22); border-color: var(--accent); box-shadow: 0 0 14px rgba(167, 139, 250, 0.3); }
-.lobby-panel .bots { flex-direction: row; justify-content: space-between; align-items: center; }
+.lobby-panel .bots { flex-direction: row; justify-content: space-between; align-items: center; margin: 0.6rem 0; }
 .lobby-panel .stepper { display: flex; align-items: center; gap: 0.2rem; padding: 0.15rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); }
 .lobby-panel .stepper button { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; line-height: 1; }
 .lobby-panel .stepper strong { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
-.lobby-panel .players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-bottom: 1.2rem; }
+.lobby-panel .players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-bottom: 1.4rem; }
 .lobby-panel .players li { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lobby-panel .players li.bot { color: var(--muted); }
 .lobby-panel .players i { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid #fff8; }
