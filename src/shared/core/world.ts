@@ -24,13 +24,13 @@ import {
 } from './config'
 import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
 import { spawn } from '../building/map'
-import { Meeting } from '../rules/meeting'
+import { Meeting, QUICK_REMARKS } from '../rules/meeting'
 import { float, move } from '../space/movement'
 import { distance, type Player } from './player'
 import { isAt, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
 import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
-import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Role, SabotageKind, Snapshot, VentView } from './types'
+import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, SabotageKind, Snapshot, VentView } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
 
@@ -183,6 +183,7 @@ export class World {
     const player = this.players.get(id)
     if (!player || player.waiting) return
     if (action.kind === 'chat') return this.chat(player, action.text)
+    if (action.kind === 'remark') return this.remark(player, action.remark, action.about)
     if (action.kind === 'vote') return this.vote(player, action.target)
     if (action.kind === 'proposeBuilding') return this.proposeBuilding(player, action.id)
     if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
@@ -533,6 +534,14 @@ export class World {
     const trimmed = String(text).trim()
     if (!this.meeting || !trimmed) return
     this.meeting.say({ from: player.id, text: trimmed }, !player.alive)
+  }
+
+  private remark(player: Player, remark: Remark, about: string | null): void {
+    if (!this.meeting || !QUICK_REMARKS.includes(remark)) return
+    if (remark === 'noIdea') return this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
+    const named = about === null ? undefined : this.players.get(about)
+    if (!named?.alive || named.waiting) return
+    this.meeting.say({ from: player.id, remark, about: named.id }, !player.alive)
   }
 
   private expire(dt: number): void {

@@ -1,6 +1,9 @@
 import { CHAT_HISTORY, CHAT_LENGTH, RESULT_SECONDS } from '../core/config'
 import type { Settings } from '../core/settings'
-import type { ChatEntry, MeetingView, Role, Stage, VoteResult } from '../core/types'
+import type { ChatEntry, MeetingView, Remark, Role, Stage, VoteResult } from '../core/types'
+
+// The quick remarks a human can post; all but noIdea name a living player.
+export const QUICK_REMARKS: Remark[] = ['noIdea', 'nearBody', 'suspect']
 
 export interface Voter {
   id: string

@@ -92,6 +92,20 @@ describe('round', () => {
     expect(world.snapshotFor('b').meeting!.chat).toHaveLength(1)
   })
 
+  it('posts quick remarks that name a living player only', () => {
+    const world = startRound()
+    killB(world)
+    world.act('a', { kind: 'report' })
+    world.act('c', { kind: 'remark', remark: 'suspect', about: 'a' })
+    world.act('c', { kind: 'remark', remark: 'nearBody', about: 'b' })
+    world.act('c', { kind: 'remark', remark: 'sawKill', about: 'a' })
+    world.act('c', { kind: 'remark', remark: 'noIdea', about: 'a' })
+    expect(world.snapshotFor('d').meeting!.chat).toEqual([
+      { from: 'c', remark: 'suspect', about: 'a' },
+      { from: 'c', remark: 'noIdea', about: null },
+    ])
+  })
+
   it('gives the crew the win when the impostor is ejected', () => {
     const world = startRound()
     killB(world)

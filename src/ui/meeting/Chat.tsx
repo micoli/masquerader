@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { useI18n } from '../../i18n/language'
 import { CHAT_LENGTH } from '../../shared/core/config'
-import type { ChatEntry, PlayerInfo } from '../../shared/core/types'
+import type { ChatEntry, PlayerInfo, Remark } from '../../shared/core/types'
 import { PlayerTag } from '../hud/PlayerTag'
+import { QuickRemarks } from './QuickRemarks'
 
 interface Props {
   entries: ChatEntry[]
   roster: PlayerInfo[]
+  selfId: string
   onSend: (text: string) => void
+  onRemark: (remark: Remark, about: string | null) => void
 }
 
-export const Chat = ({ entries, roster, onSend }: Props) => {
+export const Chat = ({ entries, roster, selfId, onSend, onRemark }: Props) => {
   const { t } = useI18n()
   const [text, setText] = useState('')
   const find = (id: string | null) => roster.find((p) => p.id === id)
@@ -40,6 +43,7 @@ export const Chat = ({ entries, roster, onSend }: Props) => {
           ))
           .reverse()}
       </ol>
+      <QuickRemarks roster={roster} selfId={selfId} onRemark={onRemark} />
       <form onSubmit={send}>
         <input type="text" aria-label={t.chat} value={text} maxLength={CHAT_LENGTH} onChange={(e) => setText(e.target.value)} />
         <button>{t.send}</button>

@@ -16,6 +16,7 @@ export type Action =
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
   | { kind: 'chat'; text: string }
+  | { kind: 'remark'; remark: Remark; about: string | null }
   | { kind: 'proposeBuilding'; id: string }
   | { kind: 'voteBuilding'; agree: boolean }
   | { kind: 'practiceRole'; impostor: boolean }
@@ -68,7 +69,7 @@ export interface Body extends Point {
   id: string
 }
 
-export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'noIdea'
+export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea'
 
 export type ChatEntry = { from: string } & ({ text: string } | { remark: Remark; about: string | null })
 

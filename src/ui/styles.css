@@ -91,6 +91,8 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .ballot button { margin-left: auto; padding: 0.2rem 0.5rem; }
 .chat { flex: 1; min-height: 8rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .chat ol { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column-reverse; list-style: none; margin: 0; padding: 0; }
+.quick-remarks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+.quick-remarks button { padding: 0.25rem 0.6rem; }
 .chat form { display: flex; gap: 0.5rem; }
 .chat input { flex: 1; min-width: 0; }
 .end { align-items: center; justify-content: center; }

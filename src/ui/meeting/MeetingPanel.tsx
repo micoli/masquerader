@@ -48,7 +48,13 @@ export const MeetingPanel = ({ snapshot, meeting, onAct }: Props) => {
         </ul>
       )}
       {canVote && <button onClick={() => onAct({ kind: 'vote', target: null })}>{t.skip}</button>}
-      <Chat entries={meeting.chat} roster={roster} onSend={(text) => onAct({ kind: 'chat', text })} />
+      <Chat
+        entries={meeting.chat}
+        roster={roster}
+        selfId={selfId}
+        onSend={(text) => onAct({ kind: 'chat', text })}
+        onRemark={(remark, about) => onAct({ kind: 'remark', remark, about })}
+      />
     </div>
   )
 }
