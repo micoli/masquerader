@@ -84,7 +84,7 @@ export const fr = {
     refectory: 'Réfectoire',
     cloister: 'Cloître',
     dormitory: 'Dortoir',
-    cellar: 'Cellier',
+    brewery: 'Brasserie',
     crypt: 'Crypte',
   } as Record<string, string>,
   buildings: { manor: 'Le manoir', abbey: "L'abbaye" } as Record<string, string>,

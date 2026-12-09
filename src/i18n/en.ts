@@ -86,7 +86,7 @@ export const en: Messages = {
     refectory: 'Refectory',
     cloister: 'Cloister',
     dormitory: 'Dormitory',
-    cellar: 'Cellar',
+    brewery: 'Brewery',
     crypt: 'Crypt',
   },
   buildings: { manor: 'The manor', abbey: 'The abbey' },
