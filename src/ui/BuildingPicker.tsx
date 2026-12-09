@@ -13,11 +13,11 @@ export const BuildingPicker = ({ snapshot, onAct }: Props) => {
   return (
     <div className="building">
       <span>
-        {t.building} : <strong>{t.buildings[snapshot.building]}</strong>
+        {t.building} : <strong>{t.buildings[snapshot.building] ?? snapshot.building}</strong>
       </span>
       {BUILDING_IDS.filter((id) => id !== snapshot.building).map((id) => (
         <button key={id} onClick={() => onAct({ kind: 'proposeBuilding', id })}>
-          {t.proposeBuilding} : {t.buildings[id]}
+          {t.proposeBuilding} : {t.buildings[id] ?? id}
         </button>
       ))}
     </div>

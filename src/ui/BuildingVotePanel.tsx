@@ -14,7 +14,7 @@ export const BuildingVotePanel = ({ snapshot, vote, onAct }: Props) => {
 
   return (
     <div className="building voting">
-      <span>{t.buildingProposal(proposer?.name ?? '?', t.buildings[vote.building])}</span>
+      <span>{t.buildingProposal(proposer?.name ?? '?', t.buildings[vote.building] ?? vote.building)}</span>
       <small>
         {t.buildingTally(vote.agree, vote.against)} · {vote.seconds}s
       </small>

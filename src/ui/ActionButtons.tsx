@@ -44,7 +44,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       <div className="actions">
         {vent.exits.map((exit) => (
           <button key={exit.id} onClick={() => onAct({ kind: 'crawl', to: exit.id })}>
-            → {t.rooms[exit.room]}
+            → {t.rooms[exit.room] ?? exit.room}
           </button>
         ))}
         <button className="primary" onClick={() => onAct({ kind: 'vent' })}>

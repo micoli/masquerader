@@ -29,7 +29,7 @@ export const TaskList = ({ snapshot }: { snapshot: Snapshot }) => {
         <ul>
         {tasks.map(({ id, kind, step, steps, station }) => (
           <li key={id} className={station ? undefined : 'done'}>
-            {station ? `${t.rooms[station.room]} : ` : '✓ '}
+            {station ? `${t.rooms[station.room] ?? station.room} : ` : '✓ '}
             {taskLabel(t, kind, step)}
             {steps > 1 && ` (${step}/${steps})`}
           </li>

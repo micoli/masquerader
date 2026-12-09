@@ -1,6 +1,5 @@
-import { ABBEY } from './buildings/abbey'
-import { MANOR } from './buildings/manor'
-import { centerOf, NORTH, ornament, SOUTH, type Place, type Prop, type Rect, type Room } from './furnish'
+import type { BuildingJson, FurnishingJson, PlaceJson } from './buildingSchema'
+import { centerOf, furniture, NORTH, ornament, placer, SOUTH, type Place, type Prop, type Rect, type Room } from './furnish'
 import type { Point, SabotageKind, TaskKind } from './types'
 
 export interface BuildingDef {
@@ -38,7 +37,29 @@ export const propCell = (rooms: Record<Room, Rect>, station: Place): Point => ({
   y: Math.floor(station.y) + (isSouthern(rooms, station) ? 1 : -1),
 })
 
-const compile = (def: BuildingDef): Building => {
+const propOfJson = (item: FurnishingJson): Prop => {
+  if (item.kind === 'furniture') return furniture(item.model, item.x, item.y, item.turn, item.width, item.height)
+  return ornament(item.model, item.x, item.y, item.turn, item.lift)
+}
+
+export const fromJson = (json: BuildingJson): BuildingDef => {
+  const place = placer(json.rooms)
+  const at = ({ room, right, bottom }: PlaceJson) => place(room, right, bottom)
+  return {
+    id: json.id,
+    width: json.width,
+    height: json.height,
+    rooms: json.rooms,
+    corridors: json.corridors,
+    spawnRoom: json.spawnRoom,
+    templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(at) })),
+    passages: json.passages.map((places) => places.map(at)),
+    sabotage: { lights: json.sabotage.lights.map(at), boiler: json.sabotage.boiler.map(at) },
+    furnishings: json.furnishings.map(propOfJson),
+  }
+}
+
+export const compile = (def: BuildingDef): Building => {
   const spawn = centerOf(def.rooms[def.spawnRoom])
   const vents = def.passages
     .flatMap((places, passage) => places.map((vent) => ({ ...vent, passage })))
@@ -84,8 +105,13 @@ const TASK_MODELS: Record<TaskKind, string> = {
 
 const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve' }
 
+const sources = import.meta.glob<BuildingJson>('./buildings/*.json', { eager: true, import: 'default' })
+
+// The manor comes first: it is the default building.
 export const BUILDINGS: Record<string, Building> = Object.fromEntries(
-  [MANOR, ABBEY].map((def) => [def.id, compile(def)]),
+  Object.values(sources)
+    .sort((a, b) => Number(b.id === 'manor') - Number(a.id === 'manor') || a.id.localeCompare(b.id))
+    .map((json) => [json.id, compile(fromJson(json))]),
 )
 
 export const BUILDING_IDS = Object.keys(BUILDINGS)
@@ -93,6 +119,17 @@ export const BUILDING_IDS = Object.keys(BUILDINGS)
 let active = BUILDINGS.manor
 
 export const building = (): Building => active
+
+// Runs something against a building without changing the one in use.
+export const withBuilding = <T>(candidate: Building, run: () => T): T => {
+  const previous = active
+  active = candidate
+  try {
+    return run()
+  } finally {
+    active = previous
+  }
+}
 
 export const useBuilding = (id: string): boolean => {
   const next = BUILDINGS[id]
