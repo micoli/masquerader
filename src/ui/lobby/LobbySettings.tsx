@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n/language'
-import { SETTING_CHOICES, type Settings } from '../../shared/core/settings'
+import { BOT_DIFFICULTIES, SETTING_CHOICES, type BotDifficulty, type Settings } from '../../shared/core/settings'
 
 interface Props {
   settings: Settings
@@ -22,6 +22,19 @@ export const LobbySettings = ({ settings, onChange }: Props) => {
           </select>
         </label>
       ))}
+      <label>
+        {t.botDifficulty}
+        <select
+          value={settings.botDifficulty}
+          onChange={(e) => onChange({ botDifficulty: e.target.value as BotDifficulty })}
+        >
+          {BOT_DIFFICULTIES.map((level) => (
+            <option key={level} value={level}>
+              {t.botDifficulties[level]}
+            </option>
+          ))}
+        </select>
+      </label>
       <label>
         {t.confirmEjects}
         <input

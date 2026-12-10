@@ -7,11 +7,13 @@ import type { Sabotage } from '../rules/sabotage'
 import { stationOf } from '../rules/tasks'
 import type { Action, Actions, Point, Remark } from '../core/types'
 import { linkedTo, vents } from '../rules/vents'
+import type { BotDifficulty } from '../core/settings'
+import { PROFILES, type Profile } from './difficulty'
+import { spotOf } from './trail'
 
 const CHASE_RANGE = 2
 const FLEE_VENT_RANGE = 8
 const HIDE_SECONDS = 1.5
-const MEMORY_SECONDS = 15
 const SUSPICION_RANGE = 5
 const RANDOM_VOTE_CHANCE = 0.6
 
@@ -23,6 +25,7 @@ export interface Scene {
   advance: (player: Player, taskId: string) => void
   watches: (viewer: Player, target: Point) => boolean
   random: () => number
+  difficulty: () => BotDifficulty
 }
 
 type Thinker = Player & { brain: Bot }
@@ -68,7 +71,7 @@ export class BotDirector {
       bot.brain.attend()
       if (!body || !bot.alive || bot.role !== 'crewmate') return
       const [closest] = [...bot.brain.sightings]
-        .filter(([id, seen]) => id !== body.id && this.clock - seen.time <= MEMORY_SECONDS)
+        .filter(([id, seen]) => id !== body.id && this.clock - seen.time <= this.profile().memorySeconds)
         .filter(([, seen]) => distance(seen, body) <= SUSPICION_RANGE)
         .sort(([, a], [, b]) => distance(a, body) - distance(b, body))
       if (closest) bot.brain.accuse(closest[0], 'nearBody')
@@ -104,6 +107,10 @@ export class BotDirector {
     return crew[Math.floor(this.scene.random() * crew.length)]?.id ?? null
   }
 
+  private profile(): Profile {
+    return PROFILES[this.scene.difficulty()]
+  }
+
   private thinkers(): Thinker[] {
     return this.scene.players().filter((p): p is Thinker => !!p.brain)
   }
@@ -113,11 +120,20 @@ export class BotDirector {
   }
 
   private observe(bot: Thinker): void {
-    if (!bot.alive || bot.role !== 'crewmate') return
+    if (!bot.alive) return
+    this.note(bot, bot)
     this.scene
       .players()
       .filter((p) => p !== bot && p.alive && !p.waiting && !p.vent && this.scene.watches(bot, p))
-      .forEach((p) => bot.brain.sightings.set(p.id, { x: p.x, y: p.y, time: this.clock }))
+      .forEach((p) => {
+        bot.brain.sightings.set(p.id, { x: p.x, y: p.y, time: this.clock })
+        this.note(bot, p)
+      })
+  }
+
+  private note(bot: Thinker, seen: Player): void {
+    const spot = spotOf(seen)
+    if (spot) bot.brain.trail.note(seen.id, spot, this.clock)
   }
 
   private hasProof(bot: Thinker): boolean {

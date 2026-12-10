@@ -40,6 +40,8 @@ export const en: Messages = {
   discussionSeconds: 'Discussion (s)',
   votingSeconds: 'Voting (s)',
   confirmEjects: 'Reveal the role of the ejected',
+  botDifficulty: 'Bot cunning',
+  botDifficulties: { easy: 'Naive', normal: 'Shrewd', hard: 'Devious' },
   crewmate: 'Guest',
   impostor: 'Impostor',
   youAre: 'You are',

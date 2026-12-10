@@ -3,6 +3,7 @@ import { isBlocked } from '../building/decor'
 import { rooms } from '../building/map'
 import { findPath } from '../space/path'
 import type { Point, Remark } from '../core/types'
+import { Trail } from './trail'
 
 const REACHED = 0.05
 const REPLAN_DISTANCE = 1.5
@@ -28,6 +29,7 @@ export class Bot {
   ventSeconds = 0
   crawled = false
   readonly sightings = new Map<string, Sighting>()
+  readonly trail = new Trail()
   private path: Point[] = []
   private pause = 0
   private speakIn = 0
@@ -51,6 +53,7 @@ export class Bot {
     this.suspect = null
     this.reason = 'noIdea'
     this.sightings.clear()
+    this.trail.clear()
   }
 
   // What was actually witnessed outweighs a presence near a body.

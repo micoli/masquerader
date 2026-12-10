@@ -63,6 +63,7 @@ export class World {
     advance: (player, taskId) => this.advance(player, taskId),
     watches: (viewer, target) => this.watches(viewer, target),
     random: () => this.random(),
+    difficulty: () => this.settings.botDifficulty,
   })
 
   constructor(private readonly random: () => number = Math.random) {

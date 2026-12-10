@@ -38,6 +38,8 @@ export const fr = {
   discussionSeconds: 'Discussion (s)',
   votingSeconds: 'Vote (s)',
   confirmEjects: "Révéler le rôle de l'éjecté",
+  botDifficulty: 'Ruse des bots',
+  botDifficulties: { easy: 'Naïfs', normal: 'Rusés', hard: 'Retors' },
   crewmate: 'Invité',
   impostor: 'Imposteur',
   youAre: 'Vous êtes',

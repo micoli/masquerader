@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { spawn } from '../building/map'
+import { rooms, spawn } from '../building/map'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import type { Player } from '../core/player'
 import { vents } from '../rules/vents'
@@ -33,6 +33,20 @@ const isolate = (players: Map<string, Player>, ids: string[]) =>
   })
 
 describe('bots', () => {
+  it('remembers the rooms where it saw a player', () => {
+    const { world, players, put } = startRound('crewmate')
+    isolate(players, ['bot-2', 'human'])
+    const [name, room] = Object.entries(rooms())[0]
+    const center = { x: room.x + room.width / 2, y: room.y + room.height / 2 }
+    put('bot-2', center.x - 1, center.y)
+    put('human', center.x + 1, center.y)
+    players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
+    run(world, 1)
+    const trail = players.get('bot-2')!.brain!.trail
+    expect(trail.of('human').map(({ spot }) => spot)).toEqual([{ room: name }])
+    expect(trail.of('bot-2').map(({ spot }) => spot)).toEqual([{ room: name }])
+  })
+
   it('hunts a lone crewmate, then escapes through a passage', () => {
     const { world, players, put } = startRound('crewmate')
     isolate(players, ['bot-1', 'human'])

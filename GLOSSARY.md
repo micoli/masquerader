@@ -60,6 +60,9 @@ The waiting phase before a round, where the host sets the rules and anyone can p
 The rules the host chooses in the lobby for the next round.
 _Avoid_: Options, preferences
 
+**Bot difficulty**:
+The round setting deciding how cunning every bot is: easy, normal or hard.
+
 **Building vote**:
 A proposal to change the building, put to the human players.
 
@@ -154,6 +157,16 @@ _Avoid_: Preset, emote
 
 **Accusation**:
 A quick remark claiming to have seen a player kill or use a vent.
+
+**Alibi**:
+A quick remark stating which room the speaker was in just before the meeting, possibly naming who was with them.
+
+**Contradiction**:
+A quick remark claiming a player's alibi is false because the speaker saw them elsewhere.
+_Avoid_: Lie
+
+**Trail**:
+The rooms a player went through since the last meeting, as another player remembers them.
 
 **Ejection**:
 The removal of the player who received the most votes in a meeting.
