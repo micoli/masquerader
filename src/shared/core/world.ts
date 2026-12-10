@@ -34,6 +34,7 @@ import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from 
 import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, VentView, VictoryCause } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
+import { hearing } from '../rules/voice'
 
 const SPAWN_RADIUS = 2.5
 
@@ -95,6 +96,7 @@ export class World {
       emergencies: 0,
       tasks: [],
       vent: null,
+      voice: false,
     }
     this.players.set(id, player)
     this.spawn(player, this.players.size - 1)
@@ -210,7 +212,9 @@ export class World {
 
   act(id: string, action: Action): void {
     const player = this.players.get(id)
-    if (!player || player.waiting) return
+    if (!player) return
+    if (action.kind === 'voice') return void (player.voice = !!action.enabled)
+    if (player.waiting) return
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about)
     if (action.kind === 'vote') return this.vote(player, action.target)
@@ -304,6 +308,14 @@ export class World {
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
       summary: this.phase === 'ended' ? this.summary : null,
     }
+  }
+
+  // Who hears whom, among the connected humans who turned voice chat on.
+  hearing(): Map<string, Map<string, number>> {
+    const voices = this.all()
+      .filter((p) => !p.bot && p.connected && p.voice)
+      .map(({ id, x, y, alive, waiting, vent }) => ({ id, x, y, ghost: !alive || waiting, vented: !!vent }))
+    return hearing(this.phase, voices)
   }
 
   private all(): Player[] {

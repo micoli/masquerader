@@ -22,6 +22,7 @@ export type Action =
   | { kind: 'proposeBuilding'; id: string }
   | { kind: 'voteBuilding'; agree: boolean }
   | { kind: 'practiceRole'; impostor: boolean }
+  | { kind: 'voice'; enabled: boolean }
 
 export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks'
 

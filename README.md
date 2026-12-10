@@ -8,7 +8,7 @@ Work in progress: roles, kills, meetings, votes, tasks, sabotages, secret passag
 
 ## Controls
 
-`W` `A` `S` `D` or arrows (`Z` `Q` `S` `D` on AZERTY), or the pad on touch devices. `F` kills, `R` reports a body, `E` does a task, repairs, or rings the bell in the ballroom, `V` uses a secret passage.
+`W` `A` `S` `D` or arrows (`Z` `Q` `S` `D` on AZERTY), or the pad on touch devices. `F` kills, `R` reports a body, `E` does a task, repairs, or rings the bell in the ballroom, `V` uses a secret passage, `M` turns the microphone on or off once voice chat is on in the menu, or is held to talk in push to talk mode.
 
 ## Playing on phones
 

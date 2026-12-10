@@ -1,5 +1,6 @@
 import type { Settings } from '../shared/core/settings'
 import type { Action, Point, Snapshot } from '../shared/core/types'
+import type { VoiceRoute } from './transport'
 
 export interface SessionState {
   snapshot: Snapshot | null
@@ -17,6 +18,7 @@ export interface HostControls {
 export interface Session {
   controls?: HostControls
   subscribe: (listener: (state: SessionState) => void) => () => void
+  subscribeVoice: (listener: (route: VoiceRoute) => void) => () => void
   sendInput: (input: Point) => void
   act: (action: Action) => void
   leave: () => void | Promise<void>

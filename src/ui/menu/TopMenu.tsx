@@ -4,14 +4,21 @@ import { inviteUrl } from '../common/invite'
 import { InviteButton } from './InviteButton'
 import { InviteDialog } from './InviteDialog'
 import { MuteButton } from './MuteButton'
+import type { VoiceChat } from '../audio/voiceChat'
+import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
+import { VoiceToggle } from '../voice/VoiceToggle'
+import type { VoiceChatState } from '../voice/useVoiceChat'
+import { VoiceVolume } from '../voice/VoiceVolume'
 
 interface Props {
   code: string
+  voice?: VoiceChat
+  voiceChat: VoiceChatState
   shareable?: boolean
   onQuit?: () => void
 }
 
-export const TopMenu = ({ code, shareable, onQuit }: Props) => {
+export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [inviting, setInviting] = useState(false)
@@ -52,6 +59,9 @@ export const TopMenu = ({ code, shareable, onQuit }: Props) => {
         <div className="menu-panel">
           {shareable && <InviteButton code={code} onInvite={invite} />}
           <MuteButton />
+          {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
+          {voice && voiceChat.enabled && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
+          {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
           <hr />
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>

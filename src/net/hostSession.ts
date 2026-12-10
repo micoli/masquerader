@@ -2,11 +2,12 @@ import type { Action, Point } from '../shared/core/types'
 import { World } from '../shared/core/world'
 import type { HostControls, Session, SessionState } from './session'
 import { startTicker } from './ticker'
-import type { Transport } from './transport'
+import type { Transport, VoiceRoute } from './transport'
 
 const HOST_ID = 'host'
 const TICK_MS = 1000 / 30
 const MAX_STEP_SECONDS = 0.1
+const VOICE_EVERY_TICKS = 3
 
 export class HostSession implements Session {
   readonly world = new World()
@@ -23,6 +24,11 @@ export class HostSession implements Session {
   private readonly listeners = new Set<(state: SessionState) => void>()
   private readonly stopTicker: () => void
   private readonly sent = new Map<string, string>()
+  private readonly voiceListeners = new Set<(route: VoiceRoute) => void>()
+  private voice: VoiceRoute = { listeners: [], speakers: {} }
+  private readonly routed = new Map<string, string>()
+  private selfPeer: string | null = null
+  private ticks = 0
   private last = performance.now()
   private joined = 0
 
@@ -42,12 +48,19 @@ export class HostSession implements Session {
         if (message.type === 'action') this.world.act(id, message.action)
       },
     })
+    void transport.selfId().then((peerId) => (this.selfPeer = peerId))
     this.stopTicker = startTicker(TICK_MS, () => this.tick())
   }
 
   subscribe(listener: (state: SessionState) => void) {
     this.listeners.add(listener)
     return () => void this.listeners.delete(listener)
+  }
+
+  subscribeVoice(listener: (route: VoiceRoute) => void) {
+    this.voiceListeners.add(listener)
+    listener(this.voice)
+    return () => void this.voiceListeners.delete(listener)
   }
 
   sendInput(input: Point): void {
@@ -82,6 +95,7 @@ export class HostSession implements Session {
     if (!id) return
     this.guests.delete(peerId)
     this.sent.delete(peerId)
+    this.routed.delete(peerId)
     this.world.disconnect(id)
   }
 
@@ -99,7 +113,39 @@ export class HostSession implements Session {
     this.world.step(Math.min((now - this.last) / 1000, MAX_STEP_SECONDS))
     this.last = now
     this.guests.forEach((id, peerId) => this.publish(id, peerId))
+    if (++this.ticks % VOICE_EVERY_TICKS === 0) this.routeVoices()
     const snapshot = this.world.snapshotFor(HOST_ID)
     this.listeners.forEach((listener) => listener({ snapshot, error: null }))
+  }
+
+  // Each peer only sends its voice to those allowed to hear it, so no client can eavesdrop.
+  private routeVoices(): void {
+    const self = this.selfPeer
+    if (!self) return
+    const peers = new Map([[HOST_ID, self]])
+    this.guests.forEach((id, peerId) => peers.set(id, peerId))
+    const routes = new Map<string, VoiceRoute>([...peers.values()].map((peerId) => [peerId, { listeners: [], speakers: {} }]))
+    this.world.hearing().forEach((heard, listenerId) => {
+      const listener = peers.get(listenerId)
+      if (!listener) return
+      heard.forEach((volume, speakerId) => {
+        const speaker = peers.get(speakerId)
+        if (!speaker) return
+        routes.get(speaker)!.listeners.push(listener)
+        routes.get(listener)!.speakers[speaker] = { id: speakerId, volume }
+      })
+    })
+    routes.forEach((route, peerId) => {
+      const serialized = JSON.stringify(route)
+      if (this.routed.get(peerId) === serialized) return
+      this.routed.set(peerId, serialized)
+      if (peerId === self) return this.routeVoice(route)
+      this.transport.send({ type: 'voice', route }, peerId)
+    })
+  }
+
+  private routeVoice(route: VoiceRoute): void {
+    this.voice = route
+    this.voiceListeners.forEach((listener) => listener(route))
   }
 }

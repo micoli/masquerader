@@ -8,6 +8,7 @@ export const createTrysteroTransport = (code: string): Transport => {
   const action = room.makeAction<any>('game')
 
   return {
+    selfId: () => room.getSelf().then(({ peerId }) => peerId),
     listen: (handlers) => {
       action.onMessage((message: Message, { peerId }) => handlers.message(message, peerId))
       room.onPeerJoin(({ peerId }) => handlers.peerJoin(peerId))
@@ -18,5 +19,10 @@ export const createTrysteroTransport = (code: string): Transport => {
       action.send(message, { target }).catch(() => {})
     },
     leave: () => room.leave(),
+    media: {
+      addStream: (stream, peerId) => void room.addStream(stream, { target: peerId }).catch(() => {}),
+      removeStream: (stream, peerId) => room.removeStream(stream, { target: peerId }),
+      onStream: (handler) => void room.onPeerStream((stream, { peerId }) => handler(stream, peerId)),
+    },
   }
 }

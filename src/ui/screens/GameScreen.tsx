@@ -24,6 +24,10 @@ import { TaskModal } from '../tasks/TaskModal'
 import { TouchPad } from '../hud/TouchPad'
 import { taskLabel } from '../tasks/taskLabel'
 import { useCues } from '../audio/useCues'
+import type { VoiceChat } from '../audio/voiceChat'
+import { useVoiceChat } from '../voice/useVoiceChat'
+import { useVoiceRoute } from '../voice/useVoiceRoute'
+import { VoicePanel } from '../voice/VoicePanel'
 
 const INPUT_MS = 50
 const REPAIR = 'repair'
@@ -31,6 +35,7 @@ const STILL: Point = { x: 0, y: 0 }
 
 interface Props {
   session: Session
+  voice?: VoiceChat
   code: string
   active: boolean
   shareable?: boolean
@@ -38,7 +43,7 @@ interface Props {
   onFocus?: () => void
 }
 
-export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }: Props) => {
+export const GameScreen = ({ session, voice, code, active, shareable, onQuit, onFocus }: Props) => {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<GameRenderer | null>(null)
@@ -54,6 +59,8 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   labelRef.current = label
   const { snapshot } = state
   const death = useCues(snapshot, active)
+  useVoiceRoute(session, voice)
+  const voiceChat = useVoiceChat(session, voice, snapshot?.selfId)
   const act = useCallback((action: Action) => session.act(action), [session])
   const [openTask, setOpenTask] = useState<string | null>(null)
   const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? null)
@@ -121,7 +128,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
-      <TopMenu code={code} shareable={shareable} onQuit={onQuit} />
+      <TopMenu code={code} voice={voice} voiceChat={voiceChat} shareable={shareable} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
@@ -166,6 +173,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
         <EndScreen snapshot={snapshot} winner={snapshot.winner} summary={snapshot.summary} controls={session.controls} onAct={act} />
       )}
       <Notice state={state} />
+      {snapshot && voice && voiceChat.enabled && <VoicePanel voice={voice} voiceChat={voiceChat} roster={snapshot.roster} active={active} />}
       {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <TouchPad

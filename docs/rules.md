@@ -88,6 +88,16 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - The most voted target is ejected. A tie, or a skip in the lead, ejects nobody. The ejected player becomes a ghost, and their role is shown when it is set to be revealed.
 - A meeting removes all the bodies.
 
+## Voice
+
+- Voice chat is off until a human turns it on in the menu; the choice is remembered on their device. Only the players who turned it on hear and are heard.
+- With voice chat on, each human picks in the menu between open mic, where the microphone is turned on or off and starts off, and push to talk, where they are only heard while holding the key or the button. The choice is remembered on their device. Bots do not speak.
+- In the lobby and after a round, everyone hears everyone.
+- During a round, the living hear each other within 7 cells, at full volume within 2 cells and fading beyond; walls stop voices. An impostor inside a vent is not heard by the living.
+- In a meeting, every living player is heard by everyone.
+- Ghosts and waiting players hear each other everywhere. They hear the living within 7 cells during the round, through walls, and all of them in a meeting. The living never hear them.
+- A disconnected player neither speaks nor hears.
+
 ## Victory
 
 The round is checked after every kill, ejection, task step and departure.

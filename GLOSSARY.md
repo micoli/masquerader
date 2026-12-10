@@ -140,6 +140,14 @@ The second stage of a meeting, where each living player casts one vote.
 A vote that names nobody.
 _Avoid_: Abstention, blank
 
+**Voice chat**:
+Talking through the microphone, heard only by the players the rules allow.
+_Avoid_: Vocal, audio chat
+
+**Push to talk**:
+The voice chat mode where a player is only heard while holding the talk key or button; the other mode is open mic.
+_Avoid_: PTT
+
 **Quick remark**:
 A ready-made sentence posted in one click during a meeting, possibly naming a player.
 _Avoid_: Preset, emote

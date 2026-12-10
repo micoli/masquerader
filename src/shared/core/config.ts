@@ -26,3 +26,5 @@ export const NAME_LENGTH = 32
 export const CHAT_LENGTH = 200
 export const CHAT_HISTORY = 50
 export const BUILDING_VOTE_SECONDS = 15
+export const VOICE_RANGE = 7
+export const VOICE_FULL_RANGE = 2

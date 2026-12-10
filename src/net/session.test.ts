@@ -3,6 +3,7 @@ import { GuestSession } from './guestSession'
 import { HostSession } from './hostSession'
 import { LocalHub } from './localHub'
 import type { SessionState } from './session'
+import type { VoiceRoute } from './transport'
 
 const ticks = vi.hoisted(() => new Set<() => void>())
 
@@ -71,5 +72,25 @@ describe('sessions', () => {
     const roster = state.current.snapshot?.roster ?? []
     expect(roster).toHaveLength(10)
     expect(roster.filter((p) => p.bot)).toHaveLength(8)
+  })
+  it('routes voices only between players who turned voice chat on', async () => {
+    const hub = new LocalHub()
+    const host = new HostSession(hub.connect('host'), 'Host')
+    const { guest } = joinAs(hub, 'g1', 't1')
+    const routes: { host?: VoiceRoute; guest?: VoiceRoute } = {}
+    host.subscribeVoice((route) => (routes.host = route))
+    guest.subscribeVoice((route) => (routes.guest = route))
+    await Promise.resolve()
+    flush()
+    flush()
+    flush()
+    expect(routes.guest).toEqual({ listeners: [], speakers: {} })
+    host.act({ kind: 'voice', enabled: true })
+    guest.act({ kind: 'voice', enabled: true })
+    flush()
+    flush()
+    flush()
+    expect(routes.guest).toEqual({ listeners: ['host'], speakers: { host: { id: 'host', volume: 1 } } })
+    expect(routes.host?.listeners).toEqual(['g1'])
   })
 })

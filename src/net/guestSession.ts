@@ -1,11 +1,13 @@
 import type { Action, Point } from '../shared/core/types'
 import type { Session, SessionState } from './session'
-import type { Transport } from './transport'
+import type { Transport, VoiceRoute } from './transport'
 
 export class GuestSession implements Session {
   private hostId: string | null = null
   private state: SessionState = { snapshot: null, error: null }
   private readonly listeners = new Set<(state: SessionState) => void>()
+  private readonly voiceListeners = new Set<(route: VoiceRoute) => void>()
+  private voice: VoiceRoute = { listeners: [], speakers: {} }
 
   constructor(
     private readonly transport: Transport,
@@ -17,6 +19,7 @@ export class GuestSession implements Session {
       peerLeave: (peerId) => {
         if (peerId !== this.hostId) return
         this.hostId = null
+        this.routeVoice({ listeners: [], speakers: {} })
         this.publish({ ...this.state, error: 'hostLeft' })
       },
       message: (message, from) => {
@@ -26,7 +29,8 @@ export class GuestSession implements Session {
         }
         if (from !== this.hostId) return
         if (message.type === 'full') return this.publish({ snapshot: null, error: 'full' })
-        if (message.type === 'snapshot') this.publish({ snapshot: message.snapshot, error: null })
+        if (message.type === 'snapshot') return this.publish({ snapshot: message.snapshot, error: null })
+        if (message.type === 'voice') this.routeVoice(message.route)
       },
     })
   }
@@ -34,6 +38,12 @@ export class GuestSession implements Session {
   subscribe(listener: (state: SessionState) => void) {
     this.listeners.add(listener)
     return () => void this.listeners.delete(listener)
+  }
+
+  subscribeVoice(listener: (route: VoiceRoute) => void) {
+    this.voiceListeners.add(listener)
+    listener(this.voice)
+    return () => void this.voiceListeners.delete(listener)
   }
 
   sendInput(input: Point): void {
@@ -53,5 +63,10 @@ export class GuestSession implements Session {
   private publish(state: SessionState): void {
     this.state = state
     this.listeners.forEach((listener) => listener(state))
+  }
+
+  private routeVoice(route: VoiceRoute): void {
+    this.voice = route
+    this.voiceListeners.forEach((listener) => listener(route))
   }
 }

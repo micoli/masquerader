@@ -14,6 +14,7 @@ export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'gho
   emergencies: number
   tasks: Task[]
   vent: Vent | null
+  voice: boolean
 }
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)

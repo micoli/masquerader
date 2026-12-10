@@ -205,6 +205,14 @@ export const fr = {
   menu: 'Menu',
   killed: 'Vous avez été assassiné',
   lightsPanel: 'Tableau électrique',
+  micOn: 'Activer le micro',
+  micOff: 'Couper le micro',
+  micUnavailable: 'Micro indisponible : autorisez-le dans le navigateur',
+  voiceChat: 'Chat vocal',
+  freeTalk: 'Parler librement',
+  pushToTalk: 'Appuyer pour parler',
+  holdToTalk: 'Maintenir pour parler',
+  voiceVolume: 'Volume des voix',
 }
 
 export type Messages = typeof fr

@@ -6,6 +6,7 @@ export class LocalHub {
 
   connect(id: string): Transport {
     return {
+      selfId: () => Promise.resolve(id),
       listen: (handlers) => {
         this.peers.forEach((other, otherId) => {
           this.deliver(() => other.peerJoin(id))

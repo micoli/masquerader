@@ -207,4 +207,12 @@ export const en: Messages = {
   menu: 'Menu',
   killed: 'You were murdered',
   lightsPanel: 'Fuse box',
+  micOn: 'Turn the microphone on',
+  micOff: 'Turn the microphone off',
+  micUnavailable: 'Microphone unavailable: allow it in the browser',
+  voiceChat: 'Voice chat',
+  freeTalk: 'Open mic',
+  pushToTalk: 'Push to talk',
+  holdToTalk: 'Hold to talk',
+  voiceVolume: 'Voice volume',
 }

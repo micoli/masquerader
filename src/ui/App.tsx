@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { GuestSession } from '../net/guestSession'
 import { HostSession } from '../net/hostSession'
 import type { Session } from '../net/session'
+import type { Transport } from '../net/transport'
 import { createTrysteroTransport } from '../net/trysteroTransport'
+import { VoiceChat } from './audio/voiceChat'
 import { DebugGrid } from './debug/DebugGrid'
 import { EndgamePreview } from './debug/EndgamePreview'
 import { MeetingPreview } from './debug/MeetingPreview'
@@ -21,13 +23,22 @@ const debugEndgame = debugParams.get('endgame')
 
 interface Game {
   session: Session
+  voice: VoiceChat | undefined
   code: string
+}
+
+const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
+
+const hostGame = (code: string, name: string): Game => {
+  const transport = createTrysteroTransport(code)
+  return { code, session: new HostSession(transport, name), voice: voiceOf(transport) }
 }
 
 const joinGame = (code: string, name: string): Game => {
   // A reload then takes the player straight back to their place.
   history.replaceState(null, '', inviteUrl(code))
-  return { code, session: new GuestSession(createTrysteroTransport(code), name, loadPlayerToken()) }
+  const transport = createTrysteroTransport(code)
+  return { code, session: new GuestSession(transport, name, loadPlayerToken()), voice: voiceOf(transport) }
 }
 
 const joinInvitedGame = () => {
@@ -47,13 +58,14 @@ export const App = () => {
   if (!game) {
     return (
       <Home
-        onCreate={(name, code) => setGame({ code, session: new HostSession(createTrysteroTransport(code), name) })}
+        onCreate={(name, code) => setGame(hostGame(code, name))}
         onJoin={(name, code) => setGame(joinGame(code, name))}
       />
     )
   }
 
   const quit = () => {
+    game.voice?.dispose()
     game.session.leave()
     rememberCode(game.code)
     setGame(null)
@@ -61,7 +73,7 @@ export const App = () => {
 
   return (
     <main className="fullscreen">
-      <GameScreen session={game.session} code={game.code} active shareable onQuit={quit} />
+      <GameScreen session={game.session} voice={game.voice} code={game.code} active shareable onQuit={quit} />
     </main>
   )
 }

@@ -19,3 +19,17 @@ export const loadPlayerToken = (): string => {
   sessionStorage.setItem(TOKEN_KEY, token)
   return token
 }
+
+const VOICE_KEY = 'voiceChat'
+
+export const loadVoiceChat = (): boolean => localStorage.getItem(VOICE_KEY) === 'true'
+
+export const saveVoiceChat = (enabled: boolean) => localStorage.setItem(VOICE_KEY, String(enabled))
+
+const VOICE_MODE_KEY = 'voiceMode'
+
+export type VoiceMode = 'free' | 'push'
+
+export const loadVoiceMode = (): VoiceMode => (localStorage.getItem(VOICE_MODE_KEY) === 'push' ? 'push' : 'free')
+
+export const saveVoiceMode = (mode: VoiceMode) => localStorage.setItem(VOICE_MODE_KEY, mode)
