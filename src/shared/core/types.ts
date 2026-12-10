@@ -163,6 +163,7 @@ export interface Snapshot {
   bodies: Body[]
   role: Role | null
   alive: boolean
+  spectating: boolean
   partners: string[]
   actions: Actions
   tasks: TaskView[]

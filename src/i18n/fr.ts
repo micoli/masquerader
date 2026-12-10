@@ -16,7 +16,7 @@ export const fr = {
   connecting: 'Connexion à la partie…',
   gameFull: 'La partie est complète.',
   hostLeft: "L'hôte a quitté la partie.",
-  waiting: 'Une manche est en cours, vous jouerez à la suivante.',
+  waiting: 'Une manche est en cours : vous la regardez en spectateur et jouerez à la suivante.',
   waitingHost: "En attente de l'hôte…",
   start: 'Lancer la manche',
   corridor: 'Couloir',

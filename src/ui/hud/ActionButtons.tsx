@@ -13,7 +13,7 @@ const KEYS: Record<string, 'kill' | 'report' | 'vent'> = { KeyF: 'kill', KeyR: '
 
 export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   const { t } = useI18n()
-  const { actions, role, alive, phase, vent } = snapshot
+  const { actions, role, alive, phase, vent, spectating } = snapshot
 
   useEffect(() => {
     if (!active) return
@@ -31,7 +31,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
     return () => window.removeEventListener('keydown', press)
   }, [active, actions.use, actions.repair, onAct, onUse])
 
-  if (phase !== 'playing' && phase !== 'lobby') return null
+  if (spectating || (phase !== 'playing' && phase !== 'lobby')) return null
 
   const use = (
     <button className="primary" disabled={!actions.use && !actions.repair} onClick={onUse}>

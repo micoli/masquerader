@@ -18,7 +18,7 @@ export const en: Messages = {
   connecting: 'Joining the game…',
   gameFull: 'This game is full.',
   hostLeft: 'The host left the game.',
-  waiting: 'A round is being played, you will join the next one.',
+  waiting: 'A round is being played: you are watching it and will join the next one.',
   waitingHost: 'Waiting for the host…',
   start: 'Start the round',
   corridor: 'Corridor',

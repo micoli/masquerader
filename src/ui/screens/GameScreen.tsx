@@ -156,7 +156,7 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
         <MeetingPanel
           roster={snapshot.roster}
           selfId={snapshot.selfId}
-          alive={snapshot.alive}
+          alive={snapshot.alive && !snapshot.spectating}
           meeting={snapshot.meeting}
           active={active}
           onAct={act}

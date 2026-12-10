@@ -80,13 +80,23 @@ describe('world', () => {
     after.forEach((p) => expect(collides(p.x, p.y)).toBe(false))
   })
 
-  it('makes late joiners wait for the next round', () => {
+  it('makes late joiners watch the round and play the next one', () => {
     const world = new World()
     fill(world, ['a', 'b', 'c', 'd'])
     world.start()
     world.add('late', 'late')
-    expect(world.snapshotFor('late').players).toEqual([])
+    const watched = world.snapshotFor('late')
+    expect(watched.spectating).toBe(true)
+    expect(watched.role).toBeNull()
+    expect(watched.players.map((p) => p.id).sort()).toEqual(['a', 'b', 'c', 'd', 'late'])
+    expect(watched.players.find((p) => p.id === 'late')?.ghost).toBe(true)
     expect(world.snapshotFor('a').players.map((p) => p.id)).not.toContain('late')
+    expect(world.snapshotFor('a').roster.map((p) => p.id)).not.toContain('late')
+    expect(watched.roster.map((p) => p.id)).toContain('late')
+    const before = watched.players.find((p) => p.id === 'late')!
+    world.setInput('late', { x: 1, y: 0 })
+    run(world, 1)
+    expect(world.snapshotFor('late').players.find((p) => p.id === 'late')!.x).toBeGreaterThan(before.x)
     world.backToLobby()
     expect(world.snapshotFor('late').players).toHaveLength(5)
   })

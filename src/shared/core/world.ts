@@ -229,7 +229,8 @@ export class World {
     this.sabotageCooldown = Math.max(0, this.sabotageCooldown - dt)
     this.director.tick(dt)
     this.players.forEach((player) => {
-      if (!player.connected || player.waiting || player.vent) return
+      if (!player.connected || player.vent) return
+      if (player.waiting) return this.walk(player, dt)
       player.killCooldown = Math.max(0, player.killCooldown - dt)
       if (player.brain) player.input = this.director.steer(player as Player & { brain: Bot }, dt)
       this.walk(player, dt)
@@ -245,6 +246,8 @@ export class World {
     const self = this.players.get(selfId)
     const all = this.all()
     const dead = !!self && !self.alive
+    const spectating = !!self?.waiting && this.phase !== 'lobby'
+    const omniscient = dead || spectating
     const impostor = self?.role === 'impostor'
     return {
       phase: this.phase,
@@ -252,7 +255,7 @@ export class World {
       buildingVote: this.buildingVote?.viewFor(selfId) ?? null,
       selfId,
       settings: this.settings,
-      roster: all.map(({ id, name, color, character, bot, connected, waiting, alive, announced }) => ({
+      roster: all.filter((p) => !p.waiting || p === self).map(({ id, name, color, character, bot, connected, waiting, alive, announced }) => ({
         id,
         name,
         color,
@@ -260,20 +263,21 @@ export class World {
         bot,
         connected,
         waiting,
-        dead: !alive && (dead || announced || this.phase === 'ended'),
+        dead: !alive && (omniscient || announced || this.phase === 'ended'),
       })),
-      players: this.visibleTo(self, all).map(({ id, x, y, angle, moving, alive, vent }) => ({
+      players: this.visibleTo(self, all).map(({ id, x, y, angle, moving, alive, waiting, vent }) => ({
         id,
         x,
         y,
         angle,
         moving,
-        ghost: !alive,
+        ghost: !alive || waiting,
         vented: !!vent,
       })),
-      bodies: this.bodies.filter((body) => this.revealAll || dead || (!!self && !self.waiting && canSee(self, body, this.sightOf(self)))),
+      bodies: this.bodies.filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && canSee(self, body, this.sightOf(self)))),
       role: self?.role ?? null,
       alive: !dead,
+      spectating,
       partners: impostor ? all.filter((p) => p !== self && p.role === 'impostor').map((p) => p.id) : [],
       actions: this.actionsFor(self),
       tasks: this.phase === 'lobby' ? practice().map(viewOf) : (self?.tasks.map(viewOf) ?? []),
@@ -281,7 +285,7 @@ export class World {
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view() ?? null,
       vent: this.ventView(self),
-      meeting: this.meeting?.viewFor(selfId, dead) ?? null,
+      meeting: this.meeting?.viewFor(selfId, omniscient) ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
       summary: this.phase === 'ended' ? this.summary : null,
@@ -308,7 +312,7 @@ export class World {
     player.moving = x !== 0 || y !== 0
     if (!player.moving) return
     player.angle = Math.atan2(y, x)
-    const step = player.alive ? move : float
+    const step = player.alive && !player.waiting ? move : float
     const from = { x: player.x, y: player.y }
     Object.assign(player, step(player, x * PLAYER_SPEED * dt, y * PLAYER_SPEED * dt))
     if (this.phase === 'playing') this.record?.walk(player.id, distance(from, player))
@@ -609,7 +613,8 @@ export class World {
   private visibleTo(self: Player | undefined, all: Player[]): Player[] {
     const present = all.filter((p) => !p.waiting)
     if (this.revealAll || this.phase === 'lobby' || this.phase === 'ended') return present
-    if (!self || self.waiting) return []
+    if (!self) return []
+    if (self.waiting) return [...present, self]
     if (!self.alive) return present
     return present.filter((p) => p === self || (p.alive && !p.vent && this.watches(self, p)))
   }

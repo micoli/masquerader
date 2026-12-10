@@ -130,6 +130,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   bodies: [],
   role: summary.players.find((player) => player.id === SELF)!.role,
   alive: true,
+  spectating: false,
   partners: [],
   actions: { kill: null, killCooldown: 0, report: false, emergency: false, use: null, repair: false, vent: false, sabotage: false, sabotageCooldown: 0 },
   tasks: [],
