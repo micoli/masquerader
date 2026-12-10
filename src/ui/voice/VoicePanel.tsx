@@ -5,8 +5,11 @@ import type { VoiceChat } from '../audio/voiceChat'
 import { PlayerTag } from '../hud/PlayerTag'
 import { useSpeaking } from './useSpeaking'
 import type { VoiceChatState } from './useVoiceChat'
+import { getBindings } from '../../game/bindingStore'
+import { commandOf } from '../../game/keybindings'
+import { CommandKey } from '../keys/CommandKey'
 
-const MIC_KEY = 'KeyM'
+const isMicKey = (code: string) => commandOf(getBindings(), code) === 'mic'
 
 const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
 
@@ -26,12 +29,12 @@ export const VoicePanel = ({ voice, voiceChat, roster, active }: Props) => {
   useEffect(() => {
     if (!active) return
     const onDown = (event: KeyboardEvent) => {
-      if (event.code !== MIC_KEY || event.repeat || isTextField(event.target)) return
+      if (!isMicKey(event.code) || event.repeat || isTextField(event.target)) return
       if (pushToTalk) return push(true)
       toggleMic()
     }
     const onUp = (event: KeyboardEvent) => {
-      if (event.code === MIC_KEY && pushToTalk) push(false)
+      if (isMicKey(event.code) && pushToTalk) push(false)
     }
     const release = () => pushToTalk && push(false)
     window.addEventListener('keydown', onDown)
@@ -66,7 +69,7 @@ export const VoicePanel = ({ voice, voiceChat, roster, active }: Props) => {
         title={label}
         {...holding}
       >
-        {open ? '🎙️' : pushToTalk ? '✋' : '🔇'} <kbd>M</kbd>
+        {open ? '🎙️' : pushToTalk ? '✋' : '🔇'} <CommandKey command="mic" />
       </button>
       {unavailable && !talking && <p className="mic-error">{t.micUnavailable}</p>}
       {voices.length > 0 && (

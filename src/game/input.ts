@@ -1,4 +1,5 @@
 import type { Point } from '../shared/core/types'
+import { getBindings } from './bindingStore'
 
 const pressed = new Set<string>()
 const ignored = new Set<string>()
@@ -6,7 +7,7 @@ const ignored = new Set<string>()
 const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement && target.type === 'text'
 
 window.addEventListener('keydown', (event) => {
-  if (!isTextField(event.target)) pressed.add(event.code)
+  if (event.code && !isTextField(event.target)) pressed.add(event.code)
 })
 window.addEventListener('keyup', (event) => {
   pressed.delete(event.code)
@@ -32,5 +33,7 @@ export const toWorld = (right: number, up: number): Point => ({
 })
 
 // Physical key codes, so WASD also covers ZQSD on AZERTY layouts.
-export const readKeyboard = (): Point =>
-  toWorld(axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']), axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']))
+export const readKeyboard = (): Point => {
+  const { left, right, down, up } = getBindings()
+  return toWorld(axis(left, right), axis(down, up))
+}

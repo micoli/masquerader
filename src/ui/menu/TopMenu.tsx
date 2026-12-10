@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/language'
 import { inviteUrl } from '../common/invite'
 import { InviteButton } from './InviteButton'
 import { InviteDialog } from './InviteDialog'
+import { KeybindingsDialog } from '../keys/KeybindingsDialog'
 import { MuteButton } from './MuteButton'
 import type { VoiceChat } from '../audio/voiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
@@ -23,6 +24,7 @@ export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) =>
   const [open, setOpen] = useState(false)
   const [inviting, setInviting] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [binding, setBinding] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -62,10 +64,19 @@ export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) =>
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
           {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
+          <button
+            onClick={() => {
+              setOpen(false)
+              setBinding(true)
+            }}
+          >
+            ⌨️ {t.keybindings}
+          </button>
           <hr />
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>
       )}
+      {binding && <KeybindingsDialog onClose={() => setBinding(false)} />}
       {inviting && <InviteDialog code={code} copied={copied} onClose={() => setInviting(false)} />}
     </div>
   )

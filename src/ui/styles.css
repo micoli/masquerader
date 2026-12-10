@@ -85,6 +85,16 @@ a { color: var(--accent); }
 .invite-dialog { background: var(--surface); color: inherit; border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; text-align: center; box-shadow: 0 20px 60px #000a; }
 .invite-dialog::backdrop { background: #000a; backdrop-filter: blur(4px); }
 .invite-dialog div { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.keybindings-dialog { width: min(32rem, 94vw); max-height: 90dvh; background: var(--surface); color: inherit; border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: 0 20px 60px #000a; }
+.keybindings-dialog::backdrop { background: #000a; backdrop-filter: blur(4px); }
+.keybindings-dialog h2 { margin: 0 0 0.3rem; font-size: 1.2rem; }
+.keybindings-dialog p { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.85rem; }
+.keybindings-dialog table { width: 100%; border-collapse: collapse; }
+.keybindings-dialog th { text-align: left; font-weight: 500; padding: 0.25rem 0.5rem 0.25rem 0; }
+.keybindings-dialog td { padding: 0.2rem; width: 8rem; }
+.keybindings-dialog td button { width: 100%; padding: 0.35rem 0.5rem; font-variant-numeric: tabular-nums; }
+.keybindings-dialog td button.listening { border-color: var(--accent); background: rgba(167, 139, 250, 0.2); font-size: 0.8rem; }
+.keybindings-dialog footer { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 1rem; }
 .invite-code { font-size: 1.8rem; font-weight: 700; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
 
 .debug { height: 100dvh; display: flex; flex-direction: column; }

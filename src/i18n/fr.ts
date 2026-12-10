@@ -212,6 +212,22 @@ export const fr = {
   freeTalk: 'Parler librement',
   pushToTalk: 'Appuyer pour parler',
   holdToTalk: 'Maintenir pour parler',
+  keybindings: 'Raccourcis clavier',
+  commands: {
+    up: 'Avancer',
+    down: 'Reculer',
+    left: 'Gauche',
+    right: 'Droite',
+    use: 'Utiliser, réparer, sonner la cloche',
+    kill: 'Tuer',
+    report: 'Signaler un corps',
+    vent: 'Passage secret',
+    mic: 'Micro',
+  },
+  pressKey: 'Appuyez sur une touche…',
+  unbound: '—',
+  keybindingsHint: 'Cliquez sur une touche pour la changer. Échap annule, Retour arrière efface.',
+  resetKeys: 'Rétablir par défaut',
   voiceVolume: 'Volume des voix',
 }
 
