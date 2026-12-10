@@ -531,7 +531,7 @@ export class World {
     }
     this.meeting = null
     this.phase = 'playing'
-    this.players.forEach((player) => player.brain?.forget())
+    this.director.adjourn()
     this.gather()
     this.checkVictory()
   }

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { rooms, spawn } from '../building/map'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
+import type { BotDifficulty } from '../core/settings'
+import { locate } from '../building/locate'
+import { building } from '../building/building'
 import type { Player } from '../core/player'
 import { vents } from '../rules/vents'
 import { World } from '../core/world'
@@ -12,13 +15,13 @@ const run = (world: World, seconds: number, until: () => boolean = () => false) 
 }
 
 // "human" is a still player whose role is forced; the others are bots.
-const startRound = (role: 'impostor' | 'crewmate', seed = 7) => {
+const startRound = (role: 'impostor' | 'crewmate', seed = 7, botDifficulty: BotDifficulty = 'normal') => {
   const world = new World(seeded(seed))
   world.add('human', 'human')
   for (let i = 0; i < 4; i++) world.addBot()
   world.forcedRoles.set('human', role)
   if (role === 'crewmate') world.forcedRoles.set('bot-1', 'impostor')
-  world.configure({ discussionSeconds: 15, votingSeconds: 30 })
+  world.configure({ discussionSeconds: 15, votingSeconds: 30, botDifficulty })
   world.start()
   const players = (world as unknown as { players: Map<string, Player> }).players
   const put = (id: string, x: number, y: number) => Object.assign(players.get(id)!, { x, y })
@@ -96,7 +99,7 @@ describe('bots', () => {
     expect(world.snapshotFor('human').meeting?.result?.ejected).toBe('bot-2')
   })
 
-  it('ignores conflicting accusations', () => {
+  it('ignores conflicting accusations about others', () => {
     const world = new World(seeded(7))
     world.add('human', 'human')
     world.add('other', 'other')
@@ -115,6 +118,52 @@ describe('bots', () => {
     world.act('other', { kind: 'vote', target: null })
     run(world, 30, () => !!world.snapshotFor('human').meeting?.result)
     const votes = world.snapshotFor('human').meeting?.result?.votes ?? {}
-    expect(['bot-1', 'bot-2', 'bot-3'].map((id) => votes[id])).toEqual([null, null, null])
+    expect(votes['bot-3']).toBeNull()
+  })
+
+  describe('an alibi belied by what a bot saw', () => {
+    // bot-2 watches the human in one room, then the human rings the bell and claims another room.
+    const lie = (difficulty: BotDifficulty) => {
+      const { world, players, put } = startRound('impostor', 7, difficulty)
+      isolate(players, ['bot-2', 'human'])
+      const [seen, claimed] = Object.values(rooms()).filter((room) => {
+        const place = locate(building(), spawn())
+        return !(place && 'room' in place && rooms()[place.room] === room)
+      })
+      const center = { x: seen.x + seen.width / 2, y: seen.y + seen.height / 2 }
+      put('bot-2', center.x - 1, center.y)
+      put('human', center.x + 1, center.y)
+      players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
+      run(world, EMERGENCY_COOLDOWN + 1)
+      put('human', spawn().x, spawn().y)
+      world.act('human', { kind: 'emergency' })
+      const claim = locate(building(), { x: claimed.x + claimed.width / 2, y: claimed.y + claimed.height / 2 })!
+      world.act('human', { kind: 'remark', remark: 'alibi', about: null, spot: claim })
+      run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
+      return world.snapshotFor('human').meeting!
+    }
+
+    it('is contradicted and voted against', () => {
+      const meeting = lie('normal')
+      const said = meeting.chat.find((entry) => entry.from === 'bot-2')
+      expect(said).toMatchObject({ remark: 'contradiction', about: 'human' })
+      expect(meeting.result?.votes['bot-2']).toBe('human')
+    })
+
+    it('goes unnoticed by naive bots', () => {
+      const meeting = lie('easy')
+      expect(meeting.chat.find((entry) => entry.from === 'bot-2')).toMatchObject({ remark: 'noIdea' })
+      expect(meeting.result?.votes['bot-2']).toBeNull()
+    })
+  })
+
+  it('votes against whoever falsely accuses it', () => {
+    const { world, put } = startRound('impostor')
+    run(world, EMERGENCY_COOLDOWN + 1)
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-2' })
+    run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
+    expect(world.snapshotFor('human').meeting?.result?.votes['bot-2']).toBe('human')
   })
 })

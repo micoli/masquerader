@@ -9,7 +9,7 @@ export const SPOTTED: Remark[] = ['alibi', 'contradiction']
 
 export const isAccusation = (remark: Remark): boolean => remark === 'sawKill' || remark === 'sawVent'
 
-type Said = RemarkEntry & { from: string; dead: boolean }
+export type Said = RemarkEntry & { from: string; dead: boolean }
 
 export interface Voter {
   id: string
@@ -50,6 +50,10 @@ export class Meeting {
   // Players a living player claims to have caught in the act.
   accusations(): string[] {
     return this.remarks.flatMap(({ remark, about, dead }) => (isAccusation(remark) && about && !dead ? [about] : []))
+  }
+
+  remarksSince(index: number): readonly Said[] {
+    return this.remarks.slice(index)
   }
 
   vote(voter: string, target: string | null): void {

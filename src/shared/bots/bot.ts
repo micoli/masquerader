@@ -2,7 +2,8 @@ import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from '../core/config'
 import { isBlocked } from '../building/decor'
 import { rooms } from '../building/map'
 import { findPath } from '../space/path'
-import type { Point, Remark } from '../core/types'
+import type { Point } from '../core/types'
+import { Suspicion } from './suspicion'
 import { Trail } from './trail'
 
 const REACHED = 0.05
@@ -23,8 +24,9 @@ export const towards = (from: Point, to: Point, dt: number): Point => {
 }
 
 export class Bot {
-  suspect: string | null = null
-  reason: Remark = 'noIdea'
+  readonly suspicion = new Suspicion()
+  // How many remarks of the current meeting the bot already took in.
+  heard = 0
   fleeing = false
   ventSeconds = 0
   crawled = false
@@ -50,17 +52,15 @@ export class Bot {
   }
 
   forget(): void {
-    this.suspect = null
-    this.reason = 'noIdea'
-    this.sightings.clear()
-    this.trail.clear()
+    this.suspicion.clear()
+    this.adjourn(false)
   }
 
-  // What was actually witnessed outweighs a presence near a body.
-  accuse(suspect: string, reason: Remark): void {
-    if (this.reason === 'sawKill' || (this.reason === 'sawVent' && reason === 'nearBody')) return
-    this.suspect = suspect
-    this.reason = reason
+  adjourn(keepsContradictions: boolean): void {
+    this.suspicion.adjourn(keepsContradictions)
+    this.sightings.clear()
+    this.trail.clear()
+    this.heard = 0
   }
 
   attend(): void {
