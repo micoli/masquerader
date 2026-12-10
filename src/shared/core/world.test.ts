@@ -101,6 +101,44 @@ describe('world', () => {
     expect(world.snapshotFor('late').players).toHaveLength(5)
   })
 
+  it('seats a late joiner in a full round only in place of a bot, ejected when the round is over', () => {
+    const world = new World()
+    fill(world, ['a', 'b', 'c'])
+    for (let i = 0; i < MAX_PLAYERS - 3; i++) world.addBot()
+    world.start()
+    const bots = MAX_PLAYERS - 3
+    for (let i = 0; i < bots; i++) expect(world.add(`late${i}`, 'x')).toBe(true)
+    expect(world.add('extra', 'x')).toBe(false)
+    expect(world.snapshotFor('a').roster.filter((p) => p.bot)).toHaveLength(bots)
+    world.backToLobby()
+    const { roster } = world.snapshotFor('a')
+    expect(roster).toHaveLength(MAX_PLAYERS)
+    expect(roster.filter((p) => p.bot)).toHaveLength(0)
+    expect(new Set(roster.map((p) => p.color)).size).toBe(MAX_PLAYERS)
+    expect(new Set(roster.map((p) => p.character)).size).toBe(MAX_PLAYERS)
+  })
+
+  it('refuses a late joiner in a full round without bots', () => {
+    const world = new World()
+    fill(world, Array.from({ length: MAX_PLAYERS }, (_, i) => `p${i}`))
+    world.start()
+    expect(world.add('late', 'x')).toBe(false)
+  })
+
+  it('keeps the bot when a departed player frees the seat of a late joiner', () => {
+    const world = new World()
+    fill(world, Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => `p${i}`))
+    world.addBot()
+    world.start()
+    expect(world.add('late', 'x')).toBe(true)
+    world.disconnect('p0')
+    run(world, REJOIN_SECONDS + 1)
+    world.backToLobby()
+    const { roster } = world.snapshotFor('late')
+    expect(roster).toHaveLength(MAX_PLAYERS)
+    expect(roster.filter((p) => p.bot)).toHaveLength(1)
+  })
+
   it('holds the place of a disconnected player for a while', () => {
     const world = new World()
     fill(world, ['a', 'b', 'c', 'd'])

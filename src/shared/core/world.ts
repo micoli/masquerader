@@ -73,7 +73,7 @@ export class World {
   }
 
   add(id: string, name: string, bot = false): boolean {
-    if (this.players.size >= MAX_PLAYERS && (bot || !this.ejectBot())) return false
+    if (!this.hasSeat(bot)) return false
     const player: Player = {
       id,
       name: name.trim().slice(0, NAME_LENGTH) || '?',
@@ -102,6 +102,14 @@ export class World {
   }
 
   // A full game gives a seat to a human by sending a bot away.
+  private hasSeat(bot: boolean): boolean {
+    if (this.players.size < MAX_PLAYERS) return true
+    if (bot) return false
+    if (this.phase === 'lobby') return this.ejectBot()
+    // Each late joiner beyond capacity takes the seat of a bot when the round is over.
+    return this.players.size - MAX_PLAYERS < this.all().filter((p) => p.bot).length
+  }
+
   private ejectBot(): boolean {
     const bot = this.all().findLast((p) => p.bot)
     if (!bot) return false
@@ -183,6 +191,7 @@ export class World {
     this.summary = null
     this.sabotage = null
     this.bodies = []
+    const latecomers = this.all().filter((p) => p.waiting)
     this.players.forEach((player) => {
       if (!player.connected) return void this.players.delete(player.id)
       player.waiting = false
@@ -190,6 +199,11 @@ export class World {
       player.announced = false
       player.role = null
       player.tasks = []
+    })
+    for (let excess = this.players.size - MAX_PLAYERS; excess > 0; excess--) this.ejectBot()
+    latecomers.forEach((player) => {
+      player.color = this.pickFree(COLORS, 'color', player)
+      player.character = this.pickFree(CHARACTERS, 'character', player)
     })
     this.respawn()
   }
@@ -643,9 +657,12 @@ export class World {
     player.brain?.reset()
   }
 
-  private pickFree(options: string[], key: 'color' | 'character'): string {
-    const used = new Set(this.all().map((p) => p[key]))
+  // A late joiner beyond capacity shares a look until the bot they replace has left.
+  private pickFree(options: string[], key: 'color' | 'character', self?: Player): string {
+    const used = new Set(this.all().filter((p) => p !== self).map((p) => p[key]))
+    if (self && !used.has(self[key])) return self[key]
     const free = options.filter((option) => !used.has(option))
-    return free[Math.floor(this.random() * free.length)]
+    const pool = free.length ? free : options
+    return pool[Math.floor(this.random() * pool.length)]
   }
 }
