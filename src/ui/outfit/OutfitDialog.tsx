@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Dress } from '../../shared/core/outfit'
+import { MASKS, type Dress, type Outfit } from '../../shared/core/outfit'
 import { loadDress, saveDress } from '../common/storage'
+import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
 import { OutfitPreview } from './OutfitPreview'
 import { SilhouettePicker } from './SilhouettePicker'
@@ -27,6 +28,8 @@ export const OutfitDialog = ({ taken, current, onDress, onClose }: Props) => {
     if (!ref.current?.open) ref.current?.showModal()
   }, [])
 
+  const restyle = (changes: Partial<Outfit>) => setDress({ ...dress, outfit: { ...dress.outfit, ...changes } })
+
   const wear = () => {
     saveDress(dress)
     onDress?.(dress)
@@ -37,8 +40,9 @@ export const OutfitDialog = ({ taken, current, onDress, onClose }: Props) => {
     <dialog ref={ref} className="outfit-dialog" aria-label={t.outfit} onClose={onClose}>
       <h2>{t.outfit}</h2>
       <OutfitPreview outfit={dress.outfit} color={dress.color ?? current ?? NO_COLOUR} />
-      <SilhouettePicker silhouette={dress.outfit.silhouette} onChange={(silhouette) => setDress({ ...dress, outfit: { ...dress.outfit, silhouette } })} />
-      <TintPicker tints={dress.outfit.tints} onChange={(tints) => setDress({ ...dress, outfit: { ...dress.outfit, tints } })} />
+      <SilhouettePicker silhouette={dress.outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
+      <AccessoryPicker title={t.mask} options={MASKS} names={t.masks} value={dress.outfit.mask} onChange={(mask) => mask && restyle({ mask })} />
+      <TintPicker tints={dress.outfit.tints} onChange={(tints) => restyle({ tints })} />
       <ColourPicker color={dress.color} taken={taken} onChange={(color) => setDress({ ...dress, color })} />
       <footer>
         <button onClick={onClose}>{t.cancel}</button>

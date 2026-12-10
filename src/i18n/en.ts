@@ -260,6 +260,9 @@ export const en: Messages = {
   colourTaken: 'Already worn',
   cancel: 'Cancel',
   wear: 'Wear',
+  mask: 'Mask',
+  masks: { domino: 'Domino', venetian: 'Venetian', feathered: 'Feathered', cat: 'Cat' },
+  noAccessory: 'None',
   tintSlots: { main: 'Main tint', second: 'Second tint' },
   tints: {
     ivory: 'Ivory',

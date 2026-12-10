@@ -16,6 +16,10 @@ describe('outfit', () => {
     expect(sanitizeOutfit(null, fallback)).toEqual(fallback)
   })
 
+  it('falls back on an unknown mask', () => {
+    expect(sanitizeOutfit({ ...wearing(SILHOUETTES[3]), mask: 'helmet' }, fallback).mask).toBe(fallback.mask)
+  })
+
   it('falls back tint by tint', () => {
     const asked = { ...wearing(SILHOUETTES[3]), tints: { main: TINT_IDS[5], second: 'rainbow' } }
     expect(sanitizeOutfit(asked, fallback).tints).toEqual({ main: TINT_IDS[5], second: fallback.tints.second })

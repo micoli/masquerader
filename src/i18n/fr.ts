@@ -258,6 +258,9 @@ export const fr = {
   colourTaken: 'Déjà portée',
   cancel: 'Annuler',
   wear: 'Porter',
+  mask: 'Masque',
+  masks: { domino: 'Loup', venetian: 'Vénitien', feathered: 'À plumes', cat: 'Chat' } as Record<string, string>,
+  noAccessory: 'Aucun',
   tintSlots: { main: 'Teinte principale', second: 'Teinte secondaire' },
   tints: {
     ivory: 'Ivoire',
