@@ -24,6 +24,7 @@ export class GameSession implements Session {
       listen: (handlers) => (this.handlers = handlers),
       send: (message, target) => transport.send(message, target),
       leave: () => {},
+      ping: transport.ping,
       media: transport.media,
     }
     transport.listen({
@@ -68,6 +69,10 @@ export class GameSession implements Session {
 
   act(action: Parameters<Session['act']>[0]): void {
     this.current.act(action)
+  }
+
+  latency(): Promise<number | null> {
+    return this.current.latency?.() ?? Promise.resolve(null)
   }
 
   leave() {

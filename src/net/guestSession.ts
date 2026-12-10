@@ -81,6 +81,11 @@ export class GuestSession implements Session {
     this.transport.send({ type: 'action', action }, this.hostId)
   }
 
+  latency(): Promise<number | null> {
+    if (!this.hostId || !this.transport.ping) return Promise.resolve(null)
+    return this.transport.ping(this.hostId).catch(() => null)
+  }
+
   leave() {
     clearTimeout(this.timer)
     return this.transport.leave()

@@ -22,4 +22,6 @@ export interface Session {
   sendInput: (input: Point) => void
   act: (action: Action) => void
   leave: () => void | Promise<void>
+  // Round trip time to the host, null when there is none to measure.
+  latency?: () => Promise<number | null>
 }

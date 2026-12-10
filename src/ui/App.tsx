@@ -11,10 +11,10 @@ import { MinigameGallery } from './debug/MinigameGallery'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
-import { isLocalHost } from './debug/isLocalHost'
+import { debugParams } from './debug/debugParams'
 import { loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
+import { watchSession } from '../monitoring/watchSession'
 
-const debugParams = isLocalHost(location.hostname) ? new URLSearchParams(location.search) : new URLSearchParams()
 const debugPlayers = Number(debugParams.get('debug'))
 const debugMinigame = debugParams.get('minigame')
 const debugMeeting = debugParams.get('meeting')
@@ -25,6 +25,7 @@ interface Game {
   voice: VoiceChat | undefined
   code: string
   rejoin?: string
+  unwatch: () => void
 }
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
@@ -33,7 +34,7 @@ const play = (code: string, name: string, hosting: boolean): Game => {
   const transport = createTrysteroTransport(code)
   const token = loadPlayerToken(code)
   const session = hosting ? GameSession.host(transport, name, token) : GameSession.join(transport, name, token)
-  return { code, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token) }
+  return { code, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch: watchSession(session, hosting) }
 }
 
 const hostGame = (code: string, name: string): Game => play(code, name, true)
@@ -70,6 +71,7 @@ export const App = () => {
   }
 
   const quit = () => {
+    game.unwatch()
     game.voice?.dispose()
     game.session.leave()
     rememberCode(game.code)

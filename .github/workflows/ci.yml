@@ -16,6 +16,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -27,6 +29,14 @@ jobs:
       - uses: actions/configure-pages@v6
         id: pages
       - run: npm run build -- --base="${{ steps.pages.outputs.base_path }}/"
+      - name: Upload the source maps to Sentry
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' }}
+        env:
+          SENTRY_ORG: micoli
+          SENTRY_PROJECT: masquerader
+        run: npx --yes sentry@0.50.0 sourcemap upload dist --release "$(git rev-parse --short=12 HEAD)"
+      # The maps are uploaded to Sentry, not served.
+      - run: find dist -name '*.map' -delete
       # GitHub Pages has no rewrites: unknown paths such as /game/CODE are served by 404.html.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v5

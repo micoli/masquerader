@@ -2,6 +2,7 @@ import type { Action, Point } from '../shared/core/types'
 import { World } from '../shared/core/world'
 import type { HostControls, Session, SessionState } from './session'
 import { packReplica } from './replicaPacking'
+import { measureTick } from '../monitoring/gameMetrics'
 import { startTicker } from './ticker'
 import type { Message, Replica, Seat, Transport, VoiceRoute } from './transport'
 
@@ -85,7 +86,7 @@ export class HostSession implements Session {
     })
     if ('replica' in start) transport.send({ type: 'host', epoch: this.epoch })
     void transport.selfId().then((peerId) => (this.selfPeer = peerId))
-    this.stopTicker = startTicker(TICK_MS, () => this.tick())
+    this.stopTicker = startTicker(TICK_MS, () => measureTick(() => this.tick()))
   }
 
   subscribe(listener: (state: SessionState) => void) {

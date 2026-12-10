@@ -54,5 +54,7 @@ export interface Transport {
   // Settles once the message is delivered, when the transport can tell.
   send: (message: Message, target?: string) => void | Promise<void>
   leave: () => void | Promise<void>
+  // Round trip time to a peer, in milliseconds.
+  ping?: (peerId: string) => Promise<number>
   media?: MediaChannel
 }

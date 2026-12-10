@@ -22,6 +22,7 @@ export const createTrysteroTransport = (code: string): Transport => {
       )
     },
     leave: () => room.leave(),
+    ping: (peerId) => room.ping(peerId),
     media: {
       addStream: (stream, peerId) => void room.addStream(stream, { target: peerId }).catch(() => {}),
       removeStream: (stream, peerId) => room.removeStream(stream, { target: peerId }),
