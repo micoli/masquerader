@@ -5,7 +5,7 @@ What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOS
 ## Players
 
 - A game holds 4 to 10 players, humans or bots. A round cannot start with fewer than 4.
-- The host plays too. The game ends for everyone when the host leaves.
+- The host plays too. When the host leaves, the successor takes over, see [Host migration](#host-migration).
 - A name has at most 32 characters. Every player gets a colour and a character that nobody else has.
 - A joining human takes the seat of the last bot when the game is full. A bot never takes a seat from anyone, and a game full of humans turns the newcomer away.
 
@@ -112,8 +112,17 @@ The round is checked after every kill, ejection, task step and departure.
 ## Joining and leaving
 
 - A human who joins during a round is a waiting player: they cannot act, and take part in the next round.
-- A guest who loses the connection is away: their place stays and they can take it back within 60 s, on the same device. After that they are removed, and victory is checked again.
+- A player who loses the connection is away: their place stays and they can take it back within 60 s, from the same browser or any device through their rejoin link. After that they are removed, and victory is checked again; coming back later, they are a waiting player under the same name.
+- Every player can show their rejoin link and QR code in the game; whoever has it takes their place.
 - A waiting player or a player in the lobby who leaves is removed at once.
+
+## Host migration
+
+- The successor is a human: a ghost if any, otherwise the living player who joined first, otherwise a waiting player. It is marked in the roster and changes as players die or join.
+- The successor knows the whole game, roles included, from at most 10 s ago and as of the last kill, report, vote, ejection, task step, sabotage or phase change.
+- When the host is unreachable, the game freezes, timers included, and everyone sees it. After 10 s the successor becomes the host and the game resumes from what it knew; the former host is away.
+- A former host who comes back joins as a guest.
+- If the successor leaves along with the host, or no human is left to be one, the game ends for everyone.
 
 ## Building vote
 

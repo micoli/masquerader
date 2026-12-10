@@ -17,6 +17,22 @@ _Avoid_: AI, NPC
 The player whose machine runs the game that all others join.
 _Avoid_: Server
 
+**Successor**:
+The human player chosen to become the host if the host disappears, preferably a ghost.
+_Avoid_: Backup host, heir
+
+**Host migration**:
+The successor taking over as host, resuming the round where it stood.
+_Avoid_: Failover
+
+**Away**:
+A player whose connection is lost and whose place is kept for a while.
+_Avoid_: Disconnected, AFK
+
+**Rejoin link**:
+A personal link or QR code that lets a player take their place back from any device; sharing it gives the place away.
+_Avoid_: Token, session link
+
 **Crewmate**:
 A player on the crew side, who wins by finishing tasks or ejecting every impostor.
 _Avoid_: Innocent
