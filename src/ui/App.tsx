@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { GuestSession } from '../net/guestSession'
-import { HostSession } from '../net/hostSession'
+import { GameSession } from '../net/gameSession'
 import type { Session } from '../net/session'
 import type { Transport } from '../net/transport'
 import { createTrysteroTransport } from '../net/trysteroTransport'
@@ -30,22 +29,19 @@ interface Game {
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
 
-const hostGame = (code: string, name: string): Game => {
+const play = (code: string, name: string, hosting: boolean): Game => {
   const transport = createTrysteroTransport(code)
-  return { code, session: new HostSession(transport, name), voice: voiceOf(transport) }
+  const token = loadPlayerToken(code)
+  const session = hosting ? GameSession.host(transport, name, token) : GameSession.join(transport, name, token)
+  return { code, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token) }
 }
+
+const hostGame = (code: string, name: string): Game => play(code, name, true)
 
 const joinGame = (code: string, name: string): Game => {
   // A reload then takes the player straight back to their place.
   history.replaceState(null, '', inviteUrl(code))
-  const transport = createTrysteroTransport(code)
-  const token = loadPlayerToken(code)
-  return {
-    code,
-    session: new GuestSession(transport, name, token),
-    voice: voiceOf(transport),
-    rejoin: rejoinUrl(code, token),
-  }
+  return play(code, name, false)
 }
 
 const joinInvitedGame = () => {

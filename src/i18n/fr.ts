@@ -19,6 +19,8 @@ export const fr = {
   connecting: 'Connexion à la partie…',
   gameFull: 'La partie est complète.',
   hostLeft: "L'hôte a quitté la partie.",
+  hostAway: (successor: string) => `Hôte injoignable : la partie est figée. Sans retour d'ici quelques secondes, ${successor} la reprend.`,
+  successor: "Reprend la partie si l'hôte disparaît",
   replaced: 'Votre place a été reprise depuis un autre onglet ou appareil.',
   waiting: 'Une manche est en cours : vous la regardez en spectateur et jouerez à la suivante.',
   waitingHost: "En attente de l'hôte…",

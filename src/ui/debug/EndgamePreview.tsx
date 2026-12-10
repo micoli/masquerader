@@ -124,6 +124,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   building: 'manor',
   buildingVote,
   selfId: SELF,
+  successor: null,
   settings: DEFAULT_SETTINGS,
   roster: summary.players
     .filter((player) => player.fate !== 'deserted')

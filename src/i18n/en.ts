@@ -21,6 +21,8 @@ export const en: Messages = {
   connecting: 'Joining the game…',
   gameFull: 'This game is full.',
   hostLeft: 'The host left the game.',
+  hostAway: (successor: string) => `The host is unreachable: the game is frozen. Unless they come back within a few seconds, ${successor} takes over.`,
+  successor: 'Takes over if the host disappears',
   replaced: 'Your place was taken back from another tab or device.',
   waiting: 'A round is being played: you are watching it and will join the next one.',
   waitingHost: 'Waiting for the host…',

@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { vents } from '../rules/vents'
+import { World } from './world'
+
+const run = (world: World, seconds: number) => {
+  for (let i = 0; i < seconds * 30; i++) world.step(1 / 30)
+}
+
+const seeded = (seed: number) => () => {
+  seed = (seed * 16807) % 2147483647
+  return seed / 2147483647
+}
+
+const playerOf = (world: World, id: string) => (world as unknown as { players: Map<string, Record<string, unknown>> }).players.get(id)!
+
+const throughTheWire = (world: World) => World.restore(JSON.parse(JSON.stringify(world.save())))
+
+describe('world save', () => {
+  it('resumes a round with bots exactly where it stood', () => {
+    const world = new World(seeded(7))
+    world.add('host', 'Host')
+    world.add('guest', 'Guest')
+    for (let i = 0; i < 5; i++) world.addBot()
+    world.start()
+    run(world, 40)
+    const copy = throughTheWire(world)
+    ;['host', 'guest', 'bot-1'].forEach((id) => expect(copy.snapshotFor(id)).toEqual(world.snapshotFor(id)))
+    expect(() => run(copy, 120)).not.toThrow()
+  })
+
+  it('keeps an impostor inside the very vent of the building', () => {
+    const world = new World()
+    world.add('host', 'Host')
+    world.act('host', { kind: 'practiceRole', impostor: true })
+    const [vent] = vents()
+    Object.assign(playerOf(world, 'host'), { x: vent.x, y: vent.y })
+    world.act('host', { kind: 'vent' })
+    expect(world.snapshotFor('host').vent).not.toBeNull()
+    const copy = throughTheWire(world)
+    expect(copy.snapshotFor('host').vent).toEqual(world.snapshotFor('host').vent)
+    expect(copy.snapshotFor('host').vent?.exits).not.toContainEqual(vent)
+  })
+
+  it('picks a ghost, then the living who joined first, then a waiting player as successor', () => {
+    const world = new World()
+    world.host = 'host'
+    world.add('host', 'Host')
+    world.add('first', 'First')
+    world.add('second', 'Second')
+    world.addBot()
+    expect(world.successor()).toBe('first')
+    world.start()
+    world.add('late', 'Late')
+    playerOf(world, 'second').alive = false
+    expect(world.successor()).toBe('second')
+    world.disconnect('second')
+    expect(world.successor()).toBe('first')
+    world.disconnect('first')
+    expect(world.successor()).toBe('late')
+  })
+})

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GuestSession } from './guestSession'
+import { GameSession } from './gameSession'
+import { GuestSession, HOST_GRACE_MS } from './guestSession'
 import { HostSession } from './hostSession'
 import { LocalHub } from './localHub'
 import type { SessionState } from './session'
@@ -36,7 +37,7 @@ describe('sessions', () => {
 
   it('lets a guest join and then learn that the host left', () => {
     const hub = new LocalHub()
-    const host = new HostSession(hub.connect('host'), 'Host')
+    const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
     const { state } = joinAs(hub, 'g1', 't1')
     flush()
     expect(state.current.snapshot?.roster).toHaveLength(2)
@@ -47,7 +48,7 @@ describe('sessions', () => {
 
   it('gives a returning guest their place back', () => {
     const hub = new LocalHub()
-    const host = new HostSession(hub.connect('host'), 'Host')
+    const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
     const first = joinAs(hub, 'g1', 't1')
     flush()
     const id = first.state.current.snapshot!.selfId
@@ -64,7 +65,7 @@ describe('sessions', () => {
 
   it('brings a guest back as a waiting player under their name once their place is lost', () => {
     const hub = new LocalHub()
-    const host = new HostSession(hub.connect('host'), 'Host')
+    const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
     const first = joinAs(hub, 'g1', 't1', 'Alice')
     flush()
     host.controls.addBot()
@@ -82,7 +83,7 @@ describe('sessions', () => {
 
   it('tells a guest that another tab took their place', () => {
     const hub = new LocalHub()
-    new HostSession(hub.connect('host'), 'Host')
+    new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
     const first = joinAs(hub, 'g1', 't1')
     flush()
     const second = joinAs(hub, 'g2', 't1')
@@ -93,7 +94,7 @@ describe('sessions', () => {
 
   it('seats a guest in place of a bot when the game is full', () => {
     const hub = new LocalHub()
-    const host = new HostSession(hub.connect('host'), 'Host')
+    const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
     for (let i = 0; i < 9; i++) host.controls.addBot()
     const { state } = joinAs(hub, 'g1', 't1')
     flush()
@@ -104,7 +105,7 @@ describe('sessions', () => {
   })
   it('routes voices only between players who turned voice chat on', async () => {
     const hub = new LocalHub()
-    const host = new HostSession(hub.connect('host'), 'Host')
+    const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
     const { guest } = joinAs(hub, 'g1', 't1')
     const routes: { host?: VoiceRoute; guest?: VoiceRoute } = {}
     host.subscribeVoice((route) => (routes.host = route))
@@ -121,5 +122,97 @@ describe('sessions', () => {
     flush()
     expect(routes.guest).toEqual({ listeners: ['host'], speakers: { host: { id: 'host', volume: 1 } } })
     expect(routes.host?.listeners).toEqual(['g1'])
+  })
+})
+
+describe('host migration', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => {
+    ticks.clear()
+    vi.useRealTimers()
+  })
+
+  // Delivers messages and runs ticks without letting the grace period run out.
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) {
+      await vi.advanceTimersByTimeAsync(1)
+      ticks.forEach((tick) => tick())
+    }
+    await vi.advanceTimersByTimeAsync(1)
+  }
+
+  const play = (hub: LocalHub, peerId: string, name: string, hosting = false) => {
+    const transport = hub.connect(peerId)
+    const session = hosting ? GameSession.host(transport, name, `${peerId}-token`) : GameSession.join(transport, name, `${peerId}-token`)
+    const state: { current: SessionState } = { current: { snapshot: null, error: null } }
+    session.subscribe((next) => (state.current = next))
+    return { session, state }
+  }
+
+  const startRound = async () => {
+    const hub = new LocalHub()
+    const host = play(hub, 'h', 'Host', true)
+    const first = play(hub, 'a', 'Ann')
+    const second = play(hub, 'b', 'Bob')
+    await settle()
+    host.session.controls!.addBot()
+    host.session.controls!.start()
+    await settle()
+    return { hub, host, first, second }
+  }
+
+  it('lets the successor resume the round once the host stays away', async () => {
+    const { hub, host, first, second } = await startRound()
+    expect(first.state.current.snapshot?.successor).toBe(first.state.current.snapshot?.selfId)
+    hub.disconnect('h')
+    await settle()
+    expect(second.state.current.error).toBe('hostAway')
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS)
+    await settle()
+    await settle()
+    expect(first.session.hosting).toBe(true)
+    expect(host.session.hosting).toBe(true)
+    const snapshot = second.state.current.snapshot!
+    expect(second.state.current.error).toBeNull()
+    expect(snapshot.phase).toBe('playing')
+    expect(snapshot.roster.find((p) => p.id === 'host')?.connected).toBe(false)
+    expect(snapshot.roster.filter((p) => p.connected)).toHaveLength(3)
+  })
+
+  it('takes the former host back as a guest in its own place', async () => {
+    const { hub, host, first } = await startRound()
+    hub.disconnect('h')
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS)
+    await settle()
+    hub.reconnect('h')
+    await settle()
+    await settle()
+    expect(host.session.hosting).toBe(false)
+    expect(host.state.current.snapshot?.selfId).toBe('host')
+    expect(first.state.current.snapshot?.roster.find((p) => p.id === 'host')?.connected).toBe(true)
+  })
+
+  it('carries on without migration when the host comes back in time', async () => {
+    const { hub, first, second } = await startRound()
+    hub.disconnect('h')
+    await settle()
+    hub.reconnect('h')
+    await settle()
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS * 2)
+    await settle()
+    expect(first.session.hosting).toBe(false)
+    expect(second.state.current.error).toBeNull()
+  })
+
+  it('ends the game when the successor leaves along with the host', async () => {
+    const { hub, second } = await startRound()
+    hub.disconnect('a')
+    hub.disconnect('h')
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS * 2)
+    await settle()
+    expect(second.state.current.error).toBe('hostLeft')
   })
 })
