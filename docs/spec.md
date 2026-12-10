@@ -8,6 +8,7 @@ Open-source game in the browser reproducing Among Us mechanics with an original 
 - Networking, host and guest sessions, QR invite, FR/EN texts, debug grid and GitHub Pages workflow are copied from night-owls (no shared library).
 - Host-authoritative: see [ADR 0001](adr/0001-host-authoritative-p2p.md). Other decisions are in [docs/adr](adr).
 - MIT license, deployed on GitHub Pages.
+- Errors, performance and usage reported to Sentry without personal data: see [ADR 0010](adr/0010-sentry-without-personal-data.md).
 
 ## Scope
 
