@@ -1,9 +1,13 @@
 import { CHAT_HISTORY, CHAT_LENGTH, RESULT_SECONDS } from '../core/config'
 import type { Settings } from '../core/settings'
-import type { ChatEntry, MeetingView, Remark, Role, Stage, VoteResult } from '../core/types'
+import type { ChatEntry, MeetingView, Remark, RemarkEntry, Role, Stage, VoteResult } from '../core/types'
 
 // The quick remarks a human can post; all but noIdea name a living player.
-export const QUICK_REMARKS: Remark[] = ['noIdea', 'nearBody', 'suspect']
+export const QUICK_REMARKS: Remark[] = ['noIdea', 'suspect', 'nearBody', 'sawKill', 'sawVent']
+
+export const isAccusation = (remark: Remark): boolean => remark === 'sawKill' || remark === 'sawVent'
+
+type Said = RemarkEntry & { from: string; dead: boolean }
 
 export interface Voter {
   id: string
@@ -25,6 +29,8 @@ export class Meeting {
   private remaining: number
   private readonly votes = new Map<string, string | null>()
   private readonly chat: (ChatEntry & { dead: boolean })[] = []
+  // Unlike the chat, never trimmed: limits and counts last the whole meeting.
+  private readonly remarks: Said[] = []
 
   constructor(
     readonly caller: string,
@@ -39,13 +45,9 @@ export class Meeting {
     return this.votes.has(id)
   }
 
-  // Players someone claims to have caught in the act.
-  accused(): string[] {
-    return this.chat.flatMap((entry) =>
-      'remark' in entry && (entry.remark === 'sawKill' || entry.remark === 'sawVent') && entry.about
-        ? [entry.about]
-        : [],
-    )
+  // Players a living player claims to have caught in the act.
+  accusations(): string[] {
+    return this.remarks.flatMap(({ remark, about, dead }) => (isAccusation(remark) && about && !dead ? [about] : []))
   }
 
   vote(voter: string, target: string | null): void {
@@ -54,8 +56,26 @@ export class Meeting {
   }
 
   say(entry: ChatEntry, dead: boolean): void {
+    if ('remark' in entry && !this.admits(entry.from, entry)) return
+    if ('remark' in entry) this.remarks.push({ from: entry.from, remark: entry.remark, about: entry.about, dead })
     this.chat.push('text' in entry ? { ...entry, dead, text: entry.text.slice(0, CHAT_LENGTH) } : { ...entry, dead })
     if (this.chat.length > CHAT_HISTORY) this.chat.shift()
+  }
+
+  private admits(from: string, { remark, about }: RemarkEntry): boolean {
+    const own = this.remarks.filter((said) => said.from === from)
+    if (isAccusation(remark) && own.some((said) => isAccusation(said.remark))) return false
+    return !own.some((said) => said.remark === remark && said.about === about)
+  }
+
+  private remarksAbout(): MeetingView['remarksAbout'] {
+    const counts: MeetingView['remarksAbout'] = {}
+    this.remarks.forEach(({ remark, about, dead }) => {
+      if (!about || dead) return
+      const of = (counts[about] ??= {})
+      of[remark] = (of[remark] ?? 0) + 1
+    })
+    return counts
   }
 
   // Returns true once the result has been shown long enough.
@@ -89,7 +109,11 @@ export class Meeting {
       seconds: Math.max(0, Math.ceil(this.remaining)),
       voted: [...this.votes.keys()],
       ownVote: this.votes.get(id),
-      chat: this.chat.filter((entry) => dead || !entry.dead).map(({ dead: _, ...entry }) => entry),
+      chat: this.chat
+        .filter((entry) => dead || !entry.dead)
+        .map(({ dead: ghost, ...entry }) => (ghost ? { ...entry, ghost } : entry)),
+      remarksAbout: this.remarksAbout(),
+      said: this.remarks.filter((said) => said.from === id).map(({ remark, about }) => ({ remark, about })),
       result: this.result,
     }
   }

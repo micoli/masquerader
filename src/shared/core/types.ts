@@ -71,7 +71,14 @@ export interface Body extends Point {
 
 export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea'
 
-export type ChatEntry = { from: string } & ({ text: string } | { remark: Remark; about: string | null })
+export interface RemarkEntry {
+  remark: Remark
+  about: string | null
+}
+
+export type ChatEntry = { from: string } & ({ text: string } | RemarkEntry)
+
+export type ChatLine = ChatEntry & { ghost?: true }
 
 export type Stage = 'discussion' | 'voting' | 'result'
 
@@ -88,7 +95,9 @@ export interface MeetingView {
   seconds: number
   voted: string[]
   ownVote: string | null | undefined
-  chat: ChatEntry[]
+  chat: ChatLine[]
+  remarksAbout: Record<string, Partial<Record<Remark, number>>>
+  said: RemarkEntry[]
   result: VoteResult | null
 }
 

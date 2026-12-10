@@ -1,59 +1,80 @@
+import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Action, MeetingView, Snapshot } from '../../shared/core/types'
+import type { Action, MeetingView, PlayerInfo } from '../../shared/core/types'
+import { Ballot } from './Ballot'
 import { Chat } from './Chat'
 import { PlayerTag } from '../hud/PlayerTag'
 import { VoteResultView } from './VoteResultView'
+import './MeetingPanel.css'
 
 interface Props {
-  snapshot: Snapshot
+  roster: PlayerInfo[]
+  selfId: string
+  alive: boolean
   meeting: MeetingView
+  active: boolean
   onAct: (action: Action) => void
 }
 
-export const MeetingPanel = ({ snapshot, meeting, onAct }: Props) => {
+type Tab = 'vote' | 'discussion'
+
+const finePointer = () => window.matchMedia('(pointer: fine)').matches
+
+export const MeetingPanel = ({ roster, selfId, alive, meeting, active, onAct }: Props) => {
   const { t } = useI18n()
-  const { roster, alive, selfId } = snapshot
-  const canVote = alive && meeting.stage === 'voting' && meeting.ownVote === undefined
+  const [tab, setTab] = useState<Tab>('vote')
+  const [autoFocus] = useState(() => active && finePointer())
+  const last = meeting.chat.at(-1)
+  const lastSeen = last ? JSON.stringify(last) : ''
+  const [seen, setSeen] = useState(lastSeen)
+  const unread = tab === 'vote' && lastSeen !== seen
+  const saidNoIdea = meeting.said.some((entry) => entry.remark === 'noIdea')
+
+  useEffect(() => {
+    if (tab === 'discussion') setSeen(lastSeen)
+  }, [tab, lastSeen])
+
+  const timer = {
+    discussion: t.voteIn,
+    voting: t.voting,
+    result: t.resumeIn,
+  }[meeting.stage]
 
   return (
-    <div className="meeting">
+    <div className="meeting" data-tab={tab}>
       <header>
         <h2>{meeting.body ? t.bodyReported : t.emergencyCalled}</h2>
         <span>
           {t.by} <PlayerTag player={roster.find((p) => p.id === meeting.caller)} />
         </span>
-        {meeting.stage !== 'result' && (
-          <strong>
-            {t[meeting.stage]} : {meeting.seconds}s
-          </strong>
-        )}
+        <strong className={`timer ${meeting.stage}`}>
+          {timer} : {meeting.seconds}s
+        </strong>
       </header>
-      {meeting.result ? (
-        <VoteResultView result={meeting.result} roster={roster} />
-      ) : (
-        <ul className="ballot">
-          {roster
-            .filter((p) => !p.waiting)
-            .map((player) => (
-              <li key={player.id} className={player.dead ? 'dead' : undefined}>
-                <PlayerTag player={player} />
-                {player.id === selfId && <small>({t.you})</small>}
-                {meeting.voted.includes(player.id) && <small>✓ {t.hasVoted}</small>}
-                {canVote && !player.dead && (
-                  <button onClick={() => onAct({ kind: 'vote', target: player.id })}>{t.vote}</button>
-                )}
-                {meeting.ownVote === player.id && <small>←</small>}
-              </li>
-            ))}
-        </ul>
-      )}
-      {canVote && <button onClick={() => onAct({ kind: 'vote', target: null })}>{t.skip}</button>}
+      <nav className="meeting-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'vote'} onClick={() => setTab('vote')}>
+          {t.vote}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'discussion'} onClick={() => setTab('discussion')}>
+          {t.discussion}
+          {unread && <i className="unread" aria-label={t.newMessages} />}
+        </button>
+      </nav>
+      <section className="meeting-board">
+        {meeting.result ? (
+          <VoteResultView result={meeting.result} roster={roster} />
+        ) : (
+          <Ballot roster={roster} selfId={selfId} alive={alive} meeting={meeting} onAct={onAct} />
+        )}
+      </section>
       <Chat
         entries={meeting.chat}
         roster={roster}
-        selfId={selfId}
+        ghost={!alive}
+        canSayNoIdea={!saidNoIdea}
+        autoFocus={autoFocus}
         onSend={(text) => onAct({ kind: 'chat', text })}
-        onRemark={(remark, about) => onAct({ kind: 'remark', remark, about })}
+        onNoIdea={() => onAct({ kind: 'remark', remark: 'noIdea', about: null })}
       />
     </div>
   )

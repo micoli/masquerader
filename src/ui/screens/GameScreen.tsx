@@ -160,7 +160,16 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
           onClose={closeWindow}
         />
       )}
-      {snapshot?.meeting && <MeetingPanel snapshot={snapshot} meeting={snapshot.meeting} onAct={act} />}
+      {snapshot?.meeting && (
+        <MeetingPanel
+          roster={snapshot.roster}
+          selfId={snapshot.selfId}
+          alive={snapshot.alive}
+          meeting={snapshot.meeting}
+          active={active}
+          onAct={act}
+        />
+      )}
       {snapshot?.winner && <EndScreen snapshot={snapshot} winner={snapshot.winner} />}
       <Notice state={state} />
       {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}

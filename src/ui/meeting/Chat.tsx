@@ -1,28 +1,42 @@
 import { useState, type FormEvent } from 'react'
 import { useI18n } from '../../i18n/language'
 import { CHAT_LENGTH } from '../../shared/core/config'
-import type { ChatEntry, PlayerInfo, Remark } from '../../shared/core/types'
+import { isAccusation } from '../../shared/rules/meeting'
+import type { ChatLine, PlayerInfo } from '../../shared/core/types'
 import { PlayerTag } from '../hud/PlayerTag'
-import { QuickRemarks } from './QuickRemarks'
 
 interface Props {
-  entries: ChatEntry[]
+  entries: ChatLine[]
   roster: PlayerInfo[]
-  selfId: string
+  ghost: boolean
+  canSayNoIdea: boolean
+  autoFocus: boolean
   onSend: (text: string) => void
-  onRemark: (remark: Remark, about: string | null) => void
+  onNoIdea: () => void
 }
 
-export const Chat = ({ entries, roster, selfId, onSend, onRemark }: Props) => {
+const continues = (entry: ChatLine, previous: ChatLine | undefined) =>
+  previous?.from === entry.from && previous.ghost === entry.ghost
+
+export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, onNoIdea }: Props) => {
   const { t } = useI18n()
   const [text, setText] = useState('')
   const find = (id: string | null) => roster.find((p) => p.id === id)
 
-  const textOf = (entry: ChatEntry) => {
+  const textOf = (entry: ChatLine) => {
     if ('text' in entry) return entry.text
     if (entry.remark === 'noIdea') return t.noIdea
     return t[entry.remark](find(entry.about)?.name ?? '?')
   }
+
+  const classesOf = (entry: ChatLine, index: number) =>
+    [
+      continues(entry, entries[index - 1]) && 'continued',
+      entry.ghost && 'ghost',
+      'remark' in entry && isAccusation(entry.remark) && 'accusation',
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   const send = (event: FormEvent) => {
     event.preventDefault()
@@ -33,19 +47,32 @@ export const Chat = ({ entries, roster, selfId, onSend, onRemark }: Props) => {
 
   return (
     <div className="chat">
+      {ghost && <p className="ghost-note">{t.ghostChat}</p>}
       <ol>
         {/* Reversed so that the newest message stays in view. */}
         {entries
           .map((entry, index) => (
-            <li key={index}>
-              <PlayerTag player={find(entry.from)} /> : {textOf(entry)}
+            <li key={index} className={classesOf(entry, index)}>
+              {!continues(entry, entries[index - 1]) && <PlayerTag player={find(entry.from)} />}
+              {'text' in entry ? <span>{textOf(entry)}</span> : <span className="chip">{textOf(entry)}</span>}
             </li>
           ))
           .reverse()}
       </ol>
-      <QuickRemarks roster={roster} selfId={selfId} onRemark={onRemark} />
       <form onSubmit={send}>
-        <input type="text" aria-label={t.chat} value={text} maxLength={CHAT_LENGTH} onChange={(e) => setText(e.target.value)} />
+        {!ghost && (
+          <button type="button" className="no-idea" disabled={!canSayNoIdea} onClick={onNoIdea}>
+            {t.noIdea}
+          </button>
+        )}
+        <input
+          type="text"
+          aria-label={t.chat}
+          value={text}
+          maxLength={CHAT_LENGTH}
+          autoFocus={autoFocus}
+          onChange={(e) => setText(e.target.value)}
+        />
         <button>{t.send}</button>
       </form>
     </div>

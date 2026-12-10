@@ -7,6 +7,13 @@ interface Props {
   roster: PlayerInfo[]
 }
 
+// Voters grouped by the player they named, null standing for skip; most voted first.
+const groupByTarget = (votes: VoteResult['votes']) => {
+  const groups = new Map<string | null, string[]>()
+  Object.entries(votes).forEach(([voter, target]) => groups.set(target, [...(groups.get(target) ?? []), voter]))
+  return [...groups].sort((a, b) => b[1].length - a[1].length)
+}
+
 export const VoteResultView = ({ result, roster }: Props) => {
   const { t } = useI18n()
   const find = (id: string) => roster.find((p) => p.id === id)
@@ -28,10 +35,16 @@ export const VoteResultView = ({ result, roster }: Props) => {
           t.nobodyEjected
         )}
       </strong>
-      <ul>
-        {Object.entries(result.votes).map(([voter, target]) => (
-          <li key={voter}>
-            <PlayerTag player={find(voter)} /> → {target ? <PlayerTag player={find(target)} /> : t.skip}
+      <ul className="tally">
+        {groupByTarget(result.votes).map(([target, voters]) => (
+          <li key={target ?? ''} className={target !== null && target === result.ejected ? 'ejected' : undefined}>
+            <span className="tally-target">{target ? <PlayerTag player={find(target)} /> : t.skip}</span>
+            <b>{voters.length}</b>
+            <span className="tally-voters">
+              {voters.map((voter) => (
+                <PlayerTag key={voter} player={find(voter)} />
+              ))}
+            </span>
           </li>
         ))}
       </ul>

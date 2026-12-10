@@ -120,6 +120,23 @@ The place where a living player can call a meeting without a body.
 The phase where living players discuss and vote.
 _Avoid_: Council
 
+**Discussion**:
+The first stage of a meeting, where players talk but cannot vote yet.
+
+**Voting**:
+The second stage of a meeting, where each living player casts one vote.
+
+**Skip**:
+A vote that names nobody.
+_Avoid_: Abstention, blank
+
+**Quick remark**:
+A ready-made sentence posted in one click during a meeting, possibly naming a player.
+_Avoid_: Preset, emote
+
+**Accusation**:
+A quick remark claiming to have seen a player kill or use a vent.
+
 **Ejection**:
 The removal of the player who received the most votes in a meeting.
 _Avoid_: Elimination, kick

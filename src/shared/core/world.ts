@@ -539,6 +539,7 @@ export class World {
   private remark(player: Player, remark: Remark, about: string | null): void {
     if (!this.meeting || !QUICK_REMARKS.includes(remark)) return
     if (remark === 'noIdea') return this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
+    if (!player.alive) return
     const named = about === null ? undefined : this.players.get(about)
     if (!named?.alive || named.waiting) return
     this.meeting.say({ from: player.id, remark, about: named.id }, !player.alive)

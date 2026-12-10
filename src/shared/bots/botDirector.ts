@@ -88,13 +88,17 @@ export class BotDirector {
       })
   }
 
+  // Conflicting accusations cancel each other out: someone must be lying.
   private heard(meeting: Meeting, bot: Player): string | null {
-    return meeting.accused().find((id) => id !== bot.id && this.living(id)) ?? null
+    const accused = new Set(meeting.accusations())
+    if (accused.size !== 1) return null
+    const [id] = accused
+    return id !== bot.id && this.living(id) ? id : null
   }
 
   private frame(meeting: Meeting): string | null {
     const crew = this.scene.players().filter((p) => p.alive && !p.waiting && p.role === 'crewmate')
-    const accused = meeting.accused().find((id) => crew.some((p) => p.id === id))
+    const accused = meeting.accusations().find((id) => crew.some((p) => p.id === id))
     if (accused) return accused
     if (this.scene.random() >= RANDOM_VOTE_CHANCE) return null
     return crew[Math.floor(this.scene.random() * crew.length)]?.id ?? null

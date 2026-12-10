@@ -1,0 +1,84 @@
+.meeting {
+  position: absolute; inset: 3rem 0.5rem 0.5rem; z-index: 2;
+  display: grid; grid-template: 'head head' auto 'board chat' minmax(0, 1fr) / 3fr 2fr; gap: 0.8rem;
+  padding: 1rem; background: var(--glass-solid); border: 1px solid var(--border); border-radius: 16px;
+  backdrop-filter: blur(12px); box-shadow: 0 20px 60px #000a;
+}
+.meeting ul, .meeting ol { list-style: none; margin: 0; padding: 0; }
+.meeting > header { grid-area: head; display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: baseline; }
+.meeting h2 { margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+.meeting .timer { margin-left: auto; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--surface-hi); font-variant-numeric: tabular-nums; }
+.meeting .timer.voting { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+.meeting-tabs { display: none; }
+.meeting-board { grid-area: board; min-height: 0; overflow: auto; }
+
+.ballot { display: flex; flex-direction: column; gap: 0.6rem; }
+.ballot ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.4rem; }
+.player-card { position: relative; transition: opacity 0.15s; }
+.ballot ul:has(.card-menu) > li:not(:has(.card-menu)) { opacity: 0.5; }
+.player-card.dead { opacity: 1; text-decoration: none; }
+.card-button {
+  width: 100%; min-height: 3.2rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
+  padding: 0.35rem 0.6rem; text-align: left; font-weight: 500; background: rgba(255, 255, 255, 0.05);
+}
+.card-button:disabled { opacity: 1; }
+.player-card.dead .card-button { opacity: 0.45; }
+.player-card.dead .card-name { text-decoration: line-through; }
+.card-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 600; }
+.card-name small { color: var(--muted); font-weight: 400; }
+.card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.75rem; min-height: 1rem; }
+.card-badges em { font-style: normal; padding: 0 0.4rem; border-radius: 999px; background: rgba(167, 139, 250, 0.2); color: var(--accent); }
+.card-badges em.victim { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+.card-badges .count { padding: 0 0.35rem; border-radius: 999px; background: var(--surface-hi); font-weight: 600; }
+.card-badges .count.accusation { background: var(--danger); color: #fff; }
+.card-badges .has-voted { margin-left: auto; font-style: normal; color: var(--success); }
+.player-card.accused .card-button { border-color: rgba(244, 63, 94, 0.6); }
+.player-card.voted-for .card-button { border-color: var(--accent); background: rgba(167, 139, 250, 0.2); box-shadow: 0 0 0 1px var(--accent); }
+.player-card.skip .card-button { justify-content: center; align-items: center; color: var(--muted); }
+.card-menu {
+  position: absolute; top: calc(100% + 0.4rem); left: 1.2rem; right: 0; z-index: 3;
+  display: flex; flex-direction: column; gap: 0.1rem; padding: 0.3rem; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); box-shadow: 0 12px 30px #000a;
+}
+.card-menu::before {
+  content: ''; position: absolute; top: -0.45rem; left: 0.8rem; width: 0.7rem; height: 0.7rem; rotate: 45deg;
+  background: var(--surface); border-top: 1px solid var(--border); border-left: 1px solid var(--border);
+}
+.card-menu button { position: relative; padding: 0.35rem 0.6rem; border: 0; background: none; text-align: left; font-weight: 500; font-size: 0.85rem; }
+.card-menu button.primary { background: var(--danger); }
+.card-menu button.accusation:not(:disabled) { color: #fda4af; }
+
+.chat { grid-area: chat; min-height: 0; display: flex; flex-direction: column; gap: 0.4rem; padding-left: 0.8rem; border-left: 1px solid var(--border); }
+.chat ol { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column-reverse; gap: 0.15rem; }
+.chat li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin-top: 0.35rem; }
+.chat li.continued { margin-top: 0; padding-left: 1.05rem; }
+.chat li.ghost { font-style: italic; color: #a5f3fc; opacity: 0.8; }
+.chat .chip { padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--surface-hi); border: 1px solid var(--border); font-size: 0.85rem; }
+.chat li.accusation .chip { background: rgba(244, 63, 94, 0.18); border-color: var(--danger); color: #fecdd3; font-weight: 600; }
+.ghost-note { margin: 0; padding: 0.35rem 0.6rem; border-radius: var(--radius-sm); background: rgba(165, 243, 252, 0.1); color: #a5f3fc; font-size: 0.8rem; font-style: italic; }
+.chat form { display: flex; gap: 0.4rem; }
+.chat input { flex: 1; min-width: 0; }
+.chat .no-idea { padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
+
+.vote-result { display: flex; flex-direction: column; gap: 0.6rem; }
+.tally { display: flex; flex-direction: column; gap: 0.3rem; }
+.tally li { display: grid; grid-template-columns: minmax(0, 1fr) 2rem; align-items: center; gap: 0.5rem; padding: 0.3rem 0.6rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); }
+.tally li.ejected { background: rgba(244, 63, 94, 0.18); }
+.tally b { font-size: 1.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.tally-voters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.ejection { position: relative; height: 3rem; overflow: hidden; border-bottom: 2px solid var(--border); font-size: 1.4rem; }
+.ejection .player-tag { position: absolute; top: 0.5rem; left: 0; animation: eject 3s ease-in forwards; }
+@keyframes eject { 0% { left: 5%; } 60% { left: 55%; top: 0.5rem; rotate: 0deg; } 100% { left: 100%; top: 3rem; rotate: 200deg; } }
+@media (prefers-reduced-motion: reduce) { .ejection .player-tag { animation: none; } }
+
+@container (max-width: 600px) {
+  .meeting { inset: 3rem 0.25rem 0.25rem; padding: 0.7rem; grid-template: 'head' auto 'tabs' auto 'main' minmax(0, 1fr) / 1fr; gap: 0.5rem; }
+  .meeting-tabs { grid-area: tabs; display: flex; gap: 0.3rem; }
+  .meeting-tabs button { flex: 1; position: relative; padding: 0.35rem; }
+  .meeting-tabs [aria-selected='true'] { border-color: var(--accent); background: rgba(167, 139, 250, 0.2); }
+  .meeting-tabs .unread { position: absolute; top: 0.3rem; right: 0.5rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--danger); }
+  .meeting-board, .chat { grid-area: main; }
+  .chat { padding-left: 0; border-left: 0; }
+  .meeting[data-tab='vote'] .chat, .meeting[data-tab='discussion'] .meeting-board { display: none; }
+  .ballot ul { grid-template-columns: repeat(2, 1fr); }
+}

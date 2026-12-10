@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { OPENING_KILL_COOLDOWN } from '../core/config'
+import { spawn } from '../building/map'
+import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import type { Player } from '../core/player'
 import { vents } from '../rules/vents'
 import { World } from '../core/world'
@@ -67,5 +68,39 @@ describe('bots', () => {
       run(world, 900, () => world.phase === 'ended')
       expect(world.phase).toBe('ended')
     }
+  })
+
+  it('follows a lone accusation', () => {
+    const { world, put } = startRound('impostor')
+    run(world, EMERGENCY_COOLDOWN + 1)
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-2' })
+    run(world, 30, () => world.snapshotFor('human').meeting?.stage === 'voting')
+    world.act('human', { kind: 'vote', target: 'bot-2' })
+    run(world, 40, () => !!world.snapshotFor('human').meeting?.result)
+    expect(world.snapshotFor('human').meeting?.result?.ejected).toBe('bot-2')
+  })
+
+  it('ignores conflicting accusations', () => {
+    const world = new World(seeded(7))
+    world.add('human', 'human')
+    world.add('other', 'other')
+    for (let i = 0; i < 3; i++) world.addBot()
+    world.forcedRoles.set('human', 'impostor')
+    world.configure({ discussionSeconds: 15, votingSeconds: 30 })
+    world.start()
+    const players = (world as unknown as { players: Map<string, Player> }).players
+    run(world, EMERGENCY_COOLDOWN + 1)
+    Object.assign(players.get('human')!, spawn())
+    world.act('human', { kind: 'emergency' })
+    world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-1' })
+    world.act('other', { kind: 'remark', remark: 'sawVent', about: 'bot-2' })
+    run(world, 30, () => world.snapshotFor('human').meeting?.stage === 'voting')
+    world.act('human', { kind: 'vote', target: null })
+    world.act('other', { kind: 'vote', target: null })
+    run(world, 30, () => !!world.snapshotFor('human').meeting?.result)
+    const votes = world.snapshotFor('human').meeting?.result?.votes ?? {}
+    expect(['bot-1', 'bot-2', 'bot-3'].map((id) => votes[id])).toEqual([null, null, null])
   })
 })

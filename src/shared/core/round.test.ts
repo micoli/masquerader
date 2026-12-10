@@ -89,10 +89,10 @@ describe('round', () => {
     expect(meeting.result).toBeNull()
     expect(meeting.voted).toEqual(['c'])
     expect(meeting.ownVote).toBeUndefined()
-    expect(world.snapshotFor('b').meeting!.chat).toHaveLength(1)
+    expect(world.snapshotFor('b').meeting!.chat).toEqual([{ from: 'b', text: 'it was a', ghost: true }])
   })
 
-  it('posts quick remarks that name a living player only', () => {
+  it('posts quick remarks that name a living player, from the living only', () => {
     const world = startRound()
     killB(world)
     world.act('a', { kind: 'report' })
@@ -100,8 +100,10 @@ describe('round', () => {
     world.act('c', { kind: 'remark', remark: 'nearBody', about: 'b' })
     world.act('c', { kind: 'remark', remark: 'sawKill', about: 'a' })
     world.act('c', { kind: 'remark', remark: 'noIdea', about: 'a' })
+    world.act('b', { kind: 'remark', remark: 'suspect', about: 'a' })
     expect(world.snapshotFor('d').meeting!.chat).toEqual([
       { from: 'c', remark: 'suspect', about: 'a' },
+      { from: 'c', remark: 'sawKill', about: 'a' },
       { from: 'c', remark: 'noIdea', about: null },
     ])
   })
