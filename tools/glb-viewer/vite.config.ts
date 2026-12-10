@@ -18,7 +18,7 @@ const listModels = () =>
       modified: statSync(resolve(modelsDir, file)).mtimeMs,
     }))
 
-// Tells the page when a GLB is written, so a Blender export shows up at once.
+// Tells the page when a GLB is written, so a regenerated model shows up at once.
 const modelCatalog = (): Plugin => ({
   name: 'model-catalog',
   configureServer(server) {
