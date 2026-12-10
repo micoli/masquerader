@@ -3,3 +3,4 @@ dist
 .ssh
 TODO.md
 .vitest/
+.env
