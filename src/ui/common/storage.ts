@@ -1,5 +1,5 @@
 const NAME_KEY = 'playerName'
-const TOKEN_KEY = 'playerToken'
+const tokenKey = (code: string) => `playerToken:${code}`
 
 export const savePlayerName = (name: string) => localStorage.setItem(NAME_KEY, name)
 
@@ -11,12 +11,14 @@ export const loadPlayerName = (): string => {
   return name
 }
 
-// Per tab, so that a reload takes the same place back while two tabs stay two players.
-export const loadPlayerToken = (): string => {
-  const saved = sessionStorage.getItem(TOKEN_KEY)
+export const savePlayerToken = (code: string, token: string) => localStorage.setItem(tokenKey(code), token)
+
+// Per game and shared by the tabs of a browser: the last tab to join takes the place.
+export const loadPlayerToken = (code: string): string => {
+  const saved = localStorage.getItem(tokenKey(code))
   if (saved) return saved
   const token = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
-  sessionStorage.setItem(TOKEN_KEY, token)
+  savePlayerToken(code, token)
   return token
 }
 

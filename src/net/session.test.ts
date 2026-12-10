@@ -20,8 +20,8 @@ const flush = () => {
   vi.runAllTimers()
 }
 
-const joinAs = (hub: LocalHub, peerId: string, token: string) => {
-  const guest = new GuestSession(hub.connect(peerId), 'Guest', token)
+const joinAs = (hub: LocalHub, peerId: string, token: string, name = 'Guest') => {
+  const guest = new GuestSession(hub.connect(peerId), name, token)
   const state: { current: SessionState } = { current: { snapshot: null, error: null } }
   guest.subscribe((next) => (state.current = next))
   return { guest, state }
@@ -60,6 +60,35 @@ describe('sessions', () => {
     flush()
     expect(second.state.current.snapshot?.selfId).toBe(id)
     expect(second.state.current.snapshot?.roster).toHaveLength(4)
+  })
+
+  it('brings a guest back as a waiting player under their name once their place is lost', () => {
+    const hub = new LocalHub()
+    const host = new HostSession(hub.connect('host'), 'Host')
+    const first = joinAs(hub, 'g1', 't1', 'Alice')
+    flush()
+    host.controls.addBot()
+    host.controls.addBot()
+    host.controls.start()
+    first.guest.leave()
+    flush()
+    host.world.step(61)
+    const second = joinAs(hub, 'g2', 't1', 'Other device')
+    flush()
+    const snapshot = second.state.current.snapshot!
+    const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
+    expect(self).toMatchObject({ name: 'Alice', waiting: true })
+  })
+
+  it('tells a guest that another tab took their place', () => {
+    const hub = new LocalHub()
+    new HostSession(hub.connect('host'), 'Host')
+    const first = joinAs(hub, 'g1', 't1')
+    flush()
+    const second = joinAs(hub, 'g2', 't1')
+    flush()
+    expect(first.state.current.error).toBe('replaced')
+    expect(second.state.current.snapshot?.roster).toHaveLength(2)
   })
 
   it('seats a guest in place of a bot when the game is full', () => {

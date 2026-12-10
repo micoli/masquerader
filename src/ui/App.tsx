@@ -11,9 +11,9 @@ import { MeetingPreview } from './debug/MeetingPreview'
 import { MinigameGallery } from './debug/MinigameGallery'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
-import { invitedCode, inviteUrl, isAutoJoin, rememberCode } from './common/invite'
+import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { isLocalHost } from './debug/isLocalHost'
-import { loadPlayerName, loadPlayerToken } from './common/storage'
+import { loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
 
 const debugParams = isLocalHost(location.hostname) ? new URLSearchParams(location.search) : new URLSearchParams()
 const debugPlayers = Number(debugParams.get('debug'))
@@ -25,6 +25,7 @@ interface Game {
   session: Session
   voice: VoiceChat | undefined
   code: string
+  rejoin?: string
 }
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
@@ -38,12 +39,20 @@ const joinGame = (code: string, name: string): Game => {
   // A reload then takes the player straight back to their place.
   history.replaceState(null, '', inviteUrl(code))
   const transport = createTrysteroTransport(code)
-  return { code, session: new GuestSession(transport, name, loadPlayerToken()), voice: voiceOf(transport) }
+  const token = loadPlayerToken(code)
+  return {
+    code,
+    session: new GuestSession(transport, name, token),
+    voice: voiceOf(transport),
+    rejoin: rejoinUrl(code, token),
+  }
 }
 
 const joinInvitedGame = () => {
   const code = invitedCode()
   if (!code || !isAutoJoin() || debugPlayers) return null
+  const claimed = rejoinToken()
+  if (claimed) savePlayerToken(code, claimed)
   return joinGame(code, loadPlayerName())
 }
 
@@ -73,7 +82,15 @@ export const App = () => {
 
   return (
     <main className="fullscreen">
-      <GameScreen session={game.session} voice={game.voice} code={game.code} active shareable onQuit={quit} />
+      <GameScreen
+        session={game.session}
+        voice={game.voice}
+        code={game.code}
+        rejoin={game.rejoin}
+        active
+        shareable
+        onQuit={quit}
+      />
     </main>
   )
 }

@@ -39,6 +39,7 @@ interface Props {
   session: Session
   voice?: VoiceChat
   code: string
+  rejoin?: string
   active: boolean
   shareable?: boolean
   onQuit?: () => void
@@ -56,7 +57,7 @@ const hereOf = (snapshot: Snapshot) => {
   return building && self ? locate(building, self) : null
 }
 
-export const GameScreen = ({ session, voice, code, active, shareable, onQuit, onFocus }: Props) => {
+export const GameScreen = ({ session, voice, code, rejoin, active, shareable, onQuit, onFocus }: Props) => {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<GameRenderer | null>(null)
@@ -141,7 +142,14 @@ export const GameScreen = ({ session, voice, code, active, shareable, onQuit, on
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
-      <TopMenu code={code} voice={voice} voiceChat={voiceChat} shareable={shareable} onQuit={onQuit} />
+      <TopMenu
+        code={code}
+        rejoin={rejoin}
+        voice={voice}
+        voiceChat={voiceChat}
+        shareable={shareable}
+        onQuit={onQuit}
+      />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
       {snapshot && !snapshot.meeting && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}

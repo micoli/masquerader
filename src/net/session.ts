@@ -4,7 +4,7 @@ import type { VoiceRoute } from './transport'
 
 export interface SessionState {
   snapshot: Snapshot | null
-  error: 'full' | 'hostLeft' | null
+  error: 'full' | 'hostLeft' | 'replaced' | null
 }
 
 export interface HostControls {

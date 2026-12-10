@@ -15,6 +15,7 @@ export type Message =
   | { type: 'host' }
   | { type: 'join'; name: string; token: string }
   | { type: 'full' }
+  | { type: 'replaced' }
   | { type: 'input'; input: Point }
   | { type: 'action'; action: Action }
   | { type: 'snapshot'; snapshot: Snapshot }

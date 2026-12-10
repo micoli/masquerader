@@ -9,6 +9,11 @@ const TICK_MS = 1000 / 30
 const MAX_STEP_SECONDS = 0.1
 const VOICE_EVERY_TICKS = 3
 
+interface Seat {
+  id: string
+  name: string
+}
+
 export class HostSession implements Session {
   readonly world = new World()
   readonly controls: HostControls = {
@@ -20,7 +25,7 @@ export class HostSession implements Session {
   }
   private readonly guests = new Map<string, string>()
   // Tokens stay on the host: knowing one is enough to take a player's place.
-  private readonly tokens = new Map<string, string>()
+  private readonly seats = new Map<string, Seat>()
   private readonly listeners = new Set<(state: SessionState) => void>()
   private readonly stopTicker: () => void
   private readonly sent = new Map<string, string>()
@@ -78,16 +83,26 @@ export class HostSession implements Session {
 
   private join(peerId: string, name: string, token: string): void {
     if (this.guests.has(peerId)) return
-    const previous = this.tokens.get(token)
-    if (previous && this.world.has(previous)) {
-      this.guests.forEach((id, peer) => id === previous && this.guests.delete(peer))
-      this.guests.set(peerId, previous)
-      return this.world.reconnect(previous)
-    }
+    const seat = this.seats.get(token)
+    if (seat && this.world.has(seat.id)) return this.reseat(peerId, seat.id)
+    // A place lost for good still keeps its name, whatever the new device calls itself.
+    const kept = seat?.name ?? String(name)
     const id = `player-${++this.joined}`
-    if (!this.world.add(id, String(name))) return this.transport.send({ type: 'full' }, peerId)
+    if (!this.world.add(id, kept)) return this.transport.send({ type: 'full' }, peerId)
     this.guests.set(peerId, id)
-    this.tokens.set(token, id)
+    this.seats.set(token, { id, name: kept })
+  }
+
+  private reseat(peerId: string, id: string): void {
+    this.guests.forEach((seated, peer) => {
+      if (seated !== id) return
+      this.guests.delete(peer)
+      this.sent.delete(peer)
+      this.routed.delete(peer)
+      this.transport.send({ type: 'replaced' }, peer)
+    })
+    this.guests.set(peerId, id)
+    this.world.reconnect(id)
   }
 
   private drop(peerId: string): void {

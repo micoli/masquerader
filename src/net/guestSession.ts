@@ -29,6 +29,7 @@ export class GuestSession implements Session {
         }
         if (from !== this.hostId) return
         if (message.type === 'full') return this.publish({ snapshot: null, error: 'full' })
+        if (message.type === 'replaced') return this.publish({ snapshot: null, error: 'replaced' })
         if (message.type === 'snapshot') return this.publish({ snapshot: message.snapshot, error: null })
         if (message.type === 'voice') this.routeVoice(message.route)
       },

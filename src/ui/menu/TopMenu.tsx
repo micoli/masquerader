@@ -5,6 +5,7 @@ import { InviteButton } from './InviteButton'
 import { InviteDialog } from './InviteDialog'
 import { KeybindingsDialog } from '../keys/KeybindingsDialog'
 import { MuteButton } from './MuteButton'
+import { RejoinDialog } from './RejoinDialog'
 import type { VoiceChat } from '../audio/voiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
 import { VoiceToggle } from '../voice/VoiceToggle'
@@ -13,18 +14,20 @@ import { VoiceVolume } from '../voice/VoiceVolume'
 
 interface Props {
   code: string
+  rejoin?: string
   voice?: VoiceChat
   voiceChat: VoiceChatState
   shareable?: boolean
   onQuit?: () => void
 }
 
-export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) => {
+export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [inviting, setInviting] = useState(false)
   const [copied, setCopied] = useState(false)
   const [binding, setBinding] = useState(false)
+  const [rejoining, setRejoining] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -64,6 +67,16 @@ export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) =>
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
           {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
+          {rejoin && (
+            <button
+              onClick={() => {
+                setOpen(false)
+                setRejoining(true)
+              }}
+            >
+              🔑 {t.rejoinLink}
+            </button>
+          )}
           <button
             onClick={() => {
               setOpen(false)
@@ -76,6 +89,7 @@ export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) =>
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>
       )}
+      {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
       {binding && <KeybindingsDialog onClose={() => setBinding(false)} />}
       {inviting && <InviteDialog code={code} copied={copied} onClose={() => setInviting(false)} />}
     </div>
