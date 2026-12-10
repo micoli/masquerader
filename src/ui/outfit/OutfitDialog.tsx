@@ -5,6 +5,7 @@ import { loadDress, saveDress } from '../common/storage'
 import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
 import { OutfitPreview } from './OutfitPreview'
+import { OutfitShelf } from './OutfitShelf'
 import { SilhouettePicker } from './SilhouettePicker'
 import { TintPicker } from './TintPicker'
 
@@ -40,6 +41,7 @@ export const OutfitDialog = ({ taken, current, onDress, onClose }: Props) => {
     <dialog ref={ref} className="outfit-dialog" aria-label={t.outfit} onClose={onClose}>
       <h2>{t.outfit}</h2>
       <OutfitPreview outfit={dress.outfit} color={dress.color ?? current ?? NO_COLOUR} />
+      <OutfitShelf dress={dress} onPick={setDress} />
       <SilhouettePicker silhouette={dress.outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
       <AccessoryPicker title={t.mask} options={MASKS} names={t.masks} value={dress.outfit.mask} onChange={(mask) => mask && restyle({ mask })} />
       <AccessoryPicker title={t.hat} options={HATS} names={t.hats} value={dress.outfit.hat} optional onChange={(hat) => restyle({ hat })} />

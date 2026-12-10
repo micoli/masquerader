@@ -96,6 +96,13 @@ a { color: var(--accent); }
 .silhouette-picker .stepper { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .silhouette-picker .stepper button { width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; }
 .silhouette-picker .stepper strong { font-variant-numeric: tabular-nums; }
+.outfit-shelf .choices { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.outfit-shelf .choices button { padding: 0.3rem 0.55rem; font-size: 0.8rem; background: rgba(255, 255, 255, 0.04); }
+.outfit-shelf .saved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.outfit-shelf .saved li { display: flex; gap: 0.3rem; }
+.outfit-shelf .saved li input { flex: 1; min-width: 0; padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+.outfit-shelf .saved li button { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
+.outfit-shelf .saved li.empty button { flex: 1; color: var(--muted); border-style: dashed; background: transparent; }
 .accessory-picker .choices { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .accessory-picker .choices button { padding: 0.35rem 0.6rem; font-size: 0.85rem; background: rgba(255, 255, 255, 0.04); }
 .accessory-picker .choices button.chosen { background: rgba(167, 139, 250, 0.22); border-color: var(--accent); }
