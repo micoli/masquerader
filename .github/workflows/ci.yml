@@ -29,6 +29,8 @@ jobs:
       - uses: actions/configure-pages@v6
         id: pages
       - run: npm run build -- --base="${{ steps.pages.outputs.base_path }}/"
+        env:
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
       - name: Upload the source maps to Sentry
         if: ${{ env.SENTRY_AUTH_TOKEN != '' }}
         env:
