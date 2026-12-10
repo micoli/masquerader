@@ -1,0 +1,34 @@
+namespace = "mq"
+
+[settings.web]
+auto_start = true
+bind_port = 3120
+bind_address = "0.0.0.0"
+
+[daemons.dev]
+run = "npm run dev -- --port 5173 --strictPort"
+dir = "."
+ready_http = "http://localhost:5173/"
+boot_start = false
+retry = false
+
+[daemons.lan]
+run = "npm run lan"
+dir = "."
+ready_port = 4173
+boot_start = false
+retry = false
+
+[daemons.building-editor]
+run = "npm run building-editor"
+dir = "."
+ready_http = "http://localhost:5191/"
+boot_start = false
+retry = false
+
+[daemons.glb-viewer]
+run = "npm run glb-viewer"
+dir = "."
+ready_http = "http://localhost:5190/"
+boot_start = false
+retry = false

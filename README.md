@@ -36,6 +36,15 @@ npm run build
 
 On local addresses, `?debug=1` to `?debug=4` shows several players side by side.
 
+The servers can also run as [pitchfork](https://pitchfork.jdx.dev) daemons (see [`pitchfork.toml`](pitchfork.toml)), started and stopped from the command line or the dashboard on http://localhost:3120/:
+
+| Service | URL | Started by |
+|---|---|---|
+| Game | http://localhost:5173/ | `pitchfork start mq/dev` |
+| Game on the local network | https://localhost:4173/ | `pitchfork start mq/lan` |
+| Building editor | http://localhost:5191/ | `pitchfork start mq/building-editor` |
+| GLB viewer | http://localhost:5190/ | `pitchfork start mq/glb-viewer` |
+
 ## Models
 
 `npm run glb-viewer` opens a viewer for the models in `public/models` on port 5190.
