@@ -14,6 +14,8 @@ interface Props {
 export const OutfitShelf = ({ dress, onPick }: Props) => {
   const { t } = useI18n()
   const [shelf, setShelf] = useState(loadShelf)
+  // Only the first empty slot is offered, to keep the list short.
+  const firstEmpty = shelf.indexOf(null)
 
   const store = (index: number, slot: SavedOutfit | null) => {
     const next = keep(shelf, index, slot)
@@ -33,17 +35,19 @@ export const OutfitShelf = ({ dress, onPick }: Props) => {
       </div>
       <h4>{t.savedOutfits}</h4>
       <ol className="saved">
-        {shelf.map((slot, index) => (
-          <SavedSlot
-            key={index}
-            slot={slot}
-            defaultName={t.outfitNumber(index + 1)}
-            onWear={() => slot && onPick(slot.dress)}
-            onSave={(name) => store(index, { name, dress })}
-            onRename={(name) => slot && store(index, { ...slot, name })}
-            onClear={() => store(index, null)}
-          />
-        ))}
+        {shelf.map((slot, index) =>
+          slot || index === firstEmpty ? (
+            <SavedSlot
+              key={index}
+              slot={slot}
+              defaultName={t.outfitNumber(index + 1)}
+              onWear={() => slot && onPick(slot.dress)}
+              onSave={(name) => store(index, { name, dress })}
+              onRename={(name) => slot && store(index, { ...slot, name })}
+              onClear={() => store(index, null)}
+            />
+          ) : null,
+        )}
       </ol>
     </section>
   )

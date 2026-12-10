@@ -55,7 +55,7 @@ The servers can also run as [pitchfork](https://pitchfork.jdx.dev) daemons (see 
 
 `npm run glb-viewer` opens a viewer for the models in `public/models` on port 5190.
 
-The furniture and game objects are described one per file in [tools/props/models](tools/props/models), on the shared palette and primitives of [tools/props/kit.ts](tools/props/kit.ts); `npm run models` rebuilds them all, or only the ones named after `--`, e.g. `npm run models -- chair valve`.
+The furniture and game objects are described one per file in [tools/props/models](tools/props/models), on the shared palette and primitives of [tools/props/kit.ts](tools/props/kit.ts); the accessories of the outfits (masks, hats, gloves, capes) are in [tools/props/accessories](tools/props/accessories), built in the space of the silhouettes. `npm run models` rebuilds them all, or only the ones named after `--`, e.g. `npm run models -- chair mask-cat`.
 
 Buildings are JSON files in [src/shared/building/buildings](src/shared/building/buildings): rooms, corridors, task stations, vents, sabotage points and furniture. Any new file there shows up in the lobby vote. `npm run building-editor` opens an editor for them on port 5191: it draws the plan, places furniture and stations, checks that the building is playable (everything reachable, no station blocked) and saves the file.
 

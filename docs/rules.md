@@ -6,8 +6,17 @@ What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOS
 
 - A game holds 4 to 10 players, humans or bots. A round cannot start with fewer than 4.
 - The host plays too. When the host leaves, the successor takes over, see [Host migration](#host-migration).
-- A name has at most 32 characters. Every player gets a colour and a character that nobody else has.
+- A name has at most 32 characters. Every player has a colour that nobody else has, see [Appearance](#appearance).
 - A joining human takes the seat of the last bot when the game is full. A bot never takes a seat from anyone, and a game full of humans turns the newcomer away.
+
+## Appearance
+
+- A player's outfit is a silhouette among 12, a mask among 4, optionally a hat among 5, gloves among 3 and a cape among 3, and two tints among 12: the main one for the shirt, the second one for the trousers and the accessories other than the mask.
+- The colour is the only thing that tells players apart: the mask, the ring on the floor, the name and the portrait wear it. Outfits may be alike.
+- A player chooses their outfit and a preferred colour on the home screen, in the lobby, or while waiting for the next round. The host grants the colour when nobody wears it, otherwise the player keeps theirs or, on arrival, gets a free one at random. Colours worn by others cannot be picked in the lobby.
+- The outfit cannot change during a round. A waiting player who could not get their colour gets it back at the end of the round if it is free.
+- The game offers 10 ready-made outfits, one per bot name, and each bot wears its own. A player keeps 5 named outfits on their device. A first visit starts in a ready-made outfit at random.
+- The outfit has no effect on the game.
 
 ## Lobby
 

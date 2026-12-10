@@ -1,5 +1,14 @@
 # Plan — Tenues des joueurs
 
+État : les 7 tranches sont livrées sur `feat/outfits`. Écarts avec le plan d'origine :
+
+- Les cases de vêtements ont été relevées dans le maillage (torse + bras = principale, jambes + torse = secondaire) : même règle pour les 12 silhouettes, sans retouche de texture.
+- Les parties à repeindre des accessoires sont des nœuds nommés `colour` et `tint` plutôt que des matériaux réservés ; le masque reçoit le matériau du joueur, lueur comprise.
+- Les gants ne modélisent que la main gauche ; le jeu la reflète sur la main droite.
+- Un chignon étroit tient dans la calotte des chapeaux ; seules les silhouettes aux cheveux hauts sur toute la tête relèvent le chapeau.
+- Les tenues tirées au hasard n'utilisent pas l'aléa de la manche : un nouvel accessoire ne doit pas changer le jeu des bots.
+- Seul le premier emplacement vide est proposé dans « Mes tenues ».
+
 Termes : voir la section *Appearance* de [GLOSSARY.md](../../GLOSSARY.md) (colour, silhouette, accessory, mask, tint, outfit, ready-made outfit, saved outfit, portrait).
 
 ## Décisions retenues
