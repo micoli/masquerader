@@ -6,6 +6,7 @@ import { CODE_LENGTH, invitedCode } from '../common/invite'
 import { isLocalHost } from '../debug/isLocalHost'
 import { LanguageSwitch } from '../menu/LanguageSwitch'
 import { loadPlayerName, savePlayerName } from '../common/storage'
+import { OutfitDialog } from '../outfit/OutfitDialog'
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -33,6 +34,7 @@ export const Home = ({ onCreate, onJoin }: Props) => {
   const { t } = useI18n()
   const [name, setName] = useState(loadPlayerName)
   const [code, setCode] = useState(() => invitedCode() ?? '')
+  const [dressing, setDressing] = useState(false)
   const playerName = name.trim() || loadPlayerName()
 
   const rename = (value: string) => {
@@ -63,6 +65,8 @@ export const Home = ({ onCreate, onJoin }: Props) => {
         maxLength={NAME_LENGTH}
         onChange={(e) => rename(e.target.value)}
       />
+      <button onClick={() => setDressing(true)}>🎭 {t.myOutfit}</button>
+      {dressing && <OutfitDialog taken={[]} onClose={() => setDressing(false)} />}
       <button className="primary" onClick={() => onCreate(playerName, createCode())}>
         {t.createGame}
       </button>

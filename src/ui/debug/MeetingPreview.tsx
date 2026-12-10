@@ -1,3 +1,4 @@
+import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { useEffect, useState } from 'react'
 import { BUILDINGS } from '../../shared/building/building'
 import { spots } from '../../shared/building/locate'
@@ -21,7 +22,7 @@ const player = (id: string, name: string, color: string, dead: boolean): PlayerI
   id,
   name,
   color,
-  character: '',
+  outfit: READY_MADE_OUTFITS[name] ?? READY_MADE_OUTFITS.Arlequin,
   bot: id !== SELF,
   connected: true,
   waiting: false,

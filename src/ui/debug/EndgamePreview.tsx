@@ -1,3 +1,4 @@
+import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { useState } from 'react'
 import type { HostControls } from '../../net/session'
 import { BOT_NAMES, COLORS } from '../../shared/core/identity'
@@ -84,7 +85,7 @@ const playerSummary = (id: string, index: number, outcome: Outcome, impostors: s
     id,
     name: NAMES[id],
     color: COLORS[(index + 8) % COLORS.length],
-    character: '',
+    outfit: READY_MADE_OUTFITS[NAMES[id]] ?? READY_MADE_OUTFITS.Arlequin,
     bot: id !== SELF,
     role,
     fate,
@@ -128,7 +129,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   settings: DEFAULT_SETTINGS,
   roster: summary.players
     .filter((player) => player.fate !== 'deserted')
-    .map(({ id, name, color, character, bot, fate }): PlayerInfo => ({ id, name, color, character, bot, connected: true, waiting: false, dead: fate !== 'survived' })),
+    .map(({ id, name, color, outfit, bot, fate }): PlayerInfo => ({ id, name, color, outfit, bot, connected: true, waiting: false, dead: fate !== 'survived' })),
   players: [],
   bodies: [],
   role: summary.players.find((player) => player.id === SELF)!.role,

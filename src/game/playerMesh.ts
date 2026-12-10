@@ -1,11 +1,10 @@
 import * as THREE from 'three'
 import type { PlayerInfo, PlayerState, Point } from '../shared/core/types'
 import { createBlobShadow } from './blobShadow'
-import { loadCharacter } from './characters'
-import { createMask } from './mask'
+import { sameOutfit, type Outfit } from '../shared/core/outfit'
+import { loadFigure } from './figure'
 import { createNameTag, disposeNameTag } from './nameTag'
 
-const SCALE = 1.6
 const NAME_HEIGHT = 1.65
 const SMOOTHING = 15
 const FADE_SECONDS = 0.15
@@ -27,10 +26,15 @@ export class PlayerMesh {
   private clip = 'idle'
   private skins: THREE.Material[] = []
   private ghost = false
+  private disposed = false
+  private readonly color: string
+  private readonly outfit: Outfit
   private readonly nameTag: THREE.Sprite
   private readonly blob = createBlobShadow(BLOB_RADIUS, BLOB_OPACITY)
 
-  constructor({ name, color, character }: PlayerInfo) {
+  constructor({ name, color, outfit }: PlayerInfo) {
+    this.color = color
+    this.outfit = outfit
     this.material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25 })
     const disc = new THREE.Mesh(discGeometry, this.material)
     disc.position.y = 0.02
@@ -39,7 +43,11 @@ export class PlayerMesh {
     this.blob.position.y = 0.015
     this.group.add(this.blob, disc, this.nameTag)
     this.group.visible = false
-    void this.dress(character)
+    void this.dress(outfit)
+  }
+
+  wears({ color, outfit }: PlayerInfo): boolean {
+    return color === this.color && sameOutfit(outfit, this.outfit)
   }
 
   apply(state: PlayerState, dt: number): void {
@@ -73,6 +81,7 @@ export class PlayerMesh {
   }
 
   dispose(): void {
+    this.disposed = true
     this.material.dispose()
     disposeNameTag(this.nameTag)
     this.skins.forEach((skin) => skin.dispose())
@@ -103,19 +112,10 @@ export class PlayerMesh {
     this.clip = clip
   }
 
-  private async dress(character: string): Promise<void> {
-    const { model, animations } = await loadCharacter(character)
-    const mask = createMask(this.material)
-    model.add(mask)
-    model.updateMatrixWorld(true)
-    model.getObjectByName('head')?.attach(mask)
-    model.scale.setScalar(SCALE)
-    // Cloned models share their materials, which must differ for a ghost.
-    model.traverse((object) => {
-      if (!(object instanceof THREE.SkinnedMesh)) return
-      object.material = object.material.clone()
-      this.skins.push(object.material)
-    })
+  private async dress(outfit: Outfit): Promise<void> {
+    const { model, animations, skins } = await loadFigure(outfit, this.material)
+    if (this.disposed) return skins.forEach((skin) => skin.dispose())
+    this.skins = skins
     this.group.add(model)
     this.fade()
     this.mixer = new THREE.AnimationMixer(model)

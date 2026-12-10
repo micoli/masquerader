@@ -1,3 +1,6 @@
+import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, type Dress } from '../../shared/core/outfit'
+import { readShelf, type Shelf } from '../outfit/savedOutfits'
+
 const NAME_KEY = 'playerName'
 const tokenKey = (code: string) => `playerToken:${code}`
 
@@ -35,3 +38,31 @@ export type VoiceMode = 'free' | 'push'
 export const loadVoiceMode = (): VoiceMode => (localStorage.getItem(VOICE_MODE_KEY) === 'push' ? 'push' : 'free')
 
 export const saveVoiceMode = (mode: VoiceMode) => localStorage.setItem(VOICE_MODE_KEY, mode)
+
+const DRESS_KEY = 'dress'
+
+export const saveDress = (dress: Dress) => localStorage.setItem(DRESS_KEY, JSON.stringify(dress))
+
+const readJson = (key: string): unknown => {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+// A first visit gets a ready-made outfit at random, kept from then on.
+export const loadDress = (): Dress => {
+  const saved = readJson(DRESS_KEY) as Partial<Dress> | null
+  const readyMade = Object.values(READY_MADE_OUTFITS)
+  const fallback = readyMade[Math.floor(Math.random() * readyMade.length)]
+  const dress = { outfit: sanitizeOutfit(saved?.outfit, fallback), color: sanitizeColor(saved?.color) }
+  if (!saved) saveDress(dress)
+  return dress
+}
+
+const SHELF_KEY = 'savedOutfits'
+
+export const loadShelf = (): Shelf => readShelf(readJson(SHELF_KEY))
+
+export const saveShelf = (shelf: Shelf) => localStorage.setItem(SHELF_KEY, JSON.stringify(shelf))

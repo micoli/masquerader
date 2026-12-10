@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { propOf } from '../shared/building/decor'
 import { building, useBuilding } from '../shared/building/building'
 import { spawn } from '../shared/building/map'
-import type { Snapshot, TaskKind } from '../shared/core/types'
+import type { PlayerInfo, Snapshot, TaskKind } from '../shared/core/types'
 import { recordFrame } from '../monitoring/gameMetrics'
 import { Manor } from './manor'
 import { PlayerMesh } from './playerMesh'
@@ -106,7 +106,7 @@ export class GameRenderer {
       this.meshes.delete(id)
     })
     snapshot.roster.forEach((info) => {
-      const mesh = this.meshes.get(info.id) ?? this.addMesh(info.id, new PlayerMesh(info))
+      const mesh = this.dressed(info)
       const state = snapshot.players.find((p) => p.id === info.id)
       if (!state) return mesh.hide()
       mesh.apply(state, dt)
@@ -117,6 +117,17 @@ export class GameRenderer {
       const info = snapshot.roster.find((p) => p.id === body.id)
       if (info) this.addMesh(body.key, new PlayerMesh(info)).lie(body)
     })
+  }
+
+  // A player who changes their outfit in the lobby gets a new mesh.
+  private dressed(info: PlayerInfo): PlayerMesh {
+    const mesh = this.meshes.get(info.id)
+    if (mesh?.wears(info)) return mesh
+    if (mesh) {
+      this.scene.remove(mesh.group)
+      mesh.dispose()
+    }
+    return this.addMesh(info.id, new PlayerMesh(info))
   }
 
   private addMesh(id: string, mesh: PlayerMesh): PlayerMesh {

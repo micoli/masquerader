@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { wearing } from '../shared/core/outfit.fixture'
 import { GameSession } from './gameSession'
 import { GuestSession, HOST_GRACE_MS } from './guestSession'
 import { HostSession } from './hostSession'
@@ -22,7 +23,7 @@ const flush = () => {
 }
 
 const joinAs = (hub: LocalHub, peerId: string, token: string, name = 'Guest') => {
-  const guest = new GuestSession(hub.connect(peerId), name, token)
+  const guest = new GuestSession(hub.connect(peerId), { name, token })
   const state: { current: SessionState } = { current: { snapshot: null, error: null } }
   guest.subscribe((next) => (state.current = next))
   return { guest, state }
@@ -44,6 +45,17 @@ describe('sessions', () => {
     host.leave()
     flush()
     expect(state.current.error).toBe('hostLeft')
+  })
+
+  it('dresses a guest as they asked when joining', () => {
+    const hub = new LocalHub()
+    new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
+    const guest = new GuestSession(hub.connect('g1'), { name: 'Guest', token: 't1', dress: { outfit: wearing('character-female-e'), color: '#7b2cbf' } })
+    const state: { current: SessionState } = { current: { snapshot: null, error: null } }
+    guest.subscribe((next) => (state.current = next))
+    flush()
+    const self = state.current.snapshot!.roster.find((p) => p.id === state.current.snapshot!.selfId)
+    expect(self).toMatchObject({ outfit: wearing('character-female-e'), color: '#7b2cbf' })
   })
 
   it('gives a returning guest their place back', () => {
@@ -143,7 +155,8 @@ describe('host migration', () => {
 
   const play = (hub: LocalHub, peerId: string, name: string, hosting = false) => {
     const transport = hub.connect(peerId)
-    const session = hosting ? GameSession.host(transport, name, `${peerId}-token`) : GameSession.join(transport, name, `${peerId}-token`)
+    const arrival = { name, token: `${peerId}-token` }
+    const session = hosting ? GameSession.host(transport, arrival) : GameSession.join(transport, arrival)
     const state: { current: SessionState } = { current: { snapshot: null, error: null } }
     session.subscribe((next) => (state.current = next))
     return { session, state }

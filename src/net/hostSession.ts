@@ -4,7 +4,7 @@ import type { HostControls, Session, SessionState } from './session'
 import { packReplica } from './replicaPacking'
 import { measureTick } from '../monitoring/gameMetrics'
 import { startTicker } from './ticker'
-import type { Message, Replica, Seat, Transport, VoiceRoute } from './transport'
+import type { Arrival, Message, Replica, Seat, Transport, VoiceRoute } from './transport'
 
 const HOST_ID = 'host'
 const TICK_MS = 1000 / 30
@@ -13,7 +13,7 @@ const VOICE_EVERY_TICKS = 3
 const REPLICA_EVERY_TICKS = 300
 const REPLICA_GAP_TICKS = 6
 
-export type HostStart = { name: string; token: string } | { replica: Replica; selfId: string }
+export type HostStart = Arrival | { replica: Replica; selfId: string }
 
 export interface HostEvents {
   // Another host with a later epoch took over: this one stops and should become a guest.
@@ -68,7 +68,7 @@ export class HostSession implements Session {
       this.world = new World()
       this.selfId = HOST_ID
       this.epoch = 0
-      this.world.add(HOST_ID, start.name)
+      this.world.add(HOST_ID, start.name, false, start.dress)
       this.seats.set(start.token, { id: HOST_ID, name: start.name })
     }
     this.world.host = this.selfId
@@ -77,7 +77,7 @@ export class HostSession implements Session {
       peerLeave: (peerId) => this.drop(peerId),
       message: (message, from) => {
         if (message.type === 'host') return this.yieldTo(message, from)
-        if (message.type === 'join') return this.join(from, message.name, message.token)
+        if (message.type === 'join') return this.join(from, message)
         const id = this.guests.get(from)
         if (!id) return
         if (message.type === 'input') return this.world.setInput(id, message.input)
@@ -119,7 +119,7 @@ export class HostSession implements Session {
     this.events.demoted?.(message, from)
   }
 
-  private join(peerId: string, name: string, token: string): void {
+  private join(peerId: string, { name, token, dress }: Arrival): void {
     if (this.guests.has(peerId)) return
     const seat = this.seats.get(token)
     if (seat?.id === this.selfId) return
@@ -127,7 +127,7 @@ export class HostSession implements Session {
     // A place lost for good still keeps its name, whatever the new device calls itself.
     const kept = seat?.name ?? String(name)
     const id = `player-${++this.joined}`
-    if (!this.world.add(id, kept)) return void this.transport.send({ type: 'full' }, peerId)
+    if (!this.world.add(id, kept, false, dress)) return void this.transport.send({ type: 'full' }, peerId)
     this.guests.set(peerId, id)
     this.seats.set(token, { id, name: kept })
   }

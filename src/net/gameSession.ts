@@ -1,7 +1,7 @@
 import { GuestSession } from './guestSession'
-import { HostSession } from './hostSession'
+import { HostSession, type HostStart } from './hostSession'
 import type { HostControls, Session, SessionState } from './session'
-import type { Message, Replica, Transport, TransportHandlers, VoiceRoute } from './transport'
+import type { Arrival, Message, Transport, TransportHandlers, VoiceRoute } from './transport'
 
 // A player's session for the whole game, switching between host and guest as the host migrates.
 export class GameSession implements Session {
@@ -15,8 +15,7 @@ export class GameSession implements Session {
 
   private constructor(
     private readonly transport: Transport,
-    private readonly name: string,
-    private readonly token: string,
+    private readonly arrival: Arrival,
     hosting: boolean,
   ) {
     this.relay = {
@@ -32,16 +31,16 @@ export class GameSession implements Session {
       peerJoin: (peerId) => this.handlers?.peerJoin(peerId),
       peerLeave: (peerId) => this.handlers?.peerLeave(peerId),
     })
-    this.current = hosting ? this.host({ name, token }) : this.guest()
+    this.current = hosting ? this.host(arrival) : this.guest()
     this.follow()
   }
 
-  static host(transport: Transport, name: string, token: string): GameSession {
-    return new GameSession(transport, name, token, true)
+  static host(transport: Transport, arrival: Arrival): GameSession {
+    return new GameSession(transport, arrival, true)
   }
 
-  static join(transport: Transport, name: string, token: string): GameSession {
-    return new GameSession(transport, name, token, false)
+  static join(transport: Transport, arrival: Arrival): GameSession {
+    return new GameSession(transport, arrival, false)
   }
 
   get controls(): HostControls | undefined {
@@ -81,12 +80,12 @@ export class GameSession implements Session {
     return this.transport.leave()
   }
 
-  private host(start: { name: string; token: string } | { replica: Replica; selfId: string }): HostSession {
+  private host(start: HostStart): HostSession {
     return new HostSession(this.relay, start, { demoted: (message, from) => this.demote(message, from) })
   }
 
   private guest(): GuestSession {
-    return new GuestSession(this.relay, this.name, this.token, {
+    return new GuestSession(this.relay, this.arrival, {
       promoted: (replica, selfId) => this.switchTo(() => this.host({ replica, selfId })),
     })
   }

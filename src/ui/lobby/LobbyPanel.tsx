@@ -7,6 +7,7 @@ import { BuildingVotePanel } from './BuildingVotePanel'
 import { LobbySettings } from './LobbySettings'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
 import { sortRoster } from '../common/sortRoster'
+import { OutfitButton } from '../outfit/OutfitButton'
 
 interface Props {
   snapshot: Snapshot
@@ -79,6 +80,7 @@ export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
             </li>
           ))}
         </ul>
+        <OutfitButton snapshot={snapshot} onAct={onAct} />
       </section>
 
       {controls ? (

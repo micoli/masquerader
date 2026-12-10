@@ -1,7 +1,7 @@
 import type { Action, Point } from '../shared/core/types'
 import type { Session, SessionState } from './session'
 import { unpackReplica } from './replicaPacking'
-import type { Replica, Transport, VoiceRoute } from './transport'
+import type { Arrival, Replica, Transport, VoiceRoute } from './transport'
 
 export const HOST_GRACE_MS = 10_000
 
@@ -25,8 +25,7 @@ export class GuestSession implements Session {
 
   constructor(
     private readonly transport: Transport,
-    name: string,
-    token: string,
+    arrival: Arrival,
     private readonly events: GuestEvents = {},
   ) {
     void transport.selfId().then((peerId) => (this.selfPeer = peerId))
@@ -45,7 +44,7 @@ export class GuestSession implements Session {
           this.hostId = from
           clearTimeout(this.timer)
           if (this.state.error === 'hostAway') this.publish({ ...this.state, error: null })
-          return transport.send({ type: 'join', name, token }, from)
+          return transport.send({ type: 'join', ...arrival }, from)
         }
         if (from !== this.hostId) return
         if (message.type === 'full') return this.publish({ snapshot: null, error: 'full' })

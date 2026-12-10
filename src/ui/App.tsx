@@ -12,7 +12,7 @@ import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { debugParams } from './debug/debugParams'
-import { loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
+import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
 import { watchSession } from '../monitoring/watchSession'
 
 const debugPlayers = Number(debugParams.get('debug'))
@@ -33,7 +33,8 @@ const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(trans
 const play = (code: string, name: string, hosting: boolean): Game => {
   const transport = createTrysteroTransport(code)
   const token = loadPlayerToken(code)
-  const session = hosting ? GameSession.host(transport, name, token) : GameSession.join(transport, name, token)
+  const arrival = { name, token, dress: loadDress() }
+  const session = hosting ? GameSession.host(transport, arrival) : GameSession.join(transport, arrival)
   return { code, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch: watchSession(session, hosting) }
 }
 

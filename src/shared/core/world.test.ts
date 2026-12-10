@@ -1,3 +1,4 @@
+import { wearing } from './outfit.fixture'
 import { describe, expect, it } from 'vitest'
 import { MAX_PLAYERS, REJOIN_SECONDS } from './config'
 import { isWall, rooms, spawn } from '../building/map'
@@ -5,6 +6,8 @@ import { centerOf } from '../building/furnish'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { canSee } from '../space/visibility'
+import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
+import { READY_MADE_OUTFITS } from './outfit'
 import { World } from './world'
 
 const fill = (world: World, ids: string[]) => ids.forEach((id) => world.add(id, id))
@@ -26,13 +29,12 @@ describe('manor', () => {
 })
 
 describe('world', () => {
-  it('gives each player a unique colour and character, up to the maximum', () => {
+  it('gives each player a unique colour, up to the maximum', () => {
     const world = new World()
     for (let i = 0; i < MAX_PLAYERS; i++) expect(world.add(`p${i}`, 'x')).toBe(true)
     expect(world.add('extra', 'x')).toBe(false)
     const { roster } = world.snapshotFor('p0')
     expect(new Set(roster.map((p) => p.color)).size).toBe(MAX_PLAYERS)
-    expect(new Set(roster.map((p) => p.character)).size).toBe(MAX_PLAYERS)
   })
 
   it('sends a bot away to seat a human in a full game', () => {
@@ -115,7 +117,6 @@ describe('world', () => {
     expect(roster).toHaveLength(MAX_PLAYERS)
     expect(roster.filter((p) => p.bot)).toHaveLength(0)
     expect(new Set(roster.map((p) => p.color)).size).toBe(MAX_PLAYERS)
-    expect(new Set(roster.map((p) => p.character)).size).toBe(MAX_PLAYERS)
   })
 
   it('refuses a late joiner in a full round without bots', () => {
@@ -148,5 +149,67 @@ describe('world', () => {
     expect(world.has('a')).toBe(true)
     run(world, 2)
     expect(world.has('a')).toBe(false)
+  })
+})
+
+describe('outfits', () => {
+  const dress = (silhouette: string, color: string | null) => ({ outfit: wearing(silhouette), color })
+  const info = (world: World, id: string) => world.snapshotFor(id).roster.find((p) => p.id === id)!
+
+  it('dresses a newcomer as they ask, with the colour they prefer when free', () => {
+    const world = new World()
+    world.add('a', 'a', false, dress(SILHOUETTES[4], COLORS[2]))
+    world.add('b', 'b', false, dress(SILHOUETTES[4], COLORS[2]))
+    expect(info(world, 'a')).toMatchObject({ outfit: wearing(SILHOUETTES[4]), color: COLORS[2] })
+    expect(info(world, 'b').outfit.silhouette).toBe(SILHOUETTES[4])
+    expect(info(world, 'b').color).not.toBe(COLORS[2])
+  })
+
+  it('dresses each bot in the ready-made outfit of its name', () => {
+    const world = new World()
+    world.addBot()
+    const bot = world.snapshotFor('x').roster[0]
+    expect(bot.name).toBe(BOT_NAMES[0])
+    expect(bot.outfit).toEqual(READY_MADE_OUTFITS[BOT_NAMES[0]])
+  })
+
+  it('lets a player change outfit in the lobby, keeping their colour when the new one is worn', () => {
+    const world = new World()
+    world.add('a', 'a', false, dress(SILHOUETTES[0], COLORS[0]))
+    world.add('b', 'b', false, dress(SILHOUETTES[0], COLORS[1]))
+    world.act('a', { kind: 'dress', outfit: wearing(SILHOUETTES[5]), color: COLORS[1] })
+    expect(info(world, 'a')).toMatchObject({ outfit: wearing(SILHOUETTES[5]), color: COLORS[0] })
+    world.act('a', { kind: 'dress', outfit: wearing(SILHOUETTES[5]), color: COLORS[3] })
+    expect(info(world, 'a').color).toBe(COLORS[3])
+  })
+
+  it('locks the outfit during a round, but not for a waiting player', () => {
+    const world = new World()
+    fill(world, ['a', 'b', 'c', 'd'])
+    world.start()
+    const before = info(world, 'a')
+    world.act('a', { kind: 'dress', outfit: wearing(SILHOUETTES[7]), color: null })
+    expect(info(world, 'a')).toEqual(before)
+    world.add('late', 'late')
+    world.act('late', { kind: 'dress', outfit: wearing(SILHOUETTES[7]), color: null })
+    expect(info(world, 'late').outfit.silhouette).toBe(SILHOUETTES[7])
+  })
+
+  it('ignores what it does not know in an outfit', () => {
+    const world = new World()
+    world.add('a', 'a', false, dress(SILHOUETTES[2], null))
+    world.act('a', { kind: 'dress', outfit: wearing('dragon'), color: '#123456' })
+    expect(info(world, 'a').outfit.silhouette).toBe(SILHOUETTES[2])
+  })
+
+  it('gives a latecomer their preferred colour back when it is free again', () => {
+    const world = new World()
+    fill(world, ['a', 'b', 'c', 'd'])
+    const wanted = info(world, 'd').color
+    world.start()
+    world.add('late', 'late', false, dress(SILHOUETTES[0], wanted))
+    world.disconnect('d')
+    world.backToLobby()
+    expect(info(world, 'late').color).toBe(wanted)
   })
 })

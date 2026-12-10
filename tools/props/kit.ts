@@ -33,6 +33,9 @@ export const table = (w: number, d: number, h = 0.5, top: Color = 'wood', cloth?
 
 export const animated = (name: string, pivot: Vec3, parts: readonly Part[]): Part[] => parts.map((part) => ({ ...part, node: { name, pivot } }))
 
+// Parts the game paints at load time: with the player's colour, or with their second tint.
+export const recoloured = (name: 'colour' | 'tint', parts: readonly Part[]): Part[] => parts.map((part) => ({ ...part, node: { name, pivot: [0, 0, 0] } }))
+
 // An empty node marking where the game attaches an effect, such as steam.
 export const marker = (name: string, pivot: Vec3): Part => ({ vertices: [], faces: [], color: 0, node: { name, pivot } })
 

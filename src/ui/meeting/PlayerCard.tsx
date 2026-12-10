@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { MeetingView, PlayerInfo } from '../../shared/core/types'
-import { PlayerTag } from '../hud/PlayerTag'
+import { Portrait } from '../common/Portrait'
 
 interface Props {
   player: PlayerInfo
@@ -28,7 +28,8 @@ export const PlayerCard = ({ player, meeting, isSelf, interactive, open, onClick
     <li className={classes.filter(Boolean).join(' ')}>
       <button type="button" className="card-button" disabled={!interactive} aria-expanded={open} onClick={onClick}>
         <span className="card-name">
-          <PlayerTag player={player} />
+          <Portrait outfit={player.outfit} color={player.color} />
+          {player.name}
           {isSelf && <small>({t.you})</small>}
         </span>
         <span className="card-badges">
