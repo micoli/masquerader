@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OPENING_KILL_COOLDOWN, RESULT_SECONDS } from './config'
+import { BOILER_SECONDS, OPENING_KILL_COOLDOWN, OPENING_SABOTAGE_COOLDOWN, REJOIN_SECONDS, RESULT_SECONDS } from './config'
 import { tally } from '../rules/meeting'
 import { World } from './world'
 
@@ -129,6 +129,61 @@ describe('round', () => {
     walkTo(world, 'a', 'd')
     world.act('a', { kind: 'kill' })
     expect(world.snapshotFor('a').winner).toBe('impostor')
+  })
+
+  it('keeps the round summary secret until the end', () => {
+    const world = startRound()
+    killB(world)
+    expect(world.snapshotFor('a').summary).toBeNull()
+  })
+
+  it('sums up an ejection win with the fate of each player', () => {
+    const world = startRound()
+    killB(world)
+    world.act('a', { kind: 'report' })
+    voteAll(world, ['a', 'c', 'd', 'e'], 'a')
+    run(world, RESULT_SECONDS + 1)
+    const summary = world.snapshotFor('c').summary!
+    expect(summary.cause).toBe('ejection')
+    expect(summary.duration).toBeGreaterThan(OPENING_KILL_COOLDOWN)
+    const of = (id: string) => summary.players.find((p) => p.id === id)!
+    expect(of('a')).toMatchObject({ role: 'impostor', fate: 'ejected', kills: 1, votes: 1, distance: expect.any(Number) })
+    expect(of('a').distance).toBeGreaterThan(0)
+    expect(of('b')).toMatchObject({ role: 'crewmate', fate: 'killed', killer: 'a', votes: 0 })
+    expect(of('c')).toMatchObject({ fate: 'survived', rightVotes: 1, survival: summary.duration })
+    expect(of('a').meetings).toBe(1)
+  })
+
+  it('sums up a parity win', () => {
+    const world = startRound()
+    killB(world)
+    world.act('a', { kind: 'report' })
+    voteAll(world, ['a', 'c', 'd', 'e'], 'c')
+    run(world, RESULT_SECONDS + 1)
+    run(world, 31)
+    walkTo(world, 'a', 'd')
+    world.act('a', { kind: 'kill' })
+    expect(world.snapshotFor('a').summary!.cause).toBe('parity')
+  })
+
+  it('sums up the desertion of the last impostor', () => {
+    const world = startRound()
+    world.disconnect('a')
+    run(world, REJOIN_SECONDS + 1)
+    const summary = world.snapshotFor('b').summary!
+    expect(world.snapshotFor('b').winner).toBe('crewmate')
+    expect(summary.cause).toBe('desertion')
+    expect(summary.players.find((p) => p.id === 'a')).toMatchObject({ fate: 'deserted', role: 'impostor' })
+  })
+
+  it('sums up a boiler explosion', () => {
+    const world = startRound()
+    run(world, OPENING_SABOTAGE_COOLDOWN + 1)
+    world.act('a', { kind: 'sabotage', target: 'boiler' })
+    run(world, BOILER_SECONDS + 1)
+    const summary = world.snapshotFor('b').summary!
+    expect(summary.cause).toBe('boiler')
+    expect(summary.players.find((p) => p.id === 'a')!.sabotages).toBe(1)
   })
 
   it('lets bots play a round to its end', () => {

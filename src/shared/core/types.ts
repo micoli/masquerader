@@ -4,6 +4,8 @@ import type { Place } from '../building/places'
 export type Point = { x: number; y: number }
 export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
 export type Role = 'crewmate' | 'impostor'
+export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler'
+export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted'
 
 export type Action =
   | { kind: 'kill' }
@@ -122,6 +124,34 @@ export interface Actions {
   sabotageCooldown: number
 }
 
+export interface PlayerSummary {
+  id: string
+  name: string
+  color: string
+  character: string
+  bot: boolean
+  role: Role
+  fate: Fate
+  killer: string | null
+  survival: number
+  distance: number
+  steps: number
+  totalSteps: number
+  kills: number
+  sabotages: number
+  vents: number
+  meetings: number
+  votes: number
+  rightVotes: number
+}
+
+export interface RoundSummary {
+  cause: VictoryCause
+  duration: number
+  progress: number
+  players: PlayerSummary[]
+}
+
 export interface Snapshot {
   phase: Phase
   building: string
@@ -143,4 +173,5 @@ export interface Snapshot {
   meeting: MeetingView | null
   winner: Role | null
   roles: Record<string, Role> | null
+  summary: RoundSummary | null
 }

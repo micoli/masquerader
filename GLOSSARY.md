@@ -79,6 +79,12 @@ _Avoid_: Fog of war, vision
 One play from role assignment to the victory of a side.
 _Avoid_: Match
 
+**Victory cause**:
+Why a round ended: crew progress complete, every impostor ejected, the last impostor deserting, impostors matching the living crewmates, or the boiler exploding.
+
+**Fate**:
+How a player's round ended: survived, killed, ejected, or deserted by leaving during the round.
+
 ### Actions
 
 **Task**:

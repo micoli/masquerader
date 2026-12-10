@@ -25,12 +25,13 @@ import {
 import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
 import { spawn } from '../building/map'
 import { Meeting, QUICK_REMARKS } from '../rules/meeting'
+import { RoundRecord } from '../rules/roundRecord'
 import { float, move } from '../space/movement'
 import { distance, type Player } from './player'
 import { isAt, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
 import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
-import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, SabotageKind, Snapshot, VentView } from './types'
+import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, VentView, VictoryCause } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
 
@@ -47,6 +48,8 @@ export class World {
   private buildingId = 'manor'
   private buildingVote: BuildingVote | null = null
   private winner: Role | null = null
+  private record: RoundRecord | null = null
+  private summary: RoundSummary | null = null
   private emergencyCooldown = 0
   private sabotage: Sabotage | null = null
   private sabotageCooldown = 0
@@ -102,8 +105,7 @@ export class World {
   private ejectBot(): boolean {
     const bot = this.all().findLast((p) => p.bot)
     if (!bot) return false
-    this.players.delete(bot.id)
-    this.checkVictory()
+    this.depart(bot)
     return true
   }
 
@@ -157,6 +159,17 @@ export class World {
       player.tasks = assignTasks(this.settings.taskCount, this.random)
       player.brain?.forget()
     })
+    this.record = new RoundRecord(
+      players.map(({ id, name, color, character, bot, role, tasks }) => ({
+        id,
+        name,
+        color,
+        character,
+        bot,
+        role: role!,
+        steps: tasks.reduce((sum, task) => sum + task.stations.length, 0),
+      })),
+    )
     this.sabotage = null
     this.gather()
   }
@@ -166,6 +179,8 @@ export class World {
     this.phase = 'lobby'
     this.meeting = null
     this.winner = null
+    this.record = null
+    this.summary = null
     this.sabotage = null
     this.bodies = []
     this.players.forEach((player) => {
@@ -189,7 +204,7 @@ export class World {
     if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
     if (action.kind === 'practiceRole') return this.practiceRole(player, action.impostor)
     const actions = this.actionsFor(player)
-    if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(action.target) : undefined
+    if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(player, action.target) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
     if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
     if (action.kind === 'crawl') return this.crawl(player, action.to)
@@ -207,6 +222,7 @@ export class World {
   step(dt: number): void {
     this.expire(dt)
     this.stepBuildingVote(dt)
+    if (this.phase === 'playing' || this.phase === 'meeting') this.record?.tick(dt)
     if (this.phase === 'meeting') return this.stepMeeting(dt)
     if (this.phase === 'ended') return
     this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
@@ -268,6 +284,7 @@ export class World {
       meeting: this.meeting?.viewFor(selfId, dead) ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
+      summary: this.phase === 'ended' ? this.summary : null,
     }
   }
 
@@ -292,7 +309,9 @@ export class World {
     if (!player.moving) return
     player.angle = Math.atan2(y, x)
     const step = player.alive ? move : float
+    const from = { x: player.x, y: player.y }
     Object.assign(player, step(player, x * PLAYER_SPEED * dt, y * PLAYER_SPEED * dt))
+    if (this.phase === 'playing') this.record?.walk(player.id, distance(from, player))
   }
 
   private actionsFor(player: Player | undefined): Actions {
@@ -365,6 +384,7 @@ export class World {
     const task = player.tasks.find((t) => t.id === taskId)
     if (!task || !stationOf(task)) return
     task.step++
+    if (this.phase === 'playing') this.record?.stepDone(player.id)
     this.checkVictory()
   }
 
@@ -391,6 +411,7 @@ export class World {
     killer.x = victim.x
     killer.y = victim.y
     killer.killCooldown = this.settings.killCooldown
+    this.record?.kill(killer.id, victim.id)
     this.checkVictory()
   }
 
@@ -403,8 +424,10 @@ export class World {
     return canSee(viewer, target, this.sightOf(viewer))
   }
 
-  private startSabotage(kind: SabotageKind): void {
-    if (sabotageStations(kind)) this.sabotage = new Sabotage(kind)
+  private startSabotage(player: Player, kind: SabotageKind): void {
+    if (!sabotageStations(kind)) return
+    this.sabotage = new Sabotage(kind)
+    if (this.phase === 'playing') this.record?.sabotage(player.id)
   }
 
   private repair(): void {
@@ -418,13 +441,14 @@ export class World {
     if (outcome === 'repaired') this.repair()
     if (outcome !== 'exploded') return
     if (this.phase === 'lobby') return this.repair()
-    this.end('impostor')
+    this.end('impostor', 'boiler')
   }
 
   private toggleVent(player: Player): void {
     if (player.vent) return void (player.vent = null)
     const vent = ventNear(player)!
     this.director.witness(player, 'sawVent', player)
+    if (this.phase === 'playing') this.record?.vent(player.id)
     this.enterVent(player, vent)
     player.vent = vent
   }
@@ -451,6 +475,7 @@ export class World {
     // A meeting stops the countdown of the boiler; the lights stay out.
     if (this.sabotage?.kind === 'boiler') this.repair()
     this.meeting = new Meeting(caller.id, bodyId, this.settings)
+    this.record?.callMeeting(caller.id)
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.input = { x: 0, y: 0 }
@@ -465,10 +490,12 @@ export class World {
     this.director.deliberate(meeting, dt)
     const done = meeting.step(dt, this.all().filter((p) => !p.waiting), (id) => this.players.get(id)?.role ?? null)
     if (!done) return
+    if (meeting.result) this.record?.votes(meeting.result.votes, (id) => this.players.get(id)?.role ?? null)
     const ejected = meeting.result?.ejected ? this.players.get(meeting.result.ejected) : undefined
     if (ejected) {
       ejected.alive = false
       ejected.announced = true
+      this.record?.eject(ejected.id)
     }
     this.meeting = null
     this.phase = 'playing'
@@ -551,24 +578,32 @@ export class World {
       player.away += dt
       player.moving = false
       if (player.away < REJOIN_SECONDS) return
-      this.players.delete(player.id)
-      this.checkVictory()
+      this.depart(player)
     })
   }
 
-  private checkVictory(): void {
+  private depart(player: Player): void {
+    this.players.delete(player.id)
     if (this.phase === 'lobby' || this.phase === 'ended') return
-    if (this.progress() === 1) return this.end('crewmate')
+    this.record?.desert(player.id)
+    this.checkVictory(true)
+  }
+
+  private checkVictory(departed = false): void {
+    if (this.phase === 'lobby' || this.phase === 'ended') return
+    if (this.progress() === 1) return this.end('crewmate', 'tasks')
     const living = this.all().filter((p) => p.alive && !p.waiting)
     const impostors = living.filter((p) => p.role === 'impostor').length
     if (impostors > 0 && impostors < living.length - impostors) return
-    this.end(impostors ? 'impostor' : 'crewmate')
+    if (impostors) return this.end('impostor', 'parity')
+    this.end('crewmate', departed ? 'desertion' : 'ejection')
   }
 
-  private end(winner: Role): void {
+  private end(winner: Role, cause: VictoryCause): void {
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null
+    this.summary = this.record?.summarize(cause, this.progress() ?? 0) ?? null
   }
 
   private visibleTo(self: Player | undefined, all: Player[]): Player[] {

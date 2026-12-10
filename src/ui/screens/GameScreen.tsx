@@ -5,11 +5,9 @@ import { useI18n } from '../../i18n/language'
 import type { Session, SessionState } from '../../net/session'
 import type { Action, Point, TaskKind } from '../../shared/core/types'
 import { ActionButtons } from '../hud/ActionButtons'
-import { BuildingPicker } from '../lobby/BuildingPicker'
-import { BuildingVotePanel } from '../lobby/BuildingVotePanel'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
-import { EndScreen } from './EndScreen'
+import { EndScreen } from '../end/EndScreen'
 import { HostBar } from '../hud/HostBar'
 import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
@@ -131,12 +129,6 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
       {snapshot && <TaskList snapshot={snapshot} />}
       {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
-      {snapshot && snapshot.phase === 'ended' &&
-        (snapshot.buildingVote ? (
-          <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={act} />
-        ) : (
-          <BuildingPicker snapshot={snapshot} onAct={act} />
-        ))}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
       {snapshot && !windowOpen && <SabotageButtons snapshot={snapshot} onAct={act} />}
       {repairing && (
@@ -170,7 +162,9 @@ export const GameScreen = ({ session, code, active, shareable, onQuit, onFocus }
           onAct={act}
         />
       )}
-      {snapshot?.winner && <EndScreen snapshot={snapshot} winner={snapshot.winner} />}
+      {snapshot?.winner && snapshot.summary && (
+        <EndScreen snapshot={snapshot} winner={snapshot.winner} summary={snapshot.summary} controls={session.controls} onAct={act} />
+      )}
       <Notice state={state} />
       {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}

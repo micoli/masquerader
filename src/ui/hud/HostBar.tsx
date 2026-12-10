@@ -10,10 +10,10 @@ interface Props {
 export const HostBar = ({ controls, snapshot }: Props) => {
   const { t } = useI18n()
 
-  if (snapshot.phase === 'meeting' || snapshot.phase === 'lobby') return null
+  if (snapshot.phase !== 'playing') return null
 
   return (
-    <div className={snapshot.phase === 'ended' ? 'bar over' : 'bar corner'}>
+    <div className="bar corner">
       <button onClick={controls.backToLobby}>{t.backToLobby}</button>
     </div>
   )

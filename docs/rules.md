@@ -92,9 +92,10 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 
 The round is checked after every kill, ejection, task step and departure.
 
-- The crewmates win when every task is done, or when no impostor is left alive.
+- The crewmates win when every task is done, or when no impostor is left alive, ejected or gone.
 - The impostors win when they are at least as many as the living crewmates, or when a boiler sabotage is not repaired.
-- At the end the roles are shown. The host takes everyone back to the lobby.
+- At the end everyone sees the victory cause, the length of the round, the final crew progress, and each player of the round, even one who left: role, fate (survived, killed and by whom, ejected, left), survival time, distance walked and meetings called; for crewmates the task steps done and the votes against an impostor, for impostors the kills, sabotages, vent entries and votes. Nothing of it is sent before the end.
+- The host takes everyone back to the lobby; the others wait for them. Anyone can propose another building meanwhile.
 
 ## Joining and leaving
 
