@@ -4,7 +4,7 @@ import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import type { BotDifficulty } from '../core/settings'
 import { locate } from '../building/locate'
 import { building } from '../building/building'
-import type { Player } from '../core/player'
+import { distance, type Player } from '../core/player'
 import { vents } from '../rules/vents'
 import { World } from '../core/world'
 
@@ -201,5 +201,43 @@ describe('bots', () => {
     run(world, 40)
     const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
     expect(said.map((entry) => 'remark' in entry && entry.remark)).toEqual(['sawKill', 'alibi', 'contradiction'])
+  })
+
+  it('lies as an impostor: an alibi, then a crewmate to blame and vote against', () => {
+    const { world } = startRound('crewmate')
+    run(world, 120, () => !!world.snapshotFor('human').meeting?.result)
+    const meeting = world.snapshotFor('human').meeting!
+    const said = meeting.chat.filter((entry) => entry.from === 'bot-1')
+    expect(said[0]).toMatchObject({ remark: 'alibi' })
+    const blamed = said.find((entry) => 'remark' in entry && entry.remark !== 'alibi')
+    expect(blamed).toMatchObject({ remark: expect.stringMatching(/suspect|nearBody|sawKill/) })
+    expect(meeting.result?.votes['bot-1']).toBe(blamed && 'about' in blamed ? blamed.about : undefined)
+  })
+
+  it('makes devious accomplices vouch for each other', () => {
+    const world = new World(seeded(3))
+    world.add('human', 'human')
+    for (let i = 0; i < 6; i++) world.addBot()
+    world.forcedRoles.set('bot-1', 'impostor')
+    world.forcedRoles.set('bot-2', 'impostor')
+    world.configure({ impostors: 2, discussionSeconds: 15, votingSeconds: 30, botDifficulty: 'hard' })
+    world.start()
+    const players = (world as unknown as { players: Map<string, Player> }).players
+    isolate(players, ['bot-1', 'bot-2', 'human'])
+    const far = (room: { x: number; y: number }) => Math.min(distance(room, spawn()), distance(room, { x: 33, y: 25 }))
+    const [[, hideout]] = roomsAwayFromSpawn().sort(([, a], [, b]) => far(b) - far(a))
+    ;['bot-1', 'bot-2'].forEach((id, i) => {
+      Object.assign(players.get(id)!, { x: hideout.x + 1 + i, y: hideout.y + 1, killCooldown: 999 })
+      players.get(id)!.brain!.steer = () => ({ x: 0, y: 0 })
+    })
+    run(world, EMERGENCY_COOLDOWN + 1)
+    Object.assign(players.get('human')!, spawn())
+    world.act('human', { kind: 'emergency' })
+    run(world, 15)
+    const alibis = world
+      .snapshotFor('human')
+      .meeting!.chat.filter((entry) => 'remark' in entry && entry.remark === 'alibi' && ['bot-1', 'bot-2'].includes(entry.from))
+    expect(alibis.map((entry) => 'about' in entry && entry.about).sort()).toEqual(['bot-1', 'bot-2'])
+    expect('spot' in alibis[0]! && alibis[0].spot).toEqual('spot' in alibis[1]! && alibis[1].spot)
   })
 })
