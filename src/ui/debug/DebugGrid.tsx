@@ -11,7 +11,7 @@ const createGame = (count: number) => {
   const host = new HostSession(hub.connect('host'), { name: 'P1', token: 'host-token' })
   const guests = Array.from(
     { length: count - 1 },
-    (_, i) => new GuestSession(hub.connect(`guest-${i}`), `P${i + 2}`, `token-${i}`),
+    (_, i) => new GuestSession(hub.connect(`guest-${i}`), { name: `P${i + 2}`, token: `token-${i}` }),
   )
   // Ids the host session gives to the players, in joining order.
   const ids = ['host', ...guests.map((_, i) => `player-${i + 1}`)]

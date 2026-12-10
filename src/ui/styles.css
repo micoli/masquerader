@@ -86,6 +86,23 @@ a { color: var(--accent); }
 .invite-dialog::backdrop { background: #000a; backdrop-filter: blur(4px); }
 .invite-dialog div { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
 .keybindings-dialog { width: min(32rem, 94vw); max-height: 90dvh; background: var(--surface); color: inherit; border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: 0 20px 60px #000a; }
+.outfit-dialog { width: min(24rem, 94vw); background: var(--surface); color: inherit; border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: 0 20px 60px #000a; }
+.outfit-dialog::backdrop { background: #000a; backdrop-filter: blur(4px); }
+.outfit-dialog h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+.outfit-dialog section { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.8rem; }
+.outfit-dialog h4 { margin: 0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.outfit-dialog footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.2rem; }
+.outfit-preview { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius); background: radial-gradient(circle at 50% 40%, rgba(167, 139, 250, 0.25), transparent 70%); }
+.silhouette-picker .stepper { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.silhouette-picker .stepper button { width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; }
+.silhouette-picker .stepper strong { font-variant-numeric: tabular-nums; }
+.colour-picker .swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.colour-picker .swatches button { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; border: 2px solid #fff4; }
+.colour-picker .swatches button.chosen { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.colour-picker .swatches button.any { background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+.colour-picker .swatches button:disabled { opacity: 0.25; }
+.outfit-button { width: 100%; }
+.waiting-outfit { position: absolute; top: 6.5rem; left: 50%; translate: -50% 0; }
 .keybindings-dialog::backdrop { background: #000a; backdrop-filter: blur(4px); }
 .keybindings-dialog h2 { margin: 0 0 0.3rem; font-size: 1.2rem; }
 .keybindings-dialog p { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.85rem; }

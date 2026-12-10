@@ -1,4 +1,5 @@
 import type { Action, Point, Snapshot } from '../shared/core/types'
+import type { Dress } from '../shared/core/outfit'
 import type { WorldSave } from '../shared/core/world'
 
 export interface Speaker {
@@ -10,6 +11,13 @@ export interface Speaker {
 export interface VoiceRoute {
   listeners: string[]
   speakers: Record<string, Speaker>
+}
+
+// Who a player is when they ask for a place; the token proves a place already theirs.
+export interface Arrival {
+  name: string
+  token: string
+  dress?: Dress
 }
 
 export interface Seat {
@@ -27,7 +35,7 @@ export interface Replica {
 
 export type Message =
   | { type: 'host'; epoch: number }
-  | { type: 'join'; name: string; token: string }
+  | ({ type: 'join' } & Arrival)
   | { type: 'full' }
   | { type: 'replaced' }
   | { type: 'input'; input: Point }

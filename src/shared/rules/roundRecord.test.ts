@@ -5,7 +5,7 @@ const entrant = (id: string, role: 'crewmate' | 'impostor' = 'crewmate', steps =
   id,
   name: id.toUpperCase(),
   color: '#fff',
-  character: '',
+  outfit: { silhouette: 'character-male-a' },
   bot: false,
   role,
   steps,

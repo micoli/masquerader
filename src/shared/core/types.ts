@@ -1,5 +1,6 @@
 import type { Settings } from './settings'
 import type { Place } from '../building/places'
+import type { Outfit } from './outfit'
 
 export type Point = { x: number; y: number }
 export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
@@ -23,6 +24,7 @@ export type Action =
   | { kind: 'voteBuilding'; agree: boolean }
   | { kind: 'practiceRole'; impostor: boolean }
   | { kind: 'voice'; enabled: boolean }
+  | { kind: 'dress'; outfit: Outfit; color: string | null }
 
 export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks'
 
@@ -51,7 +53,7 @@ export interface PlayerInfo {
   id: string
   name: string
   color: string
-  character: string
+  outfit: Outfit
   bot: boolean
   connected: boolean
   waiting: boolean
@@ -133,7 +135,7 @@ export interface PlayerSummary {
   id: string
   name: string
   color: string
-  character: string
+  outfit: Outfit
   bot: boolean
   role: Role
   fate: Fate

@@ -1,0 +1,32 @@
+import { useState } from 'react'
+import { useI18n } from '../../i18n/language'
+import type { Action, Snapshot } from '../../shared/core/types'
+import { OutfitDialog } from './OutfitDialog'
+
+interface Props {
+  snapshot: Snapshot
+  onAct: (action: Action) => void
+}
+
+export const OutfitButton = ({ snapshot, onAct }: Props) => {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
+  const taken = snapshot.roster.filter((player) => player !== self).map((player) => player.color)
+
+  return (
+    <>
+      <button className="outfit-button" onClick={() => setOpen(true)}>
+        🎭 {t.myOutfit}
+      </button>
+      {open && (
+        <OutfitDialog
+          taken={taken}
+          current={self?.color}
+          onDress={(dress) => onAct({ kind: 'dress', ...dress })}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}

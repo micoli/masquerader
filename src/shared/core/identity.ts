@@ -11,7 +11,7 @@ export const COLORS = [
   '#00b4d8',
 ]
 
-export const CHARACTERS = ['female', 'male'].flatMap((kind) =>
+export const SILHOUETTES = ['female', 'male'].flatMap((kind) =>
   ['a', 'b', 'c', 'd', 'e', 'f'].map((letter) => `character-${kind}-${letter}`),
 )
 

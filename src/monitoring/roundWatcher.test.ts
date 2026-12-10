@@ -7,7 +7,7 @@ const player = (id: string, bot = false): PlayerInfo => ({
   id,
   name: id,
   color: 'red',
-  character: 'character-male-a',
+  outfit: { silhouette: 'character-male-a' },
   bot,
   connected: true,
   waiting: false,

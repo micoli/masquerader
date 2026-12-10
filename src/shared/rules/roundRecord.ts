@@ -1,10 +1,11 @@
 import type { Fate, PlayerSummary, Role, RoundSummary, VictoryCause } from '../core/types'
+import type { Outfit } from '../core/outfit'
 
 export interface Entrant {
   id: string
   name: string
   color: string
-  character: string
+  outfit: Outfit
   bot: boolean
   role: Role
   steps: number

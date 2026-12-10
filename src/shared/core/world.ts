@@ -26,7 +26,8 @@ import {
   TASK_RANGE,
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
-import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
+import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
+import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, type Dress, type Outfit } from './outfit'
 import { spawn } from '../building/map'
 import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
@@ -150,13 +151,16 @@ export class World {
     return this.players.has(id)
   }
 
-  add(id: string, name: string, bot = false): boolean {
+  add(id: string, name: string, bot = false, dress?: Dress): boolean {
     if (!this.hasSeat(bot)) return false
+    const kept = name.trim().slice(0, NAME_LENGTH) || '?'
+    const preferredColor = sanitizeColor(dress?.color)
     const player: Player = {
       id,
-      name: name.trim().slice(0, NAME_LENGTH) || '?',
-      color: this.pickFree(COLORS, 'color'),
-      character: this.pickFree(CHARACTERS, 'character'),
+      name: kept,
+      color: this.pickColor(preferredColor),
+      preferredColor,
+      outfit: sanitizeOutfit(bot ? READY_MADE_OUTFITS[kept] : dress?.outfit, this.randomOutfit()),
       bot,
       connected: true,
       waiting: this.phase !== 'lobby',
@@ -261,11 +265,11 @@ export class World {
       player.brain?.forget()
     })
     this.record = new RoundRecord(
-      players.map(({ id, name, color, character, bot, role, tasks }) => ({
+      players.map(({ id, name, color, outfit, bot, role, tasks }) => ({
         id,
         name,
         color,
-        character,
+        outfit,
         bot,
         role: role!,
         steps: tasks.reduce((sum, task) => sum + task.stations.length, 0),
@@ -294,10 +298,7 @@ export class World {
       player.tasks = []
     })
     for (let excess = this.players.size - MAX_PLAYERS; excess > 0; excess--) this.ejectBot()
-    latecomers.forEach((player) => {
-      player.color = this.pickFree(COLORS, 'color', player)
-      player.character = this.pickFree(CHARACTERS, 'character', player)
-    })
+    latecomers.forEach((player) => (player.color = this.pickColor(player.preferredColor, player)))
     this.respawn()
   }
 
@@ -306,6 +307,7 @@ export class World {
     if (!player) return
     this.revision++
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
+    if (action.kind === 'dress') return this.dress(player, action.outfit, action.color)
     if (player.waiting) return
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
@@ -376,11 +378,11 @@ export class World {
       selfId,
       successor: this.successor(),
       settings: this.settings,
-      roster: all.filter((p) => !p.waiting || p === self).map(({ id, name, color, character, bot, connected, waiting, alive, announced }) => ({
+      roster: all.filter((p) => !p.waiting || p === self).map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
         id,
         name,
         color,
-        character,
+        outfit,
         bot,
         connected,
         waiting,
@@ -780,11 +782,27 @@ export class World {
   }
 
   // A late joiner beyond capacity shares a look until the bot they replace has left.
-  private pickFree(options: string[], key: 'color' | 'character', self?: Player): string {
-    const used = new Set(this.all().filter((p) => p !== self).map((p) => p[key]))
-    if (self && !used.has(self[key])) return self[key]
-    const free = options.filter((option) => !used.has(option))
-    const pool = free.length ? free : options
-    return pool[Math.floor(this.random() * pool.length)]
+  // The outfit is locked once a round starts, except for those waiting for the next one.
+  private dress(player: Player, outfit: Outfit, color: string | null): void {
+    if (this.phase !== 'lobby' && !player.waiting) return
+    player.outfit = sanitizeOutfit(outfit, player.outfit)
+    player.preferredColor = sanitizeColor(color)
+    player.color = this.pickColor(player.preferredColor, player)
+  }
+
+  private pickColor(preferred: string | null, self?: Player): string {
+    const used = new Set(this.all().filter((p) => p !== self).map((p) => p.color))
+    if (preferred && !used.has(preferred)) return preferred
+    if (self && !used.has(self.color)) return self.color
+    const free = COLORS.filter((color) => !used.has(color))
+    return this.pickOne(free.length ? free : COLORS)
+  }
+
+  private randomOutfit(): Outfit {
+    return { silhouette: this.pickOne(SILHOUETTES) }
+  }
+
+  private pickOne<T>(options: T[]): T {
+    return options[Math.floor(this.random() * options.length)]
   }
 }

@@ -248,6 +248,16 @@ export const fr = {
   keybindingsHint: 'Cliquez sur une touche pour la changer. Échap annule, Retour arrière efface.',
   resetKeys: 'Rétablir par défaut',
   voiceVolume: 'Volume des voix',
+  outfit: 'Tenue',
+  myOutfit: 'Ma tenue',
+  silhouette: 'Silhouette',
+  previousSilhouette: 'Silhouette précédente',
+  nextSilhouette: 'Silhouette suivante',
+  colour: 'Couleur',
+  anyColour: 'Peu importe',
+  colourTaken: 'Déjà portée',
+  cancel: 'Annuler',
+  wear: 'Porter',
 }
 
 export type Messages = typeof fr

@@ -21,7 +21,7 @@ const player = (id: string, name: string, color: string, dead: boolean): PlayerI
   id,
   name,
   color,
-  character: '',
+  outfit: { silhouette: 'character-male-a' },
   bot: id !== SELF,
   connected: true,
   waiting: false,

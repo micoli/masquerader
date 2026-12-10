@@ -14,6 +14,7 @@ import { HostBar } from '../hud/HostBar'
 import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { Notice } from '../hud/Notice'
+import { OutfitButton } from '../outfit/OutfitButton'
 import { RepairModal } from '../tasks/RepairModal'
 import { RoomBadge } from '../hud/RoomBadge'
 import { RoleBanner } from '../hud/RoleBanner'
@@ -196,6 +197,11 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
         <EndScreen snapshot={snapshot} winner={snapshot.winner} summary={snapshot.summary} controls={session.controls} onAct={act} />
       )}
       <Notice state={state} />
+      {snapshot?.roster.find((p) => p.id === snapshot.selfId)?.waiting && (
+        <div className="waiting-outfit">
+          <OutfitButton snapshot={snapshot} onAct={act} />
+        </div>
+      )}
       {snapshot && voice && voiceChat.enabled && <VoicePanel voice={voice} voiceChat={voiceChat} roster={snapshot.roster} active={active} />}
       {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
