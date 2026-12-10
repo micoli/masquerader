@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nearSpot, sameSpot } from '../building/locate'
+import { nearSpot, nextTo, sameSpot } from '../building/locate'
 import { Trail } from './trail'
 
 const hall = { room: 'hall' }
@@ -44,5 +44,11 @@ describe('trail', () => {
     expect(nearSpot(corridor, hall)).toBe(true)
     expect(nearSpot(hall, library)).toBe(false)
     expect(nearSpot(corridor, { room: 'cellar' })).toBe(false)
+  })
+
+  it('tells rooms linked by a corridor from rooms further apart', () => {
+    const all = [hall, library, { room: 'cellar' }, corridor]
+    expect(nextTo(all, hall, library)).toBe(true)
+    expect(nextTo(all, hall, { room: 'cellar' })).toBe(false)
   })
 })

@@ -125,7 +125,7 @@ The round is checked after every kill, ejection, task step and departure.
 
 - A bot only knows what it saw: it reports bodies it sees, rings the bell when it has proof, remembers the rooms where it saw each player since the last meeting, and speaks in quick remarks only.
 - In a meeting a bot says three things at most, a few seconds apart: its accusation if it has one, its alibi, then its answers to what was said. It votes once it has spoken: for the player it suspects most if that suspicion is strong enough and not shared with another, otherwise it skips.
-- A crewmate bot tells the truth, naming who was with it. It contradicts an alibi belied by where it last saw the speaker in the 10 s before the meeting, and suspects back whoever accuses it.
+- A crewmate bot tells the truth, naming who was with it. It contradicts an alibi belied by where it saw the speaker when the meeting was called, unless both places are linked by a corridor, and suspects back whoever accuses it. Two players naming each other at the same place cover each other, and a bot never blames its own companion without proof.
 - An impostor bot gives the true alibi when a crewmate saw it, otherwise a room where it saw nobody, then blames a crewmate already suspected or seen near the body. An impostor bot never gives another impostor away.
 - Crewmate bots do their tasks and repair sabotages. Impostor bots hunt isolated crewmates, sabotage, vent and flee.
 - Bot difficulty changes how bots think, never how fast they work:
@@ -134,7 +134,7 @@ The round is checked after every kill, ejection, task step and departure.
 | --- | --- | --- | --- |
 | Memory of a sighting near a body | 8 s | 15 s | 25 s |
 | Reaction in a meeting | up to 12 s | up to 8 s | up to 6 s |
-| Claims heeded | accusations only | all | all, unless the speaker is suspected |
+| Claims heeded | all, unchecked | all | all, but neither a suspected speaker nor two players blaming each other, unless the claim names a place |
 | Alibis checked, caught lies kept for later meetings | no | yes | yes |
 | Impostor alibi | any room | unseen room | unseen room, naming its accomplice |
 | Impostor blame | one time in two | always | a false accusation when nobody can vouch for the crewmate |

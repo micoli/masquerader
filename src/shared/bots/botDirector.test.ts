@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { rooms, spawn } from '../building/map'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import type { BotDifficulty } from '../core/settings'
-import { locate } from '../building/locate'
+import { locate, nextTo, spots } from '../building/locate'
 import { building } from '../building/building'
 import { distance, type Player } from '../core/player'
 import { vents } from '../rules/vents'
@@ -131,7 +131,8 @@ describe('bots', () => {
     const lie = (difficulty: BotDifficulty) => {
       const { world, players, put } = startRound('impostor', 7, difficulty)
       isolate(players, ['bot-2', 'human'])
-      const [[, seen], [, claimed]] = roomsAwayFromSpawn()
+      const [[seenName, seen], ...others] = roomsAwayFromSpawn()
+      const [, claimed] = others.find(([name]) => !nextTo(spots(building()), { room: seenName }, { room: name }))!
       const center = { x: seen.x + seen.width / 2, y: seen.y + seen.height / 2 }
       put('bot-2', center.x - 1, center.y)
       put('human', center.x + 1, center.y)
@@ -194,8 +195,8 @@ describe('bots', () => {
     const { suspicion } = players.get('bot-2')!.brain!
     suspicion.witness('bot-1', 'sawKill')
     suspicion.witness('bot-3', 'nearBody')
-    suspicion.witness('bot-4', 'contradiction', { room: 'library' })
-    suspicion.witness('human', 'nearBody')
+    suspicion.witness('bot-4', 'nearBody')
+    suspicion.witness('human', 'contradiction', { room: 'library' })
     put('human', spawn().x, spawn().y)
     world.act('human', { kind: 'emergency' })
     run(world, 40)

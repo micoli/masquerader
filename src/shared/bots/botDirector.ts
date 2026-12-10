@@ -10,11 +10,13 @@ import { linkedTo, vents } from '../rules/vents'
 import type { BotDifficulty } from '../core/settings'
 import { PROFILES, type Profile } from './difficulty'
 import { spotOf } from './trail'
-import { HEARSAY, PROOF, THRESHOLD } from './suspicion'
-import { nearSpot, sameSpot, spots } from '../building/locate'
+import { HEARSAY, PROOF } from './suspicion'
+import { nearSpot, nextTo, sameSpot, spots } from '../building/locate'
 import { building } from '../building/building'
 
-const ALIBI_SECONDS = 10
+// Players move fast: only a sighting at the very call of the meeting can belie an alibi.
+const ALIBI_SECONDS = 1
+const CONFIRMED = 2
 const CHASE_RANGE = 2
 const FLEE_VENT_RANGE = 8
 const HIDE_SECONDS = 1.5
@@ -93,8 +95,11 @@ export class BotDirector {
         if (bot.role === 'crewmate') this.listen(bot, meeting)
         if (bot.brain.wantsToSpeak(dt)) this.speak(bot, meeting)
         if (meeting.stage !== 'voting' || meeting.hasVoted(bot.id) || !bot.brain.wantsToVote(dt)) return
-        const others = (id: string) => id !== bot.id && this.living(id)
-        meeting.vote(bot.id, bot.role === 'impostor' ? this.frame(bot, meeting) : bot.brain.suspicion.prime(others))
+        const companion = meeting.remarksSince(0).find((said) => said.from === bot.id && said.remark === 'alibi')?.about
+        const [, clue] = bot.brain.suspicion.found((id) => id === companion)[0] ?? []
+        const covered = (id: string) => id === companion && !(clue && (isAccusation(clue.remark) || clue.remark === 'contradiction'))
+        const others = (id: string) => id !== bot.id && this.living(id) && !covered(id)
+        meeting.vote(bot.id, bot.role === 'impostor' ? this.frame(bot, meeting) : bot.brain.suspicion.prime(others, this.profile().weighsCredibility))
       })
   }
 
@@ -109,8 +114,10 @@ export class BotDirector {
   // A crewmate gives its proof first, then its alibi, then whatever else it found.
   private testify(bot: Thinker, meeting: Meeting, mine: readonly Said[]): RemarkEntry | null {
     const accused = mine.some((said) => isAccusation(said.remark))
+    const companion = mine.find((said) => said.remark === 'alibi')?.about
     const fresh = bot.brain.suspicion
       .found((id) => id !== bot.id && this.living(id))
+      .filter(([id, clue]) => id !== companion || isAccusation(clue.remark) || clue.remark === 'contradiction')
       .filter(([id, clue]) => !mine.some((said) => said.remark === clue.remark && said.about === id))
       .filter(([, clue]) => !(accused && isAccusation(clue.remark)))
       .map(([about, { remark, spot }]): RemarkEntry => (spot ? { remark, about, spot } : { remark, about }))
@@ -213,26 +220,34 @@ export class BotDirector {
   private listen(bot: Thinker, meeting: Meeting): void {
     const said = meeting.remarksSince(bot.brain.heard)
     bot.brain.heard += said.length
-    said.filter(({ from, dead }) => from !== bot.id && !dead).forEach((remark) => this.weigh(bot, remark))
+    said.filter(({ from, dead }) => from !== bot.id && !dead).forEach((remark) => this.weigh(bot, meeting, remark))
   }
 
-  private weigh(bot: Thinker, { from, remark, about, spot }: Said): void {
+  private weigh(bot: Thinker, meeting: Meeting, { from, remark, about, spot }: Said): void {
     const { suspicion } = bot.brain
     const profile = this.profile()
     // A crewmate knows that whoever claims to have caught it in the act is lying.
-    if (about === bot.id && isAccusation(remark)) return void (profile.checksAlibis && suspicion.hear(from, PROOF.sawVent!))
-    if (remark === 'alibi' && spot && profile.checksAlibis) return this.check(bot, from, spot, about)
+    if (about === bot.id && isAccusation(remark)) return void (profile.checksAlibis && suspicion.know(from, PROOF.sawVent!))
+    if (remark === 'alibi' && spot) {
+      // Two players naming each other at the same place cover each other.
+      const echo = (said: Said) => said.remark === 'alibi' && said.from === about && said.about === from && sameSpot(said.spot!, spot)
+      if (about && meeting.remarksSince(0).some(echo)) {
+        if (about !== bot.id) suspicion.hear(from, about, -CONFIRMED)
+        suspicion.hear(about, from, -CONFIRMED)
+      }
+      if (profile.checksAlibis) this.check(bot, from, spot, about)
+      return
+    }
     if (!about || about === bot.id || !profile.heeds.includes(remark)) return
-    if (profile.weighsCredibility && suspicion.of(from) >= THRESHOLD) return
-    suspicion.hear(about, HEARSAY[remark] ?? 0)
+    suspicion.hear(from, about, HEARSAY[remark] ?? 0, remark === 'contradiction')
   }
 
   // Checks an alibi against where the bot last saw the speaker, shortly before the meeting.
   private check(bot: Thinker, speaker: string, spot: Spot, companion: string | null): void {
     const { trail, suspicion } = bot.brain
     const last = trail.during(speaker, this.calledAt - ALIBI_SECONDS, this.calledAt).at(-1)
-    if (last && !nearSpot(last.spot, spot)) return suspicion.witness(speaker, 'contradiction', last.spot)
-    if (companion === bot.id && !last) suspicion.hear(speaker, HEARSAY.contradiction!)
+    if (last && !nextTo(spots(building()), last.spot, spot)) return suspicion.witness(speaker, 'contradiction', last.spot)
+    if (companion === bot.id && !last) suspicion.know(speaker, HEARSAY.contradiction!)
   }
 
   private frame(bot: Thinker, meeting: Meeting): string | null {

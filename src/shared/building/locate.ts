@@ -43,3 +43,7 @@ export const sameSpot = (a: Spot, b: Spot): boolean =>
 // A corridor touches the rooms it links: being seen in it does not belie being in one of them.
 export const nearSpot = (a: Spot, b: Spot): boolean =>
   sameSpot(a, b) || ('room' in a !== 'room' in b && roomsOf(a).some((room) => roomsOf(b).includes(room)))
+
+// Within one corridor of each other: a player can go from one to the other in an instant.
+export const nextTo = (all: Spot[], a: Spot, b: Spot): boolean =>
+  nearSpot(a, b) || all.some((spot) => 'between' in spot && nearSpot(a, spot) && nearSpot(spot, b))
