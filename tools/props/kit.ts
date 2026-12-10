@@ -4,12 +4,12 @@ import { Palette } from './palette.ts'
 // Units are map cells, Z up, front on -Y; each model is centred on its cell and stands on z = 0.
 export const palette = new Palette([
   ['wood', '#a56d40', 0, 0.8], ['wood_dark', '#6e442a', 0, 0.8], ['wood_light', '#b98656', 0, 0.8],
-  ['red', '#9c2630', 0, 0.9], ['red_dark', '#6e1620', 0, 0.9], ['green', '#2f6b4a', 0, 0.9], ['blue', '#2f4f8f', 0, 0.9],
+  ['red', '#9c2630', 0, 0.9], ['rug_red', '#b8404c', 0, 0.9], ['green', '#2f6b4a', 0, 0.9], ['blue', '#2f4f8f', 0, 0.9],
   ['cream', '#eadfc6', 0, 0.9], ['white', '#f4f4f0', 0, 0.5], ['black', '#1d1b22', 0, 0.4],
   ['gold', '#e8b93f', 0.15, 0.4], ['brass', '#c99b45', 0.15, 0.35], ['copper', '#c9784a', 0.15, 0.4],
   ['steel', '#b4bbc5', 0.15, 0.35], ['iron', '#62646e', 0.1, 0.5], ['stone', '#b9b2a4', 0, 0.9], ['stone_dark', '#8c8678', 0, 0.9],
   ['leaf', '#4f9a46', 0, 0.8], ['pot', '#c26238', 0, 0.8], ['flame', '#ffc24a', 0, 0.5, 1.5], ['glass', '#bfe6f2', 0, 0.2],
-  ['sky', '#8fc4e8', 0, 0.9], ['skin', '#e8bd95', 0, 0.8], ['night', '#252a4a', 0, 0.9],
+  ['sky', '#8fc4e8', 0, 0.9], ['skin', '#e8bd95', 0, 0.8], ['night', '#252a4a', 0, 0.9], ['rug_green', '#5ea67a', 0, 0.9],
 ])
 
 export type Color = Parameters<typeof palette.index>[0]
