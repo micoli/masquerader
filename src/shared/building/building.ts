@@ -1,5 +1,6 @@
 import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
 import { centerOf, furniture, NORTH, ornament, placer, SOUTH, type Place, type Prop, type Rect, type Room } from './furnish'
+import { standOnRugs } from './rugs'
 import type { Point, SabotageKind, TaskKind } from '../core/types'
 
 export interface BuildingDef {
@@ -80,12 +81,12 @@ export const compile = (def: BuildingDef): Building => {
       cells: [{ x, y }],
     }
   })
-  const props = [
+  const props = standOnRugs([
     ornament('bell', spawn.x, spawn.y),
     ...vents.map(({ x, y }) => ornament('vent', x, y)),
     ...stationProps,
     ...def.furnishings,
-  ]
+  ])
   const areas = [...Object.values(def.rooms), ...def.corridors]
   const floor = Array.from({ length: def.width * def.height }, (_, i) => {
     const x = i % def.width
