@@ -1,41 +1,46 @@
-import { useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Snapshot } from '../../shared/core/types'
+import type { Snapshot, TaskView } from '../../shared/core/types'
+import { TaskIcon } from '../tasks/TaskIcon'
 import { taskLabel } from '../tasks/taskLabel'
 
-const SMALL_SCREEN = 600
+const stateOf = ({ station, step }: TaskView) => {
+  if (!station) return 'done'
+  return step > 0 ? 'started' : 'todo'
+}
 
 export const TaskList = ({ snapshot }: { snapshot: Snapshot }) => {
   const { t } = useI18n()
   const { tasks, role, progress, phase } = snapshot
-  // Folded by default on small screens, where it would hide the manor.
-  const [open, setOpen] = useState(() => window.innerWidth > SMALL_SCREEN)
-
-  const toggle = (event: MouseEvent) => {
-    event.preventDefault()
-    setOpen(!open)
-  }
+  const [open, setOpen] = useState(true)
 
   if (phase !== 'playing' || !role) return null
 
+  const describe = ({ kind, step, steps, station }: TaskView) =>
+    [station && `${t.rooms[station.room] ?? station.room} : `, taskLabel(t, kind, step), steps > 1 && ` (${step}/${steps})`]
+      .filter(Boolean)
+      .join('')
+
   return (
-    <aside className="task-list">
-      <label>
-        {t.progress}
-        <progress value={progress} max={1} />
-      </label>
-      <details open={open}>
-        <summary onClick={toggle}>{role === 'impostor' ? t.fakeTasks : t.tasks}</summary>
-        <ul>
-        {tasks.map(({ id, kind, step, steps, station }) => (
-          <li key={id} className={station ? undefined : 'done'}>
-            {station ? `${t.rooms[station.room] ?? station.room} : ` : '✓ '}
-            {taskLabel(t, kind, step)}
-            {steps > 1 && ` (${step}/${steps})`}
-          </li>
+    // The button gives keyboard users the toggle; its click bubbles up to the aside.
+    <aside className="task-list" onClick={() => setOpen(!open)}>
+      <button type="button" className="task-pips" aria-expanded={open} aria-label={role === 'impostor' ? t.fakeTasks : t.tasks}>
+        {tasks.map((task) => (
+          <span key={task.id} className={`task-pip ${stateOf(task)}`} title={describe(task)}>
+            <TaskIcon kind={task.kind} />
+          </span>
         ))}
+      </button>
+      <progress className="crew-progress" value={progress} max={1} aria-label={t.progress} />
+      {open && (
+        <ul>
+          {tasks.map((task) => (
+            <li key={task.id} className={stateOf(task)}>
+              {task.station ? describe(task) : `✓ ${describe(task)}`}
+            </li>
+          ))}
         </ul>
-      </details>
+      )}
     </aside>
   )
 }

@@ -1,0 +1,22 @@
+import type { TaskKind } from '../../shared/core/types'
+
+// Stroked paths on a 24×24 grid; a lone "h.01" segment draws a dot with the round caps.
+export const TASK_ICONS: Record<TaskKind, string[]> = {
+  wires: ['M3 6h4c5 0 5 12 10 12h4', 'M3 18h4c5 0 5-12 10-12h4'],
+  swipe: ['M3 6h18v12H3z', 'M3 10h18', 'M7 14h4'],
+  keypad: ['M5 3h14v18H5z', 'M9 8h.01', 'M12 8h.01', 'M15 8h.01', 'M9 12h.01', 'M12 12h.01', 'M15 12h.01', 'M12 16h.01'],
+  targets: [
+    'M12 7v11',
+    'M12 10C10 4 4 4 4 8s5 5 8 3',
+    'M12 10c2-6 8-6 8-2s-5 5-8 3',
+    'M12 13c-2 1-6 3-5 6s4 0 5-3',
+    'M12 13c2 1 6 3 5 6s-4 0-5-3',
+  ],
+  transfer: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z', 'M17 7l2-2'],
+  delivery: ['M3 17h18', 'M5 17a7 7 0 0 1 14 0', 'M12 10V7', 'M10 7h4'],
+  mice: ['M4 17c0-5 4-9 9-9s7 3 7 6c0 2-2 3-4 3z', 'M4 17c-1 2 0 4 3 4', 'M14 8a2 2 0 1 1 3 1', 'M17 13h.01'],
+  cups: ['M1 19l2-9h4l2 9z', 'M15 19l2-9h4l2 9z', 'M12 18h.01'],
+  piano: ['M3 5h18v14H3z', 'M7.5 12v7', 'M12 5v14', 'M16.5 12v7', 'M6 5v7h3V5', 'M15 5v7h3V5'],
+  champagne: ['M9 3h6v5a3 3 0 0 1-6 0z', 'M12 11v8', 'M9 21h6', 'M11 5h.01', 'M13 6.5h.01'],
+  masks: ['M3 9c3-2 6-2 9 0c3-2 6-2 9 0c0 5-3 7-5 7s-3-2-4-2s-2 2-4 2s-5-2-5-7z', 'M7 11h2', 'M15 11h2'],
+}

@@ -85,6 +85,10 @@ _Avoid_: Match
 A short chore of one or more steps, each done at a station, assigned to a crewmate.
 _Avoid_: Mission, objective
 
+**Crew progress**:
+The share of all the crewmates' task steps already done; the crew wins when it is complete.
+_Avoid_: Task bar
+
 **Station**:
 The spot of a building where a task step or a sabotage repair is done.
 _Avoid_: Task point, waypoint

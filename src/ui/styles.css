@@ -100,9 +100,19 @@ li.dead { opacity: 0.45; text-decoration: line-through; }
 .carrying { position: absolute; top: 0.5rem; left: 50%; translate: -50% 0; z-index: 2; padding: 0.4rem 0.9rem; border-radius: 999px; background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.7); color: #fde68a; font-weight: 700; white-space: nowrap; pointer-events: none; backdrop-filter: blur(8px); animation: carry 1.6s ease-in-out infinite alternate; }
 @keyframes carry { to { box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); } }
 @media (prefers-reduced-motion: reduce) { .carrying { animation: none; } }
-.task-list { position: absolute; top: 3.2rem; left: 0.5rem; max-width: 45%; padding: 0.5rem 0.8rem; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); font-size: 0.8rem; pointer-events: none; }
-.task-list label { display: flex; flex-direction: column; }
-.task-list ul { list-style: none; margin: 0.2rem 0 0; padding: 0; }
+.task-list { position: absolute; top: 3.2rem; left: 0.5rem; max-width: 45%; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(8px); font-size: 0.8rem; cursor: pointer; }
+.task-pips { display: flex; gap: 0.3rem; padding: 0; border: 0; background: none; }
+.task-pips:hover:not(:disabled) { background: none; border-color: transparent; }
+.task-pip { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--muted); }
+.task-pip svg { width: 1rem; height: 1rem; }
+.task-pip.started { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
+.task-pip.done { color: var(--success); border-color: rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.18); }
+.crew-progress { width: 100%; height: 4px; appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+.crew-progress::-webkit-progress-bar { background: rgba(255, 255, 255, 0.12); }
+.crew-progress::-webkit-progress-value { background: var(--success); }
+.crew-progress::-moz-progress-bar { background: var(--success); }
+.task-list ul { list-style: none; margin: 0; padding: 0 0.3rem; }
+.task-list li.started { color: #fde68a; }
 .task-list li.done { color: var(--success); }
 .task-modal { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 2; width: min(24rem, calc(100% - 1rem)); height: min(40rem, calc(100% - 1rem)); overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.9rem 1rem 1rem; color: #f3e6c8; background: radial-gradient(ellipse at 50% 0%, rgba(255, 196, 120, 0.1), transparent 60%), linear-gradient(#1f1522, #120b14); border: 1px solid #b8893a; border-radius: 14px; box-shadow: inset 0 0 0 4px #120b14, inset 0 0 0 5px rgba(232, 190, 110, 0.35), 0 20px 60px #000c; text-align: center; transition: border-color 0.3s, box-shadow 0.3s; }
 .task-modal header { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr 2.4rem; align-items: center; padding-bottom: 0.55rem; background: linear-gradient(90deg, transparent, rgba(232, 190, 110, 0.7), transparent) bottom / 100% 1px no-repeat; }
@@ -139,7 +149,6 @@ body { user-select: none; -webkit-user-select: none; overscroll-behavior: none; 
 input, .chat ol { user-select: text; -webkit-user-select: text; }
 button { touch-action: manipulation; }
 kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 0.75; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3em; }
-.task-list summary { cursor: pointer; font-weight: 700; pointer-events: auto; }
 .death-flash { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; background: radial-gradient(#7d0f12ee, #000e); font-size: 1.6rem; text-align: center; pointer-events: none; animation: death 2.2s forwards; }
 .death-flash span { font-size: 5rem; animation: stab 0.35s ease-in; }
 @keyframes death { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
