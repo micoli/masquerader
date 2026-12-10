@@ -33,6 +33,8 @@ export class RoundRecord {
         meetings: 0,
         votes: 0,
         rightVotes: 0,
+        falseAlibis: 0,
+        rightContradictions: 0,
       }),
     )
   }
@@ -79,6 +81,16 @@ export class RoundRecord {
 
   desert(id: string): void {
     this.settle(id, 'deserted')
+  }
+
+  alibi(id: string, truthful: boolean): void {
+    const entry = this.entries.get(id)
+    if (entry && !truthful) entry.falseAlibis++
+  }
+
+  contradiction(id: string, rightly: boolean): void {
+    const entry = this.entries.get(id)
+    if (entry && rightly) entry.rightContradictions++
   }
 
   votes(ballots: Record<string, string | null>, roleOf: (id: string) => Role | null): void {

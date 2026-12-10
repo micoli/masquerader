@@ -102,7 +102,7 @@ export class BotDirector {
     const mine = meeting.remarksSince(0).filter((said) => said.from === bot.id)
     const next = bot.role === 'impostor' ? this.feign(bot, meeting, mine) : this.testify(bot, meeting, mine)
     if (!next) return bot.brain.hold()
-    meeting.say({ from: bot.id, ...next }, false)
+    this.scene.act(bot.id, { kind: 'remark', ...next })
     bot.brain.spoke()
   }
 

@@ -61,11 +61,13 @@ export class Meeting {
     this.votes.set(voter, target)
   }
 
-  say(entry: ChatEntry, dead: boolean): void {
-    if ('remark' in entry && !this.admits(entry.from, entry)) return
+  // Returns false when the remark was refused.
+  say(entry: ChatEntry, dead: boolean): boolean {
+    if ('remark' in entry && !this.admits(entry.from, entry)) return false
     if ('remark' in entry) this.remarks.push({ ...entry, dead })
     this.chat.push('text' in entry ? { ...entry, dead, text: entry.text.slice(0, CHAT_LENGTH) } : { ...entry, dead })
     if (this.chat.length > CHAT_HISTORY) this.chat.shift()
+    return true
   }
 
   private admits(from: string, { remark, about }: RemarkEntry): boolean {

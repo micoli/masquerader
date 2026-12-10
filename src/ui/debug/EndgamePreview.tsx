@@ -99,6 +99,8 @@ const playerSummary = (id: string, index: number, outcome: Outcome, impostors: s
     meetings: index % 3,
     votes: 2,
     rightVotes: impostor ? 0 : index % 3,
+    falseAlibis: impostor ? 1 + (index % 2) : 0,
+    rightContradictions: impostor ? 0 : index % 2,
   }
 }
 

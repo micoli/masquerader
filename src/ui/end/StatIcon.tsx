@@ -10,6 +10,8 @@ const PATHS: Record<StatKey, string[]> = {
   kills: ['M20 4l-9 9', 'M8 11l5 5', 'M10.5 13.5L4 20'],
   sabotages: ['M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3z'],
   vents: ['M4 6h16v12H4z', 'M4 10h16', 'M4 14h16'],
+  falseAlibis: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M9 9l6 6', 'M15 9l-6 6'],
+  rightContradictions: ['M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z', 'M9 10l2 2 4-4'],
 }
 
 export const StatIcon = ({ stat }: { stat: StatKey }) => (

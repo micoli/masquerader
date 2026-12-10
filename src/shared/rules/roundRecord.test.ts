@@ -36,6 +36,16 @@ describe('round record', () => {
     expect(summaryOf(record, 'a')).toMatchObject({ kills: 1, survival: 30 })
   })
 
+  it('counts false alibis and lies exposed', () => {
+    const record = newRecord()
+    record.alibi('a', false)
+    record.alibi('a', true)
+    record.contradiction('b', true)
+    record.contradiction('b', false)
+    expect(summaryOf(record, 'a')).toMatchObject({ falseAlibis: 1 })
+    expect(summaryOf(record, 'b')).toMatchObject({ rightContradictions: 1 })
+  })
+
   it('keeps the first fate of a player who leaves after their death', () => {
     const record = newRecord()
     record.tick(5)

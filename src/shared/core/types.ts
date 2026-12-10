@@ -148,6 +148,8 @@ export interface PlayerSummary {
   meetings: number
   votes: number
   rightVotes: number
+  falseAlibis: number
+  rightContradictions: number
 }
 
 export interface RoundSummary {

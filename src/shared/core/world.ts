@@ -1,7 +1,7 @@
 import { Bot } from '../bots/bot'
 import { BotDirector } from '../bots/botDirector'
 import { BUILDING_IDS, building, useBuilding } from '../building/building'
-import { sameSpot, spots } from '../building/locate'
+import { locate, nearSpot, sameSpot, spots } from '../building/locate'
 import { BuildingVote } from '../rules/buildingVote'
 import {
   BUTTON_RANGE,
@@ -597,14 +597,18 @@ export class World {
 
   private remark(player: Player, remark: Remark, about: string | null, spot?: Spot): void {
     if (!this.meeting || !QUICK_REMARKS.includes(remark)) return
-    if (remark === 'noIdea') return this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
+    if (remark === 'noIdea') return void this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
     if (!player.alive) return
     const named = about === null ? null : this.players.get(about)
     if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
     if (!named && remark !== 'alibi') return
-    if (!SPOTTED.includes(remark)) return this.meeting.say({ from: player.id, remark, about: named!.id }, false)
+    if (!SPOTTED.includes(remark)) return void this.meeting.say({ from: player.id, remark, about: named!.id }, false)
     const known = spot && spots(building()).find((candidate) => sameSpot(candidate, spot))
-    if (known) this.meeting.say({ from: player.id, remark, about: named?.id ?? null, spot: known }, false)
+    if (!known || !this.meeting.say({ from: player.id, remark, about: named?.id ?? null, spot: known }, false)) return
+    // Until the meeting ends, everyone stands where they were when it was called.
+    const real = locate(building(), player)
+    if (remark === 'alibi') this.record?.alibi(player.id, !!real && nearSpot(real, known))
+    else this.record?.contradiction(player.id, named!.role === 'impostor')
   }
 
   private expire(dt: number): void {

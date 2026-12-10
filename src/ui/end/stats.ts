@@ -1,10 +1,10 @@
 import type { PlayerSummary, Role } from '../../shared/core/types'
 
-export type StatKey = 'survival' | 'distance' | 'meetings' | 'tasks' | 'rightVotes' | 'votes' | 'kills' | 'sabotages' | 'vents'
+export type StatKey = 'survival' | 'distance' | 'meetings' | 'tasks' | 'rightVotes' | 'votes' | 'kills' | 'sabotages' | 'vents' | 'falseAlibis' | 'rightContradictions'
 
 export const COLUMNS: Record<Role, StatKey[]> = {
-  crewmate: ['tasks', 'rightVotes', 'meetings', 'survival', 'distance'],
-  impostor: ['kills', 'sabotages', 'vents', 'votes', 'meetings', 'survival', 'distance'],
+  crewmate: ['tasks', 'rightVotes', 'rightContradictions', 'meetings', 'survival', 'distance'],
+  impostor: ['kills', 'sabotages', 'vents', 'falseAlibis', 'votes', 'meetings', 'survival', 'distance'],
 }
 
 export const formatDuration = (seconds: number): string => {

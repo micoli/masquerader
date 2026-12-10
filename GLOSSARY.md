@@ -61,7 +61,7 @@ The rules the host chooses in the lobby for the next round.
 _Avoid_: Options, preferences
 
 **Bot difficulty**:
-The round setting deciding how cunning every bot is: easy, normal or hard.
+The round setting deciding how cunning every bot is: naive, shrewd or devious.
 
 **Building vote**:
 A proposal to change the building, put to the human players.
