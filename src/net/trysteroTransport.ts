@@ -16,9 +16,13 @@ export const createTrysteroTransport = (code: string): Transport => {
     },
     send: (message, target) => {
       // A peer can drop between two ticks; its departure is reported by onPeerLeave.
-      action.send(message, { target }).catch(() => {})
+      return action.send(message, { target }).then(
+        () => {},
+        () => {},
+      )
     },
     leave: () => room.leave(),
+    ping: (peerId) => room.ping(peerId),
     media: {
       addStream: (stream, peerId) => void room.addStream(stream, { target: peerId }).catch(() => {}),
       removeStream: (stream, peerId) => room.removeStream(stream, { target: peerId }),

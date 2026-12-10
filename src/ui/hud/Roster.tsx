@@ -11,6 +11,11 @@ export const Roster = ({ snapshot }: { snapshot: Snapshot }) => {
         <li key={id} className={dead ? 'dead' : undefined}>
           <i style={{ background: color }} />
           {name}
+          {id === snapshot.successor && (
+            <span className="successor" title={t.successor} aria-label={t.successor}>
+              ⤴
+            </span>
+          )}
           <small>
             {id === snapshot.selfId && ` (${t.you})`}
             {bot && ` (${t.bot})`}

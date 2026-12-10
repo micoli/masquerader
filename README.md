@@ -12,7 +12,7 @@ Work in progress: roles, kills, meetings, votes, tasks, sabotages, secret passag
 
 ## Playing on phones
 
-`npm run lan` builds the game and serves it over HTTPS on port 4173 of the local network; accept the self-signed certificate on the phone.
+`npm run lan` serves the game over HTTPS on port 4173 of the local network, reloading on every change; accept the self-signed certificate on the phone.
 
 ## Development
 

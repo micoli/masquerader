@@ -3,6 +3,7 @@ import { propOf } from '../shared/building/decor'
 import { building, useBuilding } from '../shared/building/building'
 import { spawn } from '../shared/building/map'
 import type { Snapshot, TaskKind } from '../shared/core/types'
+import { recordFrame } from '../monitoring/gameMetrics'
 import { Manor } from './manor'
 import { PlayerMesh } from './playerMesh'
 import { StationMarkers } from './stationMarkers'
@@ -127,6 +128,7 @@ export class GameRenderer {
   private render(time: number): void {
     this.timer.update(time)
     const dt = this.timer.getDelta()
+    recordFrame(dt * 1000)
     if (this.snapshot) this.syncMeshes(this.snapshot, dt)
     const playing = this.snapshot?.phase === 'playing' ? this.snapshot : null
     const marked = playing ?? (this.snapshot?.phase === 'lobby' ? this.snapshot : null)

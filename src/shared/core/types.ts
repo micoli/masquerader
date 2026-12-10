@@ -164,6 +164,7 @@ export interface Snapshot {
   building: string
   buildingVote: BuildingVoteView | null
   selfId: string
+  successor: string | null
   settings: Settings
   roster: PlayerInfo[]
   players: PlayerState[]

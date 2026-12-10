@@ -1,5 +1,8 @@
 import { Bot } from '../bots/bot'
-import { BotDirector } from '../bots/botDirector'
+import { BotDirector, type DirectorState } from '../bots/botDirector'
+import { Suspicion } from '../bots/suspicion'
+import { Trail } from '../bots/trail'
+import { decode, encode } from './codec'
 import { BUILDING_IDS, building, useBuilding } from '../building/building'
 import { locate, nearSpot, sameSpot, spots } from '../building/locate'
 import { BuildingVote } from '../rules/buildingVote'
@@ -39,12 +42,43 @@ import { hearing } from '../rules/voice'
 
 const SPAWN_RADIUS = 2.5
 
+const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
+
+// What a successor needs to resume the game, building objects included by reference.
+export interface WorldSave {
+  building: string
+  state: unknown
+}
+
+interface WorldState {
+  phase: Phase
+  settings: Settings
+  revealAll: boolean
+  forcedRoles: Map<string, Role>
+  players: Map<string, Player>
+  bodies: Body[]
+  meeting: Meeting | null
+  buildingVote: BuildingVote | null
+  winner: Role | null
+  record: RoundRecord | null
+  summary: RoundSummary | null
+  emergencyCooldown: number
+  sabotage: Sabotage | null
+  sabotageCooldown: number
+  botCount: number
+  host: string
+  director: DirectorState
+}
+
 export class World {
   phase: Phase = 'lobby'
   settings: Settings = DEFAULT_SETTINGS
   revealAll = false
-  readonly forcedRoles = new Map<string, Role>()
-  private readonly players = new Map<string, Player>()
+  // Bumped by every action and every change of phase, roster or sabotage: what a successor must not miss.
+  revision = 0
+  host = ''
+  forcedRoles = new Map<string, Role>()
+  private players = new Map<string, Player>()
   private bodies: Body[] = []
   private meeting: Meeting | null = null
   private buildingId = 'manor'
@@ -69,6 +103,47 @@ export class World {
 
   constructor(private readonly random: () => number = Math.random) {
     useBuilding(this.buildingId)
+  }
+
+  static restore({ building: id, state }: WorldSave, random: () => number = Math.random): World {
+    const world = new World(random)
+    world.buildingId = id
+    useBuilding(id)
+    const saved = decode<WorldState>(state, { classes: CLASSES, wiring: { random }, shared: building() })
+    const { director, ...fields } = saved
+    Object.assign(world, fields)
+    world.director.load(director)
+    return world
+  }
+
+  save(): WorldSave {
+    const state: WorldState = {
+      phase: this.phase,
+      settings: this.settings,
+      revealAll: this.revealAll,
+      forcedRoles: this.forcedRoles,
+      players: this.players,
+      bodies: this.bodies,
+      meeting: this.meeting,
+      buildingVote: this.buildingVote,
+      winner: this.winner,
+      record: this.record,
+      summary: this.summary,
+      emergencyCooldown: this.emergencyCooldown,
+      sabotage: this.sabotage,
+      sabotageCooldown: this.sabotageCooldown,
+      botCount: this.botCount,
+      host: this.host,
+      director: this.director.save(),
+    }
+    return { building: this.buildingId, state: encode(state, { classes: CLASSES, wiring: { random: this.random }, shared: building() }) }
+  }
+
+  // The human who takes over if the host disappears: a ghost, then the living who joined first, then a waiting player.
+  successor(): string | null {
+    const humans = this.all().filter((p) => !p.bot && p.connected && p.id !== this.host)
+    const rank = (p: Player) => (p.waiting ? 2 : p.alive ? 1 : 0)
+    return humans.sort((a, b) => rank(a) - rank(b))[0]?.id ?? null
   }
 
   has(id: string): boolean {
@@ -102,6 +177,7 @@ export class World {
     }
     this.players.set(id, player)
     this.spawn(player, this.players.size - 1)
+    this.revision++
     return true
   }
 
@@ -141,6 +217,7 @@ export class World {
   disconnect(id: string): void {
     const player = this.players.get(id)
     if (!player) return
+    this.revision++
     if (this.phase === 'lobby' || player.waiting) return void this.players.delete(id)
     player.connected = false
     player.input = { x: 0, y: 0 }
@@ -149,7 +226,19 @@ export class World {
 
   reconnect(id: string): void {
     const player = this.players.get(id)
-    if (player) player.connected = true
+    if (!player) return
+    player.connected = true
+    this.revision++
+  }
+
+  // After a host migration, every other human gets the time to find the new host, even in the lobby.
+  holdPlacesBut(id: string): void {
+    this.players.forEach((player) => {
+      if (player.bot || player.id === id) return
+      player.connected = false
+      player.input = { x: 0, y: 0 }
+      player.away = 0
+    })
   }
 
   setInput(id: string, { x, y }: Point): void {
@@ -215,6 +304,7 @@ export class World {
   act(id: string, action: Action): void {
     const player = this.players.get(id)
     if (!player) return
+    this.revision++
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (player.waiting) return
     if (action.kind === 'chat') return this.chat(player, action.text)
@@ -240,6 +330,16 @@ export class World {
   }
 
   step(dt: number): void {
+    const before = this.landmarks()
+    this.advanceTime(dt)
+    if (this.landmarks() !== before) this.revision++
+  }
+
+  private landmarks(): string {
+    return `${this.phase}|${this.players.size}|${this.sabotage?.kind}|${this.buildingId}|${!!this.buildingVote}|${this.meeting?.stage ?? ''}`
+  }
+
+  private advanceTime(dt: number): void {
     this.expire(dt)
     this.stepBuildingVote(dt)
     if (this.phase === 'playing' || this.phase === 'meeting') this.record?.tick(dt)
@@ -274,6 +374,7 @@ export class World {
       building: this.buildingId,
       buildingVote: this.buildingVote?.viewFor(selfId) ?? null,
       selfId,
+      successor: this.successor(),
       settings: this.settings,
       roster: all.filter((p) => !p.waiting || p === self).map(({ id, name, color, character, bot, connected, waiting, alive, announced }) => ({
         id,

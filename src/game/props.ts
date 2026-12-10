@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { traceAsset } from '../monitoring/assets'
 import { props, type Prop } from '../shared/building/decor'
 import { createBlobShadow } from './blobShadow'
 import { motionsOf, type Motion } from './propMotion'
@@ -24,7 +25,7 @@ const dimmed = new Map<THREE.Material, THREE.Material>()
 const load = (model: string) => {
   const cached = cache.get(model)
   if (cached) return cached
-  const scene = loader.loadAsync(`${import.meta.env.BASE_URL}models/props/${model}.glb`).then((gltf) => gltf.scene)
+  const scene = traceAsset(model, () => loader.loadAsync(`${import.meta.env.BASE_URL}models/props/${model}.glb`)).then((gltf) => gltf.scene)
   cache.set(model, scene)
   return scene
 }

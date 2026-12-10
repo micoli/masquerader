@@ -1,4 +1,5 @@
 import type { Action, Point, Snapshot } from '../shared/core/types'
+import type { WorldSave } from '../shared/core/world'
 
 export interface Speaker {
   id: string
@@ -11,13 +12,28 @@ export interface VoiceRoute {
   speakers: Record<string, Speaker>
 }
 
+export interface Seat {
+  id: string
+  name: string
+}
+
+// Everything the successor needs to take over as host.
+export interface Replica {
+  epoch: number
+  world: WorldSave
+  seats: [string, Seat][]
+  joined: number
+}
+
 export type Message =
-  | { type: 'host' }
+  | { type: 'host'; epoch: number }
   | { type: 'join'; name: string; token: string }
   | { type: 'full' }
+  | { type: 'replaced' }
   | { type: 'input'; input: Point }
   | { type: 'action'; action: Action }
-  | { type: 'snapshot'; snapshot: Snapshot }
+  | { type: 'snapshot'; snapshot: Snapshot; successor: string | null }
+  | { type: 'replica'; packed: string }
   | { type: 'voice'; route: VoiceRoute }
 
 export interface TransportHandlers {
@@ -35,7 +51,10 @@ export interface MediaChannel {
 export interface Transport {
   selfId: () => Promise<string>
   listen: (handlers: TransportHandlers) => void
-  send: (message: Message, target?: string) => void
+  // Settles once the message is delivered, when the transport can tell.
+  send: (message: Message, target?: string) => void | Promise<void>
   leave: () => void | Promise<void>
+  // Round trip time to a peer, in milliseconds.
+  ping?: (peerId: string) => Promise<number>
   media?: MediaChannel
 }

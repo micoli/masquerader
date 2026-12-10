@@ -95,6 +95,8 @@ a { color: var(--accent); }
 .keybindings-dialog td button { width: 100%; padding: 0.35rem 0.5rem; font-variant-numeric: tabular-nums; }
 .keybindings-dialog td button.listening { border-color: var(--accent); background: rgba(167, 139, 250, 0.2); font-size: 0.8rem; }
 .keybindings-dialog footer { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 1rem; }
+.roster .successor { margin-left: 0.3em; opacity: 0.8; }
+.rejoin-warning { max-width: 18rem; margin: 0; }
 .invite-code { font-size: 1.8rem; font-weight: 700; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
 
 .debug { height: 100dvh; display: flex; flex-direction: column; }

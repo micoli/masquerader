@@ -36,12 +36,28 @@ export interface Scene {
 
 type Thinker = Player & { brain: Bot }
 
+export interface DirectorState {
+  clock: number
+  calledAt: number
+  body: (Point & { id: string }) | undefined
+}
+
 export class BotDirector {
   private clock = 0
   private calledAt = 0
   private body: (Point & { id: string }) | undefined
 
   constructor(private readonly scene: Scene) {}
+
+  save(): DirectorState {
+    return { clock: this.clock, calledAt: this.calledAt, body: this.body }
+  }
+
+  load(state: DirectorState): void {
+    this.clock = state.clock
+    this.calledAt = state.calledAt
+    this.body = state.body
+  }
 
   tick(dt: number): void {
     this.clock += dt
