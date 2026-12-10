@@ -1,18 +1,24 @@
+import { wearing } from './outfit.fixture'
 import { describe, expect, it } from 'vitest'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from './outfit'
+import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS } from './outfit'
 
-const fallback = { silhouette: SILHOUETTES[0] }
+const fallback = wearing(SILHOUETTES[0])
 
 describe('outfit', () => {
   it('keeps a known silhouette', () => {
-    expect(sanitizeOutfit({ silhouette: SILHOUETTES[3] }, fallback)).toEqual({ silhouette: SILHOUETTES[3] })
+    expect(sanitizeOutfit(wearing(SILHOUETTES[3]), fallback)).toEqual(wearing(SILHOUETTES[3]))
   })
 
   it('falls back on anything it does not know', () => {
-    expect(sanitizeOutfit({ silhouette: 'dragon' }, fallback)).toEqual(fallback)
+    expect(sanitizeOutfit(wearing('dragon'), fallback)).toEqual(fallback)
     expect(sanitizeOutfit('hat', fallback)).toEqual(fallback)
     expect(sanitizeOutfit(null, fallback)).toEqual(fallback)
+  })
+
+  it('falls back tint by tint', () => {
+    const asked = { ...wearing(SILHOUETTES[3]), tints: { main: TINT_IDS[5], second: 'rainbow' } }
+    expect(sanitizeOutfit(asked, fallback).tints).toEqual({ main: TINT_IDS[5], second: fallback.tints.second })
   })
 
   it('accepts only the colours of the game, or no preference', () => {
@@ -22,6 +28,9 @@ describe('outfit', () => {
   })
 
   it('has a valid ready-made outfit for every bot name', () => {
-    BOT_NAMES.forEach((name) => expect(SILHOUETTES).toContain(READY_MADE_OUTFITS[name].silhouette))
+    BOT_NAMES.forEach((name) => {
+      const outfit = READY_MADE_OUTFITS[name]
+      expect(sanitizeOutfit(outfit, wearing('none'))).toEqual(outfit)
+    })
   })
 })

@@ -27,7 +27,7 @@ import {
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, type Dress, type Outfit } from './outfit'
+import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS, type Dress, type Outfit } from './outfit'
 import { spawn } from '../building/map'
 import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
@@ -799,7 +799,7 @@ export class World {
   }
 
   private randomOutfit(): Outfit {
-    return { silhouette: this.pickOne(SILHOUETTES) }
+    return { silhouette: this.pickOne(SILHOUETTES), tints: { main: this.pickOne(TINT_IDS), second: this.pickOne(TINT_IDS) } }
   }
 
   private pickOne<T>(options: T[]): T {

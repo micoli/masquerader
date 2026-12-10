@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { wearing } from '../shared/core/outfit.fixture'
 import { GameSession } from './gameSession'
 import { GuestSession, HOST_GRACE_MS } from './guestSession'
 import { HostSession } from './hostSession'
@@ -49,12 +50,12 @@ describe('sessions', () => {
   it('dresses a guest as they asked when joining', () => {
     const hub = new LocalHub()
     new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
-    const guest = new GuestSession(hub.connect('g1'), { name: 'Guest', token: 't1', dress: { outfit: { silhouette: 'character-female-e' }, color: '#7b2cbf' } })
+    const guest = new GuestSession(hub.connect('g1'), { name: 'Guest', token: 't1', dress: { outfit: wearing('character-female-e'), color: '#7b2cbf' } })
     const state: { current: SessionState } = { current: { snapshot: null, error: null } }
     guest.subscribe((next) => (state.current = next))
     flush()
     const self = state.current.snapshot!.roster.find((p) => p.id === state.current.snapshot!.selfId)
-    expect(self).toMatchObject({ outfit: { silhouette: 'character-female-e' }, color: '#7b2cbf' })
+    expect(self).toMatchObject({ outfit: wearing('character-female-e'), color: '#7b2cbf' })
   })
 
   it('gives a returning guest their place back', () => {

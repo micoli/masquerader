@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Outfit } from '../shared/core/outfit'
 import { loadCharacter } from './characters'
 import { createMask } from './mask'
+import { tintedPalette } from './tint'
 
 const SCALE = 1.6
 
@@ -16,8 +17,10 @@ export const loadFigure = async (outfit: Outfit, colour: THREE.Material) => {
   const skins: THREE.Material[] = []
   model.traverse((object) => {
     if (!(object instanceof THREE.SkinnedMesh)) return
-    object.material = object.material.clone()
-    skins.push(object.material)
+    const material = (object.material as THREE.MeshStandardMaterial).clone()
+    if (material.map) material.map = tintedPalette(material.map, outfit)
+    object.material = material
+    skins.push(material)
   })
   return { model, animations, skins }
 }

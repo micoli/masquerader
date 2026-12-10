@@ -258,6 +258,21 @@ export const fr = {
   colourTaken: 'Déjà portée',
   cancel: 'Annuler',
   wear: 'Porter',
+  tintSlots: { main: 'Teinte principale', second: 'Teinte secondaire' },
+  tints: {
+    ivory: 'Ivoire',
+    charcoal: 'Anthracite',
+    burgundy: 'Bordeaux',
+    scarlet: 'Écarlate',
+    amber: 'Ambre',
+    gold: 'Or',
+    olive: 'Olive',
+    emerald: 'Émeraude',
+    teal: 'Sarcelle',
+    navy: 'Marine',
+    royal: 'Roi',
+    plum: 'Prune',
+  } as Record<string, string>,
 }
 
 export type Messages = typeof fr

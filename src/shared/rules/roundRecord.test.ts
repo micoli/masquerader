@@ -1,3 +1,4 @@
+import { wearing } from '../core/outfit.fixture'
 import { describe, expect, it } from 'vitest'
 import { RoundRecord } from './roundRecord'
 
@@ -5,7 +6,7 @@ const entrant = (id: string, role: 'crewmate' | 'impostor' = 'crewmate', steps =
   id,
   name: id.toUpperCase(),
   color: '#fff',
-  outfit: { silhouette: 'character-male-a' },
+  outfit: wearing('character-male-a'),
   bot: false,
   role,
   steps,

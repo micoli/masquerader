@@ -1,3 +1,4 @@
+import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { useState } from 'react'
 import type { HostControls } from '../../net/session'
 import { BOT_NAMES, COLORS } from '../../shared/core/identity'
@@ -84,7 +85,7 @@ const playerSummary = (id: string, index: number, outcome: Outcome, impostors: s
     id,
     name: NAMES[id],
     color: COLORS[(index + 8) % COLORS.length],
-    outfit: { silhouette: 'character-male-a' },
+    outfit: READY_MADE_OUTFITS.Arlequin,
     bot: id !== SELF,
     role,
     fate,

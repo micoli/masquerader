@@ -1,3 +1,4 @@
+import { wearing } from '../shared/core/outfit.fixture'
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from '../shared/core/settings'
 import type { PlayerInfo, Phase, RoundSummary, Snapshot } from '../shared/core/types'
@@ -7,7 +8,7 @@ const player = (id: string, bot = false): PlayerInfo => ({
   id,
   name: id,
   color: 'red',
-  outfit: { silhouette: 'character-male-a' },
+  outfit: wearing('character-male-a'),
   bot,
   connected: true,
   waiting: false,
