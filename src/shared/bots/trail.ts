@@ -1,10 +1,8 @@
 import { building } from '../building/building'
-import { locate, type Whereabouts } from '../building/locate'
-import type { Point } from '../core/types'
+import { locate, sameSpot } from '../building/locate'
+import type { Point, Spot } from '../core/types'
 
 const MERGE_SECONDS = 2
-
-export type Spot = NonNullable<Whereabouts>
 
 export interface Visit {
   spot: Spot
@@ -13,15 +11,6 @@ export interface Visit {
 }
 
 export const spotOf = (point: Point): Spot | null => locate(building(), point)
-
-const roomsOf = (spot: Spot) => ('room' in spot ? [spot.room] : spot.between)
-
-export const sameSpot = (a: Spot, b: Spot): boolean =>
-  'room' in a ? 'room' in b && a.room === b.room : 'between' in b && a.between.join() === b.between.join()
-
-// A corridor touches the rooms it links: being seen in it does not belie being in one of them.
-export const nearSpot = (a: Spot, b: Spot): boolean =>
-  sameSpot(a, b) || ('room' in a !== 'room' in b && roomsOf(a).some((room) => roomsOf(b).includes(room)))
 
 export class Trail {
   private readonly visits = new Map<string, Visit[]>()

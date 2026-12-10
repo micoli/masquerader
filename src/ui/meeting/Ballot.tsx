@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Action, MeetingView, PlayerInfo } from '../../shared/core/types'
+import type { Action, MeetingView, PlayerInfo, Spot } from '../../shared/core/types'
 import { CardMenu } from './CardMenu'
 import { PlayerCard } from './PlayerCard'
 
@@ -9,10 +9,11 @@ interface Props {
   selfId: string
   alive: boolean
   meeting: MeetingView
+  spots: Spot[]
   onAct: (action: Action) => void
 }
 
-export const Ballot = ({ roster, selfId, alive, meeting, onAct }: Props) => {
+export const Ballot = ({ roster, selfId, alive, meeting, spots, onAct }: Props) => {
   const { t } = useI18n()
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -60,9 +61,10 @@ export const Ballot = ({ roster, selfId, alive, meeting, onAct }: Props) => {
                   player={player}
                   canVote={canVote}
                   said={meeting.said}
+                  spots={spots}
                   onVote={() => vote(player.id)}
-                  onRemark={(remark) => {
-                    onAct({ kind: 'remark', remark, about: player.id })
+                  onRemark={(remark, spot) => {
+                    onAct({ kind: 'remark', remark, about: player.id, spot })
                     setMenuFor(null)
                   }}
                 />

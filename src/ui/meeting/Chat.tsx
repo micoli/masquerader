@@ -4,6 +4,7 @@ import { CHAT_LENGTH } from '../../shared/core/config'
 import { isAccusation } from '../../shared/rules/meeting'
 import type { ChatLine, PlayerInfo } from '../../shared/core/types'
 import { PlayerTag } from '../hud/PlayerTag'
+import { spotName } from '../hud/spotName'
 
 interface Props {
   entries: ChatLine[]
@@ -26,6 +27,9 @@ export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, 
   const textOf = (entry: ChatLine) => {
     if ('text' in entry) return entry.text
     if (entry.remark === 'noIdea') return t.noIdea
+    const place = entry.spot ? spotName(t, entry.spot) : '?'
+    if (entry.remark === 'alibi') return t.alibi(place, find(entry.about)?.name)
+    if (entry.remark === 'contradiction') return t.contradiction(find(entry.about)?.name ?? '?', place)
     return t[entry.remark](find(entry.about)?.name ?? '?')
   }
 

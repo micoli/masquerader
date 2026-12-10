@@ -3,7 +3,9 @@ import { ignoreHeldKeys, readKeyboard } from '../../game/input'
 import { GameRenderer } from '../../game/renderer'
 import { useI18n } from '../../i18n/language'
 import type { Session, SessionState } from '../../net/session'
-import type { Action, Point, TaskKind } from '../../shared/core/types'
+import { BUILDINGS } from '../../shared/building/building'
+import { locate, spots } from '../../shared/building/locate'
+import type { Action, Point, Snapshot, TaskKind } from '../../shared/core/types'
 import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
@@ -41,6 +43,17 @@ interface Props {
   shareable?: boolean
   onQuit?: () => void
   onFocus?: () => void
+}
+
+const spotsOf = (snapshot: Snapshot) => {
+  const building = BUILDINGS[snapshot.building]
+  return building ? spots(building) : []
+}
+
+const hereOf = (snapshot: Snapshot) => {
+  const building = BUILDINGS[snapshot.building]
+  const self = snapshot.players.find((player) => player.id === snapshot.selfId)
+  return building && self ? locate(building, self) : null
 }
 
 export const GameScreen = ({ session, voice, code, active, shareable, onQuit, onFocus }: Props) => {
@@ -166,6 +179,8 @@ export const GameScreen = ({ session, voice, code, active, shareable, onQuit, on
           alive={snapshot.alive && !snapshot.spectating}
           meeting={snapshot.meeting}
           active={active}
+          spots={spotsOf(snapshot)}
+          here={hereOf(snapshot)}
           onAct={act}
         />
       )}

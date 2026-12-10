@@ -21,6 +21,21 @@ describe('meeting remarks', () => {
     expect(m.viewFor('a', false).chat).toHaveLength(3)
   })
 
+  it('lets a player give a single alibi per meeting', () => {
+    const m = meeting()
+    m.say({ from: 'a', remark: 'alibi', about: null, spot: { room: 'library' } }, false)
+    m.say({ from: 'a', remark: 'alibi', about: 'b', spot: { room: 'kitchen' } }, false)
+    expect(m.viewFor('a', false).said).toEqual([{ remark: 'alibi', about: null, spot: { room: 'library' } }])
+  })
+
+  it('keeps contradictions apart from accusations', () => {
+    const m = meeting()
+    m.say({ from: 'a', remark: 'contradiction', about: 'b', spot: { room: 'library' } }, false)
+    m.say({ from: 'a', remark: 'sawKill', about: 'b' }, false)
+    expect(m.accusations()).toEqual(['b'])
+    expect(m.viewFor('a', false).remarksAbout).toEqual({ b: { contradiction: 1, sawKill: 1 } })
+  })
+
   it('never limits free text', () => {
     const m = meeting()
     m.say({ from: 'a', text: 'hi' }, false)

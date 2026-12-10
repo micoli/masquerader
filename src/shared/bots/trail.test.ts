@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { nearSpot, sameSpot, Trail } from './trail'
+import { nearSpot, sameSpot } from '../building/locate'
+import { Trail } from './trail'
 
 const hall = { room: 'hall' }
 const library = { room: 'library' }
