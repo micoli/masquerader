@@ -27,7 +27,7 @@ import {
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { MASKS, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS, type Dress, type Outfit } from './outfit'
+import { CAPES, GLOVES, HATS, MASKS, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS, type Dress, type Outfit } from './outfit'
 import { spawn } from '../building/map'
 import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
@@ -801,7 +801,8 @@ export class World {
   // Outside the seeded random of the round: a new accessory must not change how bots play.
   private randomOutfit(): Outfit {
     const any = <T>(options: T[]) => options[Math.floor(Math.random() * options.length)]
-    return { silhouette: any(SILHOUETTES), mask: any(MASKS), tints: { main: any(TINT_IDS), second: any(TINT_IDS) } }
+    const maybe = (options: string[]) => any([null, ...options])
+    return { silhouette: any(SILHOUETTES), mask: any(MASKS), hat: maybe(HATS), gloves: maybe(GLOVES), cape: maybe(CAPES), tints: { main: any(TINT_IDS), second: any(TINT_IDS) } }
   }
 
   private pickOne<T>(options: T[]): T {

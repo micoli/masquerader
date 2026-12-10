@@ -263,6 +263,12 @@ export const en: Messages = {
   mask: 'Mask',
   masks: { domino: 'Domino', venetian: 'Venetian', feathered: 'Feathered', cat: 'Cat' },
   noAccessory: 'None',
+  hat: 'Hat',
+  hats: { tricorn: 'Tricorn', 'top-hat': 'Top hat', bicorne: 'Bicorne', jester: 'Jester', cavalier: 'Cavalier' },
+  gloves: 'Gloves',
+  glovesKinds: { short: 'Short', gauntlet: 'Gauntlets', opera: 'Opera' },
+  cape: 'Cape',
+  capes: { short: 'Short', long: 'Long', collared: 'Collared' },
   tintSlots: { main: 'Main tint', second: 'Second tint' },
   tints: {
     ivory: 'Ivory',

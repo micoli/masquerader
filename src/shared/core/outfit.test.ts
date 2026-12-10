@@ -20,6 +20,12 @@ describe('outfit', () => {
     expect(sanitizeOutfit({ ...wearing(SILHOUETTES[3]), mask: 'helmet' }, fallback).mask).toBe(fallback.mask)
   })
 
+  it('keeps an empty slot empty, and falls back only on an unknown accessory', () => {
+    const fallback = { ...wearing(SILHOUETTES[0]), hat: 'tricorn', cape: 'long' }
+    const asked = { ...wearing(SILHOUETTES[3]), hat: null, cape: 'cloak' }
+    expect(sanitizeOutfit(asked, fallback)).toMatchObject({ hat: null, cape: 'long' })
+  })
+
   it('falls back tint by tint', () => {
     const asked = { ...wearing(SILHOUETTES[3]), tints: { main: TINT_IDS[5], second: 'rainbow' } }
     expect(sanitizeOutfit(asked, fallback).tints).toEqual({ main: TINT_IDS[5], second: fallback.tints.second })

@@ -14,5 +14,11 @@ export const CLOTHES: Record<string, { main: number; second: number }> = {
   'character-male-f': { main: 13, second: 18 },
 }
 
+// How far hats rise above the shortest heads, for silhouettes whose hair is taller across the whole head; a narrow bun hides in the crown.
+export const HAIR_LIFT: Record<string, number> = {
+  'character-female-e': 0.03,
+  'character-male-b': 0.03,
+}
+
 export const PALETTE_COLUMNS = 8
 export const PALETTE_ROWS = 3

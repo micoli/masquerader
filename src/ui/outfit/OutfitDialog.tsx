@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { MASKS, type Dress, type Outfit } from '../../shared/core/outfit'
+import { CAPES, GLOVES, HATS, MASKS, type Dress, type Outfit } from '../../shared/core/outfit'
 import { loadDress, saveDress } from '../common/storage'
 import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
@@ -42,6 +42,9 @@ export const OutfitDialog = ({ taken, current, onDress, onClose }: Props) => {
       <OutfitPreview outfit={dress.outfit} color={dress.color ?? current ?? NO_COLOUR} />
       <SilhouettePicker silhouette={dress.outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
       <AccessoryPicker title={t.mask} options={MASKS} names={t.masks} value={dress.outfit.mask} onChange={(mask) => mask && restyle({ mask })} />
+      <AccessoryPicker title={t.hat} options={HATS} names={t.hats} value={dress.outfit.hat} optional onChange={(hat) => restyle({ hat })} />
+      <AccessoryPicker title={t.gloves} options={GLOVES} names={t.glovesKinds} value={dress.outfit.gloves} optional onChange={(gloves) => restyle({ gloves })} />
+      <AccessoryPicker title={t.cape} options={CAPES} names={t.capes} value={dress.outfit.cape} optional onChange={(cape) => restyle({ cape })} />
       <TintPicker tints={dress.outfit.tints} onChange={(tints) => restyle({ tints })} />
       <ColourPicker color={dress.color} taken={taken} onChange={(color) => setDress({ ...dress, color })} />
       <footer>

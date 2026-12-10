@@ -261,6 +261,12 @@ export const fr = {
   mask: 'Masque',
   masks: { domino: 'Loup', venetian: 'Vénitien', feathered: 'À plumes', cat: 'Chat' } as Record<string, string>,
   noAccessory: 'Aucun',
+  hat: 'Chapeau',
+  hats: { tricorn: 'Tricorne', 'top-hat': 'Haut-de-forme', bicorne: 'Bicorne', jester: 'Bouffon', cavalier: 'Mousquetaire' } as Record<string, string>,
+  gloves: 'Gants',
+  glovesKinds: { short: 'Courts', gauntlet: 'Crispins', opera: 'Longs' } as Record<string, string>,
+  cape: 'Cape',
+  capes: { short: 'Courte', long: 'Longue', collared: 'À col' } as Record<string, string>,
   tintSlots: { main: 'Teinte principale', second: 'Teinte secondaire' },
   tints: {
     ivory: 'Ivoire',
