@@ -9,7 +9,7 @@
     "glb-viewer": "vite --config tools/glb-viewer/vite.config.ts",
     "building-editor": "vite --config tools/building-editor/vite.config.ts",
     "models": "node tools/props/main.ts",
-    "lan": "npm run build && vite preview --mode lan --host 0.0.0.0 --port 4173 --strictPort",
+    "lan": "vite --mode lan --host 0.0.0.0 --port 4173 --strictPort",
     "test": "vitest run",
     "sim": "vitest run --config vitest.sim.config.ts"
   },
