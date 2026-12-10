@@ -1,6 +1,7 @@
 import { Bot } from '../bots/bot'
 import { BotDirector } from '../bots/botDirector'
-import { BUILDING_IDS, useBuilding } from '../building/building'
+import { BUILDING_IDS, building, useBuilding } from '../building/building'
+import { locate, nearSpot, sameSpot, spots } from '../building/locate'
 import { BuildingVote } from '../rules/buildingVote'
 import {
   BUTTON_RANGE,
@@ -24,14 +25,14 @@ import {
 } from './config'
 import { BOT_NAMES, CHARACTERS, COLORS } from './identity'
 import { spawn } from '../building/map'
-import { Meeting, QUICK_REMARKS } from '../rules/meeting'
+import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
 import { float, move } from '../space/movement'
 import { distance, type Player } from './player'
 import { isAt, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
 import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
-import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, VentView, VictoryCause } from './types'
+import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
 import { hearing } from '../rules/voice'
@@ -63,6 +64,7 @@ export class World {
     advance: (player, taskId) => this.advance(player, taskId),
     watches: (viewer, target) => this.watches(viewer, target),
     random: () => this.random(),
+    difficulty: () => this.settings.botDifficulty,
   })
 
   constructor(private readonly random: () => number = Math.random) {
@@ -216,7 +218,7 @@ export class World {
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (player.waiting) return
     if (action.kind === 'chat') return this.chat(player, action.text)
-    if (action.kind === 'remark') return this.remark(player, action.remark, action.about)
+    if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
     if (action.kind === 'proposeBuilding') return this.proposeBuilding(player, action.id)
     if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
@@ -529,7 +531,7 @@ export class World {
     }
     this.meeting = null
     this.phase = 'playing'
-    this.players.forEach((player) => player.brain?.forget())
+    this.director.adjourn()
     this.gather()
     this.checkVictory()
   }
@@ -593,13 +595,20 @@ export class World {
     this.meeting.say({ from: player.id, text: trimmed }, !player.alive)
   }
 
-  private remark(player: Player, remark: Remark, about: string | null): void {
+  private remark(player: Player, remark: Remark, about: string | null, spot?: Spot): void {
     if (!this.meeting || !QUICK_REMARKS.includes(remark)) return
-    if (remark === 'noIdea') return this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
+    if (remark === 'noIdea') return void this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
     if (!player.alive) return
-    const named = about === null ? undefined : this.players.get(about)
-    if (!named?.alive || named.waiting) return
-    this.meeting.say({ from: player.id, remark, about: named.id }, !player.alive)
+    const named = about === null ? null : this.players.get(about)
+    if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
+    if (!named && remark !== 'alibi') return
+    if (!SPOTTED.includes(remark)) return void this.meeting.say({ from: player.id, remark, about: named!.id }, false)
+    const known = spot && spots(building()).find((candidate) => sameSpot(candidate, spot))
+    if (!known || !this.meeting.say({ from: player.id, remark, about: named?.id ?? null, spot: known }, false)) return
+    // Until the meeting ends, everyone stands where they were when it was called.
+    const real = locate(building(), player)
+    if (remark === 'alibi') this.record?.alibi(player.id, !!real && nearSpot(real, known))
+    else this.record?.contradiction(player.id, named!.role === 'impostor')
   }
 
   private expire(dt: number): void {

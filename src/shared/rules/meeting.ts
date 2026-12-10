@@ -2,12 +2,14 @@ import { CHAT_HISTORY, CHAT_LENGTH, RESULT_SECONDS } from '../core/config'
 import type { Settings } from '../core/settings'
 import type { ChatEntry, MeetingView, Remark, RemarkEntry, Role, Stage, VoteResult } from '../core/types'
 
-// The quick remarks a human can post; all but noIdea name a living player.
-export const QUICK_REMARKS: Remark[] = ['noIdea', 'suspect', 'nearBody', 'sawKill', 'sawVent']
+// The quick remarks a human can post: noIdea names nobody, an alibi may name a companion, the others a suspect.
+export const QUICK_REMARKS: Remark[] = ['noIdea', 'suspect', 'nearBody', 'sawKill', 'sawVent', 'alibi', 'contradiction']
+
+export const SPOTTED: Remark[] = ['alibi', 'contradiction']
 
 export const isAccusation = (remark: Remark): boolean => remark === 'sawKill' || remark === 'sawVent'
 
-type Said = RemarkEntry & { from: string; dead: boolean }
+export type Said = RemarkEntry & { from: string; dead: boolean }
 
 export interface Voter {
   id: string
@@ -50,21 +52,28 @@ export class Meeting {
     return this.remarks.flatMap(({ remark, about, dead }) => (isAccusation(remark) && about && !dead ? [about] : []))
   }
 
+  remarksSince(index: number): readonly Said[] {
+    return this.remarks.slice(index)
+  }
+
   vote(voter: string, target: string | null): void {
     if (this.stage !== 'voting' || this.votes.has(voter)) return
     this.votes.set(voter, target)
   }
 
-  say(entry: ChatEntry, dead: boolean): void {
-    if ('remark' in entry && !this.admits(entry.from, entry)) return
-    if ('remark' in entry) this.remarks.push({ from: entry.from, remark: entry.remark, about: entry.about, dead })
+  // Returns false when the remark was refused.
+  say(entry: ChatEntry, dead: boolean): boolean {
+    if ('remark' in entry && !this.admits(entry.from, entry)) return false
+    if ('remark' in entry) this.remarks.push({ ...entry, dead })
     this.chat.push('text' in entry ? { ...entry, dead, text: entry.text.slice(0, CHAT_LENGTH) } : { ...entry, dead })
     if (this.chat.length > CHAT_HISTORY) this.chat.shift()
+    return true
   }
 
   private admits(from: string, { remark, about }: RemarkEntry): boolean {
     const own = this.remarks.filter((said) => said.from === from)
     if (isAccusation(remark) && own.some((said) => isAccusation(said.remark))) return false
+    if (remark === 'alibi' && own.some((said) => said.remark === 'alibi')) return false
     return !own.some((said) => said.remark === remark && said.about === about)
   }
 
@@ -113,7 +122,7 @@ export class Meeting {
         .filter((entry) => dead || !entry.dead)
         .map(({ dead: ghost, ...entry }) => (ghost ? { ...entry, ghost } : entry)),
       remarksAbout: this.remarksAbout(),
-      said: this.remarks.filter((said) => said.from === id).map(({ remark, about }) => ({ remark, about })),
+      said: this.remarks.filter((said) => said.from === id).map(({ remark, about, spot }) => (spot ? { remark, about, spot } : { remark, about })),
       result: this.result,
     }
   }

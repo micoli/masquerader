@@ -82,3 +82,7 @@
   .meeting[data-tab='vote'] .chat, .meeting[data-tab='discussion'] .meeting-board { display: none; }
   .ballot ul { grid-template-columns: repeat(2, 1fr); }
 }
+
+.alibi-open { justify-self: start; padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
+.alibi-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; font-size: 0.85rem; }
+.alibi-form label, .card-menu label { display: grid; gap: 0.2rem; font-size: 0.8rem; }

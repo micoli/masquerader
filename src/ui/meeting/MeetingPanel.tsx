@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Action, MeetingView, PlayerInfo } from '../../shared/core/types'
+import type { Action, MeetingView, PlayerInfo, Spot } from '../../shared/core/types'
+import { AlibiForm } from './AlibiForm'
 import { Ballot } from './Ballot'
 import { Chat } from './Chat'
 import { PlayerTag } from '../hud/PlayerTag'
@@ -13,6 +14,8 @@ interface Props {
   alive: boolean
   meeting: MeetingView
   active: boolean
+  spots: Spot[]
+  here: Spot | null
   onAct: (action: Action) => void
 }
 
@@ -20,7 +23,7 @@ type Tab = 'vote' | 'discussion'
 
 const finePointer = () => window.matchMedia('(pointer: fine)').matches
 
-export const MeetingPanel = ({ roster, selfId, alive, meeting, active, onAct }: Props) => {
+export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, here, onAct }: Props) => {
   const { t } = useI18n()
   const [tab, setTab] = useState<Tab>('vote')
   const [autoFocus] = useState(() => active && finePointer())
@@ -29,6 +32,8 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, onAct }: 
   const [seen, setSeen] = useState(lastSeen)
   const unread = tab === 'vote' && lastSeen !== seen
   const saidNoIdea = meeting.said.some((entry) => entry.remark === 'noIdea')
+  const canGiveAlibi = alive && !meeting.result && !meeting.said.some((entry) => entry.remark === 'alibi')
+  const companions = roster.filter((player) => player.id !== selfId && !player.dead && !player.waiting)
 
   useEffect(() => {
     if (tab === 'discussion') setSeen(lastSeen)
@@ -64,9 +69,17 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, onAct }: 
         {meeting.result ? (
           <VoteResultView result={meeting.result} roster={roster} />
         ) : (
-          <Ballot roster={roster} selfId={selfId} alive={alive} meeting={meeting} onAct={onAct} />
+          <Ballot roster={roster} selfId={selfId} alive={alive} meeting={meeting} spots={spots} onAct={onAct} />
         )}
       </section>
+      {canGiveAlibi && (
+        <AlibiForm
+          spots={spots}
+          here={here ?? spots[0]!}
+          companions={companions}
+          onSend={(spot, companion) => onAct({ kind: 'remark', remark: 'alibi', about: companion, spot })}
+        />
+      )}
       <Chat
         entries={meeting.chat}
         roster={roster}

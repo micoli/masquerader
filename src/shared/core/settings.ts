@@ -1,3 +1,7 @@
+export const BOT_DIFFICULTIES = ['easy', 'normal', 'hard'] as const
+
+export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number]
+
 export interface Settings {
   impostors: number
   killCooldown: number
@@ -5,6 +9,7 @@ export interface Settings {
   discussionSeconds: number
   votingSeconds: number
   confirmEjects: boolean
+  botDifficulty: BotDifficulty
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -14,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   discussionSeconds: 15,
   votingSeconds: 120,
   confirmEjects: true,
+  botDifficulty: 'normal',
 }
 
 export const SETTING_CHOICES = {
@@ -31,5 +37,6 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
     if (value !== undefined && SETTING_CHOICES[key].includes(value)) next[key] = value
   }
   if (typeof changes.confirmEjects === 'boolean') next.confirmEjects = changes.confirmEjects
+  if (BOT_DIFFICULTIES.some((level) => level === changes.botDifficulty)) next.botDifficulty = changes.botDifficulty!
   return next
 }

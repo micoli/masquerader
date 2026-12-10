@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { spawn } from '../building/map'
+import { rooms, spawn } from '../building/map'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
-import type { Player } from '../core/player'
+import type { BotDifficulty } from '../core/settings'
+import { locate, nextTo, spots } from '../building/locate'
+import { building } from '../building/building'
+import { distance, type Player } from '../core/player'
 import { vents } from '../rules/vents'
 import { World } from '../core/world'
 
@@ -12,13 +15,13 @@ const run = (world: World, seconds: number, until: () => boolean = () => false) 
 }
 
 // "human" is a still player whose role is forced; the others are bots.
-const startRound = (role: 'impostor' | 'crewmate', seed = 7) => {
+const startRound = (role: 'impostor' | 'crewmate', seed = 7, botDifficulty: BotDifficulty = 'normal') => {
   const world = new World(seeded(seed))
   world.add('human', 'human')
   for (let i = 0; i < 4; i++) world.addBot()
   world.forcedRoles.set('human', role)
   if (role === 'crewmate') world.forcedRoles.set('bot-1', 'impostor')
-  world.configure({ discussionSeconds: 15, votingSeconds: 30 })
+  world.configure({ discussionSeconds: 15, votingSeconds: 30, botDifficulty })
   world.start()
   const players = (world as unknown as { players: Map<string, Player> }).players
   const put = (id: string, x: number, y: number) => Object.assign(players.get(id)!, { x, y })
@@ -32,7 +35,26 @@ const isolate = (players: Map<string, Player>, ids: string[]) =>
     Object.assign(player, { x: 33, y: 25, brain: null, input: { x: 0, y: 0 } })
   })
 
+const roomsAwayFromSpawn = () => {
+  const place = locate(building(), spawn())
+  return Object.entries(rooms()).filter(([name]) => !(place && 'room' in place && place.room === name))
+}
+
 describe('bots', () => {
+  it('remembers the rooms where it saw a player', () => {
+    const { world, players, put } = startRound('crewmate')
+    isolate(players, ['bot-2', 'human'])
+    const [name, room] = Object.entries(rooms())[0]
+    const center = { x: room.x + room.width / 2, y: room.y + room.height / 2 }
+    put('bot-2', center.x - 1, center.y)
+    put('human', center.x + 1, center.y)
+    players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
+    run(world, 1)
+    const trail = players.get('bot-2')!.brain!.trail
+    expect(trail.of('human').map(({ spot }) => spot)).toEqual([{ room: name }])
+    expect(trail.of('bot-2').map(({ spot }) => spot)).toEqual([{ room: name }])
+  })
+
   it('hunts a lone crewmate, then escapes through a passage', () => {
     const { world, players, put } = startRound('crewmate')
     isolate(players, ['bot-1', 'human'])
@@ -82,7 +104,7 @@ describe('bots', () => {
     expect(world.snapshotFor('human').meeting?.result?.ejected).toBe('bot-2')
   })
 
-  it('ignores conflicting accusations', () => {
+  it('ignores conflicting accusations about others', () => {
     const world = new World(seeded(7))
     world.add('human', 'human')
     world.add('other', 'other')
@@ -101,6 +123,122 @@ describe('bots', () => {
     world.act('other', { kind: 'vote', target: null })
     run(world, 30, () => !!world.snapshotFor('human').meeting?.result)
     const votes = world.snapshotFor('human').meeting?.result?.votes ?? {}
-    expect(['bot-1', 'bot-2', 'bot-3'].map((id) => votes[id])).toEqual([null, null, null])
+    expect(votes['bot-3']).toBeNull()
+  })
+
+  describe('an alibi belied by what a bot saw', () => {
+    // bot-2 watches the human in one room, then the human rings the bell and claims another room.
+    const lie = (difficulty: BotDifficulty) => {
+      const { world, players, put } = startRound('impostor', 7, difficulty)
+      isolate(players, ['bot-2', 'human'])
+      const [[seenName, seen], ...others] = roomsAwayFromSpawn()
+      const [, claimed] = others.find(([name]) => !nextTo(spots(building()), { room: seenName }, { room: name }))!
+      const center = { x: seen.x + seen.width / 2, y: seen.y + seen.height / 2 }
+      put('bot-2', center.x - 1, center.y)
+      put('human', center.x + 1, center.y)
+      players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
+      run(world, EMERGENCY_COOLDOWN + 1)
+      put('human', spawn().x, spawn().y)
+      world.act('human', { kind: 'emergency' })
+      const claim = locate(building(), { x: claimed.x + claimed.width / 2, y: claimed.y + claimed.height / 2 })!
+      world.act('human', { kind: 'remark', remark: 'alibi', about: null, spot: claim })
+      run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
+      return world.snapshotFor('human').meeting!
+    }
+
+    it('is contradicted and voted against', () => {
+      const meeting = lie('normal')
+      const said = meeting.chat.filter((entry) => entry.from === 'bot-2')
+      expect(said).toContainEqual(expect.objectContaining({ remark: 'contradiction', about: 'human' }))
+      expect(meeting.result?.votes['bot-2']).toBe('human')
+    })
+
+    it('goes unnoticed by naive bots', () => {
+      const meeting = lie('easy')
+      const said = meeting.chat.filter((entry) => entry.from === 'bot-2')
+      expect(said.some((entry) => 'remark' in entry && entry.remark === 'contradiction')).toBe(false)
+      expect(meeting.result?.votes['bot-2']).toBeNull()
+    })
+  })
+
+  it('retorts against whoever falsely accuses it', () => {
+    const { world, put } = startRound('impostor')
+    run(world, EMERGENCY_COOLDOWN + 1)
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-2' })
+    run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
+    const meeting = world.snapshotFor('human').meeting!
+    expect(meeting.chat).toContainEqual({ from: 'bot-2', remark: 'suspect', about: 'human' })
+    expect(meeting.result?.votes['bot-2']).toBe('human')
+  })
+
+  it('gives its alibi with the player it was with', () => {
+    const { world, players, put } = startRound('impostor')
+    isolate(players, ['bot-2', 'human'])
+    const [[name, room]] = roomsAwayFromSpawn()
+    const center = { x: room.x + room.width / 2, y: room.y + room.height / 2 }
+    put('bot-2', center.x - 1, center.y)
+    put('human', center.x + 1, center.y)
+    players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
+    run(world, EMERGENCY_COOLDOWN + 1)
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    run(world, 15)
+    const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
+    expect(said).toContainEqual({ from: 'bot-2', remark: 'alibi', about: 'human', spot: { room: name } })
+  })
+
+  it('tells its proof before its alibi, and says three things at most', () => {
+    const { world, players, put } = startRound('crewmate')
+    run(world, EMERGENCY_COOLDOWN + 1)
+    const { suspicion } = players.get('bot-2')!.brain!
+    suspicion.witness('bot-1', 'sawKill')
+    suspicion.witness('bot-3', 'nearBody')
+    suspicion.witness('bot-4', 'nearBody')
+    suspicion.witness('human', 'contradiction', { room: 'library' })
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    run(world, 40)
+    const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
+    expect(said.map((entry) => 'remark' in entry && entry.remark)).toEqual(['sawKill', 'alibi', 'contradiction'])
+  })
+
+  it('lies as an impostor: an alibi, then a crewmate to blame and vote against', () => {
+    const { world } = startRound('crewmate')
+    run(world, 120, () => !!world.snapshotFor('human').meeting?.result)
+    const meeting = world.snapshotFor('human').meeting!
+    const said = meeting.chat.filter((entry) => entry.from === 'bot-1')
+    expect(said[0]).toMatchObject({ remark: 'alibi' })
+    const blamed = said.find((entry) => 'remark' in entry && entry.remark !== 'alibi')
+    expect(blamed).toMatchObject({ remark: expect.stringMatching(/suspect|nearBody|sawKill/) })
+    expect(meeting.result?.votes['bot-1']).toBe(blamed && 'about' in blamed ? blamed.about : undefined)
+  })
+
+  it('makes devious accomplices vouch for each other', () => {
+    const world = new World(seeded(3))
+    world.add('human', 'human')
+    for (let i = 0; i < 6; i++) world.addBot()
+    world.forcedRoles.set('bot-1', 'impostor')
+    world.forcedRoles.set('bot-2', 'impostor')
+    world.configure({ impostors: 2, discussionSeconds: 15, votingSeconds: 30, botDifficulty: 'hard' })
+    world.start()
+    const players = (world as unknown as { players: Map<string, Player> }).players
+    isolate(players, ['bot-1', 'bot-2', 'human'])
+    const far = (room: { x: number; y: number }) => Math.min(distance(room, spawn()), distance(room, { x: 33, y: 25 }))
+    const [[, hideout]] = roomsAwayFromSpawn().sort(([, a], [, b]) => far(b) - far(a))
+    ;['bot-1', 'bot-2'].forEach((id, i) => {
+      Object.assign(players.get(id)!, { x: hideout.x + 1 + i, y: hideout.y + 1, killCooldown: 999 })
+      players.get(id)!.brain!.steer = () => ({ x: 0, y: 0 })
+    })
+    run(world, EMERGENCY_COOLDOWN + 1)
+    Object.assign(players.get('human')!, spawn())
+    world.act('human', { kind: 'emergency' })
+    run(world, 15)
+    const alibis = world
+      .snapshotFor('human')
+      .meeting!.chat.filter((entry) => 'remark' in entry && entry.remark === 'alibi' && ['bot-1', 'bot-2'].includes(entry.from))
+    expect(alibis.map((entry) => 'about' in entry && entry.about).sort()).toEqual(['bot-1', 'bot-2'])
+    expect('spot' in alibis[0]! && alibis[0].spot).toEqual('spot' in alibis[1]! && alibis[1].spot)
   })
 })

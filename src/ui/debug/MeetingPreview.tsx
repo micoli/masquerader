@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { BUILDINGS } from '../../shared/building/building'
+import { spots } from '../../shared/building/locate'
 import { BOT_NAMES, COLORS } from '../../shared/core/identity'
 import { DEFAULT_SETTINGS } from '../../shared/core/settings'
 import type { Action, PlayerInfo } from '../../shared/core/types'
@@ -31,6 +33,8 @@ const rosterFor = (scenario: Scenario): PlayerInfo[] => [
   ...BOT_NAMES.slice(0, 6).map((name, i) => player(`bot-${i + 1}`, name, COLORS[i], `bot-${i + 1}` === VICTIM)),
 ]
 
+const SPOTS = spots(Object.values(BUILDINGS)[0]!)
+
 const votersOf = (roster: PlayerInfo[]): Voter[] => roster.map(({ id, dead }) => ({ id, alive: !dead, connected: true }))
 
 const roleOf = (id: string) => (id === IMPOSTOR ? 'impostor' : 'crewmate')
@@ -42,7 +46,8 @@ const createMeeting = (scenario: Scenario, roster: PlayerInfo[]): Meeting => {
   meeting.say({ from: 'bot-3', remark: 'sawKill', about: IMPOSTOR }, false)
   meeting.say({ from: 'bot-4', remark: 'suspect', about: IMPOSTOR }, false)
   meeting.say({ from: IMPOSTOR, remark: 'nearBody', about: 'bot-3' }, false)
-  meeting.say({ from: IMPOSTOR, text: "Ce n'est pas moi, j'étais au salon." }, false)
+  meeting.say({ from: IMPOSTOR, remark: 'alibi', about: null, spot: { room: 'library' } }, false)
+  meeting.say({ from: 'bot-4', remark: 'contradiction', about: IMPOSTOR, spot: { room: 'kitchen' } }, false)
   meeting.say({ from: VICTIM, text: 'Il était juste derrière moi…' }, true)
   if (discussing) return meeting
   ;[CALLER, 'bot-3', 'bot-4'].forEach((id) => meeting.vote(id, IMPOSTOR))
@@ -77,7 +82,7 @@ export const MeetingPreview = ({ name }: { name: string }) => {
   const act = (action: Action) => {
     if (action.kind === 'vote') meeting.vote(SELF, action.target)
     if (action.kind === 'chat') meeting.say({ from: SELF, text: action.text }, ghost)
-    if (action.kind === 'remark') meeting.say({ from: SELF, remark: action.remark, about: action.about }, ghost)
+    if (action.kind === 'remark') meeting.say({ from: SELF, remark: action.remark, about: action.about, spot: action.spot }, ghost)
     setTick((count) => count + 1)
   }
 
@@ -98,6 +103,8 @@ export const MeetingPreview = ({ name }: { name: string }) => {
           alive={!ghost}
           meeting={meeting.viewFor(SELF, ghost)}
           active
+          spots={SPOTS}
+          here={SPOTS[0]!}
           onAct={act}
         />
       </div>

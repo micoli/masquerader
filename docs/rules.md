@@ -27,6 +27,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Discussion (s) | 0, 15, 30, 60 | 15 |
 | Vote (s) | 30, 60, 120, 180 | 120 |
 | Reveal the role of the ejected | yes, no | yes |
+| Bot difficulty | naive, shrewd, devious | shrewd |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
 
@@ -84,6 +85,7 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 
 - A meeting starts with a discussion (skipped when set to 0 s), then a vote, then 6 s of result. It ends early when every living, connected player has voted.
 - Living players chat, up to 200 characters a message, and the last 50 messages are kept. Ghosts chat among themselves and only ghosts read them.
+- Living players can also post quick remarks: suspecting a player, having seen them near the body, an accusation (having seen them kill or use a vent, once per meeting), an alibi (the room or corridor where they were when the meeting was called, possibly with a companion, once per meeting), or a contradiction (another player's alibi is false: they were seen elsewhere). An alibi can be a lie.
 - Votes are secret until the vote closes. A vote cannot be changed. A vote can target a living player or skip.
 - The most voted target is ejected. A tie, or a skip in the lead, ejects nobody. The ejected player becomes a ghost, and their role is shown when it is set to be revealed.
 - A meeting removes all the bodies.
@@ -104,7 +106,7 @@ The round is checked after every kill, ejection, task step and departure.
 
 - The crewmates win when every task is done, or when no impostor is left alive, ejected or gone.
 - The impostors win when they are at least as many as the living crewmates, or when a boiler sabotage is not repaired.
-- At the end everyone sees the victory cause, the length of the round, the final crew progress, and each player of the round, even one who left: role, fate (survived, killed and by whom, ejected, left), survival time, distance walked and meetings called; for crewmates the task steps done and the votes against an impostor, for impostors the kills, sabotages, vent entries and votes. Nothing of it is sent before the end.
+- At the end everyone sees the victory cause, the length of the round, the final crew progress, and each player of the round, even one who left: role, fate (survived, killed and by whom, ejected, left), survival time, distance walked and meetings called; for crewmates the task steps done, the votes against an impostor and the lies of an impostor exposed by a contradiction, for impostors the kills, sabotages, vent entries, false alibis and votes. Nothing of it is sent before the end.
 - The host takes everyone back to the lobby; the others wait for them. Anyone can propose another building meanwhile.
 
 ## Joining and leaving
@@ -121,6 +123,19 @@ The round is checked after every kill, ejection, task step and departure.
 
 ## Bots
 
-- A bot only knows what it saw: it reports bodies it sees, rings the bell when it has proof, and votes for who it saw killing or venting, and speaks in canned messages.
+- A bot only knows what it saw: it reports bodies it sees, rings the bell when it has proof, remembers the rooms where it saw each player since the last meeting, and speaks in quick remarks only.
+- In a meeting a bot says three things at most, a few seconds apart: its accusation if it has one, its alibi, then its answers to what was said. It votes once it has spoken: for the player it suspects most if that suspicion is strong enough and not shared with another, otherwise it skips.
+- A crewmate bot tells the truth, naming who was with it. It contradicts an alibi belied by where it saw the speaker when the meeting was called, unless both places are linked by a corridor, and suspects back whoever accuses it. Two players naming each other at the same place cover each other, and a bot never blames its own companion without proof.
+- An impostor bot gives the true alibi when a crewmate saw it, otherwise a room where it saw nobody, then blames a crewmate already suspected or seen near the body. An impostor bot never gives another impostor away.
 - Crewmate bots do their tasks and repair sabotages. Impostor bots hunt isolated crewmates, sabotage, vent and flee.
-- An impostor bot never gives another impostor away.
+- Bot difficulty changes how bots think, never how fast they work:
+
+| | Naive | Shrewd | Devious |
+| --- | --- | --- | --- |
+| Memory of a sighting near a body | 8 s | 15 s | 25 s |
+| Reaction in a meeting | up to 12 s | up to 8 s | up to 6 s |
+| Claims heeded | all, unchecked | all | all, but neither a suspected speaker nor two players blaming each other, unless the claim names a place |
+| Alibis checked, caught lies kept for later meetings | no | yes | yes |
+| Impostor alibi | any room | unseen room | unseen room, naming its accomplice |
+| Impostor blame | one time in two | always | a false accusation when nobody can vouch for the crewmate |
+| Impostor reporting its own kill | never | never | three times in ten |

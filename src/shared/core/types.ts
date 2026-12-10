@@ -18,7 +18,7 @@ export type Action =
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
   | { kind: 'chat'; text: string }
-  | { kind: 'remark'; remark: Remark; about: string | null }
+  | { kind: 'remark'; remark: Remark; about: string | null; spot?: Spot }
   | { kind: 'proposeBuilding'; id: string }
   | { kind: 'voteBuilding'; agree: boolean }
   | { kind: 'practiceRole'; impostor: boolean }
@@ -72,11 +72,15 @@ export interface Body extends Point {
   id: string
 }
 
-export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea'
+export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea' | 'alibi' | 'contradiction'
+
+// A room, or a corridor named after the rooms it links.
+export type Spot = { room: string } | { between: string[] }
 
 export interface RemarkEntry {
   remark: Remark
   about: string | null
+  spot?: Spot
 }
 
 export type ChatEntry = { from: string } & ({ text: string } | RemarkEntry)
@@ -144,6 +148,8 @@ export interface PlayerSummary {
   meetings: number
   votes: number
   rightVotes: number
+  falseAlibis: number
+  rightContradictions: number
 }
 
 export interface RoundSummary {

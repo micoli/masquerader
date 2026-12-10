@@ -1,3 +1,5 @@
+import { building } from '../building/building'
+import { spots } from '../building/locate'
 import { describe, expect, it } from 'vitest'
 import { BOILER_SECONDS, OPENING_KILL_COOLDOWN, OPENING_SABOTAGE_COOLDOWN, REJOIN_SECONDS, RESULT_SECONDS } from './config'
 import { tally } from '../rules/meeting'
@@ -105,6 +107,22 @@ describe('round', () => {
       { from: 'c', remark: 'suspect', about: 'a' },
       { from: 'c', remark: 'sawKill', about: 'a' },
       { from: 'c', remark: 'noIdea', about: null },
+    ])
+  })
+
+  it('posts alibis and contradictions about places of the building only', () => {
+    const world = startRound()
+    killB(world)
+    world.act('a', { kind: 'report' })
+    const [library, kitchen] = spots(building())
+    world.act('c', { kind: 'remark', remark: 'alibi', about: 'd', spot: library })
+    world.act('d', { kind: 'remark', remark: 'alibi', about: 'd', spot: library })
+    world.act('e', { kind: 'remark', remark: 'alibi', about: null, spot: { room: 'nowhere' } })
+    world.act('e', { kind: 'remark', remark: 'contradiction', about: null, spot: kitchen })
+    world.act('e', { kind: 'remark', remark: 'contradiction', about: 'c', spot: kitchen })
+    expect(world.snapshotFor('d').meeting!.chat).toEqual([
+      { from: 'c', remark: 'alibi', about: 'd', spot: library },
+      { from: 'e', remark: 'contradiction', about: 'c', spot: kitchen },
     ])
   })
 

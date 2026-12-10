@@ -1,0 +1,40 @@
+import { building } from '../building/building'
+import { locate, sameSpot } from '../building/locate'
+import type { Point, Spot } from '../core/types'
+
+const MERGE_SECONDS = 2
+
+export interface Visit {
+  spot: Spot
+  from: number
+  to: number
+}
+
+export const spotOf = (point: Point): Spot | null => locate(building(), point)
+
+export class Trail {
+  private readonly visits = new Map<string, Visit[]>()
+
+  note(id: string, spot: Spot, time: number): void {
+    const visits = this.visits.get(id) ?? []
+    this.visits.set(id, visits)
+    const last = visits.at(-1)
+    if (last && sameSpot(last.spot, spot) && time - last.to <= MERGE_SECONDS) {
+      last.to = time
+      return
+    }
+    visits.push({ spot, from: time, to: time })
+  }
+
+  of(id: string): Visit[] {
+    return this.visits.get(id) ?? []
+  }
+
+  during(id: string, from: number, to: number): Visit[] {
+    return this.of(id).filter((visit) => visit.to >= from && visit.from <= to)
+  }
+
+  clear(): void {
+    this.visits.clear()
+  }
+}

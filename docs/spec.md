@@ -24,7 +24,7 @@ The rules, with their numbers, are in [rules.md](rules.md).
 
 ## Bots
 
-Added by the host in the lobby, rule-based. Crewmates do tasks, repair and report. Impostors kill isolated targets, sabotage and vent. In meetings they vote on what they saw and post canned messages.
+Added by the host in the lobby, rule-based, with a difficulty chosen in the round settings. Crewmates do tasks, repair and report. Impostors kill isolated targets, sabotage and vent. Each bot remembers where it saw the players since the last meeting; in meetings crewmates give true alibis and contradict the alibis they can belie, impostors lie and blame crewmates, and every bot votes on the suspicion it built.
 
 ## Debug
 

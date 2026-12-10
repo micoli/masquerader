@@ -49,6 +49,11 @@ export const PlayerCard = ({ player, meeting, isSelf, interactive, open, onClick
               ⌖ {counts.nearBody}
             </b>
           )}
+          {!!counts.contradiction && (
+            <b className="count" title={t.contradictions}>
+              ✗ {counts.contradiction}
+            </b>
+          )}
           {meeting.voted.includes(player.id) && <i className="has-voted" title={t.hasVoted}>✓</i>}
         </span>
       </button>
