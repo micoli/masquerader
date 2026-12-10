@@ -2,7 +2,8 @@ import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { writeGlb } from './glb.ts'
 import { triangleCount } from './mesh.ts'
-import { MODELS, palette } from './models.ts'
+import { palette } from './kit.ts'
+import { MODELS } from './models.ts'
 
 const TRIANGLE_BUDGET = 2000
 const outDir = process.env.PROPS_OUT ?? resolve(import.meta.dirname, '../../public/models/props')
