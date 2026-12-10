@@ -1,4 +1,4 @@
-import { box as boxPart, lathe as lathePart, prism, type Part } from './mesh.ts'
+import { box as boxPart, lathe as lathePart, prism, type Part, type Vec3 } from './mesh.ts'
 import { Palette } from './palette.ts'
 
 // Units are map cells, Z up, front on -Y; each model is centred on its cell and stands on z = 0.
@@ -31,4 +31,12 @@ export const table = (w: number, d: number, h = 0.5, top: Color = 'wood', cloth?
   ...(cloth ? [box(0, 0, h + 0.065, w * 0.55, d + 0.03, 0.015, cloth)] : []),
 ]
 
-export const candle = (x: number, y: number, z: number) => [cyl(x, y, z, 0.025, 0.1, 'cream', 6), cyl(x, y, z + 0.098, 0.022, 0.06, 'flame', 5, 0.002)]
+export const animated = (name: string, pivot: Vec3, parts: readonly Part[]): Part[] => parts.map((part) => ({ ...part, node: { name, pivot } }))
+
+// An empty node marking where the game attaches an effect, such as steam.
+export const marker = (name: string, pivot: Vec3): Part => ({ vertices: [], faces: [], color: 0, node: { name, pivot } })
+
+export const flame = (x: number, y: number, z: number, r: number, h: number, sides = 5, top = 0.002) =>
+  animated('flame', [x, y, z], [cyl(x, y, z, r, h, 'flame', sides, top)])
+
+export const candle = (x: number, y: number, z: number) => [cyl(x, y, z, 0.025, 0.1, 'cream', 6), ...flame(x, y, z + 0.098, 0.022, 0.06)]

@@ -77,7 +77,12 @@ export class Manor {
     })
   }
 
+  animate(time: number): void {
+    this.props.animate(time)
+  }
+
   dispose(): void {
+    this.props.dispose()
     this.layers.forEach(({ mesh }) => {
       mesh.geometry.dispose()
       ;(mesh.material as THREE.Material).dispose()

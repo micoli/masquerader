@@ -37,8 +37,9 @@ export class ManorStage {
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(element)
     this.resize()
-    this.renderer.setAnimationLoop(() => {
+    this.renderer.setAnimationLoop((time) => {
       this.controls.update()
+      this.manor?.animate(time / 1000)
       this.renderer.render(this.scene, this.camera)
     })
   }

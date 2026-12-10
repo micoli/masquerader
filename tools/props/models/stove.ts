@@ -1,12 +1,13 @@
-import { box, cyl } from '../kit.ts'
+import { animated, box, cyl, marker } from '../kit.ts'
 
 export const stove = () => [
   box(0, 0.05, 0, 0.9, 0.65, 0.52, 'iron'),
   box(0, 0.05, 0.51, 0.96, 0.7, 0.05, 'black'),
   box(0, -0.285, 0.1, 0.5, 0.02, 0.26, 'black'),
-  box(0, -0.3, 0.14, 0.38, 0.015, 0.14, 'flame'),
+  ...animated('flame', [0, -0.3, 0.14], [box(0, -0.3, 0.14, 0.38, 0.015, 0.14, 'flame')]),
   box(0, -0.31, 0.37, 0.56, 0.03, 0.025, 'brass'),
   ...[-0.22, 0.22].map((x) => cyl(x, 0.05, 0.558, 0.14, 0.012, 'iron')),
   cyl(-0.22, 0.05, 0.565, 0.13, 0.18, 'copper'),
+  marker('steam', [-0.22, 0.05, 0.745]),
   cyl(0.3, 0.3, 0.55, 0.08, 0.65, 'iron', 8),
 ]

@@ -1,5 +1,5 @@
 import { Document, NodeIO, TextureInfo, type Material } from '@gltf-transform/core'
-import { weld, type Part, type Vec3 } from './mesh.ts'
+import { move, weld, type Part, type Vec3 } from './mesh.ts'
 import type { Palette } from './palette.ts'
 
 const newellNormal = (points: readonly Vec3[]): Vec3 => {
@@ -64,18 +64,32 @@ export const writeGlb = async (path: string, name: string, parts: readonly Part[
   if (textures.emissive) material.setEmissiveTexture(texture('Emission', textures.emissive)).setEmissiveFactor([1, 1, 1])
   nearest(material)
 
-  const { positions, normals, uvs, indices } = flatten(parts, palette)
   const accessor = (type: 'VEC2' | 'VEC3' | 'SCALAR', array: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>) =>
     document.createAccessor().setType(type).setArray(array).setBuffer(buffer)
-  const primitive = document
-    .createPrimitive()
-    .setAttribute('POSITION', accessor('VEC3', new Float32Array(positions)))
-    .setAttribute('NORMAL', accessor('VEC3', new Float32Array(normals)))
-    .setAttribute('TEXCOORD_0', accessor('VEC2', new Float32Array(uvs)))
-    .setIndices(accessor('SCALAR', positions.length / 3 > 0xffff ? new Uint32Array(indices) : new Uint16Array(indices)))
-    .setMaterial(material)
-  const node = document.createNode(name).setMesh(document.createMesh(name).addPrimitive(primitive))
-  document.createScene('Scene').addChild(node)
+  let triangles = 0
+  const node = (nodeName: string, nodeParts: readonly Part[]) => {
+    const created = document.createNode(nodeName)
+    const { positions, normals, uvs, indices } = flatten(nodeParts, palette)
+    if (indices.length === 0) return created
+    triangles += indices.length / 3
+    const primitive = document
+      .createPrimitive()
+      .setAttribute('POSITION', accessor('VEC3', new Float32Array(positions)))
+      .setAttribute('NORMAL', accessor('VEC3', new Float32Array(normals)))
+      .setAttribute('TEXCOORD_0', accessor('VEC2', new Float32Array(uvs)))
+      .setIndices(accessor('SCALAR', positions.length / 3 > 0xffff ? new Uint32Array(indices) : new Uint16Array(indices)))
+      .setMaterial(material)
+    return created.setMesh(document.createMesh(nodeName).addPrimitive(primitive))
+  }
+
+  const root = node(name, parts.filter((part) => !part.node))
+  const animated = Map.groupBy(parts.filter((part) => part.node), (part) => JSON.stringify(part.node))
+  animated.forEach((group) => {
+    const { name: nodeName, pivot } = group[0]!.node!
+    const [x, y, z] = pivot
+    root.addChild(node(nodeName, group.map((part) => move(part, -x, -y, -z))).setTranslation(toYUp(pivot) as [number, number, number]))
+  })
+  document.createScene('Scene').addChild(root)
   await new NodeIO().write(path, document)
-  return indices.length / 3
+  return triangles
 }

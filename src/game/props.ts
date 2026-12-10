@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { props, type Prop } from '../shared/building/decor'
 import { createBlobShadow } from './blobShadow'
+import { motionsOf, type Motion } from './propMotion'
 import type { Point } from '../shared/core/types'
 
 interface Part {
@@ -40,10 +41,12 @@ const dim = (material: THREE.Material, shadow: number) => {
 
 export class Props {
   readonly group = new THREE.Group()
-  private readonly items: { spot: Prop; seen: boolean; parts: Part[] }[]
+  private readonly items: { spot: Prop; seen: boolean; parts: Part[]; steam: THREE.Object3D[] }[]
+  private readonly motions: Motion[] = []
+  private readonly materials: THREE.Material[] = []
 
   constructor(private readonly shadow: number) {
-    this.items = props().map((spot) => ({ spot, seen: true, parts: [] }))
+    this.items = props().map((spot) => ({ spot, seen: true, parts: [], steam: [] }))
     this.items.forEach((item) => void this.place(item))
   }
 
@@ -54,18 +57,28 @@ export class Props {
     })
   }
 
+  animate(time: number): void {
+    this.motions.forEach((motion) => motion(time))
+  }
+
+  dispose(): void {
+    this.materials.forEach((material) => material.dispose())
+  }
+
   private async place(item: (typeof this.items)[number]): Promise<void> {
     const { model, x, y, turn, lift } = item.spot
     const object = (await load(model)).clone()
     object.position.set(x, lift, y)
     object.rotation.y = (turn * Math.PI) / 2
     object.traverse((child) => {
+      if (child.name.startsWith('steam')) item.steam.push(child)
       if (!(child instanceof THREE.Mesh)) return
       child.castShadow = true
       child.receiveShadow = true
       const lit = child.material as THREE.Material
       item.parts.push({ mesh: child, lit, dim: dim(lit, this.shadow) })
     })
+    this.motions.push(...motionsOf(object, this.materials))
     const contact = CONTACT_SHADOWS[model]
     if (contact) {
       const blob = createBlobShadow(contact.radius, contact.opacity)
@@ -77,7 +90,8 @@ export class Props {
     this.group.add(object)
   }
 
-  private paint({ seen, parts }: (typeof this.items)[number]): void {
+  private paint({ seen, parts, steam }: (typeof this.items)[number]): void {
     parts.forEach(({ mesh, lit, dim }) => (mesh.material = seen ? lit : dim))
+    steam.forEach((node) => (node.visible = seen))
   }
 }

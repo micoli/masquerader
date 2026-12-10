@@ -1,9 +1,16 @@
 export type Vec3 = readonly [number, number, number]
 
+// A part with a node is written to a child node named after it, whose origin is the pivot the game animates it around.
+export interface Node {
+  name: string
+  pivot: Vec3
+}
+
 export interface Part {
   vertices: Vec3[]
   faces: number[][]
   color: number
+  node?: Node
 }
 
 const MERGE_DISTANCE = 0.0005
@@ -95,7 +102,7 @@ export const weld = (part: Part): Part => {
     seen.add(key)
     return [welded]
   })
-  return { vertices, faces, color: part.color }
+  return { ...part, vertices, faces }
 }
 
 export const triangleCount = (parts: readonly Part[]) =>

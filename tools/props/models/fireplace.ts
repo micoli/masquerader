@@ -1,4 +1,4 @@
-import { box, cyl, candle } from '../kit.ts'
+import { box, candle, flame } from '../kit.ts'
 
 export const fireplace = () => [
   ...[-0.6, 0.6].map((x) => box(x, 0.05, 0, 0.26, 0.4, 0.62, 'stone')),
@@ -6,7 +6,7 @@ export const fireplace = () => [
   box(0, 0.02, 0.6, 1.6, 0.5, 0.12, 'stone_dark'),
   box(0, 0.12, 0.71, 1.1, 0.3, 0.45, 'stone'),
   ...[-0.12, 0.18].map((x) => box(x, -0.02, 0, 0.55, 0.1, 0.09, 'wood_dark')),
-  ...[[-0.18, 0.22], [0, 0.32], [0.17, 0.2]].map(([x, h]) => cyl(x!, -0.02, 0.08, 0.09, h!, 'flame', 5, 0.01)),
+  ...[[-0.18, 0.22], [0, 0.32], [0.17, 0.2]].flatMap(([x, h]) => flame(x!, -0.02, 0.08, 0.09, h!, 5, 0.01)),
   ...candle(-0.6, -0.05, 0.715),
   ...candle(0.6, -0.05, 0.715),
 ]
