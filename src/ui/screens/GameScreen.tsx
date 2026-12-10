@@ -15,6 +15,7 @@ import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { Notice } from '../hud/Notice'
 import { OutfitButton } from '../outfit/OutfitButton'
+import { usePreparedPortraits } from '../common/usePreparedPortraits'
 import { RepairModal } from '../tasks/RepairModal'
 import { RoomBadge } from '../hud/RoomBadge'
 import { RoleBanner } from '../hud/RoleBanner'
@@ -139,6 +140,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   }, [session])
 
   useEffect(() => rendererRef.current?.setTaskLabel(label), [label])
+  usePreparedPortraits(snapshot?.roster)
 
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>

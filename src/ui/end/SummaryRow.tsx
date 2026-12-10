@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { PlayerSummary } from '../../shared/core/types'
+import { Portrait } from '../common/Portrait'
 import { StatIcon } from './StatIcon'
 import { COLUMNS, statValue } from './stats'
 
@@ -17,7 +18,7 @@ export const SummaryRow = ({ player, killer, self, order }: Props) => {
   return (
     <li className={self ? 'summary-row self' : 'summary-row'} data-fate={player.fate} style={{ '--order': order } as CSSProperties}>
       <span className="summary-name">
-        <i style={{ background: player.color }} />
+        <Portrait outfit={player.outfit} color={player.color} />
         {player.name}
       </span>
       <span className="summary-fate">

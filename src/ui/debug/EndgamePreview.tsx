@@ -85,7 +85,7 @@ const playerSummary = (id: string, index: number, outcome: Outcome, impostors: s
     id,
     name: NAMES[id],
     color: COLORS[(index + 8) % COLORS.length],
-    outfit: READY_MADE_OUTFITS.Arlequin,
+    outfit: READY_MADE_OUTFITS[NAMES[id]] ?? READY_MADE_OUTFITS.Arlequin,
     bot: id !== SELF,
     role,
     fate,

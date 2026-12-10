@@ -22,7 +22,7 @@ const player = (id: string, name: string, color: string, dead: boolean): PlayerI
   id,
   name,
   color,
-  outfit: READY_MADE_OUTFITS.Arlequin,
+  outfit: READY_MADE_OUTFITS[name] ?? READY_MADE_OUTFITS.Arlequin,
   bot: id !== SELF,
   connected: true,
   waiting: false,
