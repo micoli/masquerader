@@ -60,7 +60,7 @@ export const TopMenu = ({ code, voice, voiceChat, shareable, onQuit }: Props) =>
           {shareable && <InviteButton code={code} onInvite={invite} />}
           <MuteButton />
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
-          {voice && voiceChat.enabled && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
+          {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
           <hr />
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
