@@ -49,6 +49,43 @@ _Avoid_: Spectator
 The list of the players of a game, humans first then bots, each alphabetically.
 _Avoid_: Scoreboard
 
+### Appearance
+
+**Colour**:
+The colour that tells a player apart, worn by no one else in the game and always shown on their mask.
+_Avoid_: Team colour
+
+**Silhouette**:
+The body a player chooses among the game's figures; several players may share one.
+_Avoid_: Skin, character, model
+
+**Accessory**:
+A worn item chosen by a player: a mask, a hat, gloves or a cape. Only the mask is compulsory.
+_Avoid_: Item, cosmetic
+
+**Mask**:
+The compulsory accessory, whose shape the player chooses and whose colour is always theirs.
+
+**Tint**:
+One of the fixed shades a player picks for their clothes, a main one and a second one worn by the accessories.
+_Avoid_: Clothing colour, dye
+
+**Outfit**:
+A player's whole look: silhouette, accessories and tints. It cannot change during a round.
+_Avoid_: Skin, costume, loadout
+
+**Ready-made outfit**:
+An outfit offered by the game, named after a commedia dell'arte figure; each bot wears the one of its name.
+_Avoid_: Preset, template
+
+**Portrait**:
+A still head-and-shoulders picture of a player's outfit, ringed with their colour, shown on meeting cards and at the end of a round.
+_Avoid_: Avatar, thumbnail
+
+**Saved outfit**:
+An outfit a player keeps in one of their slots on their own device to wear again.
+_Avoid_: Preset, favourite
+
 ### Setting
 
 **Building**:
