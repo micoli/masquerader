@@ -92,7 +92,8 @@ a { color: var(--accent); }
 .outfit-dialog section { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.8rem; }
 .outfit-dialog h4 { margin: 0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .outfit-dialog footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.2rem; }
-.outfit-preview { display: block; width: 100%; aspect-ratio: 1; max-height: 40dvh; margin: 0 auto; border-radius: var(--radius); background: radial-gradient(circle at 50% 40%, rgba(167, 139, 250, 0.25), transparent 70%); }
+.outfit-preview { display: block; width: 100%; aspect-ratio: 1; max-height: 40dvh; margin: 0 auto; border-radius: var(--radius); background: radial-gradient(circle at 50% 40%, rgba(167, 139, 250, 0.25), transparent 70%); touch-action: none; cursor: grab; }
+.outfit-preview.dragging { cursor: grabbing; }
 .silhouette-picker .stepper { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .silhouette-picker .stepper button { width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; }
 .silhouette-picker .stepper strong { font-variant-numeric: tabular-nums; }
