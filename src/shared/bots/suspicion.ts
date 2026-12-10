@@ -35,10 +35,9 @@ export class Suspicion {
     return weightOf(this.clues.get(id)) + (this.rumours.get(id) ?? 0)
   }
 
-  // The heaviest clue the bot found itself, to be told in a meeting.
-  strongest(among: (id: string) => boolean): [string, Clue] | null {
-    const [best] = [...this.clues].filter(([id]) => among(id)).sort(([, a], [, b]) => weightOf(b) - weightOf(a))
-    return best ?? null
+  // The clues the bot found itself, heaviest first, to be told in a meeting.
+  found(among: (id: string) => boolean): [string, Clue][] {
+    return [...this.clues].filter(([id]) => among(id)).sort(([, a], [, b]) => weightOf(b) - weightOf(a))
   }
 
   // The most suspected player, unless suspicion is too weak or shared.

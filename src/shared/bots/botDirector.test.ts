@@ -35,6 +35,11 @@ const isolate = (players: Map<string, Player>, ids: string[]) =>
     Object.assign(player, { x: 33, y: 25, brain: null, input: { x: 0, y: 0 } })
   })
 
+const roomsAwayFromSpawn = () => {
+  const place = locate(building(), spawn())
+  return Object.entries(rooms()).filter(([name]) => !(place && 'room' in place && place.room === name))
+}
+
 describe('bots', () => {
   it('remembers the rooms where it saw a player', () => {
     const { world, players, put } = startRound('crewmate')
@@ -126,10 +131,7 @@ describe('bots', () => {
     const lie = (difficulty: BotDifficulty) => {
       const { world, players, put } = startRound('impostor', 7, difficulty)
       isolate(players, ['bot-2', 'human'])
-      const [seen, claimed] = Object.values(rooms()).filter((room) => {
-        const place = locate(building(), spawn())
-        return !(place && 'room' in place && rooms()[place.room] === room)
-      })
+      const [[, seen], [, claimed]] = roomsAwayFromSpawn()
       const center = { x: seen.x + seen.width / 2, y: seen.y + seen.height / 2 }
       put('bot-2', center.x - 1, center.y)
       put('human', center.x + 1, center.y)
@@ -145,25 +147,59 @@ describe('bots', () => {
 
     it('is contradicted and voted against', () => {
       const meeting = lie('normal')
-      const said = meeting.chat.find((entry) => entry.from === 'bot-2')
-      expect(said).toMatchObject({ remark: 'contradiction', about: 'human' })
+      const said = meeting.chat.filter((entry) => entry.from === 'bot-2')
+      expect(said).toContainEqual(expect.objectContaining({ remark: 'contradiction', about: 'human' }))
       expect(meeting.result?.votes['bot-2']).toBe('human')
     })
 
     it('goes unnoticed by naive bots', () => {
       const meeting = lie('easy')
-      expect(meeting.chat.find((entry) => entry.from === 'bot-2')).toMatchObject({ remark: 'noIdea' })
+      const said = meeting.chat.filter((entry) => entry.from === 'bot-2')
+      expect(said.some((entry) => 'remark' in entry && entry.remark === 'contradiction')).toBe(false)
       expect(meeting.result?.votes['bot-2']).toBeNull()
     })
   })
 
-  it('votes against whoever falsely accuses it', () => {
+  it('retorts against whoever falsely accuses it', () => {
     const { world, put } = startRound('impostor')
     run(world, EMERGENCY_COOLDOWN + 1)
     put('human', spawn().x, spawn().y)
     world.act('human', { kind: 'emergency' })
     world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-2' })
     run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
-    expect(world.snapshotFor('human').meeting?.result?.votes['bot-2']).toBe('human')
+    const meeting = world.snapshotFor('human').meeting!
+    expect(meeting.chat).toContainEqual({ from: 'bot-2', remark: 'suspect', about: 'human' })
+    expect(meeting.result?.votes['bot-2']).toBe('human')
+  })
+
+  it('gives its alibi with the player it was with', () => {
+    const { world, players, put } = startRound('impostor')
+    isolate(players, ['bot-2', 'human'])
+    const [[name, room]] = roomsAwayFromSpawn()
+    const center = { x: room.x + room.width / 2, y: room.y + room.height / 2 }
+    put('bot-2', center.x - 1, center.y)
+    put('human', center.x + 1, center.y)
+    players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
+    run(world, EMERGENCY_COOLDOWN + 1)
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    run(world, 15)
+    const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
+    expect(said).toContainEqual({ from: 'bot-2', remark: 'alibi', about: 'human', spot: { room: name } })
+  })
+
+  it('tells its proof before its alibi, and says three things at most', () => {
+    const { world, players, put } = startRound('crewmate')
+    run(world, EMERGENCY_COOLDOWN + 1)
+    const { suspicion } = players.get('bot-2')!.brain!
+    suspicion.witness('bot-1', 'sawKill')
+    suspicion.witness('bot-3', 'nearBody')
+    suspicion.witness('bot-4', 'contradiction', { room: 'library' })
+    suspicion.witness('human', 'nearBody')
+    put('human', spawn().x, spawn().y)
+    world.act('human', { kind: 'emergency' })
+    run(world, 40)
+    const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
+    expect(said.map((entry) => 'remark' in entry && entry.remark)).toEqual(['sawKill', 'alibi', 'contradiction'])
   })
 })

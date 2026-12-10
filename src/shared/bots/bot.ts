@@ -9,7 +9,10 @@ import { Trail } from './trail'
 const REACHED = 0.05
 const REPLAN_DISTANCE = 1.5
 const MAX_PAUSE_SECONDS = 3
-const MAX_REACTION_SECONDS = 8
+const MAX_REMARKS = 3
+const MIN_PAUSE_BETWEEN_REMARKS = 2
+const MAX_PAUSE_BETWEEN_REMARKS = 5
+const RECHECK_SECONDS = 1
 
 const still = { x: 0, y: 0 }
 
@@ -36,6 +39,7 @@ export class Bot {
   private pause = 0
   private speakIn = 0
   private voteIn = 0
+  private spoken = 0
   private worked = 0
   private goal: Point | null = null
 
@@ -63,20 +67,32 @@ export class Bot {
     this.heard = 0
   }
 
-  attend(): void {
-    this.speakIn = 1 + this.random() * MAX_REACTION_SECONDS
-    this.voteIn = 2 + this.random() * MAX_REACTION_SECONDS
+  attend(reactionSeconds: number): void {
+    this.speakIn = 1 + this.random() * reactionSeconds
+    this.voteIn = 2 + this.random() * reactionSeconds
+    this.spoken = 0
   }
 
   wantsToSpeak(dt: number): boolean {
-    if (this.speakIn <= 0) return false
+    if (this.spoken >= MAX_REMARKS) return false
     this.speakIn -= dt
     return this.speakIn <= 0
   }
 
+  spoke(): void {
+    this.spoken++
+    this.speakIn = MIN_PAUSE_BETWEEN_REMARKS + this.random() * (MAX_PAUSE_BETWEEN_REMARKS - MIN_PAUSE_BETWEEN_REMARKS)
+  }
+
+  // Nothing to add yet: another remark may call for an answer.
+  hold(): void {
+    this.speakIn = RECHECK_SECONDS
+  }
+
+  // A bot first has its say, then votes.
   wantsToVote(dt: number): boolean {
     this.voteIn -= dt
-    return this.voteIn <= 0
+    return this.voteIn <= 0 && this.spoken > 0
   }
 
   // Returns true once the bot has stayed long enough at its task.

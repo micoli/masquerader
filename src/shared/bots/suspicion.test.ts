@@ -8,7 +8,7 @@ describe('suspicion', () => {
     const suspicion = new Suspicion()
     suspicion.witness('a', 'sawKill')
     suspicion.witness('a', 'nearBody')
-    expect(suspicion.strongest(anyone)).toEqual(['a', { remark: 'sawKill' }])
+    expect(suspicion.found(anyone)).toEqual([['a', { remark: 'sawKill' }]])
   })
 
   it('suspects nobody below the threshold or on a tie', () => {
