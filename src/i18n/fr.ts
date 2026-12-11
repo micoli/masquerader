@@ -261,7 +261,7 @@ export const fr = {
   mask: 'Masque',
   masks: { domino: 'Loup', venetian: 'Vénitien', feathered: 'À plumes', cat: 'Chat' } as Record<string, string>,
   noAccessory: 'Aucun',
-  outfitTabs: { silhouette: 'Silhouette', accessories: 'Accessoires', tints: 'Teintes', colour: 'Couleur' },
+  outfitTabs: { presets: 'Tenues', accessories: 'Accessoires', tints: 'Teintes', colour: 'Couleur' },
   readyMade: 'Tenues prêtes',
   savedOutfits: 'Mes tenues',
   saveHere: 'Enregistrer ici',

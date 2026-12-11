@@ -8,6 +8,7 @@ import { DebugGrid } from './debug/DebugGrid'
 import { EndgamePreview } from './debug/EndgamePreview'
 import { MeetingPreview } from './debug/MeetingPreview'
 import { MinigameGallery } from './debug/MinigameGallery'
+import { OutfitDialogPreview } from './debug/OutfitDialogPreview'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
@@ -19,6 +20,7 @@ const debugPlayers = Number(debugParams.get('debug'))
 const debugMinigame = debugParams.get('minigame')
 const debugMeeting = debugParams.get('meeting')
 const debugEndgame = debugParams.get('endgame')
+const debugOutfit = debugParams.has('outfit')
 
 interface Game {
   session: Session
@@ -60,6 +62,7 @@ export const App = () => {
   if (debugMinigame !== null) return <MinigameGallery name={debugMinigame} />
   if (debugMeeting !== null) return <MeetingPreview name={debugMeeting} />
   if (debugEndgame !== null) return <EndgamePreview name={debugEndgame} />
+  if (debugOutfit) return <OutfitDialogPreview />
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
   if (!game) {

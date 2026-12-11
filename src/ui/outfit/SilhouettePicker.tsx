@@ -12,19 +12,16 @@ export const SilhouettePicker = ({ silhouette, onChange }: Props) => {
   const step = (offset: number) => onChange(SILHOUETTES[(index + offset + SILHOUETTES.length) % SILHOUETTES.length])
 
   return (
-    <section className="silhouette-picker">
-      <h4>{t.silhouette}</h4>
-      <div className="stepper">
-        <button aria-label={t.previousSilhouette} onClick={() => step(-1)}>
-          ‹
-        </button>
-        <strong>
-          {index + 1} / {SILHOUETTES.length}
-        </strong>
-        <button aria-label={t.nextSilhouette} onClick={() => step(1)}>
-          ›
-        </button>
-      </div>
-    </section>
+    <div className="silhouette-picker" role="group" aria-label={t.silhouette}>
+      <button aria-label={t.previousSilhouette} onClick={() => step(-1)}>
+        ‹
+      </button>
+      <strong>
+        {index + 1} / {SILHOUETTES.length}
+      </strong>
+      <button aria-label={t.nextSilhouette} onClick={() => step(1)}>
+        ›
+      </button>
+    </div>
   )
 }

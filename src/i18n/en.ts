@@ -263,7 +263,7 @@ export const en: Messages = {
   mask: 'Mask',
   masks: { domino: 'Domino', venetian: 'Venetian', feathered: 'Feathered', cat: 'Cat' },
   noAccessory: 'None',
-  outfitTabs: { silhouette: 'Silhouette', accessories: 'Accessories', tints: 'Tints', colour: 'Colour' },
+  outfitTabs: { presets: 'Outfits', accessories: 'Accessories', tints: 'Tints', colour: 'Colour' },
   readyMade: 'Ready-made outfits',
   savedOutfits: 'My outfits',
   saveHere: 'Save here',
