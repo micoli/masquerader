@@ -109,7 +109,7 @@ a { color: var(--accent); }
   .outfit-dialog { height: 92dvh; padding: 0.8rem; }
   .outfit-dialog[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 2fr) auto minmax(0, 3fr) auto; grid-template-areas: 'title' 'stage' 'tabs' 'panel' 'footer'; row-gap: 0.5rem; }
 }
-.outfit-shelf .choices { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.outfit-shelf .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; }
 .outfit-shelf .choices button { padding: 0.3rem 0.55rem; font-size: 0.8rem; background: rgba(255, 255, 255, 0.04); }
 .outfit-shelf .saved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
 .outfit-shelf .saved li { display: flex; gap: 0.3rem; }

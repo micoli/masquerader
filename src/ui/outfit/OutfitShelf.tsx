@@ -6,6 +6,8 @@ import { loadShelf, saveShelf } from '../common/storage'
 import { SavedSlot } from './SavedSlot'
 import { keep, type SavedOutfit } from './savedOutfits'
 
+const READY_MADE_NAMES = [...BOT_NAMES].sort((a, b) => a.localeCompare(b))
+
 interface Props {
   dress: Dress
   onPick: (dress: Dress) => void
@@ -27,7 +29,7 @@ export const OutfitShelf = ({ dress, onPick }: Props) => {
     <section className="outfit-shelf">
       <h4>{t.readyMade}</h4>
       <div className="choices">
-        {BOT_NAMES.map((name) => (
+        {READY_MADE_NAMES.map((name) => (
           <button key={name} onClick={() => onPick({ ...dress, outfit: READY_MADE_OUTFITS[name] })}>
             {name}
           </button>
