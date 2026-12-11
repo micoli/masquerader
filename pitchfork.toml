@@ -32,3 +32,10 @@ dir = "."
 ready_http = "http://localhost:5190/"
 boot_start = false
 retry = false
+
+[daemons.storybook]
+run = "npm run storybook"
+dir = "."
+ready_http = "http://localhost:6006/"
+boot_start = false
+retry = false

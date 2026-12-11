@@ -4,3 +4,4 @@ dist
 TODO.md
 .vitest/
 .env
+storybook-static
