@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { LanguageProvider } from '../i18n/LanguageProvider'
 import './styles.css'
 import { App } from './App'
+import { initHudAlign } from './common/hudAlign'
+
+initHudAlign()
 
 createRoot(document.getElementById('root')!, {
   onUncaughtError: Sentry.reactErrorHandler(),

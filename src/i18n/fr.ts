@@ -264,6 +264,9 @@ export const fr = {
   pushToTalk: 'Appuyer pour parler',
   holdToTalk: 'Maintenir pour parler',
   keybindings: 'Raccourcis clavier',
+  hudCentered: 'Interface : centrée',
+  hudWide: 'Interface : pleine largeur',
+  hudAlignHint: "Sur un grand écran, garde les boutons et les listes à 900 px du centre, ou aux bords de l'écran",
   commands: {
     up: 'Avancer',
     down: 'Reculer',
