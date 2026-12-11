@@ -1,0 +1,40 @@
+# AGENTS.md
+
+Masquerader: social deduction game in the browser, host-authoritative and peer-to-peer, no backend. See [README.md](README.md), [docs/spec.md](docs/spec.md), [docs/rules.md](docs/rules.md) and the decisions in [docs/adr](docs/adr).
+
+## Vocabulary
+
+Use the terms of [GLOSSARY.md](GLOSSARY.md) and avoid the words it lists under `_Avoid_` (*host* not server, *building* not map, *ghost* not spectator, *bot* not AI). Add a term there when introducing a concept.
+
+## Layout
+
+- `src/shared`: pure game logic (world, rules, bots, simulation, buildings as JSON). No DOM, Three.js or React, so it runs in Node.
+- `src/net`: host and guest sessions, transport, replication.
+- `src/game`: Three.js rendering and input.
+- `src/ui`: React screens and windows, one folder per feature.
+- `src/i18n`: `en.ts` and `fr.ts`, kept in step.
+- `tools/`: building editor, GLB viewer and the generator of the low-poly props in `public/models` (do not edit those by hand).
+
+## Rules of the architecture
+
+- The host holds the only authoritative `World`; guests send inputs and render replicas. No game rule in `src/ui` or `src/game`.
+- State a guest must see goes through the replication in `src/net`; keep host migration working (ADR 0009).
+- Telemetry never carries names, codes or chat (ADR 0010).
+- Buildings are validated for playability; edit them with `npm run building-editor`.
+- No code, protocol or asset from Among Us or Impostor (ADR 0002).
+
+## Checks
+
+Run `npm test` and `npm run build` before finishing a change, and `npm run sim` when touching bots, meetings or `src/shared/sim`. Tests sit next to the code as `*.test.ts`; a UI component gets a `*.stories.tsx` next to it.
+
+## Dev servers
+
+Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `lan`, `building-editor`, `glb-viewer`, `storybook`. Start with `pitchfork start mq/<name>` or the pitchfork MCP server; [.claude/launch.json](.claude/launch.json) goes through `tools/pitchfork-preview.sh`. A server already running belongs to the user: reuse it, never stop it unless you started it.
+
+## Conventions
+
+- Code, comments and commits in English; comments only where the code cannot say it.
+- Early returns; one React component per file.
+- Every player-facing string goes through `src/i18n`, in both languages.
+- Git hooks in `.githooks` are installed by `npm ci`; do not bypass them.
+- Talk to the maintainer in French.

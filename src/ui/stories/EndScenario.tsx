@@ -5,10 +5,9 @@ import { BOT_NAMES, COLORS } from '../../shared/core/identity'
 import { DEFAULT_SETTINGS } from '../../shared/core/settings'
 import type { Action, BuildingVoteView, Fate, PlayerInfo, PlayerSummary, Role, RoundSummary, Snapshot, VictoryCause } from '../../shared/core/types'
 import { EndScreen } from '../end/EndScreen'
+import { SELF } from './players'
 
-export const ENDGAME_SCENARIOS = ['tasks', 'ejection', 'desertion', 'parity', 'boiler', 'impostor'] as const
-
-type Scenario = (typeof ENDGAME_SCENARIOS)[number]
+export type Scenario = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler' | 'impostor'
 
 interface Outcome {
   cause: VictoryCause
@@ -18,7 +17,6 @@ interface Outcome {
   fates: Record<string, [Fate, number, string?]>
 }
 
-const SELF = 'self'
 const IMPOSTORS = ['bot-2', 'bot-5']
 const IDS = [SELF, ...BOT_NAMES.slice(0, 7).map((_, i) => `bot-${i + 1}`)]
 const NAMES: Record<string, string> = Object.fromEntries(IDS.map((id, i) => [id, i ? BOT_NAMES[i - 1] : 'P1']))
@@ -151,9 +149,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
 
 const IDLE_CONTROLS: HostControls = { start: () => {}, backToLobby: () => {}, addBot: () => {}, removeBot: () => {}, configure: () => {} }
 
-export const EndgamePreview = ({ name }: { name: string }) => {
-  const scenario = ENDGAME_SCENARIOS.find((candidate) => candidate === name) ?? 'tasks'
-  const [host, setHost] = useState(true)
+export const EndScenario = ({ scenario, host }: { scenario: Scenario; host: boolean }) => {
   const [buildingVote, setBuildingVote] = useState<BuildingVoteView | null>(null)
   const { winner, summary } = summaryFor(scenario)
 
@@ -163,18 +159,6 @@ export const EndgamePreview = ({ name }: { name: string }) => {
   }
 
   return (
-    <main className="fullscreen minigame-gallery">
-      <nav>
-        {ENDGAME_SCENARIOS.map((candidate) => (
-          <a key={candidate} href={`?endgame=${candidate}`} aria-current={candidate === scenario ? 'page' : undefined}>
-            {candidate}
-          </a>
-        ))}
-        <button onClick={() => setHost((current) => !current)}>{host ? 'host' : 'guest'}</button>
-      </nav>
-      <div className="minigame-stage screen">
-        <EndScreen key={scenario} snapshot={snapshotFor(summary, winner, buildingVote)} winner={winner} summary={summary} controls={host ? IDLE_CONTROLS : undefined} onAct={act} />
-      </div>
-    </main>
+    <EndScreen key={scenario} snapshot={snapshotFor(summary, winner, buildingVote)} winner={winner} summary={summary} controls={host ? IDLE_CONTROLS : undefined} onAct={act} />
   )
 }

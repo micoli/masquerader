@@ -1,4 +1,3 @@
-import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { useEffect, useState } from 'react'
 import { BUILDINGS } from '../../shared/building/building'
 import { spots } from '../../shared/building/locate'
@@ -7,27 +6,14 @@ import { DEFAULT_SETTINGS } from '../../shared/core/settings'
 import type { Action, PlayerInfo } from '../../shared/core/types'
 import { Meeting, type Voter } from '../../shared/rules/meeting'
 import { MeetingPanel } from '../meeting/MeetingPanel'
+import { player, SELF } from './players'
 
-export const MEETING_SCENARIOS = ['discussion', 'voting', 'result', 'ghost'] as const
+export type Scenario = 'discussion' | 'voting' | 'result' | 'ghost'
 
-type Scenario = (typeof MEETING_SCENARIOS)[number]
-
-const SELF = 'self'
 const CALLER = 'bot-1'
 const IMPOSTOR = 'bot-2'
 const VICTIM = 'bot-6'
 const TICK_MS = 100
-
-const player = (id: string, name: string, color: string, dead: boolean): PlayerInfo => ({
-  id,
-  name,
-  color,
-  outfit: READY_MADE_OUTFITS[name] ?? READY_MADE_OUTFITS.Arlequin,
-  bot: id !== SELF,
-  connected: true,
-  waiting: false,
-  dead,
-})
 
 const rosterFor = (scenario: Scenario): PlayerInfo[] => [
   player(SELF, 'P1', COLORS[8], scenario === 'ghost'),
@@ -60,8 +46,7 @@ const createMeeting = (scenario: Scenario, roster: PlayerInfo[]): Meeting => {
   return meeting
 }
 
-export const MeetingPreview = ({ name }: { name: string }) => {
-  const scenario = MEETING_SCENARIOS.find((candidate) => candidate === name) ?? 'discussion'
+export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
   const [roster] = useState(() => rosterFor(scenario))
   const [meeting, setMeeting] = useState(() => createMeeting(scenario, roster))
   const [round, setRound] = useState(0)
@@ -88,27 +73,16 @@ export const MeetingPreview = ({ name }: { name: string }) => {
   }
 
   return (
-    <main className="fullscreen minigame-gallery">
-      <nav>
-        {MEETING_SCENARIOS.map((candidate) => (
-          <a key={candidate} href={`?meeting=${candidate}`} aria-current={candidate === scenario ? 'page' : undefined}>
-            {candidate}
-          </a>
-        ))}
-      </nav>
-      <div className="minigame-stage screen">
-        <MeetingPanel
-          key={round}
-          roster={roster}
-          selfId={SELF}
-          alive={!ghost}
-          meeting={meeting.viewFor(SELF, ghost)}
-          active
-          spots={SPOTS}
-          here={SPOTS[0]!}
-          onAct={act}
-        />
-      </div>
-    </main>
+    <MeetingPanel
+      key={round}
+      roster={roster}
+      selfId={SELF}
+      alive={!ghost}
+      meeting={meeting.viewFor(SELF, ghost)}
+      active
+      spots={SPOTS}
+      here={SPOTS[0]!}
+      onAct={act}
+    />
   )
 }
