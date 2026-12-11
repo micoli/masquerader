@@ -20,6 +20,7 @@ export const MINIGAMES: Entry[] = [
   { name: 'piano', kind: 'piano', step: 0 },
   { name: 'champagne', kind: 'champagne', step: 0 },
   { name: 'masks', kind: 'masks', step: 0 },
+  { name: 'candelabra', kind: 'candelabra', step: 0 },
   { name: 'delivery-take', kind: 'delivery', step: 0 },
   { name: 'delivery-deliver', kind: 'delivery', step: 1 },
   { name: 'lights', kind: 'lights', step: 0 },

@@ -42,4 +42,6 @@ export const marker = (name: string, pivot: Vec3): Part => ({ vertices: [], face
 export const flame = (x: number, y: number, z: number, r: number, h: number, sides = 5, top = 0.002) =>
   animated('flame', [x, y, z], [cyl(x, y, z, r, h, 'flame', sides, top)])
 
-export const candle = (x: number, y: number, z: number) => [cyl(x, y, z, 0.025, 0.1, 'cream', 6), ...flame(x, y, z + 0.098, 0.022, 0.06)]
+export const wax = (x: number, y: number, z: number) => cyl(x, y, z, 0.025, 0.1, 'cream', 6)
+
+export const candle = (x: number, y: number, z: number) => [wax(x, y, z), ...flame(x, y, z + 0.098, 0.022, 0.06)]

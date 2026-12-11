@@ -35,8 +35,8 @@ import { float, move } from '../space/movement'
 import { distance, type Player } from './player'
 import { isAt, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
-import { assignTasks, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
-import type { Action, Actions, Body, Phase, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
+import { assignTasks, isVisual, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
+import type { Action, Actions, Body, Phase, Performance, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
 import { hearing } from '../rules/voice'
@@ -98,6 +98,7 @@ export class World {
     act: (id, action) => this.act(id, action),
     advance: (player, taskId) => this.advance(player, taskId),
     watches: (viewer, target) => this.watches(viewer, target),
+    performing: (player) => !!this.performanceOf(player),
     random: () => this.random(),
     difficulty: () => this.settings.botDifficulty,
   })
@@ -176,6 +177,7 @@ export class World {
       killCooldown: 0,
       emergencies: 0,
       tasks: [],
+      working: null,
       vent: null,
       voice: false,
     }
@@ -226,6 +228,7 @@ export class World {
     player.connected = false
     player.input = { x: 0, y: 0 }
     player.away = 0
+    player.working = null
   }
 
   reconnect(id: string): void {
@@ -261,7 +264,8 @@ export class World {
       player.alive = true
       player.announced = false
       player.emergencies = EMERGENCIES_PER_PLAYER
-      player.tasks = assignTasks(this.settings.taskCount, this.random)
+      player.tasks = assignTasks(this.settings.taskCount, this.random, this.settings.visualTasks)
+      player.working = null
       player.brain?.forget()
     })
     this.record = new RoundRecord(
@@ -296,6 +300,7 @@ export class World {
       player.announced = false
       player.role = null
       player.tasks = []
+      player.working = null
     })
     for (let excess = this.players.size - MAX_PLAYERS; excess > 0; excess--) this.ejectBot()
     latecomers.forEach((player) => (player.color = this.pickColor(player.preferredColor, player)))
@@ -309,6 +314,7 @@ export class World {
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (action.kind === 'dress') return this.dress(player, action.outfit, action.color)
     if (player.waiting) return
+    if (action.kind === 'work') return void (player.working = action.id)
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
@@ -388,14 +394,15 @@ export class World {
         waiting,
         dead: !alive && (omniscient || announced || this.phase === 'ended'),
       })),
-      players: this.visibleTo(self, all).map(({ id, x, y, angle, moving, alive, waiting, vent }) => ({
-        id,
-        x,
-        y,
-        angle,
-        moving,
-        ghost: !alive || waiting,
-        vented: !!vent,
+      players: this.visibleTo(self, all).map((player) => ({
+        id: player.id,
+        x: player.x,
+        y: player.y,
+        angle: player.angle,
+        moving: player.moving,
+        ghost: !player.alive || player.waiting,
+        vented: !!player.vent,
+        performing: this.performanceOf(player),
       })),
       bodies: this.bodies.filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && canSee(self, body, this.sightOf(self)))),
       role: self?.role ?? null,
@@ -506,6 +513,18 @@ export class World {
 
   private canRepairLights(player: Player): boolean {
     return this.sabotage?.kind === 'lights' && isAt(player, sabotageStations('lights')[0])
+  }
+
+  // Impostors never show anything, which is what makes a visual task a proof.
+  private performanceOf(player: Player): Performance | undefined {
+    if (!this.settings.visualTasks || !player.working || player.waiting || player.role === 'impostor') return
+    if (this.phase !== 'playing' && this.phase !== 'lobby') return
+    const tasks = this.phase === 'lobby' ? practice() : player.tasks
+    const task = tasks.find((t) => t.id === player.working)
+    if (!task || !isVisual(task.kind)) return
+    const station = stationOf(task)
+    if (!station || distance(player, station) > TASK_RANGE) return
+    return { kind: task.kind, station }
   }
 
   private taskAt(player: Player, tasks = player.tasks): Task | undefined {

@@ -41,6 +41,7 @@
     {"kind":"piano","stations":[{"room":"ballroom","right":true,"bottom":true}]},
     {"kind":"champagne","stations":[{"room":"ballroom"}]},
     {"kind":"masks","stations":[{"room":"gallery","bottom":true}]},
+    {"kind":"candelabra","stations":[{"room":"chapel","bottom":true}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"diningRoom","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"boilerRoom"},{"room":"chapel"}]}
   ],

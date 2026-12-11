@@ -30,6 +30,16 @@ export class Suspicion {
   // What the bot knows for sure without having seen it, such as a false accusation against itself.
   private readonly certainties = new Map<string, number>()
   private claims: Claim[] = []
+  // Players seen doing a visual task: crewmates for sure, whatever is said about them.
+  private readonly cleared = new Set<string>()
+
+  exonerate(id: string): void {
+    this.cleared.add(id)
+  }
+
+  trusts(id: string): boolean {
+    return this.cleared.has(id)
+  }
 
   // What was actually witnessed outweighs a weaker clue about the same player.
   witness(id: string, remark: Remark, spot?: Spot): void {
@@ -57,14 +67,14 @@ export class Suspicion {
 
   // The clues the bot found itself, heaviest first, to be told in a meeting.
   found(among: (id: string) => boolean): [string, Clue][] {
-    return [...this.clues].filter(([id]) => among(id)).sort(([, a], [, b]) => weightOf(b) - weightOf(a))
+    return [...this.clues].filter(([id]) => !this.trusts(id) && among(id)).sort(([, a], [, b]) => weightOf(b) - weightOf(a))
   }
 
   // The most suspected player, unless suspicion is too weak or shared.
   prime(among: (id: string) => boolean, sceptical = false): string | null {
     const ids = new Set([...this.clues.keys(), ...this.certainties.keys(), ...this.claims.map((claim) => claim.about)])
     const score = (id: string) => this.of(id, sceptical)
-    const [first, second] = [...ids].filter(among).sort((a, b) => score(b) - score(a))
+    const [first, second] = [...ids].filter((id) => !this.trusts(id) && among(id)).sort((a, b) => score(b) - score(a))
     if (!first || score(first) < THRESHOLD || (second && score(second) === score(first))) return null
     return first
   }
@@ -81,6 +91,7 @@ export class Suspicion {
   clear(): void {
     this.clues.clear()
     this.certainties.clear()
+    this.cleared.clear()
     this.claims = []
   }
 

@@ -1,12 +1,11 @@
 # Roadmap
 
-Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the current rules are in [rules.md](rules.md). Every new mechanic stays off by default so that a V1 round plays the same.
+Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the current rules are in [rules.md](rules.md). Every new mechanic stays off by default so that a V1 round plays the same; visual tasks, now in the [rules](rules.md#visual-tasks), are the exception.
 
 ## Recommended order
 
-1. Visual tasks.
-2. Communications and doors sabotages: small, fits the existing sabotage code.
-3. Special roles, starting with the Forger, the Fortune teller, the Poisoner and the Jester.
+1. Communications and doors sabotages: small, fits the existing sabotage code. The communications sabotage turns visual tasks off.
+2. Special roles, starting with the Forger, the Fortune teller, the Poisoner and the Jester.
 
 ## Gameplay
 
@@ -86,10 +85,6 @@ Lovers are a link drawn on top of the roles, not a role: two players of any team
 
 - **Guest register**: an admin table showing how many players are in each room.
 - **Paintings and mirrors**: cameras that show a room, watched from one station.
-
-### Visual tasks
-
-- Some steps are seen by everyone nearby, such as lighting a candelabra: whoever does it is cleared. Off when communications are sabotaged.
 
 ### Round settings
 

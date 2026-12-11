@@ -59,7 +59,8 @@ export class PlayerMesh {
     this.haunt(state.ghost || state.vented)
     this.group.rotation.y = Math.atan2(Math.cos(state.angle), Math.sin(state.angle))
     this.group.visible = true
-    this.play(state.moving ? 'walk' : 'idle')
+    const rest = state.performing ? 'interact-right' : 'idle'
+    this.play(state.moving ? 'walk' : rest)
     this.mixer?.update(dt)
   }
 
