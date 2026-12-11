@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   discussionSeconds: 15,
   votingSeconds: 120,
   confirmEjects: true,
-  visualTasks: true,
+  visualTasks: false,
   communicationsSabotage: false,
   doorsSabotage: false,
   botDifficulty: 'normal',

@@ -36,7 +36,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Discussion (s) | 0, 15, 30, 60 | 15 |
 | Vote (s) | 30, 60, 120, 180 | 120 |
 | Reveal the role of the ejected | yes, no | yes |
-| Visual tasks | yes, no | yes |
+| Visual tasks | yes, no | no |
 | Communications sabotage | yes, no | no |
 | Doors sabotage | yes, no | no |
 | Bot difficulty | naive, shrewd, devious | shrewd |
