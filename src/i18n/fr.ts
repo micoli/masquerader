@@ -49,6 +49,8 @@ export const fr = {
   visualTasks: 'Tâches visibles',
   communicationsSabotage: 'Sabotage des communications',
   doorsSabotage: 'Sabotage des portes',
+  hostMigration: "Reprise de l'hôte",
+  hostMigrationNote: "Peut générer du lag : l'hôte envoie régulièrement toute la partie à son successeur.",
   botDifficulty: 'Difficulté des bots',
   botDifficulties: { easy: 'Naïfs', normal: 'Rusés', hard: 'Retors' },
   crewmate: 'Invité',

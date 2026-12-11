@@ -9,7 +9,7 @@ const startRound = (communicationsSabotage = true) => {
   const world = new World(() => 0.5)
   for (const id of ['ann', 'bob', 'cat', 'dan']) world.add(id, id)
   world.forcedRoles.set('dan', 'impostor')
-  world.configure({ communicationsSabotage })
+  world.configure({ communicationsSabotage, visualTasks: true })
   world.start()
   world.step(20)
   const players = (world as unknown as { players: Map<string, Player> }).players

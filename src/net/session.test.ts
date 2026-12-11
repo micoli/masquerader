@@ -168,6 +168,7 @@ describe('host migration', () => {
     const first = play(hub, 'a', 'Ann')
     const second = play(hub, 'b', 'Bob')
     await settle()
+    host.session.controls!.configure({ hostMigration: true })
     host.session.controls!.addBot()
     host.session.controls!.start()
     await settle()

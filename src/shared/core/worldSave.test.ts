@@ -41,8 +41,17 @@ describe('world save', () => {
     expect(copy.snapshotFor('host').vent?.exits).not.toContainEqual(vent)
   })
 
+  it('has no successor unless the host takeover is switched on', () => {
+    const world = new World()
+    world.host = 'host'
+    world.add('host', 'Host')
+    world.add('first', 'First')
+    expect(world.successor()).toBeNull()
+  })
+
   it('picks a ghost, then the living who joined first, then a waiting player as successor', () => {
     const world = new World()
+    world.configure({ hostMigration: true })
     world.host = 'host'
     world.add('host', 'Host')
     world.add('first', 'First')

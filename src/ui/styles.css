@@ -284,6 +284,7 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .lobby-panel .settings[open] > summary::after { rotate: 45deg; translate: 0 -0.1rem; }
 @media (prefers-reduced-motion: reduce) { .lobby-panel .settings summary::after { transition: none; } }
 
+.setting-note { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .blur-focus { margin: 0; text-align: center; }
 .blur-focus .word { display: inline-block; }
 .blur-focus b { font-weight: inherit; display: inline-block; white-space: pre; animation: blur-focus 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.06s); }

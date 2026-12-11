@@ -153,8 +153,9 @@ export class World {
     return { building: this.buildingId, state: encode(state, { classes: CLASSES, wiring: { random: this.random }, shared: building() }) }
   }
 
-  // The human who takes over if the host disappears: a ghost, then the living who joined first, then a waiting player.
+  // The human who takes over if the host disappears, when the setting is on: a ghost, then the living who joined first, then a waiting player.
   successor(): string | null {
+    if (!this.settings.hostMigration) return null
     const humans = this.all().filter((p) => !p.bot && p.connected && p.id !== this.host)
     const rank = (p: Player) => (p.waiting ? 2 : p.alive ? 1 : 0)
     return humans.sort((a, b) => rank(a) - rank(b))[0]?.id ?? null

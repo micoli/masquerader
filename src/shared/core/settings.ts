@@ -12,6 +12,7 @@ export interface Settings {
   visualTasks: boolean
   communicationsSabotage: boolean
   doorsSabotage: boolean
+  hostMigration: boolean
   botDifficulty: BotDifficulty
 }
 
@@ -25,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   visualTasks: false,
   communicationsSabotage: false,
   doorsSabotage: false,
+  hostMigration: false,
   botDifficulty: 'normal',
 }
 
@@ -46,6 +48,7 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
   if (typeof changes.visualTasks === 'boolean') next.visualTasks = changes.visualTasks
   if (typeof changes.communicationsSabotage === 'boolean') next.communicationsSabotage = changes.communicationsSabotage
   if (typeof changes.doorsSabotage === 'boolean') next.doorsSabotage = changes.doorsSabotage
+  if (typeof changes.hostMigration === 'boolean') next.hostMigration = changes.hostMigration
   if (BOT_DIFFICULTIES.some((level) => level === changes.botDifficulty)) next.botDifficulty = changes.botDifficulty!
   return next
 }

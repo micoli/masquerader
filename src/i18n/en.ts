@@ -51,6 +51,8 @@ export const en: Messages = {
   visualTasks: 'Visual tasks',
   communicationsSabotage: 'Communications sabotage',
   doorsSabotage: 'Doors sabotage',
+  hostMigration: 'Host takeover',
+  hostMigrationNote: 'May cause lag: the host regularly sends the whole game to its successor.',
   botDifficulty: 'Bot difficulty',
   botDifficulties: { easy: 'Naive', normal: 'Shrewd', hard: 'Devious' },
   crewmate: 'Guest',
