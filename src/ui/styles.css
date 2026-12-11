@@ -285,6 +285,7 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
 .outfit-inline { display: flex; flex-direction: column; gap: 0.6rem; }
 .outfit-inline .outfit-stage { position: sticky; top: 2rem; z-index: 1; height: 6rem; flex: none; background: radial-gradient(circle at 50% 40%, rgba(167, 139, 250, 0.25), transparent 70%), #211c2f; box-shadow: 0 -0.6rem 0 #211c2f; }
 .outfit-inline .outfit-tabs { position: sticky; top: 8.6rem; z-index: 1; flex: none; box-shadow: 0 -0.6rem 0 #201b2e; }
+.outfit-inline .outfit-tabs button { flex: 1 1 auto; white-space: nowrap; padding: 0.35rem 0.25rem; font-size: 0.75rem; }
 .outfit-inline .silhouette-picker { inset: 0 0.5rem; }
 .outfit-inline .outfit-stage { overflow: hidden; }
 .outfit-inline .outfit-preview { top: 50%; height: 9rem; translate: 0 -50%; }
