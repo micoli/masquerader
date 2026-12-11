@@ -72,6 +72,17 @@ describe('doors', () => {
     expect(players.get('ann')).toMatchObject({ x: 9.5, y: 4.5 })
   })
 
+  it.each([
+    ['the corridor', 11.1, 11.31],
+    ['the room', 9.8, 9.69],
+  ])('nudge whoever only brushes them from %s back to that side', (_, from, to) => {
+    const { world, players } = startRound()
+    Object.assign(players.get('ann')!, { x: from, y: 4.5 })
+    close(world)
+    expect(players.get('ann')!.x).toBeCloseTo(to)
+    expect(collides(players.get('ann')!.x, 4.5, shutBy('library'))).toBe(false)
+  })
+
   it('open again when a meeting is called', () => {
     const { world, players } = startRound()
     close(world)

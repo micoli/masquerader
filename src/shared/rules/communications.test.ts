@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { useBuilding } from '../building/building'
 import type { Player } from '../core/player'
 import { World } from '../core/world'
 import { sabotageStations } from './sabotage'
@@ -36,6 +37,20 @@ describe('communications sabotage', () => {
     expect(performing()?.kind).toBe('piano')
     jam(world)
     expect(performing()).toBeUndefined()
+  })
+
+  it('ends when the building changes in the lobby', () => {
+    const world = new World(() => 0.5)
+    world.add('ann', 'ann')
+    world.configure({ communicationsSabotage: true })
+    world.act('ann', { kind: 'practiceRole', impostor: true })
+    world.act('ann', { kind: 'sabotage', target: 'communications' })
+    expect(world.snapshotFor('ann').sabotage?.kind).toBe('communications')
+    world.act('ann', { kind: 'proposeBuilding', id: 'abbey' })
+    world.step(0.1)
+    expect(world.snapshotFor('ann').building).toBe('abbey')
+    expect(world.snapshotFor('ann').sabotage).toBeNull()
+    useBuilding('manor')
   })
 
   it('is repaired by hand at its station', () => {

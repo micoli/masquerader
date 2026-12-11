@@ -33,7 +33,7 @@ import { spawn } from '../building/map'
 import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
 import { caughtIn, float, move } from '../space/movement'
-import { doorsOf, shutBy, type Shut } from '../building/doors'
+import { clearOf, doorsOf, shutBy, type Shut } from '../building/doors'
 import { distance, type Player } from './player'
 import { isAt, offeredSabotages, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
@@ -617,10 +617,7 @@ export class World {
     const shut = this.shut()
     this.all()
       .filter((p) => p.alive && !p.waiting && !p.vent && caughtIn(p, shut))
-      .forEach((p) => {
-        const [nearest] = [...doors].sort((a, b) => distance(p, a.inside) - distance(p, b.inside))
-        Object.assign(p, nearest.inside)
-      })
+      .forEach((p) => Object.assign(p, clearOf(p, doors)))
     if (this.phase === 'playing') this.record?.sabotage(player.id)
   }
 
@@ -758,6 +755,8 @@ export class World {
   private changeBuilding(id: string): void {
     this.buildingId = id
     useBuilding(id)
+    this.sabotage = null
+    this.doors = null
     this.respawn()
   }
 

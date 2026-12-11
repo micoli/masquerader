@@ -14,6 +14,7 @@ const MAX_REMARKS = 3
 const MIN_PAUSE_BETWEEN_REMARKS = 2
 const MAX_PAUSE_BETWEEN_REMARKS = 5
 const RECHECK_SECONDS = 1
+const BLOCKED_SECONDS = 0.5
 
 const still = { x: 0, y: 0 }
 
@@ -120,6 +121,7 @@ export class Bot {
     }
     if (this.pause > 0) return still
     if (!this.path.length) this.path = findPath(position, goal ?? this.pickRoom(), shut)
+    if (!this.path.length && shut.size) this.pause = BLOCKED_SECONDS
     const [next] = this.path
     return next ? towards(position, next, dt) : still
   }

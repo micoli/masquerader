@@ -22,7 +22,7 @@ What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOS
 
 - Only the host starts a round, adds or removes bots, and changes the round settings.
 - Anyone can practise: every station of the building can be tried, a player can walk as an impostor to use vents and sabotages, and nothing counts. A boiler that explodes in the lobby is simply repaired.
-- Players can vote for another building, see [Building vote](#building-vote).
+- Players can vote for another building, see [Building vote](#building-vote). Changing it ends any sabotage being practised.
 
 ## Round settings
 
@@ -98,7 +98,7 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - **Boiler**: the impostors win after 45 s unless two different players are at its two stations (within 1.5 cells) at the same time.
 - **Communications**, when the setting is on: nobody sees their task list, the task markers or the crew progress, and [visual tasks](#visual-tasks) stop showing, until a living player tunes the wireless set (within 1.5 cells): they bring the needle onto the signal, which then drifts, and stay on it for 3 s in all. If all that progress drains away, the signal is lost and they start again. Tasks can still be done and count.
 - A meeting stops a boiler sabotage and repairs it. The lights stay out and the communications stay jammed.
-- **Doors**, when the setting is on: the impostor picks a room, whose doors, one at each entrance, shut for 10 s. Living players cannot pass or see through them, impostors included; ghosts, vents and voices go through. Whoever stands in an entrance is pushed into the room.
+- **Doors**, when the setting is on: the impostor picks a room, whose doors, one at each entrance, shut for 10 s. Living players cannot pass or see through them, impostors included; ghosts, vents and voices go through. Whoever stands in an entrance is pushed into the room; whoever only brushes it stays on their side.
 - Doors do not count as the one sabotage at a time: they can be shut during any other. They have their own cooldown, shared by the impostors: 30 s after they reopen. A meeting opens them.
 
 ## Vents
