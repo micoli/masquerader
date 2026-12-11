@@ -6,6 +6,7 @@ import { InviteDialog } from './InviteDialog'
 import { KeybindingsDialog } from '../keys/KeybindingsDialog'
 import { MuteButton } from './MuteButton'
 import { RejoinDialog } from './RejoinDialog'
+import { RenameDialog } from './RenameDialog'
 import type { VoiceChat } from '../audio/voiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
 import { VoiceToggle } from '../voice/VoiceToggle'
@@ -18,16 +19,19 @@ interface Props {
   voice?: VoiceChat
   voiceChat: VoiceChatState
   shareable?: boolean
+  name?: string
+  onRename?: (name: string) => void
   onQuit?: () => void
 }
 
-export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, onQuit }: Props) => {
+export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRename, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [inviting, setInviting] = useState(false)
   const [copied, setCopied] = useState(false)
   const [binding, setBinding] = useState(false)
   const [rejoining, setRejoining] = useState(false)
+  const [renaming, setRenaming] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -77,6 +81,16 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, onQuit }: P
               🔑 {t.rejoinLink}
             </button>
           )}
+          {onRename && (
+            <button
+              onClick={() => {
+                setOpen(false)
+                setRenaming(true)
+              }}
+            >
+              ✏️ {t.changeNickname}
+            </button>
+          )}
           <button
             onClick={() => {
               setOpen(false)
@@ -90,6 +104,7 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, onQuit }: P
         </div>
       )}
       {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
+      {renaming && onRename && <RenameDialog current={name ?? ''} onRename={onRename} onClose={() => setRenaming(false)} />}
       {binding && <KeybindingsDialog onClose={() => setBinding(false)} />}
       {inviting && <InviteDialog code={code} copied={copied} onClose={() => setInviting(false)} />}
     </div>

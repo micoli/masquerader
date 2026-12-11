@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { isAccusation } from '../../shared/rules/meeting'
 import type { PlayerInfo, Remark, RemarkEntry, Spot } from '../../shared/core/types'
@@ -6,27 +6,32 @@ import { SpotSelect } from './SpotSelect'
 
 interface Props {
   player: PlayerInfo
-  canVote: boolean
   said: RemarkEntry[]
   spots: Spot[]
-  onVote: () => void
   onRemark: (remark: Remark, spot?: Spot) => void
 }
 
 const TARGETED = ['suspect', 'nearBody', 'sawKill', 'sawVent'] as const
 
-export const CardMenu = ({ player, canVote, said, spots, onVote, onRemark }: Props) => {
+export const CardMenu = ({ player, said, spots, onRemark }: Props) => {
   const { t } = useI18n()
+  const [contradicting, setContradicting] = useState(false)
   const [seenAt, setSeenAt] = useState<Spot | null>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const hasAccused = said.some((entry) => isAccusation(entry.remark))
   const used = (remark: Remark) =>
     (isAccusation(remark) && hasAccused) || said.some((entry) => entry.remark === remark && entry.about === player.id)
 
-  if (seenAt) {
+  // The list scrolls so that the whole menu stays in view.
+  useEffect(() => {
+    menu.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [contradicting])
+
+  if (contradicting) {
     return (
-      <div className="card-menu" role="menu">
-        <SpotSelect label={t.contradictPlace} spots={spots} value={seenAt} onChange={setSeenAt} />
-        <button type="button" role="menuitem" className="primary" onClick={() => onRemark('contradiction', seenAt)}>
+      <div ref={menu} className="card-menu" role="menu">
+        <SpotSelect label={t.contradictPlace} spots={spots} value={seenAt} onChange={setSeenAt} none={t.forgotPlace} />
+        <button type="button" role="menuitem" className="primary" onClick={() => onRemark('contradiction', seenAt ?? undefined)}>
           {t.send}
         </button>
       </div>
@@ -34,12 +39,7 @@ export const CardMenu = ({ player, canVote, said, spots, onVote, onRemark }: Pro
   }
 
   return (
-    <div className="card-menu" role="menu">
-      {canVote && (
-        <button type="button" role="menuitem" className="primary" onClick={onVote}>
-          {t.vote}
-        </button>
-      )}
+    <div ref={menu} className="card-menu" role="menu">
       {TARGETED.map((remark) => (
         <button
           key={remark}
@@ -56,7 +56,7 @@ export const CardMenu = ({ player, canVote, said, spots, onVote, onRemark }: Pro
         type="button"
         role="menuitem"
         disabled={used('contradiction') || !spots.length}
-        onClick={() => setSeenAt(spots[0]!)}
+        onClick={() => setContradicting(true)}
       >
         {t.contradict(player.name)}
       </button>

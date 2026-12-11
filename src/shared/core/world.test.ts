@@ -1,6 +1,6 @@
 import { wearing } from './outfit.fixture'
 import { describe, expect, it } from 'vitest'
-import { MAX_PLAYERS, REJOIN_SECONDS } from './config'
+import { MAX_PLAYERS, NAME_LENGTH, REJOIN_SECONDS } from './config'
 import { isWall, rooms, spawn } from '../building/map'
 import { centerOf } from '../building/furnish'
 import { collides } from '../space/movement'
@@ -211,5 +211,23 @@ describe('outfits', () => {
     world.disconnect('d')
     world.backToLobby()
     expect(info(world, 'late').color).toBe(wanted)
+  })
+})
+
+describe('rename', () => {
+  const nameOf = (world: World, id: string) => world.snapshotFor(id).roster.find((p) => p.id === id)?.name
+
+  it('changes the name of the player, trimmed and capped', () => {
+    const world = new World()
+    world.add('a', 'Alice')
+    world.act('a', { kind: 'rename', name: `  ${'x'.repeat(100)}  ` })
+    expect(nameOf(world, 'a')).toBe('x'.repeat(NAME_LENGTH))
+  })
+
+  it('ignores an empty name', () => {
+    const world = new World()
+    world.add('a', 'Alice')
+    world.act('a', { kind: 'rename', name: '   ' })
+    expect(nameOf(world, 'a')).toBe('Alice')
   })
 })

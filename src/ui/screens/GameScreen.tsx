@@ -15,6 +15,7 @@ import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { Notice } from '../hud/Notice'
 import { OutfitButton } from '../outfit/OutfitButton'
+import { savePlayerName } from '../common/storage'
 import { usePreparedPortraits } from '../common/usePreparedPortraits'
 import { RepairModal } from '../tasks/RepairModal'
 import { RoomBadge } from '../hud/RoomBadge'
@@ -78,6 +79,13 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   useVoiceRoute(session, voice)
   const voiceChat = useVoiceChat(session, voice, snapshot?.selfId)
   const act = useCallback((action: Action) => session.act(action), [session])
+  const rename = useCallback(
+    (name: string) => {
+      savePlayerName(name)
+      act({ kind: 'rename', name })
+    },
+    [act],
+  )
   const [openTask, setOpenTask] = useState<string | null>(null)
   const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? null)
   const openUsable = useCallback(() => {
@@ -160,14 +168,16 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
         voice={voice}
         voiceChat={voiceChat}
         shareable={shareable}
+        name={snapshot?.roster.find((p) => p.id === snapshot.selfId)?.name}
+        onRename={rename}
         onQuit={onQuit}
       />
-      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} />}
-      {snapshot && !snapshot.meeting && <RoomBadge snapshot={snapshot} />}
+      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
+      {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} />}
-      {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} />}
+      {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} onRename={rename} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
       {snapshot && !windowOpen && <SabotageButtons snapshot={snapshot} onAct={act} />}

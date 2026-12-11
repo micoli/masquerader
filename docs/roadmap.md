@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the current rules are in [rules.md](rules.md). Every new mechanic stays off by default so that a V1 round plays the same; visual tasks, now in the [rules](rules.md#visual-tasks), are the exception.
+Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the current rules are in [rules.md](rules.md). Every new mechanic stays off by default so that a V1 round plays the same; visual tasks are in the [rules](rules.md#visual-tasks).
 
 ## Recommended order
 

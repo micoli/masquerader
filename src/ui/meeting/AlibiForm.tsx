@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { PlayerInfo, Spot } from '../../shared/core/types'
-import { SpotSelect } from './SpotSelect'
+import { AlibiDialog } from './AlibiDialog'
 
 interface Props {
   spots: Spot[]
@@ -13,37 +13,13 @@ interface Props {
 export const AlibiForm = ({ spots, here, companions, onSend }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [spot, setSpot] = useState(here)
-  const [companion, setCompanion] = useState('')
 
-  if (!open) {
-    return (
+  return (
+    <>
       <button type="button" className="alibi-open" onClick={() => setOpen(true)}>
         {t.giveAlibi}
       </button>
-    )
-  }
-
-  const send = (event: FormEvent) => {
-    event.preventDefault()
-    onSend(spot, companion || null)
-  }
-
-  return (
-    <form className="alibi-form" onSubmit={send}>
-      <SpotSelect label={t.alibiPlace} spots={spots} value={spot} onChange={setSpot} />
-      <label>
-        {t.alibiCompanion}
-        <select value={companion} onChange={(e) => setCompanion(e.target.value)}>
-          <option value="">{t.nobody}</option>
-          {companions.map((player) => (
-            <option key={player.id} value={player.id}>
-              {player.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button>{t.send}</button>
-    </form>
+      {open && <AlibiDialog spots={spots} here={here} companions={companions} onSend={onSend} onClose={() => setOpen(false)} />}
+    </>
   )
 }

@@ -40,7 +40,15 @@ npm run sim
 
 `npm run sim` plays 30 rounds between bots at each difficulty and fails when a bot breaks a rule of conduct (a crewmate lying about where it was, an impostor giving its accomplice away, a vote without a word…) or when its testimony drifts too far from what really happened; the [Bot simulation](.github/workflows/simulation.yml) workflow runs it on every pull request. `SIM_SEED=7 SIM_DIFFICULTY=hard npm run sim` replays a single round and prints its meetings, roles revealed; the workflow can be started by hand with the same seed and difficulty.
 
-On local addresses, `?debug=1` to `?debug=4` shows several players side by side.
+On local addresses (`localhost`, `127.0.0.1`…), query parameters open debug views of the game, e.g. http://localhost:5173/?meeting=voting :
+
+| URL | Shows |
+|---|---|
+| `?debug=1` to `?debug=4` | 1 to 4 players side by side, each in its own session |
+| `?minigame=<name>` | a task or repair window on its own, with links to the others: `wires`, `swipe`, `keypad`, `targets`, `transfer`, `mice`, `cups`, `piano`, `champagne`, `masks`, `candelabra`, `delivery-take`, `delivery-deliver`, `lights`, `communications` |
+| `?meeting=<scenario>` | the meeting panel: `discussion`, `voting`, `result`, `ghost` |
+| `?endgame=<scenario>` | the end screen: `tasks`, `ejection`, `desertion`, `parity`, `boiler`, `impostor` |
+| `?outfit` | the outfit dialog |
 
 The servers can also run as [pitchfork](https://pitchfork.jdx.dev) daemons (see [`pitchfork.toml`](pitchfork.toml)), started and stopped from the command line or the dashboard on http://localhost:3120/:
 

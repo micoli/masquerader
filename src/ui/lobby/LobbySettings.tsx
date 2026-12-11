@@ -67,6 +67,15 @@ export const LobbySettings = ({ settings, onChange }: Props) => {
           onChange={(e) => onChange({ doorsSabotage: e.target.checked })}
         />
       </label>
+      <label>
+        {t.hostMigration}
+        <input
+          type="checkbox"
+          checked={settings.hostMigration}
+          onChange={(e) => onChange({ hostMigration: e.target.checked })}
+        />
+      </label>
+      <p className="setting-note">{t.hostMigrationNote}</p>
     </details>
   )
 }

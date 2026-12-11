@@ -5,7 +5,7 @@ What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOS
 ## Players
 
 - A game holds 4 to 10 players, humans or bots. A round cannot start with fewer than 4.
-- The host plays too. When the host leaves, the successor takes over, see [Host migration](#host-migration).
+- The host plays too. When the host leaves, the successor takes over if the setting is on, see [Host migration](#host-migration).
 - A name has at most 32 characters. Every player has a colour that nobody else has, see [Appearance](#appearance).
 - A joining human takes the seat of the last bot when the game is full. A bot never takes a seat from anyone, and a game full of humans turns the newcomer away.
 
@@ -36,9 +36,10 @@ Only the listed values can be chosen, and only in the lobby.
 | Discussion (s) | 0, 15, 30, 60 | 15 |
 | Vote (s) | 30, 60, 120, 180 | 120 |
 | Reveal the role of the ejected | yes, no | yes |
-| Visual tasks | yes, no | yes |
+| Visual tasks | yes, no | no |
 | Communications sabotage | yes, no | no |
 | Doors sabotage | yes, no | no |
+| Host takeover | yes, no | no |
 | Bot difficulty | naive, shrewd, devious | shrewd |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
@@ -143,6 +144,7 @@ The round is checked after every kill, ejection, task step and departure.
 
 ## Host migration
 
+- Off by default, switched on by the host in the lobby settings. Without it there is no successor, nothing is replicated, and the game ends for everyone when the host leaves. The lobby warns that it may cause lag, since the host sends the whole game to the successor every 10 s and after every event.
 - The successor is a human: a ghost if any, otherwise the living player who joined first, otherwise a waiting player. It is marked in the roster and changes as players die or join.
 - The successor knows the whole game, roles included, from at most 10 s ago and as of the last kill, report, vote, ejection, task step, sabotage or phase change.
 - When the host is unreachable, the game freezes, timers included, and everyone sees it. After 10 s the successor becomes the host and the game resumes from what it knew; the former host is away.

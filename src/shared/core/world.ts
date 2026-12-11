@@ -75,6 +75,8 @@ interface WorldState {
   director: DirectorState
 }
 
+export const cleanName = (name: unknown): string => String(name).trim().slice(0, NAME_LENGTH)
+
 export class World {
   phase: Phase = 'lobby'
   settings: Settings = DEFAULT_SETTINGS
@@ -151,8 +153,9 @@ export class World {
     return { building: this.buildingId, state: encode(state, { classes: CLASSES, wiring: { random: this.random }, shared: building() }) }
   }
 
-  // The human who takes over if the host disappears: a ghost, then the living who joined first, then a waiting player.
+  // The human who takes over if the host disappears, when the setting is on: a ghost, then the living who joined first, then a waiting player.
   successor(): string | null {
+    if (!this.settings.hostMigration) return null
     const humans = this.all().filter((p) => !p.bot && p.connected && p.id !== this.host)
     const rank = (p: Player) => (p.waiting ? 2 : p.alive ? 1 : 0)
     return humans.sort((a, b) => rank(a) - rank(b))[0]?.id ?? null
@@ -164,7 +167,7 @@ export class World {
 
   add(id: string, name: string, bot = false, dress?: Dress): boolean {
     if (!this.hasSeat(bot)) return false
-    const kept = name.trim().slice(0, NAME_LENGTH) || '?'
+    const kept = cleanName(name) || '?'
     const preferredColor = sanitizeColor(dress?.color)
     const player: Player = {
       id,
@@ -324,6 +327,7 @@ export class World {
     this.revision++
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (action.kind === 'dress') return this.dress(player, action.outfit, action.color)
+    if (action.kind === 'rename') return this.rename(player, action.name)
     if (player.waiting) return
     if (action.kind === 'work') return void (player.working = action.id)
     if (action.kind === 'chat') return this.chat(player, action.text)
@@ -774,6 +778,10 @@ export class World {
     if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
     if (!named && remark !== 'alibi') return
     if (!SPOTTED.includes(remark)) return void this.meeting.say({ from: player.id, remark, about: named!.id }, false)
+    if (remark === 'contradiction' && !spot) {
+      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false)) this.record?.contradiction(player.id, named!.role === 'impostor')
+      return
+    }
     const known = spot && spots(building()).find((candidate) => sameSpot(candidate, spot))
     if (!known || !this.meeting.say({ from: player.id, remark, about: named?.id ?? null, spot: known }, false)) return
     // Until the meeting ends, everyone stands where they were when it was called.
@@ -853,6 +861,11 @@ export class World {
 
   // A late joiner beyond capacity shares a look until the bot they replace has left.
   // The outfit is locked once a round starts, except for those waiting for the next one.
+  private rename(player: Player, name: string): void {
+    const kept = cleanName(name)
+    if (kept) player.name = kept
+  }
+
   private dress(player: Player, outfit: Outfit, color: string | null): void {
     if (this.phase !== 'lobby' && !player.waiting) return
     player.outfit = sanitizeOutfit(outfit, player.outfit)
