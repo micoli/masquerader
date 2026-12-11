@@ -777,6 +777,10 @@ export class World {
     if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
     if (!named && remark !== 'alibi') return
     if (!SPOTTED.includes(remark)) return void this.meeting.say({ from: player.id, remark, about: named!.id }, false)
+    if (remark === 'contradiction' && !spot) {
+      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false)) this.record?.contradiction(player.id, named!.role === 'impostor')
+      return
+    }
     const known = spot && spots(building()).find((candidate) => sameSpot(candidate, spot))
     if (!known || !this.meeting.say({ from: player.id, remark, about: named?.id ?? null, spot: known }, false)) return
     // Until the meeting ends, everyone stands where they were when it was called.

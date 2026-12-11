@@ -1,9 +1,10 @@
 .meeting {
-  position: absolute; inset: 3rem 0.5rem 0.5rem; z-index: 2;
-  display: grid; grid-template: 'head head' auto 'board chat' minmax(0, 1fr) / 3fr 2fr; gap: 0.8rem;
+  position: absolute; inset: 3rem auto 0.5rem 50%; translate: -50% 0; width: min(750px, calc(100% - 1rem)); z-index: 4;
+  display: grid; grid-template: 'head head' auto 'board chat' minmax(0, 1fr) / 240px 1fr; gap: 0.8rem;
   padding: 1rem; background: var(--glass-solid); border: 1px solid var(--border); border-radius: 16px;
   backdrop-filter: blur(12px); box-shadow: 0 20px 60px #000a;
 }
+.meeting-veil { position: absolute; inset: 0; z-index: 4; background: rgba(0, 0, 0, 0.8); }
 .meeting ul, .meeting ol { list-style: none; margin: 0; padding: 0; }
 .meeting > header { grid-area: head; display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: baseline; }
 .meeting h2 { margin: 0; font-weight: 800; letter-spacing: -0.02em; }
@@ -13,7 +14,7 @@
 .meeting-board { grid-area: board; min-height: 0; overflow: auto; }
 
 .ballot { display: flex; flex-direction: column; gap: 0.6rem; }
-.ballot ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.4rem; }
+.ballot ul { display: flex; flex-direction: column; gap: 0.4rem; }
 .player-card { position: relative; transition: opacity 0.15s; }
 .ballot ul:has(.card-menu) > li:not(:has(.card-menu)) { opacity: 0.5; }
 .player-card.dead { opacity: 1; text-decoration: none; }
@@ -25,16 +26,36 @@
 .player-card.dead .card-button { opacity: 0.45; }
 .player-card.dead .card-name { text-decoration: line-through; }
 .card-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 600; }
+.player-card .portrait { width: 2rem; height: 2rem; border: 0; }
+.card-name { min-width: 0; }
+.card-player { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+.player-card:not(.skip) .card-button { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+.card-info { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.card-counts { display: grid; grid-template-columns: repeat(2, 1.9rem); grid-template-rows: repeat(2, auto); flex: none; align-self: flex-start; margin-left: auto; gap: 0.15rem; font-size: 0.7rem; }
+.card-counts .count { padding: 0; text-align: center; border-radius: 999px; background: var(--surface-hi); font-weight: 600; white-space: nowrap; }
+.card-counts .count[data-empty] { visibility: hidden; }
+.confirm-vote .portrait { width: 6rem; height: 6rem; border: 0; }
 .card-name small { color: var(--muted); font-weight: 400; }
 .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.75rem; min-height: 1rem; }
-.card-badges em { font-style: normal; padding: 0 0.4rem; border-radius: 999px; background: rgba(167, 139, 250, 0.2); color: var(--accent); }
-.card-badges em.victim { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
-.card-badges .count { padding: 0 0.35rem; border-radius: 999px; background: var(--surface-hi); font-weight: 600; }
-.card-badges .count.accusation { background: var(--danger); color: #fff; }
-.card-badges .has-voted { margin-left: auto; font-style: normal; color: var(--success); }
-.player-card.accused .card-button { border-color: rgba(244, 63, 94, 0.6); }
-.player-card.voted-for .card-button { border-color: var(--accent); background: rgba(167, 139, 250, 0.2); box-shadow: 0 0 0 1px var(--accent); }
-.player-card.skip .card-button { justify-content: center; align-items: center; color: var(--muted); }
+.ballot-hint { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.card-badges em { font-style: normal; padding: 0 0.4rem; border-radius: 999px; background: var(--surface-hi); color: var(--muted); }
+.card-badges em.your-vote { background: #fff; color: #111; font-weight: 600; }
+.card-badges em.victim { background: none; padding: 0; color: #fda4af; }
+.player-card.has-voted .card-button { border-color: var(--success); background: rgba(52, 211, 153, 0.18); }
+@keyframes vote-cast { from { border-color: var(--border); background: rgba(255, 255, 255, 0.05); scale: 1; } 40% { scale: 1.04; } to { border-color: var(--success); background: rgba(52, 211, 153, 0.18); scale: 1; } }
+.player-card.has-voted .card-button { animation: vote-cast 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .player-card.has-voted .card-button { animation: none; } }
+.player-card.voted-for .card-button, .vote-row .voted-for { border-color: #fff; background: rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 1px #fff; }
+.vote-row { display: flex; gap: 0.4rem; }
+.vote-row .card-button { flex: 1; min-height: 2.6rem; justify-content: center; align-items: center; }
+.vote-row .card-button.primary { border-color: transparent; }
+.vote-row .card-button:disabled:not(.voted-for) { opacity: 0.4; cursor: not-allowed; }
+.vote-row .card-button[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff; }
+.skip-button { color: var(--muted); }
+.ballot-hint.picking { color: #fff; font-weight: 700; }
+.ballot ul.choosing .player-card .card-button:not(:disabled) { cursor: pointer; border-color: rgba(255, 255, 255, 0.55); }
+.ballot ul.choosing .player-card .card-button:not(:disabled):hover { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
+.ballot ul.choosing .player-card .card-button:disabled { opacity: 0.35; }
 .card-menu {
   position: absolute; top: calc(100% + 0.4rem); left: 1.2rem; right: 0; z-index: 3;
   display: flex; flex-direction: column; gap: 0.1rem; padding: 0.3rem; border-radius: var(--radius-sm);
@@ -72,17 +93,23 @@
 @media (prefers-reduced-motion: reduce) { .ejection .player-tag { animation: none; } }
 
 @container (max-width: 600px) {
-  .meeting { inset: 3rem 0.25rem 0.25rem; padding: 0.7rem; grid-template: 'head' auto 'tabs' auto 'main' minmax(0, 1fr) / 1fr; gap: 0.5rem; }
-  .meeting-tabs { grid-area: tabs; display: flex; gap: 0.3rem; }
-  .meeting-tabs button { flex: 1; position: relative; padding: 0.35rem; }
-  .meeting-tabs [aria-selected='true'] { border-color: var(--accent); background: rgba(167, 139, 250, 0.2); }
+  .meeting { inset: 3rem 0.25rem 0.25rem; translate: none; width: auto; padding: 0.7rem; grid-template: 'head' auto 'tabs' auto 'main' minmax(0, 1fr) / 1fr; gap: 0.5rem; }
+  .meeting-tabs { grid-area: tabs; display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); }
+  .meeting-tabs button {
+    flex: 1; position: relative; padding: 0.5rem 0.35rem;
+    background: rgba(255, 255, 255, 0.05); border: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    color: var(--muted); font-weight: 500;
+  }
+  .meeting-tabs [aria-selected='true'] { color: #fff; font-weight: 700; background: rgba(255, 255, 255, 0.16); }
   .meeting-tabs .unread { position: absolute; top: 0.3rem; right: 0.5rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--danger); }
   .meeting-board, .chat { grid-area: main; }
   .chat { padding-left: 0; border-left: 0; }
   .meeting[data-tab='vote'] .chat, .meeting[data-tab='discussion'] .meeting-board { display: none; }
-  .ballot ul { grid-template-columns: repeat(2, 1fr); }
 }
 
-.alibi-open { justify-self: start; padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
-.alibi-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; font-size: 0.85rem; }
+.alibi-open { align-self: flex-start; padding: 0.3rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
+.alibi-form { display: flex; flex-direction: column; align-items: stretch; gap: 0.6rem; min-width: min(20rem, 80vw); font-size: 0.85rem; text-align: left; }
+.alibi-dialog .alibi-form { align-items: stretch; }
+.alibi-dialog .alibi-form button { align-self: center; }
+.alibi-form select { width: 100%; }
 .alibi-form label, .card-menu label { display: grid; gap: 0.2rem; font-size: 0.8rem; }

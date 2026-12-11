@@ -126,6 +126,15 @@ describe('round', () => {
     ])
   })
 
+  it('posts a contradiction without a place when the speaker cannot remember it', () => {
+    const world = startRound()
+    killB(world)
+    world.act('a', { kind: 'report' })
+    world.act('e', { kind: 'remark', remark: 'contradiction', about: 'c' })
+    world.act('d', { kind: 'remark', remark: 'contradiction', about: 'c', spot: { room: 'nowhere' } })
+    expect(world.snapshotFor('d').meeting!.chat).toEqual([{ from: 'e', remark: 'contradiction', about: 'c' }])
+  })
+
   it('gives the crew the win when the impostor is ejected', () => {
     const world = startRound()
     killB(world)

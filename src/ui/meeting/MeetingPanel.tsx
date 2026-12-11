@@ -46,49 +46,53 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
   }[meeting.stage]
 
   return (
-    <div className="meeting" data-tab={tab}>
-      <header>
-        <h2>{meeting.body ? t.bodyReported : t.emergencyCalled}</h2>
-        <span>
-          {t.by} <PlayerTag player={roster.find((p) => p.id === meeting.caller)} />
-        </span>
-        <strong className={`timer ${meeting.stage}`}>
-          {timer} : {meeting.seconds}s
-        </strong>
-      </header>
-      <nav className="meeting-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'vote'} onClick={() => setTab('vote')}>
-          {t.vote}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'discussion'} onClick={() => setTab('discussion')}>
-          {t.discussion}
-          {unread && <i className="unread" aria-label={t.newMessages} />}
-        </button>
-      </nav>
-      <section className="meeting-board">
-        {meeting.result ? (
-          <VoteResultView result={meeting.result} roster={roster} />
-        ) : (
-          <Ballot roster={roster} selfId={selfId} alive={alive} meeting={meeting} spots={spots} onAct={onAct} />
-        )}
-      </section>
-      {canGiveAlibi && (
-        <AlibiForm
-          spots={spots}
-          here={here ?? spots[0]!}
-          companions={companions}
-          onSend={(spot, companion) => onAct({ kind: 'remark', remark: 'alibi', about: companion, spot })}
-        />
-      )}
-      <Chat
-        entries={meeting.chat}
-        roster={roster}
-        ghost={!alive}
-        canSayNoIdea={!saidNoIdea}
-        autoFocus={autoFocus}
-        onSend={(text) => onAct({ kind: 'chat', text })}
-        onNoIdea={() => onAct({ kind: 'remark', remark: 'noIdea', about: null })}
-      />
-    </div>
+    <>
+      <div className="meeting-veil" />
+      <div className="meeting" data-tab={tab}>
+        <header>
+          <h2>{meeting.body ? t.bodyReported : t.emergencyCalled}</h2>
+          <span>
+            {t.by} <PlayerTag player={roster.find((p) => p.id === meeting.caller)} />
+          </span>
+          <strong className={`timer ${meeting.stage}`}>
+            {timer} : {meeting.seconds}s
+          </strong>
+        </header>
+        <nav className="meeting-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'vote'} onClick={() => setTab('vote')}>
+            {t.playersTab}
+          </button>
+          <button type="button" role="tab" aria-selected={tab === 'discussion'} onClick={() => setTab('discussion')}>
+            {t.discussion}
+            {unread && <i className="unread" aria-label={t.newMessages} />}
+          </button>
+        </nav>
+        <section className="meeting-board">
+          {meeting.result ? (
+            <VoteResultView result={meeting.result} roster={roster} />
+          ) : (
+            <Ballot roster={roster} selfId={selfId} alive={alive} meeting={meeting} spots={spots} onAct={onAct} />
+          )}
+        </section>
+        <Chat
+          entries={meeting.chat}
+          roster={roster}
+          ghost={!alive}
+          canSayNoIdea={!saidNoIdea}
+          autoFocus={autoFocus}
+          onSend={(text) => onAct({ kind: 'chat', text })}
+          onNoIdea={() => onAct({ kind: 'remark', remark: 'noIdea', about: null })}
+        >
+          {canGiveAlibi && (
+            <AlibiForm
+              spots={spots}
+              here={here ?? spots[0]!}
+              companions={companions}
+              onSend={(spot, companion) => onAct({ kind: 'remark', remark: 'alibi', about: companion, spot })}
+            />
+          )}
+        </Chat>
+      </div>
+    </>
   )
 }
