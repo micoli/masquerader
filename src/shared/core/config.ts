@@ -10,6 +10,7 @@ export const VENT_RANGE = 1.2
 export const BOILER_SECONDS = 45
 export const OPENING_SABOTAGE_COOLDOWN = 15
 export const SABOTAGE_COOLDOWN = 30
+export const DOORS_SECONDS = 10
 export const BOT_REPAIR_SECONDS = 2
 export const BOT_SABOTAGE_PER_SECOND = 0.05
 export const KILL_RANGE = 1.3

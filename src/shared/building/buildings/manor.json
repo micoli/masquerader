@@ -52,7 +52,8 @@
   ],
   "sabotage": {
     "lights": [{"room":"study","bottom":true}],
-    "boiler": [{"room":"boilerRoom","right":true,"bottom":true},{"room":"conservatory","bottom":true}]
+    "boiler": [{"room":"boilerRoom","right":true,"bottom":true},{"room":"conservatory","bottom":true}],
+    "communications": [{"room":"library","right":true}]
   },
   "furnishings": [
     {"kind":"ornament","model":"rug-green","x":5.5,"y":4.5},

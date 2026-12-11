@@ -25,6 +25,6 @@ export interface BuildingJson {
   wallSkin: WallSkin
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
   passages: PlaceJson[][]
-  sabotage: Record<SabotageKind, PlaceJson[]>
+  sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }
   furnishings: FurnishingJson[]
 }

@@ -16,6 +16,7 @@ const ENTRIES: { label: string; mark: string; colour: string; className?: string
   { label: 'Vent (passage no.)', mark: '0', colour: '#9aa0b4', className: 'dot' },
   { label: 'Lights sabotage', mark: 'L', colour: '#ff4d4d', className: 'dot' },
   { label: 'Boiler sabotage', mark: 'B', colour: '#ff4d4d', className: 'dot' },
+  { label: 'Communications sabotage', mark: 'C', colour: '#ff4d4d', className: 'dot' },
   { label: 'Spawn', mark: '★', colour: '#34d399', className: 'dot' },
   { label: 'Selected', mark: '', colour: 'transparent', className: 'ring' },
   { label: 'Floor', mark: '', colour: '#7a4e33' },

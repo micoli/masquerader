@@ -14,6 +14,7 @@ const references = (json: BuildingJson): PlaceJson[] => [
   ...json.passages.flat(),
   ...json.sabotage.lights,
   ...json.sabotage.boiler,
+  ...(json.sabotage.communications ?? []),
 ]
 
 const structure = (json: BuildingJson): string[] => {
@@ -41,7 +42,7 @@ export const checkBuilding = (json: BuildingJson): string[] => {
     const inRoom = ({ x, y }: Point) =>
       Object.values(building.rooms).some((r) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height)
     const stations = building.templates.flatMap((template) => template.stations)
-    const destinations = [...stations, ...building.sabotage.lights, ...building.sabotage.boiler, ...building.vents]
+    const destinations = [...stations, ...Object.values(building.sabotage).flat(), ...building.vents]
     const fronts = stations.map(({ x, y, room }) => ({
       x,
       y: y > building.rooms[room]!.y + building.rooms[room]!.height / 2 ? y - 1 : y + 1,

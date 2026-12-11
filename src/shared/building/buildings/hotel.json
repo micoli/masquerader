@@ -51,7 +51,8 @@
   ],
   "sabotage": {
     "lights": [{"room":"hallway"}],
-    "boiler": [{"room":"room101","bottom":true},{"room":"room105","right":true,"bottom":true}]
+    "boiler": [{"room":"room101","bottom":true},{"room":"room105","right":true,"bottom":true}],
+    "communications": [{"room":"room104"}]
   },
   "furnishings": [
     {"kind":"ornament","model":"rug-red","x":5.5,"y":4.5},

@@ -16,6 +16,8 @@ export const TaskList = ({ snapshot }: { snapshot: Snapshot }) => {
 
   if (phase !== 'playing' || !role) return null
 
+  if (snapshot.sabotage?.kind === 'communications') return <aside className="task-list jammed">{t.tasksJammed}</aside>
+
   const describe = ({ kind, step, steps, station }: TaskView) =>
     [station && `${t.rooms[station.room] ?? station.room} : `, taskLabel(t, kind, step), steps > 1 && ` (${step}/${steps})`]
       .filter(Boolean)

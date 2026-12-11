@@ -5,7 +5,8 @@ import { isAccusation, type Meeting, type Said } from '../rules/meeting'
 import { distance, type Player } from '../core/player'
 import type { Sabotage } from '../rules/sabotage'
 import { stationOf } from '../rules/tasks'
-import type { Action, Actions, Point, Remark, RemarkEntry, Spot } from '../core/types'
+import type { Action, Actions, Point, Remark, RemarkEntry, SabotageKind, Spot } from '../core/types'
+import type { Shut } from '../building/doors'
 import { linkedTo, vents } from '../rules/vents'
 import type { BotDifficulty } from '../core/settings'
 import { PROFILES, type Profile } from './difficulty'
@@ -26,6 +27,8 @@ const RANDOM_VOTE_CHANCE = 0.6
 export interface Scene {
   players: () => Player[]
   sabotage: () => Sabotage | null
+  sabotages: () => SabotageKind[]
+  shut: () => Shut
   actionsFor: (player: Player) => Actions
   act: (id: string, action: Action) => void
   advance: (player: Player, taskId: string) => void
@@ -68,7 +71,7 @@ export class BotDirector {
     const prey = this.preyOf(bot)
     // Close to the prey, the bot walks straight at it instead of following the grid.
     if (prey && distance(bot, prey) < CHASE_RANGE) return towards(bot, prey, dt)
-    return bot.brain.steer(bot, dt, prey ?? this.goalOf(bot))
+    return bot.brain.steer(bot, dt, prey ?? this.goalOf(bot), this.scene.shut())
   }
 
   act(bot: Thinker, dt: number): void {
@@ -351,9 +354,7 @@ export class BotDirector {
 
   private prowl(bot: Thinker, dt: number): void {
     const actions = this.scene.actionsFor(bot)
-    if (actions.sabotage && this.scene.random() < BOT_SABOTAGE_PER_SECOND * dt) {
-      this.scene.act(bot.id, { kind: 'sabotage', target: this.scene.random() < 0.5 ? 'lights' : 'boiler' })
-    }
+    this.disrupt(bot, actions, dt)
     if (bot.brain.fleeing) return this.slipAway(bot, actions)
     if (!actions.kill) return
     const victim = this.scene.players().find((p) => p.id === actions.kill)!
@@ -363,6 +364,17 @@ export class BotDirector {
       return this.scene.act(bot.id, { kind: 'report' })
     }
     bot.brain.fleeing = !!this.escapeRoute(bot)
+  }
+
+  private disrupt(bot: Thinker, actions: Actions, dt: number): void {
+    const kinds = actions.sabotage ? this.scene.sabotages() : []
+    const options = [...kinds, ...(actions.doors ? (['doors'] as const) : [])]
+    if (!options.length || this.scene.random() >= BOT_SABOTAGE_PER_SECOND * dt) return
+    const target = this.pick(options)!
+    if (target !== 'doors') return this.scene.act(bot.id, { kind: 'sabotage', target })
+    const victim = this.pick(this.crew())
+    const spot = victim && spotOf(victim)
+    if (spot && 'room' in spot) this.scene.act(bot.id, { kind: 'closeDoors', room: spot.room })
   }
 
   private slipAway(bot: Thinker, actions: Actions): void {

@@ -128,7 +128,7 @@ A player who joined during a round and takes part from the next one.
 _Avoid_: Spectator, late joiner
 
 **Sight**:
-How far a player sees through open space; walls block it.
+How far a player sees through open space; walls and shut doors block it.
 _Avoid_: Fog of war, vision
 
 **Round**:
@@ -164,13 +164,25 @@ The window a player opens at a station to do a task step or a repair, which hide
 _Avoid_: Mini-game, modal, popup
 
 **Sabotage**:
-A disruption triggered by an impostor that the crew has to repair: the lights or the boiler.
+A disruption triggered by an impostor: the lights, the boiler or the communications, which the crew has to repair, or the doors, which reopen by themselves.
 
 **Lights**:
 The sabotage that shortens the crew's sight until someone switches them back on.
 
 **Boiler**:
 The sabotage that ends the round in favour of the impostors unless two players repair it in time.
+
+**Communications**:
+The sabotage that hides the tasks and the crew progress, and stops visual tasks from showing, until someone repairs it.
+_Avoid_: Comms, radio
+
+**Doors**:
+The sabotage that shuts every door of one room for a short while.
+_Avoid_: Lockdown
+
+**Door**:
+The closable entrance between a room and a corridor, which blocks both passage and sight while shut.
+_Avoid_: Doorway, gate
 
 **Vent**:
 A hidden opening only impostors can use, linked to other vents of its passage.

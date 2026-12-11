@@ -1,5 +1,6 @@
 import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from '../core/config'
 import { isBlocked } from '../building/decor'
+import { isShut, NOTHING_SHUT } from '../building/doors'
 import { rooms } from '../building/map'
 import { findPath } from '../space/path'
 import type { Point } from '../core/types'
@@ -104,8 +105,10 @@ export class Bot {
   }
 
   // Heads to the goal if there is one, otherwise wanders from room to room.
-  steer(position: Point, dt: number, goal: Point | null = null): Point {
+  steer(position: Point, dt: number, goal: Point | null = null, shut = NOTHING_SHUT): Point {
     this.aim(goal)
+    // A door shut across the path: look for another way, or wait for it to open.
+    if (this.path.some(({ x, y }) => isShut(shut, x, y))) this.path = []
     if (goal && Math.hypot(goal.x - position.x, goal.y - position.y) < TASK_RANGE / 2) return still
     if (this.pause > 0) {
       this.pause -= dt
@@ -116,7 +119,7 @@ export class Bot {
       if (!this.path.length && !goal) this.pause = this.random() * MAX_PAUSE_SECONDS
     }
     if (this.pause > 0) return still
-    if (!this.path.length) this.path = findPath(position, goal ?? this.pickRoom())
+    if (!this.path.length) this.path = findPath(position, goal ?? this.pickRoom(), shut)
     const [next] = this.path
     return next ? towards(position, next, dt) : still
   }

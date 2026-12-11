@@ -57,7 +57,11 @@ export const fromJson = (json: BuildingJson): BuildingDef => {
     wallSkin: json.wallSkin,
     templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(at) })),
     passages: json.passages.map((places) => places.map(at)),
-    sabotage: { lights: json.sabotage.lights.map(at), boiler: json.sabotage.boiler.map(at) },
+    sabotage: {
+      lights: json.sabotage.lights.map(at),
+      boiler: json.sabotage.boiler.map(at),
+      communications: (json.sabotage.communications ?? []).map(at),
+    },
     furnishings: json.furnishings.map(propOfJson),
   }
 }
@@ -112,7 +116,7 @@ const TASK_MODELS: Record<TaskKind, string> = {
   candelabra: 'candelabra-stand',
 }
 
-const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve' }
+const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 
 const sources = import.meta.glob<BuildingJson>('./buildings/*.json', { eager: true, import: 'default' })
 

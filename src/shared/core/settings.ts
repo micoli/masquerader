@@ -10,6 +10,8 @@ export interface Settings {
   votingSeconds: number
   confirmEjects: boolean
   visualTasks: boolean
+  communicationsSabotage: boolean
+  doorsSabotage: boolean
   botDifficulty: BotDifficulty
 }
 
@@ -21,6 +23,8 @@ export const DEFAULT_SETTINGS: Settings = {
   votingSeconds: 120,
   confirmEjects: true,
   visualTasks: true,
+  communicationsSabotage: false,
+  doorsSabotage: false,
   botDifficulty: 'normal',
 }
 
@@ -40,6 +44,8 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
   }
   if (typeof changes.confirmEjects === 'boolean') next.confirmEjects = changes.confirmEjects
   if (typeof changes.visualTasks === 'boolean') next.visualTasks = changes.visualTasks
+  if (typeof changes.communicationsSabotage === 'boolean') next.communicationsSabotage = changes.communicationsSabotage
+  if (typeof changes.doorsSabotage === 'boolean') next.doorsSabotage = changes.doorsSabotage
   if (BOT_DIFFICULTIES.some((level) => level === changes.botDifficulty)) next.botDifficulty = changes.botDifficulty!
   return next
 }

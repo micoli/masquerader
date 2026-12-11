@@ -4,8 +4,7 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 
 ## Recommended order
 
-1. Communications and doors sabotages: small, fits the existing sabotage code. The communications sabotage turns visual tasks off.
-2. Special roles, starting with the Forger, the Fortune teller, the Poisoner and the Jester.
+1. Special roles, starting with the Forger, the Fortune teller, the Poisoner and the Jester.
 
 ## Gameplay
 
@@ -75,11 +74,6 @@ A neutral replaces a crewmate and has their own goal.
 #### Lovers
 
 Lovers are a link drawn on top of the roles, not a role: two players of any team, each keeping their role and team. When one dies, so does the other. Besides their team's victory, they win if both are alive at the end.
-
-### Sabotages
-
-- **Communications**: the task list and the crew progress are hidden until repaired at one station.
-- **Doors**: the doors of a chosen room close for 10 s. Needs doors in the building JSON and the editor.
 
 ### Surveillance
 

@@ -51,6 +51,22 @@ export const LobbySettings = ({ settings, onChange }: Props) => {
           onChange={(e) => onChange({ visualTasks: e.target.checked })}
         />
       </label>
+      <label>
+        {t.communicationsSabotage}
+        <input
+          type="checkbox"
+          checked={settings.communicationsSabotage}
+          onChange={(e) => onChange({ communicationsSabotage: e.target.checked })}
+        />
+      </label>
+      <label>
+        {t.doorsSabotage}
+        <input
+          type="checkbox"
+          checked={settings.doorsSabotage}
+          onChange={(e) => onChange({ doorsSabotage: e.target.checked })}
+        />
+      </label>
     </details>
   )
 }

@@ -7,6 +7,7 @@ import { recordFrame } from '../monitoring/gameMetrics'
 import { Manor } from './manor'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
+import { ShutDoors } from './shutDoors'
 import { StationMarkers } from './stationMarkers'
 
 const VIEW_SIZE = 12
@@ -26,6 +27,7 @@ export class GameRenderer {
   private readonly markers = new StationMarkers(0xffd60a)
   private readonly alarms = new StationMarkers(0xff3030)
   private readonly performances = new Performances()
+  private readonly doors = new ShutDoors()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(spawn().x, 0, spawn().y)
   private readonly timer = new THREE.Timer()
@@ -46,7 +48,7 @@ export class GameRenderer {
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.03
     this.sun = sun
-    this.scene.add(new THREE.AmbientLight(0xffffff, 0.9), sun, sun.target, this.manor.group, this.markers.group, this.alarms.group, this.performances.group)
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.9), sun, sun.target, this.manor.group, this.markers.group, this.alarms.group, this.performances.group, this.doors.group)
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -70,6 +72,7 @@ export class GameRenderer {
     this.markers.dispose()
     this.alarms.dispose()
     this.performances.dispose()
+    this.doors.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -146,7 +149,8 @@ export class GameRenderer {
     if (this.snapshot) this.syncMeshes(this.snapshot, dt)
     const playing = this.snapshot?.phase === 'playing' ? this.snapshot : null
     const marked = playing ?? (this.snapshot?.phase === 'lobby' ? this.snapshot : null)
-    const stations = marked?.tasks.flatMap(({ kind, step, station }) =>
+    const jammed = marked?.sabotage?.kind === 'communications'
+    const stations = (jammed ? [] : marked?.tasks)?.flatMap(({ kind, step, station }) =>
       station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : [],
     )
     this.markers.sync(stations ?? [], time)
@@ -154,7 +158,9 @@ export class GameRenderer {
     this.alarms.sync(marked?.sabotage?.stations.map(propOf) ?? [], time)
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
     this.manor.animate(time / 1000)
-    this.manor.light(self && !self.ghost && playing ? self : null, this.snapshot?.sight ?? 0)
+    const room = this.snapshot?.doors?.room ?? null
+    this.doors.sync(this.buildingId, room)
+    this.manor.light(self && !self.ghost && playing ? self : null, this.snapshot?.sight ?? 0, room)
     if (self) this.focus.lerp(new THREE.Vector3(self.x, 0, self.y), Math.min(1, dt * 10))
     this.sun.target.position.copy(this.focus)
     this.sun.position.copy(this.focus).add(SUN_OFFSET)
