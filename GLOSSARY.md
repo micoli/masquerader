@@ -147,6 +147,10 @@ How a player's round ended: survived, killed, ejected, or deserted by leaving du
 A short chore of one or more steps, each done at a station, assigned to a crewmate.
 _Avoid_: Mission, objective
 
+**Visual task**:
+A task that others can see a crewmate working on, which proves that player is not an impostor.
+_Avoid_: Public task, proof task
+
 **Crew progress**:
 The share of all the crewmates' task steps already done; the crew wins when it is complete.
 _Avoid_: Task bar

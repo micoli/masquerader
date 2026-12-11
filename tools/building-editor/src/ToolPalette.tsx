@@ -21,7 +21,7 @@ const TOOLS: { tool: Tool; label: string; hint: string }[] = [
   { tool: 'erase', label: 'Erase', hint: 'Click an item to delete it' },
 ]
 
-const KINDS: TaskKind[] = ['wires', 'swipe', 'keypad', 'targets', 'transfer', 'delivery', 'mice', 'cups', 'piano', 'champagne', 'masks']
+const KINDS: TaskKind[] = ['wires', 'swipe', 'keypad', 'targets', 'transfer', 'delivery', 'mice', 'cups', 'piano', 'champagne', 'masks', 'candelabra']
 
 export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
   const set = (changes: Partial<ToolOptions>) => onChange({ ...options, ...changes })

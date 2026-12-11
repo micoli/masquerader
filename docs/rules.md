@@ -36,6 +36,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Discussion (s) | 0, 15, 30, 60 | 15 |
 | Vote (s) | 30, 60, 120, 180 | 120 |
 | Reveal the role of the ejected | yes, no | yes |
+| Visual tasks | yes, no | yes |
 | Bot difficulty | naive, shrewd, devious | shrewd |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
@@ -67,6 +68,15 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - Impostors are given tasks like everyone, but cannot complete them.
 - Progress is the share of steps done by crewmates who are present in the round.
 
+## Visual tasks
+
+- Lighting the candelabra, playing the piano and pouring the champagne are visual tasks, drawn like any other task.
+- While a crewmate has the station window of one open, those who see them watch them work and see the station come alive: flames, notes or a popping cork. It stops as soon as the window closes, whether or not the step was done.
+- Impostors cannot open the window, so whoever is seen working is a crewmate.
+- Walls and the lights sabotage hide it like anything else. A ghost's work is only seen by ghosts.
+- In the lobby, practising a visual task shows it too.
+- When the setting is off, nothing shows and the candelabra is not handed out.
+
 ## Station window
 
 - A task step or the lights repair is done in a station window, in the lobby as in a round.
@@ -75,7 +85,7 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - The window closes with the cross at its top left, the Escape key, or the first movement: a key already held when it opened is ignored until released. The touch pad stays usable and moves the player as it closes the window.
 - A meeting or the player's death closes it; a sabotage does not.
 - Closing it loses the attempt in progress; steps already done are kept.
-- Nothing shows other players that someone has a window open.
+- Nothing shows other players that someone has a window open, except for a [visual task](#visual-tasks).
 
 ## Sabotage
 
@@ -141,6 +151,7 @@ The round is checked after every kill, ejection, task step and departure.
 
 ## Bots
 
+- A crewmate bot that sees a player doing a visual task never suspects them again for the round, whatever is said.
 - A bot only knows what it saw: it reports bodies it sees, rings the bell when it has proof, remembers the rooms where it saw each player since the last meeting, and speaks in quick remarks only.
 - In a meeting a bot says three things at most, a few seconds apart: its accusation if it has one, its alibi, then its answers to what was said. It votes once it has spoken: for the player it suspects most if that suspicion is strong enough and not shared with another, otherwise it skips.
 - A crewmate bot tells the truth, naming who was with it. It contradicts an alibi belied by where it saw the speaker when the meeting was called, unless both places are linked by a corridor, and suspects back whoever accuses it. Two players naming each other at the same place cover each other, and a bot never blames its own companion without proof.

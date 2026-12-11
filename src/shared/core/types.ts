@@ -12,6 +12,7 @@ export type Action =
   | { kind: 'kill' }
   | { kind: 'report' }
   | { kind: 'completeTask'; id: string }
+  | { kind: 'work'; id: string | null }
   | { kind: 'sabotage'; target: SabotageKind }
   | { kind: 'repair' }
   | { kind: 'vent' }
@@ -26,7 +27,7 @@ export type Action =
   | { kind: 'voice'; enabled: boolean }
   | { kind: 'dress'; outfit: Outfit; color: string | null }
 
-export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks'
+export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks' | 'candelabra'
 
 export interface TaskView {
   id: string
@@ -68,6 +69,13 @@ export interface PlayerState {
   moving: boolean
   ghost: boolean
   vented: boolean
+  performing?: Performance
+}
+
+// A visual task someone can be seen working on.
+export interface Performance {
+  kind: TaskKind
+  station: Place
 }
 
 export interface Body extends Point {

@@ -11,6 +11,10 @@ export interface Task {
 
 export const templates = () => building().templates
 
+const VISUAL_KINDS: TaskKind[] = ['candelabra', 'piano', 'champagne']
+
+export const isVisual = (kind: TaskKind): boolean => VISUAL_KINDS.includes(kind)
+
 // In the lobby every station can be tried, one entry per station, but nothing counts.
 const practices = new Map<string, Task[]>()
 
@@ -25,8 +29,10 @@ export const practice = (): Task[] => {
   return entries
 }
 
-export const assignTasks = (count: number, random: () => number): Task[] =>
+// The candelabra only exists to be seen, so it goes away with the visual tasks.
+export const assignTasks = (count: number, random: () => number, visualTasks = true): Task[] =>
   templates().map((template, index) => ({ template, index, order: random() }))
+    .filter(({ template }) => visualTasks || template.kind !== 'candelabra')
     .sort((a, b) => a.order - b.order)
     .slice(0, count)
     .map(({ template, index }) => ({ id: `task-${index}`, ...template, step: 0 }))

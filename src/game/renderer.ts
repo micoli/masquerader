@@ -5,6 +5,7 @@ import { spawn } from '../shared/building/map'
 import type { PlayerInfo, Snapshot, TaskKind } from '../shared/core/types'
 import { recordFrame } from '../monitoring/gameMetrics'
 import { Manor } from './manor'
+import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
 import { StationMarkers } from './stationMarkers'
 
@@ -24,6 +25,7 @@ export class GameRenderer {
   private buildingId = building().id
   private readonly markers = new StationMarkers(0xffd60a)
   private readonly alarms = new StationMarkers(0xff3030)
+  private readonly performances = new Performances()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(spawn().x, 0, spawn().y)
   private readonly timer = new THREE.Timer()
@@ -44,7 +46,7 @@ export class GameRenderer {
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.03
     this.sun = sun
-    this.scene.add(new THREE.AmbientLight(0xffffff, 0.9), sun, sun.target, this.manor.group, this.markers.group, this.alarms.group)
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.9), sun, sun.target, this.manor.group, this.markers.group, this.alarms.group, this.performances.group)
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -67,6 +69,7 @@ export class GameRenderer {
     this.manor.dispose()
     this.markers.dispose()
     this.alarms.dispose()
+    this.performances.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -147,6 +150,7 @@ export class GameRenderer {
       station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : [],
     )
     this.markers.sync(stations ?? [], time)
+    this.performances.sync(this.snapshot?.players ?? [], time / 1000)
     this.alarms.sync(marked?.sabotage?.stations.map(propOf) ?? [], time)
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
     this.manor.animate(time / 1000)

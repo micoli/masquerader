@@ -9,6 +9,7 @@ export interface Settings {
   discussionSeconds: number
   votingSeconds: number
   confirmEjects: boolean
+  visualTasks: boolean
   botDifficulty: BotDifficulty
 }
 
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   discussionSeconds: 15,
   votingSeconds: 120,
   confirmEjects: true,
+  visualTasks: true,
   botDifficulty: 'normal',
 }
 
@@ -37,6 +39,7 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
     if (value !== undefined && SETTING_CHOICES[key].includes(value)) next[key] = value
   }
   if (typeof changes.confirmEjects === 'boolean') next.confirmEjects = changes.confirmEjects
+  if (typeof changes.visualTasks === 'boolean') next.visualTasks = changes.visualTasks
   if (BOT_DIFFICULTIES.some((level) => level === changes.botDifficulty)) next.botDifficulty = changes.botDifficulty!
   return next
 }

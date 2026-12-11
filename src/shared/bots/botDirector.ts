@@ -30,6 +30,7 @@ export interface Scene {
   act: (id: string, action: Action) => void
   advance: (player: Player, taskId: string) => void
   watches: (viewer: Player, target: Point) => boolean
+  performing: (player: Player) => boolean
   random: () => number
   difficulty: () => BotDifficulty
 }
@@ -72,6 +73,7 @@ export class BotDirector {
 
   act(bot: Thinker, dt: number): void {
     this.observe(bot)
+    bot.working = null
     if (bot.vent) return this.lurk(bot, dt)
     if (this.scene.sabotage() && bot.alive && bot.role === 'crewmate') this.mend(bot, dt)
     else this.labour(bot, dt)
@@ -148,7 +150,7 @@ export class BotDirector {
     const accuser = meeting
       .remarksSince(0)
       .find(({ from, remark, about, dead }) => about === bot.id && (isAccusation(remark) || remark === 'contradiction') && !dead && this.living(from))?.from
-    if (!accuser || mine.some((said) => said.remark === 'suspect' && said.about === accuser)) return null
+    if (!accuser || bot.brain.suspicion.trusts(accuser) || mine.some((said) => said.remark === 'suspect' && said.about === accuser)) return null
     return { remark: 'suspect', about: accuser }
   }
 
@@ -296,6 +298,7 @@ export class BotDirector {
       .filter((p) => p !== bot && p.alive && !p.waiting && !p.vent && this.scene.watches(bot, p))
       .forEach((p) => {
         bot.brain.sightings.set(p.id, { x: p.x, y: p.y, time: this.clock })
+        if (this.scene.performing(p)) bot.brain.suspicion.exonerate(p.id)
         this.note(bot, p)
       })
   }
@@ -394,7 +397,8 @@ export class BotDirector {
   // Impostor bots go through the same motions, which never count.
   private labour(bot: Thinker, dt: number): void {
     const task = bot.tasks.find(stationOf)
-    if (!task || distance(bot, stationOf(task)!) > TASK_RANGE || !bot.brain.work(dt)) return
-    this.scene.advance(bot, task.id)
+    if (!task || distance(bot, stationOf(task)!) > TASK_RANGE) return
+    bot.working = task.id
+    if (bot.brain.work(dt)) this.scene.advance(bot, task.id)
   }
 }

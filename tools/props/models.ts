@@ -7,7 +7,7 @@ import { boiler } from './models/boiler.ts'
 import { bookshelf } from './models/bookshelf.ts'
 import { bust } from './models/bust.ts'
 import { butterflies } from './models/butterflies.ts'
-import { candelabra } from './models/candelabra.ts'
+import { candelabra, candelabraStand } from './models/candelabra.ts'
 import { cardReader } from './models/card-reader.ts'
 import { chair } from './models/chair.ts'
 import { champagneTower } from './models/champagne-tower.ts'
@@ -62,6 +62,7 @@ export const MODELS: Record<string, () => Part[]> = {
   'painting-landscape': () => painting('sky', 'leaf', 'landscape'),
   plant,
   candelabra,
+  'candelabra-stand': candelabraStand,
   'rug-red': () => rug(2.8, 1.9, 'rug_red'),
   'rug-green': () => rug(1.9, 1.9, 'rug_green'),
   fireplace,

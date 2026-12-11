@@ -93,6 +93,15 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   const windowOpen = repairing || Boolean(task)
   const alive = snapshot?.alive
   windowOpenRef.current = windowOpen
+  const working = task?.id ?? null
+  const sentWorkingRef = useRef<string | null>(null)
+
+  // The host shows the others that a visual task is being worked on.
+  useEffect(() => {
+    if (working === sentWorkingRef.current) return
+    sentWorkingRef.current = working
+    act({ kind: 'work', id: working })
+  }, [working, act])
 
   useEffect(() => {
     if (openTask && openTask !== use) setOpenTask(null)

@@ -40,6 +40,7 @@
     {"kind":"piano","stations":[{"room":"lobby"}]},
     {"kind":"champagne","stations":[{"room":"restaurant","bottom":true}]},
     {"kind":"masks","stations":[{"room":"room104","bottom":true}]},
+    {"kind":"candelabra","stations":[{"room":"room105"}]},
     {"kind":"delivery","stations":[{"room":"kitchen"},{"room":"restaurant","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"lobby","right":true,"bottom":true},{"room":"room102","bottom":true}]}
   ],

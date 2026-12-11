@@ -191,6 +191,7 @@ describe('bots', () => {
 
   it('tells its proof before its alibi, and says three things at most', () => {
     const { world, players, put } = startRound('crewmate')
+    players.get('bot-1')!.killCooldown = Infinity
     run(world, EMERGENCY_COOLDOWN + 1)
     const { suspicion } = players.get('bot-2')!.brain!
     suspicion.witness('bot-1', 'sawKill')
