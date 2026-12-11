@@ -7,15 +7,17 @@ import { BuildingVotePanel } from './BuildingVotePanel'
 import { LobbySettings } from './LobbySettings'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
 import { sortRoster } from '../common/sortRoster'
+import { RenameButton } from '../menu/RenameButton'
 import { OutfitButton } from '../outfit/OutfitButton'
 
 interface Props {
   snapshot: Snapshot
   controls?: HostControls
   onAct: (action: Action) => void
+  onRename: (name: string) => void
 }
 
-export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
+export const LobbyPanel = ({ snapshot, controls, onAct, onRename }: Props) => {
   const { t } = useI18n()
   const present = sortRoster(snapshot.roster).filter((player) => player.connected)
   const bots = snapshot.roster.filter((player) => player.bot).length
@@ -69,16 +71,29 @@ export const LobbyPanel = ({ snapshot, controls, onAct }: Props) => {
           <span className="count">{present.length}</span>
         </h4>
         <ul className="players">
-          {present.map(({ id, name, color, bot }) => (
-            <li key={id} className={bot ? 'bot' : undefined}>
-              <i style={{ background: color }} />
-              {name}
-              <small>
-                {id === snapshot.selfId && t.you}
-                {bot && t.bot}
-              </small>
-            </li>
-          ))}
+          {present.map(({ id, name, color, bot }) => {
+            const entry = (
+              <>
+                <i style={{ background: color }} />
+                <span className="player-name">{name}</span>
+                <small>
+                  {id === snapshot.selfId && t.you}
+                  {bot && t.bot}
+                </small>
+              </>
+            )
+            return (
+              <li key={id} className={bot ? 'bot' : undefined}>
+                {id === snapshot.selfId ? (
+                  <RenameButton name={name} onRename={onRename}>
+                    {entry}
+                  </RenameButton>
+                ) : (
+                  entry
+                )}
+              </li>
+            )
+          })}
         </ul>
         <OutfitButton snapshot={snapshot} onAct={onAct} />
       </section>

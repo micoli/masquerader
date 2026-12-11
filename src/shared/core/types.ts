@@ -27,6 +27,7 @@ export type Action =
   | { kind: 'practiceRole'; impostor: boolean }
   | { kind: 'voice'; enabled: boolean }
   | { kind: 'dress'; outfit: Outfit; color: string | null }
+  | { kind: 'rename'; name: string }
 
 export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks' | 'candelabra'
 

@@ -1,5 +1,5 @@
 import type { Action, Point } from '../shared/core/types'
-import { World } from '../shared/core/world'
+import { cleanName, World } from '../shared/core/world'
 import type { HostControls, Session, SessionState } from './session'
 import { packReplica } from './replicaPacking'
 import { measureTick } from '../monitoring/gameMetrics'
@@ -81,7 +81,7 @@ export class HostSession implements Session {
         const id = this.guests.get(from)
         if (!id) return
         if (message.type === 'input') return this.world.setInput(id, message.input)
-        if (message.type === 'action') this.world.act(id, message.action)
+        if (message.type === 'action') this.actAs(id, message.action)
       },
     })
     if ('replica' in start) transport.send({ type: 'host', epoch: this.epoch })
@@ -105,7 +105,17 @@ export class HostSession implements Session {
   }
 
   act(action: Action): void {
-    this.world.act(this.selfId, action)
+    this.actAs(this.selfId, action)
+  }
+
+  private actAs(id: string, action: Action): void {
+    this.world.act(id, action)
+    if (action.kind !== 'rename') return
+    const name = cleanName(action.name)
+    if (!name) return
+    this.seats.forEach((seat) => {
+      if (seat.id === id) seat.name = name
+    })
   }
 
   leave() {

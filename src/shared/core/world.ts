@@ -75,6 +75,8 @@ interface WorldState {
   director: DirectorState
 }
 
+export const cleanName = (name: unknown): string => String(name).trim().slice(0, NAME_LENGTH)
+
 export class World {
   phase: Phase = 'lobby'
   settings: Settings = DEFAULT_SETTINGS
@@ -164,7 +166,7 @@ export class World {
 
   add(id: string, name: string, bot = false, dress?: Dress): boolean {
     if (!this.hasSeat(bot)) return false
-    const kept = name.trim().slice(0, NAME_LENGTH) || '?'
+    const kept = cleanName(name) || '?'
     const preferredColor = sanitizeColor(dress?.color)
     const player: Player = {
       id,
@@ -324,6 +326,7 @@ export class World {
     this.revision++
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (action.kind === 'dress') return this.dress(player, action.outfit, action.color)
+    if (action.kind === 'rename') return this.rename(player, action.name)
     if (player.waiting) return
     if (action.kind === 'work') return void (player.working = action.id)
     if (action.kind === 'chat') return this.chat(player, action.text)
@@ -853,6 +856,11 @@ export class World {
 
   // A late joiner beyond capacity shares a look until the bot they replace has left.
   // The outfit is locked once a round starts, except for those waiting for the next one.
+  private rename(player: Player, name: string): void {
+    const kept = cleanName(name)
+    if (kept) player.name = kept
+  }
+
   private dress(player: Player, outfit: Outfit, color: string | null): void {
     if (this.phase !== 'lobby' && !player.waiting) return
     player.outfit = sanitizeOutfit(outfit, player.outfit)
