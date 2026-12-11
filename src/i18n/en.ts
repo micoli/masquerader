@@ -279,7 +279,7 @@ export const en: Messages = {
   overwrite: 'Replace with the current outfit',
   clearSlot: 'Clear',
   hat: 'Hat',
-  hats: { tricorn: 'Tricorn', 'top-hat': 'Top hat', bicorne: 'Bicorne', jester: 'Jester', cavalier: 'Cavalier' },
+  hats: { tricorn: 'Tricorn', 'top-hat': 'Top hat', bicorne: 'Bicorne', jester: 'Jester', cavalier: 'Boater' },
   gloves: 'Gloves',
   glovesKinds: { short: 'Short', gauntlet: 'Gauntlets', opera: 'Opera' },
   cape: 'Cape',

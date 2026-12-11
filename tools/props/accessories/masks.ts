@@ -8,10 +8,12 @@ export const domino = () => [
   ...eyeHoles(),
 ]
 
+const snout = () => move(rotate(box(0, 0, 0, 0.055, 0.06, 0.17, 'white', [0.25, 0.25]), 105, 'X'), 0, FACE, 0.605)
+
 export const venetian = () => [
   ...recoloured('colour', [
     box(0, FACE, 0.53, 0.26, 0.02, 0.24, 'white'),
-    box(0, FACE - 0.02, 0.6, 0.04, 0.03, 0.07, 'white', [0.5, 0.4]),
+    snout(),
   ]),
   box(0, FACE - 0.006, 0.765, 0.27, 0.022, 0.018, 'gold'),
   box(0, FACE - 0.011, 0.56, 0.08, 0.01, 0.012, 'red'),

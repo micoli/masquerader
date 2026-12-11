@@ -277,7 +277,7 @@ export const fr = {
   overwrite: 'Remplacer par la tenue actuelle',
   clearSlot: 'Vider',
   hat: 'Chapeau',
-  hats: { tricorn: 'Tricorne', 'top-hat': 'Haut-de-forme', bicorne: 'Bicorne', jester: 'Bouffon', cavalier: 'Mousquetaire' } as Record<string, string>,
+  hats: { tricorn: 'Tricorne', 'top-hat': 'Haut-de-forme', bicorne: 'Bicorne', jester: 'Bouffon', cavalier: 'Canotier' } as Record<string, string>,
   gloves: 'Gants',
   glovesKinds: { short: 'Courts', gauntlet: 'Crispins', opera: 'Longs' } as Record<string, string>,
   cape: 'Cape',
