@@ -8,7 +8,9 @@ export const SabotageAlert = ({ sabotage }: { sabotage: SabotageView }) => {
   return (
     <div className="sabotage-alert" role="alert">
       <strong>
-        {sabotage.kind === 'lights' ? t.lightsOut : `${t.boilerAlarm} : ${sabotage.seconds}s`}
+        {sabotage.kind === 'lights' && t.lightsOut}
+        {sabotage.kind === 'communications' && t.communicationsOut}
+        {sabotage.kind === 'boiler' && `${t.boilerAlarm} : ${sabotage.seconds}s`}
       </strong>
       <span>
         {rooms}

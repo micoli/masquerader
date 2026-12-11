@@ -22,7 +22,7 @@ What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOS
 
 - Only the host starts a round, adds or removes bots, and changes the round settings.
 - Anyone can practise: every station of the building can be tried, a player can walk as an impostor to use vents and sabotages, and nothing counts. A boiler that explodes in the lobby is simply repaired.
-- Players can vote for another building, see [Building vote](#building-vote).
+- Players can vote for another building, see [Building vote](#building-vote). Changing it ends any sabotage being practised.
 
 ## Round settings
 
@@ -37,6 +37,8 @@ Only the listed values can be chosen, and only in the lobby.
 | Vote (s) | 30, 60, 120, 180 | 120 |
 | Reveal the role of the ejected | yes, no | yes |
 | Visual tasks | yes, no | yes |
+| Communications sabotage | yes, no | no |
+| Doors sabotage | yes, no | no |
 | Bot difficulty | naive, shrewd, devious | shrewd |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
@@ -46,13 +48,13 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - Roles are drawn at random; one player forced as impostor or crewmate for debugging is honoured first.
 - Everyone starts alive with one use of the emergency button and a task list: distinct tasks drawn from the building, up to the number set.
 - Everyone is placed on a ring around the spawn point.
-- Cooldowns start again: kills at 10 s (or the kill cooldown if it is shorter), the first sabotage at 15 s, the emergency button at 15 s.
+- Cooldowns start again: kills at 10 s (or the kill cooldown if it is shorter), the first sabotage and the first shut doors at 15 s, the emergency button at 15 s.
 
 ## Movement and sight
 
 - A player walks at 7 cells per second, with a radius of 0.3. Furniture and walls block movement.
 - Crewmates see up to 6 cells, impostors up to 8. While the lights are out, crewmates see up to 2.5 cells and impostors are not affected.
-- Walls block sight, furniture does not. A wall itself can be seen.
+- Walls and [shut doors](#sabotage) block sight, furniture does not. A wall itself can be seen.
 - A player only receives what they can see: other players, bodies. Ghosts see everything. In the lobby and at the end of a round everyone sees everyone.
 
 ## Kill, report, emergency
@@ -73,13 +75,14 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - Lighting the candelabra, playing the piano and pouring the champagne are visual tasks, drawn like any other task.
 - While a crewmate has the station window of one open, those who see them watch them work and see the station come alive: flames, notes or a popping cork. It stops as soon as the window closes, whether or not the step was done.
 - Impostors cannot open the window, so whoever is seen working is a crewmate.
-- Walls and the lights sabotage hide it like anything else. A ghost's work is only seen by ghosts.
+- Walls, shut doors and the lights sabotage hide it like anything else. A ghost's work is only seen by ghosts.
+- While the communications are jammed, nobody shows anything: the task can be done, but proves nothing.
 - In the lobby, practising a visual task shows it too.
 - When the setting is off, nothing shows and the candelabra is not handed out.
 
 ## Station window
 
-- A task step or the lights repair is done in a station window, in the lobby as in a round.
+- A task step or the repair of the lights or the communications is done in a station window, in the lobby as in a round.
 - The window covers about 70 % of the screen at its centre, hiding the player and their surroundings; a band of the building stays visible all around it, with no dimming.
 - The task list, the current room, the sabotage alert and the menu stay visible; the action buttons are hidden.
 - The window closes with the cross at its top left, the Escape key, or the first movement: a key already held when it opened is ignored until released. The touch pad stays usable and moves the player as it closes the window.
@@ -89,11 +92,14 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 
 ## Sabotage
 
-- Only impostors sabotage, one at a time, once the cooldown is over. A dead impostor can still do it.
+- Only impostors sabotage, once the cooldown is over. A dead impostor can still do it. Only one of the lights, the boiler and the communications can be sabotaged at a time.
 - After a repair, the next sabotage waits 30 s.
 - **Lights**: crewmates' sight shortens until a living player switches them on at the panel (within 1.5 cells).
 - **Boiler**: the impostors win after 45 s unless two different players are at its two stations (within 1.5 cells) at the same time.
-- A meeting stops a boiler sabotage and repairs it. The lights stay out.
+- **Communications**, when the setting is on: nobody sees their task list, the task markers or the crew progress, and [visual tasks](#visual-tasks) stop showing, until a living player tunes the wireless set (within 1.5 cells): they bring the needle onto the signal, which then drifts, and stay on it for 3 s in all. If all that progress drains away, the signal is lost and they start again. Tasks can still be done and count.
+- A meeting stops a boiler sabotage and repairs it. The lights stay out and the communications stay jammed.
+- **Doors**, when the setting is on: the impostor picks a room, whose doors, one at each entrance, shut for 10 s. Living players cannot pass or see through them, impostors included; ghosts, vents and voices go through. Whoever stands in an entrance is pushed into the room; whoever only brushes it stays on their side.
+- Doors do not count as the one sabotage at a time: they can be shut during any other. They have their own cooldown, shared by the impostors: 30 s after they reopen. A meeting opens them.
 
 ## Vents
 
@@ -156,7 +162,7 @@ The round is checked after every kill, ejection, task step and departure.
 - In a meeting a bot says three things at most, a few seconds apart: its accusation if it has one, its alibi, then its answers to what was said. It votes once it has spoken: for the player it suspects most if that suspicion is strong enough and not shared with another, otherwise it skips.
 - A crewmate bot tells the truth, naming who was with it. It contradicts an alibi belied by where it saw the speaker when the meeting was called, unless both places are linked by a corridor, and suspects back whoever accuses it. Two players naming each other at the same place cover each other, and a bot never blames its own companion without proof.
 - An impostor bot gives the true alibi when a crewmate saw it, otherwise a room where it saw nobody, then blames a crewmate already suspected or seen near the body. An impostor bot never gives another impostor away.
-- Crewmate bots do their tasks and repair sabotages. Impostor bots hunt isolated crewmates, sabotage, vent and flee.
+- Crewmate bots do their tasks and repair sabotages; facing a shut door, they take another way or wait. Impostor bots hunt isolated crewmates, sabotage, shut the room where a crewmate stands, vent and flee.
 - Bot difficulty changes how bots think, never how fast they work:
 
 | | Naive | Shrewd | Devious |

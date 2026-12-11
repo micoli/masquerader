@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { building } from '../shared/building/building'
+import { shutBy } from '../shared/building/doors'
 import { isWall, mapHeight, mapWidth } from '../shared/building/map'
 import type { Point } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
@@ -61,11 +62,12 @@ export class Manor {
   }
 
   // Without a viewer, the whole manor is lit.
-  light(viewer: Point | null, range: number): void {
-    const key = viewer ? `${viewer.x.toFixed(1)},${viewer.y.toFixed(1)},${range}` : 'all'
+  light(viewer: Point | null, range: number, shutRoom: string | null = null): void {
+    const key = viewer ? `${viewer.x.toFixed(1)},${viewer.y.toFixed(1)},${range},${shutRoom}` : 'all'
     if (key === this.viewKey) return
     this.viewKey = key
-    const isSeen = (point: Point) => !viewer || canSee(viewer, point, range)
+    const shut = shutBy(shutRoom)
+    const isSeen = (point: Point) => !viewer || canSee(viewer, point, range, shut)
     this.props.light(isSeen)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {

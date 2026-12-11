@@ -5,7 +5,7 @@ import { TaskModal } from '../tasks/TaskModal'
 
 interface Entry {
   name: string
-  kind: TaskKind | 'lights'
+  kind: TaskKind | 'lights' | 'communications'
   step: number
 }
 
@@ -24,6 +24,7 @@ export const MINIGAMES: Entry[] = [
   { name: 'delivery-take', kind: 'delivery', step: 0 },
   { name: 'delivery-deliver', kind: 'delivery', step: 1 },
   { name: 'lights', kind: 'lights', step: 0 },
+  { name: 'communications', kind: 'communications', step: 0 },
 ]
 
 export const MinigameGallery = ({ name }: { name: string }) => {
@@ -41,8 +42,8 @@ export const MinigameGallery = ({ name }: { name: string }) => {
         ))}
       </nav>
       <div className="minigame-stage">
-        {entry.kind === 'lights' ? (
-          <RepairModal key={round} onDone={restart} onClose={restart} />
+        {entry.kind === 'lights' || entry.kind === 'communications' ? (
+          <RepairModal key={`${entry.kind}-${round}`} kind={entry.kind} onDone={restart} onClose={restart} />
         ) : (
           <TaskModal
             key={round}

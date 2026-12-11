@@ -1,6 +1,6 @@
 import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
-import type { Selection } from './edits'
+import { SABOTAGE_KINDS, type Selection } from './edits'
 
 const near = (a: { x: number; y: number }, x: number, y: number) => Math.floor(a.x) === x && Math.floor(a.y) === y
 
@@ -21,7 +21,7 @@ export const pick = (b: BuildingJson, built: Building | null, x: number, y: numb
       const index = vents.findIndex((v) => near(v, x, y))
       if (index >= 0) return { type: 'vent', passage, index }
     }
-    for (const kind of ['lights', 'boiler'] as const) {
+    for (const kind of SABOTAGE_KINDS) {
       const index = built.sabotage[kind].findIndex((s) => near(s, x, y))
       if (index >= 0) return { type: 'sabotage', kind, index }
     }

@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { LightsGame } from './LightsGame'
+import { RadioGame } from './RadioGame'
 
 const VALIDATED_MS = 1000
 
 interface Props {
+  kind: 'lights' | 'communications'
   onDone: () => void
   onClose: () => void
 }
 
-export const RepairModal = ({ onDone, onClose }: Props) => {
+export const RepairModal = ({ kind, onDone, onClose }: Props) => {
   const { t } = useI18n()
   const [validated, setValidated] = useState(false)
   // The parent passes a new callback on every snapshot.
@@ -23,16 +25,19 @@ export const RepairModal = ({ onDone, onClose }: Props) => {
     setTimeout(() => finish.current(), VALIDATED_MS)
   }
 
+  const title = kind === 'lights' ? t.lightsPanel : t.radioPanel
+  const Game = kind === 'lights' ? LightsGame : RadioGame
+
   return (
-    <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={t.lightsPanel}>
+    <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={title}>
       <header>
         <button aria-label={t.close} onClick={onClose}>
           ✕
         </button>
-        <h3>{t.lightsPanel}</h3>
+        <h3>{title}</h3>
       </header>
       <div className={validated ? 'validated' : undefined}>
-        <LightsGame validated={validated} onDone={done} />
+        <Game validated={validated} onDone={done} />
       </div>
     </div>
   )

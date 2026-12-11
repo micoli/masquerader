@@ -9,6 +9,7 @@ import { BuildingVote } from '../rules/buildingVote'
 import {
   BUTTON_RANGE,
   DARK_SIGHT_RANGE,
+  DOORS_SECONDS,
   EMERGENCIES_PER_PLAYER,
   EMERGENCY_COOLDOWN,
   IMPOSTOR_SIGHT_RANGE,
@@ -31,12 +32,13 @@ import { CAPES, GLOVES, HATS, MASKS, READY_MADE_OUTFITS, sanitizeColor, sanitize
 import { spawn } from '../building/map'
 import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
-import { float, move } from '../space/movement'
+import { caughtIn, float, move } from '../space/movement'
+import { clearOf, doorsOf, shutBy, type Shut } from '../building/doors'
 import { distance, type Player } from './player'
-import { isAt, Sabotage, sabotageStations } from '../rules/sabotage'
+import { isAt, offeredSabotages, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
 import { assignTasks, isVisual, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
-import type { Action, Actions, Body, Phase, Performance, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
+import type { Action, Actions, Body, DoorsView, Phase, Performance, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
 import { hearing } from '../rules/voice'
@@ -66,6 +68,8 @@ interface WorldState {
   emergencyCooldown: number
   sabotage: Sabotage | null
   sabotageCooldown: number
+  doors: DoorsView | null
+  doorsCooldown: number
   botCount: number
   host: string
   director: DirectorState
@@ -90,10 +94,14 @@ export class World {
   private emergencyCooldown = 0
   private sabotage: Sabotage | null = null
   private sabotageCooldown = 0
+  private doors: DoorsView | null = null
+  private doorsCooldown = 0
   private botCount = 0
   private readonly director = new BotDirector({
     players: () => this.all(),
     sabotage: () => this.sabotage,
+    sabotages: () => offeredSabotages(this.settings),
+    shut: () => this.shut(),
     actionsFor: (player) => this.actionsFor(player),
     act: (id, action) => this.act(id, action),
     advance: (player, taskId) => this.advance(player, taskId),
@@ -134,6 +142,8 @@ export class World {
       emergencyCooldown: this.emergencyCooldown,
       sabotage: this.sabotage,
       sabotageCooldown: this.sabotageCooldown,
+      doors: this.doors,
+      doorsCooldown: this.doorsCooldown,
       botCount: this.botCount,
       host: this.host,
       director: this.director.save(),
@@ -291,6 +301,7 @@ export class World {
     this.record = null
     this.summary = null
     this.sabotage = null
+    this.doors = null
     this.bodies = []
     const latecomers = this.all().filter((p) => p.waiting)
     this.players.forEach((player) => {
@@ -323,6 +334,7 @@ export class World {
     if (action.kind === 'practiceRole') return this.practiceRole(player, action.impostor)
     const actions = this.actionsFor(player)
     if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(player, action.target) : undefined
+    if (action.kind === 'closeDoors') return actions.doors ? this.closeDoors(player, action.room) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
     if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
     if (action.kind === 'crawl') return this.crawl(player, action.to)
@@ -344,7 +356,7 @@ export class World {
   }
 
   private landmarks(): string {
-    return `${this.phase}|${this.players.size}|${this.sabotage?.kind}|${this.buildingId}|${!!this.buildingVote}|${this.meeting?.stage ?? ''}`
+    return `${this.phase}|${this.players.size}|${this.sabotage?.kind}|${this.doors?.room}|${this.buildingId}|${!!this.buildingVote}|${this.meeting?.stage ?? ''}`
   }
 
   private advanceTime(dt: number): void {
@@ -355,6 +367,7 @@ export class World {
     if (this.phase === 'ended') return
     this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
     this.sabotageCooldown = Math.max(0, this.sabotageCooldown - dt)
+    this.stepDoors(dt)
     this.director.tick(dt)
     this.players.forEach((player) => {
       if (!player.connected || player.vent) return
@@ -404,7 +417,7 @@ export class World {
         vented: !!player.vent,
         performing: this.performanceOf(player),
       })),
-      bodies: this.bodies.filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && canSee(self, body, this.sightOf(self)))),
+      bodies: this.bodies.filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && this.watches(self, body))),
       role: self?.role ?? null,
       alive: !dead,
       spectating,
@@ -414,6 +427,7 @@ export class World {
       progress: this.progress() ?? 0,
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view() ?? null,
+      doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
       vent: this.ventView(self),
       meeting: this.meeting?.viewFor(selfId, omniscient) ?? null,
       winner: this.winner,
@@ -452,7 +466,7 @@ export class World {
     player.angle = Math.atan2(y, x)
     const step = player.alive && !player.waiting ? move : float
     const from = { x: player.x, y: player.y }
-    Object.assign(player, step(player, x * PLAYER_SPEED * dt, y * PLAYER_SPEED * dt))
+    Object.assign(player, step(player, x * PLAYER_SPEED * dt, y * PLAYER_SPEED * dt, this.shut()))
     if (this.phase === 'playing') this.record?.walk(player.id, distance(from, player))
   }
 
@@ -467,6 +481,8 @@ export class World {
       vent: false,
       sabotage: false,
       sabotageCooldown: 0,
+      doors: false,
+      doorsCooldown: 0,
     }
     if (!player || player.waiting) return none
     if (this.phase === 'lobby') {
@@ -482,12 +498,14 @@ export class World {
       use: impostor ? null : (this.taskAt(player)?.id ?? null),
       sabotage: impostor && !this.sabotage && this.sabotageCooldown === 0,
       sabotageCooldown: impostor ? Math.ceil(this.sabotageCooldown) : 0,
+      doors: impostor && this.settings.doorsSabotage && !this.doors && this.doorsCooldown === 0,
+      doorsCooldown: impostor ? Math.ceil(this.doorsCooldown) : 0,
     }
     if (!player.alive) return remote
     if (player.vent) return { ...remote, vent: true, killCooldown: Math.ceil(player.killCooldown) }
     return {
       ...remote,
-      repair: this.canRepairLights(player),
+      repair: this.canRepair(player),
       vent: impostor && !!ventNear(player),
       kill: player.killCooldown > 0 ? null : (this.victimOf(player)?.id ?? null),
       killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
@@ -506,19 +524,23 @@ export class World {
     return {
       ...base,
       vent,
-      repair: this.canRepairLights(player),
+      repair: this.canRepair(player),
       sabotage: !this.sabotage,
+      doors: this.settings.doorsSabotage && !this.doors,
     }
   }
 
-  private canRepairLights(player: Player): boolean {
-    return this.sabotage?.kind === 'lights' && isAt(player, sabotageStations('lights')[0])
+  private canRepair(player: Player): boolean {
+    const kind = this.sabotage?.kind
+    if (!kind || kind === 'boiler') return false
+    return isAt(player, sabotageStations(kind)[0])
   }
 
   // Impostors never show anything, which is what makes a visual task a proof.
   private performanceOf(player: Player): Performance | undefined {
     if (!this.settings.visualTasks || !player.working || player.waiting || player.role === 'impostor') return
     if (this.phase !== 'playing' && this.phase !== 'lobby') return
+    if (this.sabotage?.kind === 'communications') return
     const tasks = this.phase === 'lobby' ? practice() : player.tasks
     const task = tasks.find((t) => t.id === player.working)
     if (!task || !isVisual(task.kind)) return
@@ -550,12 +572,12 @@ export class World {
     if (killer.role !== 'impostor') return undefined
     return this.all()
       .filter((p) => p.role === 'crewmate' && p.alive && !p.waiting)
-      .filter((p) => distance(killer, p) <= KILL_RANGE && canSee(killer, p))
+      .filter((p) => distance(killer, p) <= KILL_RANGE && canSee(killer, p, undefined, this.shut()))
       .sort((a, b) => distance(killer, a) - distance(killer, b))[0]
   }
 
   private reportable(player: Player): Body | undefined {
-    return this.bodies.find((body) => distance(player, body) <= REPORT_RANGE && canSee(player, body, this.sightOf(player)))
+    return this.bodies.find((body) => distance(player, body) <= REPORT_RANGE && this.watches(player, body))
   }
 
   private kill(killer: Player, victim: Player): void {
@@ -575,13 +597,37 @@ export class World {
   }
 
   private watches(viewer: Player, target: Point): boolean {
-    return canSee(viewer, target, this.sightOf(viewer))
+    return canSee(viewer, target, this.sightOf(viewer), this.shut())
   }
 
   private startSabotage(player: Player, kind: SabotageKind): void {
-    if (!sabotageStations(kind)) return
+    if (!offeredSabotages(this.settings).includes(kind)) return
     this.sabotage = new Sabotage(kind)
     if (this.phase === 'playing') this.record?.sabotage(player.id)
+  }
+
+  private shut(): Shut {
+    return shutBy(this.doors?.room)
+  }
+
+  private closeDoors(player: Player, room: string): void {
+    const doors = doorsOf(room)
+    if (!doors.length) return
+    this.doors = { room, seconds: DOORS_SECONDS }
+    const shut = this.shut()
+    this.all()
+      .filter((p) => p.alive && !p.waiting && !p.vent && caughtIn(p, shut))
+      .forEach((p) => Object.assign(p, clearOf(p, doors)))
+    if (this.phase === 'playing') this.record?.sabotage(player.id)
+  }
+
+  private stepDoors(dt: number): void {
+    this.doorsCooldown = Math.max(0, this.doorsCooldown - dt)
+    if (!this.doors) return
+    this.doors.seconds -= dt
+    if (this.doors.seconds > 0) return
+    this.doors = null
+    this.doorsCooldown = SABOTAGE_COOLDOWN
   }
 
   private repair(): void {
@@ -628,6 +674,7 @@ export class World {
     this.phase = 'meeting'
     // A meeting stops the countdown of the boiler; the lights stay out.
     if (this.sabotage?.kind === 'boiler') this.repair()
+    this.doors = null
     this.meeting = new Meeting(caller.id, bodyId, this.settings)
     this.record?.callMeeting(caller.id)
     this.players.forEach((player) => {
@@ -708,6 +755,8 @@ export class World {
   private changeBuilding(id: string): void {
     this.buildingId = id
     useBuilding(id)
+    this.sabotage = null
+    this.doors = null
     this.respawn()
   }
 
@@ -780,6 +829,8 @@ export class World {
     this.bodies = []
     this.emergencyCooldown = EMERGENCY_COOLDOWN
     this.sabotageCooldown = OPENING_SABOTAGE_COOLDOWN
+    this.doors = null
+    this.doorsCooldown = OPENING_SABOTAGE_COOLDOWN
     this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
     this.respawn()
   }

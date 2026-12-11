@@ -53,7 +53,8 @@
   ],
   "sabotage": {
     "lights": [{"room":"belfry","bottom":true}],
-    "boiler": [{"room":"kitchen","right":true,"bottom":true},{"room":"brewery","bottom":true}]
+    "boiler": [{"room":"kitchen","right":true,"bottom":true},{"room":"brewery","bottom":true}],
+    "communications": [{"room":"herbGarden"}]
   },
   "furnishings": [
     {"kind":"ornament","model":"rug-red","x":6.5,"y":4.5},

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
-import type { Selection } from './edits'
+import { SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection } from './edits'
 import { alphaOf, type Layer } from './focus'
 import type { Cell, Tool } from './tools'
 import type { Drag } from './usePointerTools'
@@ -126,9 +126,9 @@ export const buildOverlay = ({ json, built, selection, tool, hover, drag }: Scen
         add('vents', ...pin(v.x, v.y, 0x9aa0b4, String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index)),
       ),
     )
-    ;(['lights', 'boiler'] as const).forEach((kind) =>
+    ;SABOTAGE_KINDS.forEach((kind) =>
       built.sabotage[kind].forEach((s, index) =>
-        add('sabotage', ...pin(s.x, s.y, 0xff4d4d, kind === 'lights' ? 'L' : 'B', selection?.type === 'sabotage' && selection.kind === kind && selection.index === index)),
+        add('sabotage', ...pin(s.x, s.y, 0xff4d4d, SABOTAGE_MARKS[kind], selection?.type === 'sabotage' && selection.kind === kind && selection.index === index)),
       ),
     )
     add('spawn', ...pin(built.spawn.x, built.spawn.y, 0x34d399, '★', false))

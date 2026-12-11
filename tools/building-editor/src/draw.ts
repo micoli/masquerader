@@ -1,6 +1,6 @@
 import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
-import type { Selection } from './edits'
+import { SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection } from './edits'
 import { alphaOf } from './focus'
 import { colourOf } from './geometry'
 import type { Cell, Tool } from './tools'
@@ -106,9 +106,9 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, to
       ),
     )
     ctx.globalAlpha = alpha('sabotage')
-    ;(['lights', 'boiler'] as const).forEach((kind) =>
+    ;SABOTAGE_KINDS.forEach((kind) =>
       built.sabotage[kind].forEach((s, index) =>
-        marker(ctx, s.x, s.y, '#ff4d4d', kind === 'lights' ? 'L' : 'B', selection?.type === 'sabotage' && selection.kind === kind && selection.index === index),
+        marker(ctx, s.x, s.y, '#ff4d4d', SABOTAGE_MARKS[kind], selection?.type === 'sabotage' && selection.kind === kind && selection.index === index),
       ),
     )
     ctx.globalAlpha = alpha('spawn')

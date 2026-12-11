@@ -2,6 +2,12 @@ import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/share
 import type { Rect } from '../../../src/shared/building/furnish'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 
+export const SABOTAGE_KINDS: SabotageKind[] = ['lights', 'boiler', 'communications']
+
+export const SABOTAGE_MARKS: Record<SabotageKind, string> = { lights: 'L', boiler: 'B', communications: 'C' }
+
+const pointsOf = (b: BuildingJson, kind: SabotageKind): PlaceJson[] => b.sabotage[kind] ?? []
+
 export type Selection =
   | { type: 'room'; name: string }
   | { type: 'corridor'; index: number }
@@ -54,7 +60,7 @@ export const addVent = (b: BuildingJson, passage: number, place: PlaceJson): Bui
 
 export const addSabotage = (b: BuildingJson, kind: SabotageKind, place: PlaceJson): BuildingJson => ({
   ...b,
-  sabotage: { ...b.sabotage, [kind]: [...b.sabotage[kind], place] },
+  sabotage: { ...b.sabotage, [kind]: [...pointsOf(b, kind), place] },
 })
 
 const without = <T>(items: T[], index: number) => items.filter((_, i) => i !== index)
@@ -78,7 +84,7 @@ export const remove = (b: BuildingJson, s: Selection): BuildingJson => {
     const passages = b.passages.map((vents, i) => (i === s.passage ? without(vents, s.index) : vents)).filter((v) => v.length)
     return { ...b, passages }
   }
-  return { ...b, sabotage: { ...b.sabotage, [s.kind]: without(b.sabotage[s.kind], s.index) } }
+  return { ...b, sabotage: { ...b.sabotage, [s.kind]: without(pointsOf(b, s.kind), s.index) } }
 }
 
 export const updateFurnishing = (b: BuildingJson, index: number, changes: Partial<FurnishingJson>): BuildingJson => ({
@@ -101,7 +107,11 @@ export const renameRoom = (b: BuildingJson, from: string, to: string): BuildingJ
     spawnRoom: b.spawnRoom === from ? to : b.spawnRoom,
     templates: b.templates.map((t) => ({ ...t, stations: t.stations.map(swap) })),
     passages: b.passages.map((vents) => vents.map(swap)),
-    sabotage: { lights: b.sabotage.lights.map(swap), boiler: b.sabotage.boiler.map(swap) },
+    sabotage: {
+      lights: b.sabotage.lights.map(swap),
+      boiler: b.sabotage.boiler.map(swap),
+      communications: pointsOf(b, 'communications').map(swap),
+    },
   }
 }
 
@@ -115,7 +125,7 @@ export const blankBuilding = (id: string): BuildingJson => ({
   corridors: [],
   templates: [],
   passages: [],
-  sabotage: { lights: [], boiler: [] },
+  sabotage: { lights: [], boiler: [], communications: [] },
   furnishings: [],
 })
 
@@ -134,7 +144,7 @@ const replacePlace = (b: BuildingJson, s: Selection, place: PlaceJson): Building
     return { ...b, passages: b.passages.map((vents, i) => (i === s.passage ? vents.map((p, k) => (k === s.index ? place : p)) : vents)) }
   }
   if (s.type === 'sabotage') {
-    return { ...b, sabotage: { ...b.sabotage, [s.kind]: b.sabotage[s.kind].map((p, k) => (k === s.index ? place : p)) } }
+    return { ...b, sabotage: { ...b.sabotage, [s.kind]: pointsOf(b, s.kind).map((p, k) => (k === s.index ? place : p)) } }
   }
   return b
 }

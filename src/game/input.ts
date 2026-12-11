@@ -6,8 +6,12 @@ const ignored = new Set<string>()
 
 const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement && target.type === 'text'
 
+const isSliderArrow = ({ target, code }: KeyboardEvent) =>
+  target instanceof HTMLInputElement && target.type === 'range' && code.startsWith('Arrow')
+
 window.addEventListener('keydown', (event) => {
-  if (event.code && !isTextField(event.target)) pressed.add(event.code)
+  if (!event.code || isTextField(event.target) || isSliderArrow(event)) return
+  pressed.add(event.code)
 })
 window.addEventListener('keyup', (event) => {
   pressed.delete(event.code)

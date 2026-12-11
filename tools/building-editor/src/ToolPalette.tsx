@@ -1,4 +1,5 @@
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
+import { SABOTAGE_KINDS } from './edits'
 import { isPlaceable } from './geometry'
 import type { Tool, ToolOptions } from './tools'
 
@@ -51,8 +52,9 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
         <label>
           Sabotage
           <select value={options.sabotage} onChange={(e) => set({ sabotage: e.target.value as SabotageKind })}>
-            <option>lights</option>
-            <option>boiler</option>
+            {SABOTAGE_KINDS.map((kind) => (
+              <option key={kind}>{kind}</option>
+            ))}
           </select>
         </label>
       )}

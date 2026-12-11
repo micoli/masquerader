@@ -14,6 +14,7 @@ export type Action =
   | { kind: 'completeTask'; id: string }
   | { kind: 'work'; id: string | null }
   | { kind: 'sabotage'; target: SabotageKind }
+  | { kind: 'closeDoors'; room: string }
   | { kind: 'repair' }
   | { kind: 'vent' }
   | { kind: 'crawl'; to: number }
@@ -37,7 +38,12 @@ export interface TaskView {
   station: Place | null
 }
 
-export type SabotageKind = 'lights' | 'boiler'
+export type SabotageKind = 'lights' | 'boiler' | 'communications'
+
+export interface DoorsView {
+  room: string
+  seconds: number
+}
 
 export interface SabotageView {
   kind: SabotageKind
@@ -137,6 +143,8 @@ export interface Actions {
   vent: boolean
   sabotage: boolean
   sabotageCooldown: number
+  doors: boolean
+  doorsCooldown: number
 }
 
 export interface PlayerSummary {
@@ -188,6 +196,7 @@ export interface Snapshot {
   progress: number
   sight: number
   sabotage: SabotageView | null
+  doors: DoorsView | null
   vent: VentView | null
   meeting: MeetingView | null
   winner: Role | null

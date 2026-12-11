@@ -173,6 +173,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
       {snapshot && !windowOpen && <SabotageButtons snapshot={snapshot} onAct={act} />}
       {repairing && (
         <RepairModal
+          kind={snapshot?.sabotage?.kind === 'communications' ? 'communications' : 'lights'}
           onDone={() => {
             act({ kind: 'repair' })
             setOpenTask(null)
