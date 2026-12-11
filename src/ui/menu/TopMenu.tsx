@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { inviteUrl } from '../common/invite'
+import { HudAlignButton } from './HudAlignButton'
 import { InviteButton } from './InviteButton'
 import { InviteDialog } from './InviteDialog'
 import { KeybindingsDialog } from '../keys/KeybindingsDialog'
@@ -68,6 +69,7 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
         <div className="menu-panel">
           {shareable && <InviteButton code={code} onInvite={invite} />}
           <MuteButton />
+          <HudAlignButton />
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
           {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}

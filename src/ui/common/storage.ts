@@ -39,6 +39,14 @@ export const loadVoiceMode = (): VoiceMode => (localStorage.getItem(VOICE_MODE_K
 
 export const saveVoiceMode = (mode: VoiceMode) => localStorage.setItem(VOICE_MODE_KEY, mode)
 
+const HUD_ALIGN_KEY = 'hudAlign'
+
+export type HudAlign = 'centered' | 'wide'
+
+export const loadHudAlign = (): HudAlign => (localStorage.getItem(HUD_ALIGN_KEY) === 'wide' ? 'wide' : 'centered')
+
+export const saveHudAlign = (align: HudAlign) => localStorage.setItem(HUD_ALIGN_KEY, align)
+
 const DRESS_KEY = 'dress'
 
 export const saveDress = (dress: Dress) => localStorage.setItem(DRESS_KEY, JSON.stringify(dress))

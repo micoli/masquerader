@@ -266,6 +266,9 @@ export const en: Messages = {
   pushToTalk: 'Push to talk',
   holdToTalk: 'Hold to talk',
   keybindings: 'Key bindings',
+  hudCentered: 'Interface: centred',
+  hudWide: 'Interface: full width',
+  hudAlignHint: 'On a wide screen, keep the buttons and lists within 900 px of the centre, or at the edges of the screen',
   commands: {
     up: 'Forward',
     down: 'Back',
