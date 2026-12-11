@@ -1,81 +1,55 @@
 import { useI18n } from '../../i18n/language'
-import { BOT_DIFFICULTIES, SETTING_CHOICES, type BotDifficulty, type Settings } from '../../shared/core/settings'
+import { BOT_DIFFICULTIES, SETTING_CHOICES, type Settings } from '../../shared/core/settings'
+import { SettingChoice } from './SettingChoice'
+import { SettingToggle } from './SettingToggle'
+
+type Flag = 'confirmEjects' | 'visualTasks' | 'communicationsSabotage' | 'doorsSabotage' | 'hostMigration'
+type Choice = keyof typeof SETTING_CHOICES
+
+const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages'; choices: Choice[]; flags: Flag[] }[] = [
+  { title: 'settingsRoles', choices: ['impostors', 'killCooldown', 'taskCount'], flags: ['visualTasks'] },
+  { title: 'settingsMeetings', choices: ['discussionSeconds', 'votingSeconds'], flags: ['confirmEjects'] },
+  { title: 'settingsSabotages', choices: [], flags: ['communicationsSabotage', 'doorsSabotage'] },
+]
 
 interface Props {
   settings: Settings
-  onChange: (changes: Partial<Settings>) => void
+  onChange?: (changes: Partial<Settings>) => void
 }
 
 export const LobbySettings = ({ settings, onChange }: Props) => {
   const { t } = useI18n()
+  const change = <K extends keyof Settings>(key: K) => onChange && ((value: Settings[K]) => onChange({ [key]: value }))
 
   return (
-    <details className="settings">
-      <summary>⚙ {t.advancedSettings}</summary>
-      {(Object.keys(SETTING_CHOICES) as (keyof typeof SETTING_CHOICES)[]).map((key) => (
-        <label key={key}>
-          {t[key]}
-          <select value={settings[key]} onChange={(e) => onChange({ [key]: Number(e.target.value) })}>
-            {SETTING_CHOICES[key].map((choice) => (
-              <option key={choice}>{choice}</option>
-            ))}
-          </select>
-        </label>
-      ))}
-      <label>
-        {t.botDifficulty}
-        <select
-          value={settings.botDifficulty}
-          onChange={(e) => onChange({ botDifficulty: e.target.value as BotDifficulty })}
-        >
-          {BOT_DIFFICULTIES.map((level) => (
-            <option key={level} value={level}>
-              {t.botDifficulties[level]}
-            </option>
+    <>
+      {!onChange && <p className="setting-note">{t.settingsHostOnly}</p>}
+      {GROUPS.map(({ title, choices, flags }) => (
+        <section key={title}>
+          <h4>{t[title]}</h4>
+          {choices.map((key) => (
+            <SettingChoice key={key} label={t[key]} value={settings[key]} choices={SETTING_CHOICES[key]} onChange={change(key)} />
           ))}
-        </select>
-      </label>
-      <label>
-        {t.confirmEjects}
-        <input
-          type="checkbox"
-          checked={settings.confirmEjects}
-          onChange={(e) => onChange({ confirmEjects: e.target.checked })}
+          {flags.map((key) => (
+            <SettingToggle key={key} label={t[key]} checked={settings[key]} onChange={change(key)} />
+          ))}
+        </section>
+      ))}
+      <section>
+        <h4>{t.bots}</h4>
+        <SettingChoice
+          label={t.botDifficulty}
+          value={settings.botDifficulty}
+          choices={BOT_DIFFICULTIES}
+          format={(level) => t.botDifficulties[level]}
+          onChange={change('botDifficulty')}
         />
-      </label>
-      <label>
-        {t.visualTasks}
-        <input
-          type="checkbox"
-          checked={settings.visualTasks}
-          onChange={(e) => onChange({ visualTasks: e.target.checked })}
-        />
-      </label>
-      <label>
-        {t.communicationsSabotage}
-        <input
-          type="checkbox"
-          checked={settings.communicationsSabotage}
-          onChange={(e) => onChange({ communicationsSabotage: e.target.checked })}
-        />
-      </label>
-      <label>
-        {t.doorsSabotage}
-        <input
-          type="checkbox"
-          checked={settings.doorsSabotage}
-          onChange={(e) => onChange({ doorsSabotage: e.target.checked })}
-        />
-      </label>
-      <label>
-        {t.hostMigration}
-        <input
-          type="checkbox"
-          checked={settings.hostMigration}
-          onChange={(e) => onChange({ hostMigration: e.target.checked })}
-        />
-      </label>
-      <p className="setting-note">{t.hostMigrationNote}</p>
-    </details>
+      </section>
+      <section>
+        <h4>{t.settingsHost}</h4>
+        <SettingToggle label={t.hostMigration} checked={settings.hostMigration} onChange={change('hostMigration')} />
+        <p className="setting-note">{t.hostMigrationNote}</p>
+      </section>
+    </>
   )
 }

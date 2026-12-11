@@ -1,0 +1,39 @@
+import { useI18n } from '../../i18n/language'
+import type { HostControls } from '../../net/session'
+import { BUILDING_IDS } from '../../shared/building/building'
+import type { Action, Snapshot } from '../../shared/core/types'
+import { BuildingVotePanel } from './BuildingVotePanel'
+import { LobbySettings } from './LobbySettings'
+
+interface Props {
+  snapshot: Snapshot
+  controls?: HostControls
+  onAct: (action: Action) => void
+}
+
+export const LobbyGameTab = ({ snapshot, controls, onAct }: Props) => {
+  const { t } = useI18n()
+
+  return (
+    <>
+      <section>
+        <h4>{t.building}</h4>
+        <div className="building-choices">
+          {BUILDING_IDS.map((id) => (
+            <button
+              key={id}
+              className={id === snapshot.building ? 'chosen' : undefined}
+              aria-pressed={id === snapshot.building}
+              disabled={!!snapshot.buildingVote}
+              onClick={() => id !== snapshot.building && onAct({ kind: 'proposeBuilding', id })}
+            >
+              {t.buildings[id] ?? id}
+            </button>
+          ))}
+        </div>
+        {snapshot.buildingVote && <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={onAct} />}
+      </section>
+      <LobbySettings settings={snapshot.settings} onChange={controls?.configure} />
+    </>
+  )
+}

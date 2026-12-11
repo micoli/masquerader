@@ -13,6 +13,7 @@ export const ColourPicker = ({ color, taken, onChange }: Props) => {
   return (
     <section className="colour-picker">
       <h4>{t.colour}</h4>
+      <p className="setting-note">{t.colourHint}</p>
       <div className="swatches">
         <button className={color === null ? 'any chosen' : 'any'} aria-pressed={color === null} title={t.anyColour} onClick={() => onChange(null)}>
           ?

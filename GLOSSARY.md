@@ -113,6 +113,10 @@ The waiting phase before a round, where the host sets the rules and anyone can p
 The rules the host chooses in the lobby for the next round.
 _Avoid_: Options, preferences
 
+**Player preferences**:
+The choices one player keeps on their own device (interface layout, language, sound, key bindings), never sent to the host.
+_Avoid_: Settings, options
+
 **Bot difficulty**:
 The round setting deciding how cunning every bot is: naive, shrewd or devious.
 

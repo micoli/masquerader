@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n/language'
+import { SaveIcon } from '../common/SaveIcon'
 import { NAME_LENGTH, type SavedOutfit } from './savedOutfits'
 
 interface Props {
@@ -24,8 +25,8 @@ export const SavedSlot = ({ slot, defaultName, onWear, onSave, onRename, onClear
     <li>
       <input type="text" aria-label={t.outfitName} value={slot.name} maxLength={NAME_LENGTH} onChange={(event) => onRename(event.target.value)} />
       <button onClick={onWear}>{t.wearSaved}</button>
-      <button title={t.overwrite} aria-label={t.overwrite} onClick={() => onSave(slot.name)}>
-        ⤓
+      <button className="icon-button" title={t.overwrite} aria-label={t.overwrite} onClick={() => onSave(slot.name)}>
+        <SaveIcon />
       </button>
       <button title={t.clearSlot} aria-label={t.clearSlot} onClick={onClear}>
         ✕
