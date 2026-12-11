@@ -49,7 +49,7 @@ describe('sessions', () => {
 
   it('dresses a guest as they asked when joining', () => {
     const hub = new LocalHub()
-    new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
+    new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token', dress: { outfit: wearing('character-male-a'), color: '#2b9348' } })
     const guest = new GuestSession(hub.connect('g1'), { name: 'Guest', token: 't1', dress: { outfit: wearing('character-female-e'), color: '#7b2cbf' } })
     const state: { current: SessionState } = { current: { snapshot: null, error: null } }
     guest.subscribe((next) => (state.current = next))
