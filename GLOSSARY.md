@@ -25,6 +25,18 @@ _Avoid_: Backup host, heir
 The successor taking over as host, resuming the round where it stood.
 _Avoid_: Failover
 
+**Saved game**:
+The copy of the last game that the host keeps on its own device, from which it can pick the game back up.
+_Avoid_: Backup, save file
+
+**Resume**:
+The host picking its saved game back up after nobody could take over, every other human getting their place back as away.
+_Avoid_: Restore, reload
+
+**Send rate**:
+How often the host updates one player, lowered for a player whose connection is slow.
+_Avoid_: Tick rate, quality
+
 **Away**:
 A player whose connection is lost and whose place is kept for a while.
 _Avoid_: Disconnected, AFK

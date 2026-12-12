@@ -7,6 +7,7 @@ const MAX_FRAME_MS = 1000
 const frames = new MetricWindow('frame_ms', 'millisecond')
 const ticks = new MetricWindow('host_tick_ms', 'millisecond')
 const latencies = new MetricWindow('host_rtt_ms', 'millisecond')
+const sendRates = new MetricWindow('send_rate_hz', 'none')
 let describe: () => MetricAttributes = () => ({})
 
 export const recordFrame = (ms: number): void => {
@@ -21,6 +22,8 @@ export const measureTick = (tick: () => void): void => {
 
 export const recordLatency = (ms: number): void => latencies.add(ms)
 
+export const recordSendRate = (hz: number): void => sendRates.add(hz)
+
 export const describeMetrics = (describeGame: () => MetricAttributes): void => {
   describe = describeGame
 }
@@ -30,6 +33,7 @@ const flush = (): void => {
   frames.flush(attributes)
   ticks.flush(attributes)
   latencies.flush(attributes)
+  sendRates.flush(attributes)
 }
 
 export const installGameMetrics = (): void => {

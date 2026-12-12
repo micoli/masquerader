@@ -9,7 +9,8 @@ Use the terms of [GLOSSARY.md](GLOSSARY.md) and avoid the words it lists under `
 ## Layout
 
 - `src/shared`: pure game logic (world, rules, bots, simulation, buildings as JSON). No DOM, Three.js or React, so it runs in Node.
-- `src/net`: host and guest sessions, transport, replication.
+- `lib/p2p`: the peer-to-peer module (host and guest sessions, host migration, transport, saved game, adaptive send rate, network overlay), generic over the game and importing nothing from `src`; meant to leave as a package.
+- `src/net`: the thin layer plugging the game (`World`, its snapshot, inputs and actions) into `lib/p2p`.
 - `src/game`: Three.js rendering and input.
 - `src/ui`: React screens and windows, one folder per feature.
 - `src/i18n`: `en.ts` and `fr.ts`, kept in step.
