@@ -11,8 +11,9 @@ import { Home } from './screens/Home'
 import { ResumePrompt } from './screens/ResumePrompt'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { debugParams } from './debug/debugParams'
-import { useNetDebug } from './debug/useNetDebug'
-import { NetOverlay } from './debug/NetOverlay'
+import { NetOverlay, useNetDebug } from '../../lib/p2p'
+import type { Snapshot } from '../shared/core/types'
+import { useI18n } from '../i18n/language'
 import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
 import { watchSession } from '../monitoring/watchSession'
 
@@ -26,6 +27,8 @@ interface Game {
   rejoin?: string
   unwatch: () => void
 }
+
+const namesOf = (snapshot: Snapshot) => Object.fromEntries(snapshot.roster.map((player) => [player.id, player.name]))
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
 
@@ -66,7 +69,9 @@ const joinInvitedGame = () => {
 
 export const App = () => {
   const [game, setGame] = useState<Game | null>(joinInvitedGame)
+  const { t } = useI18n()
   const netDebug = useNetDebug()
+  const netLabels = { title: t.netOverlayTitle, none: t.netNone, direct: t.netDirect, relayed: t.netRelayed, hops: t.netHops }
   const [resumable, setResumable] = useState<SavedGame | null>(null)
 
   useEffect(() => {
@@ -123,7 +128,7 @@ export const App = () => {
         shareable
         onQuit={quit}
       />
-      {netDebug && <NetOverlay session={game.session} />}
+      {netDebug && <NetOverlay session={game.session} namesOf={namesOf} labels={netLabels} />}
       {resumable && !game.hosting && (
         <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />
       )}

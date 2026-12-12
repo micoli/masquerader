@@ -9,13 +9,22 @@ import type { SessionState } from './session'
 import { loadSavedGame, SAVED_GAME_LIFETIME_MS, type SavedGame, type SavedGameStore } from './savedGame'
 import type { Transport, VoiceRoute } from './transport'
 
+// A bit over one tick of the host, so the send rate lets an update through at each one.
+const TICK_MS = 34
+
 const ticks = vi.hoisted(() => new Set<() => void>())
 
-vi.mock('./ticker', () => ({
+vi.mock('../../lib/p2p/ticker', () => ({
   startTicker: (_: number, onTick: () => void) => {
     ticks.add(onTick)
     return () => ticks.delete(onTick)
   },
+}))
+
+// The real packing streams through gzip outside the fake timers, which a slow machine does not always finish in time.
+vi.mock('../../lib/p2p/replicaPacking', () => ({
+  packReplica: async (replica: unknown) => JSON.stringify(replica),
+  unpackReplica: async (packed: string) => JSON.parse(packed),
 }))
 
 const flush = () => {
@@ -149,7 +158,7 @@ describe('host migration', () => {
   // Delivers messages and runs ticks without letting the grace period run out.
   const settle = async () => {
     for (let i = 0; i < 10; i++) {
-      await vi.advanceTimersByTimeAsync(1)
+      await vi.advanceTimersByTimeAsync(TICK_MS)
       ticks.forEach((tick) => tick())
     }
     await vi.advanceTimersByTimeAsync(1)
@@ -242,7 +251,7 @@ describe('saved game', () => {
 
   const settle = async () => {
     for (let i = 0; i < 10; i++) {
-      await vi.advanceTimersByTimeAsync(1)
+      await vi.advanceTimersByTimeAsync(TICK_MS)
       ticks.forEach((tick) => tick())
     }
     await vi.advanceTimersByTimeAsync(1)
@@ -280,13 +289,13 @@ describe('saved game', () => {
     const { saved } = await startRound()
     expect(saved.current?.selfId).toBe('host')
     expect(saved.current?.replica.epoch).toBe(0)
-    expect(World.restore(saved.current!.replica.world).phase).toBe('playing')
+    expect(World.restore(saved.current!.replica.game).phase).toBe('playing')
   })
 
   it('keeps the game on the device even when host takeover is off', async () => {
     const { saved } = await startRound(false)
     expect(saved.current?.selfId).toBe('host')
-    expect(World.restore(saved.current!.replica.world).phase).toBe('playing')
+    expect(World.restore(saved.current!.replica.game).phase).toBe('playing')
   })
 
   it('reports the connections of the host to each guest and of a guest to the host', async () => {
@@ -299,6 +308,17 @@ describe('saved game', () => {
     await settle()
     expect(await host.session.links()).toEqual([{ ...route('a'), playerId: 'player-1' }])
     expect(await guest.session.links()).toEqual([{ ...route('h'), playerId: 'host' }])
+  })
+
+  it('names the host by its own player, also after a takeover', async () => {
+    const { hub, second } = await startRound()
+    hub.disconnect('h')
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS)
+    await settle()
+    await settle()
+    const links = await second.session.links()
+    expect(links.map((link) => link.playerId)).not.toContain('host')
   })
 
   it('keeps guests waiting with a count of the absence, then takes them back once the host resumes', async () => {
@@ -339,7 +359,7 @@ describe('saved game', () => {
 })
 
 describe('saved game lifetime', () => {
-  const game = (savedAt: number): SavedGame => ({ replica: { epoch: 0, world: {} as never, seats: [], joined: 0 }, selfId: 'host', savedAt })
+  const game = (savedAt: number): SavedGame => ({ replica: { epoch: 0, game: {} as never, seats: [], joined: 0 }, selfId: 'host', savedAt })
 
   const storeOf = (kept: SavedGame | null): SavedGameStore & { cleared: string[] } => {
     const cleared: string[] = []

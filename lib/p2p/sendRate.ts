@@ -5,12 +5,15 @@ const FAST_RTT_MS = 100
 const BLOCKED_TICKS = 3
 const DEGRADE_COOLDOWN_MS = 1000
 const IMPROVE_COOLDOWN_MS = 5000
+// Ticks are not exactly regular; an update due a hair later than a tick still goes out with it.
+const DUE_TOLERANCE_MS = 5
 
 // How fast the host updates one guest: down at once when the link struggles, up slowly when it is healthy.
 export class SendRate {
   private level = 0
   private changedAt: number
   private blocked = 0
+  private nextDue = -Infinity
 
   constructor(private readonly now: () => number = () => performance.now()) {
     this.changedAt = now()
@@ -22,6 +25,17 @@ export class SendRate {
 
   get intervalMs(): number {
     return 1000 / this.hz
+  }
+
+  isDue(now: number): boolean {
+    return now >= this.nextDue - DUE_TOLERANCE_MS
+  }
+
+  // Dues are kept on a regular grid, so a rate that is not a whole number of ticks (20 Hz) still averages out.
+  markSent(now: number): void {
+    const base = Number.isFinite(this.nextDue) ? this.nextDue : now
+    const next = base + this.intervalMs
+    this.nextDue = next < now - this.intervalMs ? now : next
   }
 
   // The previous update was still not delivered when the next one was due.

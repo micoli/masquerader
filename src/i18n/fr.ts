@@ -284,6 +284,11 @@ export const fr = {
   hudAlignHint: "Sur un grand écran, garde les boutons et les listes à 900 px du centre, ou aux bords de l'écran",
   netDebug: 'Surimpression réseau',
   netDebugHint: "Affiche le nombre de sauts et le débit de ta connexion avec l'hôte, ou avec chaque invité si tu héberges.",
+  netOverlayTitle: 'Débogage réseau',
+  netNone: 'aucune connexion',
+  netDirect: 'directe',
+  netRelayed: 'relayée',
+  netHops: (count: number) => `${count} ${count > 1 ? 'sauts' : 'saut'}`,
   commands: {
     up: 'Avancer',
     down: 'Reculer',

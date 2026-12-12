@@ -161,6 +161,10 @@ export class World {
     return humans.sort((a, b) => rank(a) - rank(b))[0]?.id ?? null
   }
 
+  nameOf(id: string): string | undefined {
+    return this.players.get(id)?.name
+  }
+
   has(id: string): boolean {
     return this.players.has(id)
   }

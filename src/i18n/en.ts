@@ -286,6 +286,11 @@ export const en: Messages = {
   hudAlignHint: 'On a wide screen, keep the buttons and lists within 900 px of the centre, or at the edges of the screen',
   netDebug: 'Network overlay',
   netDebugHint: 'Shows the number of hops and the throughput of your connection to the host, or to each guest if you host.',
+  netOverlayTitle: 'Network debug',
+  netNone: 'no peer connection',
+  netDirect: 'direct',
+  netRelayed: 'relayed',
+  netHops: (count: number) => `${count} ${count > 1 ? 'hops' : 'hop'}`,
   commands: {
     up: 'Forward',
     down: 'Back',

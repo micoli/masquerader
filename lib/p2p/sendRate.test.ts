@@ -70,4 +70,22 @@ describe('send rate', () => {
     rate.roundTrip(40)
     expect(rate.hz).toBe(30)
   })
+
+  it.each([30, 20, 15, 10])('sends %i times a second on regular ticks, whatever the jitter', (hz) => {
+    const { clock, rate } = clocked()
+    for (let i = 1; rate.hz > hz; i++) {
+      clock.now = i * 2000
+      rate.roundTrip(900)
+    }
+    expect(rate.hz).toBe(hz)
+    const start = clock.now
+    let sent = 0
+    for (let tick = 0; tick < 90; tick++) {
+      clock.now = start + (tick * 1000) / 30 + (tick % 2 ? 1.5 : -1.5)
+      if (!rate.isDue(clock.now)) continue
+      rate.markSent(clock.now)
+      sent++
+    }
+    expect(Math.abs(sent - hz * 3)).toBeLessThanOrEqual(2)
+  })
 })

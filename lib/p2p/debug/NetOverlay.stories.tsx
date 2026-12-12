@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { Session } from '../../net/session'
+import type { PlayerLink } from '../session'
 import { NetOverlay } from './NetOverlay'
 
-const link = (peerId: string, playerId: string, hops: number, direct: boolean, bytesSent: number, bytesReceived: number) => ({
+const link = (peerId: string, playerId: string, hops: number, direct: boolean, bytesSent: number, bytesReceived: number): PlayerLink => ({
   peerId,
   playerId,
   hops,
@@ -12,12 +12,8 @@ const link = (peerId: string, playerId: string, hops: number, direct: boolean, b
 })
 
 let sampled = 0
-const session: Session = {
+const session = {
   subscribe: () => () => {},
-  subscribeVoice: () => () => {},
-  sendInput: () => {},
-  act: () => {},
-  leave: () => {},
   links: async () => {
     sampled++
     return [link('a', 'player-1', 1, true, sampled * 30_000, sampled * 4000), link('b', 'player-2', 2, false, sampled * 12_000, sampled * 2500)]
