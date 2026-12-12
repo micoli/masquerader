@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { PlayerLink } from '../session'
-import { NetOverlay } from './NetOverlay'
+import { NetOverlay, type PlayerLink } from '@micoli/p2p-game'
 
 const link = (peerId: string, playerId: string, hops: number, direct: boolean, bytesSent: number, bytesReceived: number): PlayerLink => ({
   peerId,

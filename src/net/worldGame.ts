@@ -1,4 +1,4 @@
-import type { HostGame, HostGameFactory } from '../../lib/p2p'
+import type { HostGame, HostGameFactory } from '@micoli/p2p-game'
 import { World } from '../shared/core/world'
 import type { GameProtocol } from './protocol'
 import type { HostControls } from './session'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { saveNetDebug, useNetDebug } from '../../../lib/p2p'
+import { saveNetDebug, useNetDebug } from '@micoli/p2p-game'
 import { resetBindings } from '../../game/bindingStore'
 import { useI18n } from '../../i18n/language'
 import { setHudAlign } from '../common/hudAlign'

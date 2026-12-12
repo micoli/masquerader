@@ -1,4 +1,4 @@
-import { PeerSession, type Persist as PeerPersist } from '../../lib/p2p'
+import { PeerSession, type Persist as PeerPersist } from '@micoli/p2p-game'
 import { measureTick } from '../monitoring/gameMetrics'
 import type { GameProtocol } from './protocol'
 import type { HostStart } from './hostSession'

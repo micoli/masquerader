@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { packReplica, unpackReplica } from '../../lib/p2p'
+import { packReplica, unpackReplica } from '@micoli/p2p-game'
 import { World } from '../shared/core/world'
 import type { Replica } from './transport'
 import { WorldGame, worldGames } from './worldGame'

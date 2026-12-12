@@ -1,4 +1,4 @@
-import { createTrysteroTransport as createTransport } from '../../lib/p2p'
+import { createTrysteroTransport as createTransport } from '@micoli/p2p-game'
 import type { GameProtocol } from './protocol'
 import type { Transport } from './transport'
 

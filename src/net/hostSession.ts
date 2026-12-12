@@ -1,4 +1,4 @@
-import { HostSession as PeerHostSession, type HostEvents, type HostStart } from '../../lib/p2p'
+import { HostSession as PeerHostSession, type HostEvents, type HostStart } from '@micoli/p2p-game'
 import { measureTick } from '../monitoring/gameMetrics'
 import type { GameProtocol } from './protocol'
 import type { HostControls } from './session'
