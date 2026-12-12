@@ -5,7 +5,7 @@ import {
   loadSavedGame,
   type SavedGame as PeerSavedGame,
   type SavedGameStore as PeerSavedGameStore,
-} from '../../lib/p2p'
+} from '@micoli/p2p-game'
 import type { GameProtocol } from './protocol'
 
 export type SavedGame = PeerSavedGame<GameProtocol>

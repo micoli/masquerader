@@ -14,7 +14,7 @@ const TICK_MS = 34
 
 const ticks = vi.hoisted(() => new Set<() => void>())
 
-vi.mock('../../lib/p2p/ticker', () => ({
+vi.mock('@micoli/p2p-game/ticker', () => ({
   startTicker: (_: number, onTick: () => void) => {
     ticks.add(onTick)
     return () => ticks.delete(onTick)
@@ -22,7 +22,7 @@ vi.mock('../../lib/p2p/ticker', () => ({
 }))
 
 // The real packing streams through gzip outside the fake timers, which a slow machine does not always finish in time.
-vi.mock('../../lib/p2p/replicaPacking', () => ({
+vi.mock('@micoli/p2p-game/replicaPacking', () => ({
   packReplica: async (replica: unknown) => JSON.stringify(replica),
   unpackReplica: async (packed: string) => JSON.parse(packed),
 }))

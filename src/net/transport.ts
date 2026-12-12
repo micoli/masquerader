@@ -8,7 +8,7 @@ import type {
   Transport as LibTransport,
   TransportHandlers as LibTransportHandlers,
   VoiceRoute,
-} from '../../lib/p2p'
+} from '@micoli/p2p-game'
 import type { GameProtocol } from './protocol'
 
 export type { Arrival } from './protocol'
