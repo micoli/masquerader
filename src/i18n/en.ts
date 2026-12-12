@@ -22,8 +22,11 @@ export const en: Messages = {
   quit: 'Quit',
   connecting: 'Joining the game…',
   gameFull: 'This game is full.',
-  hostLeft: 'The host left the game.',
-  hostAway: (successor: string) => `The host is unreachable: the game is frozen. Unless they come back within a few seconds, ${successor} takes over.`,
+  hostLeft: (elapsed: string) => `The host has been unreachable for ${elapsed}: the game is frozen and picks up again when they come back.`,
+  hostAway: (successor: string, elapsed: string) =>
+    `The host has been unreachable for ${elapsed}: the game is frozen. Unless they come back within a few seconds, ${successor} takes over.`,
+  resumeGame: 'Resume the game',
+  resumePrompt: 'You hosted this game and nobody took over. Pick it up where it stopped?',
   successor: 'Takes over if the host disappears',
   replaced: 'Your place was taken back from another tab or device.',
   waiting: 'A round is being played: you are watching it and will join the next one.',

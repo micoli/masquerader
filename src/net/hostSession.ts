@@ -3,6 +3,7 @@ import { cleanName, World } from '../shared/core/world'
 import type { HostControls, Session, SessionState } from './session'
 import { packReplica } from './replicaPacking'
 import { measureTick } from '../monitoring/gameMetrics'
+import { SendRate } from './sendRate'
 import { startTicker } from './ticker'
 import type { Arrival, Message, Replica, Seat, Transport, VoiceRoute } from './transport'
 
@@ -12,12 +13,22 @@ const MAX_STEP_SECONDS = 0.1
 const VOICE_EVERY_TICKS = 3
 const REPLICA_EVERY_TICKS = 300
 const REPLICA_GAP_TICKS = 6
+const PING_EVERY_MS = 2000
 
 export type HostStart = Arrival | { replica: Replica; selfId: string }
 
 export interface HostEvents {
   // Another host with a later epoch took over: this one stops and should become a guest.
   demoted?: (message: Extract<Message, { type: 'host' }>, from: string) => void
+  // Called with the game as it stands, as often as a replica is due, to keep it on this device.
+  persist?: (replica: Replica, selfId: string) => void
+}
+
+interface Link {
+  rate: SendRate
+  sentAt: number
+  inFlight: boolean
+  pingedAt: number
 }
 
 export class HostSession implements Session {
@@ -37,6 +48,7 @@ export class HostSession implements Session {
   private readonly listeners = new Set<(state: SessionState) => void>()
   private readonly stopTicker: () => void
   private readonly sent = new Map<string, string>()
+  private readonly links = new Map<string, Link>()
   private readonly voiceListeners = new Set<(route: VoiceRoute) => void>()
   private voice: VoiceRoute = { listeners: [], speakers: {} }
   private readonly routed = new Map<string, string>()
@@ -46,6 +58,8 @@ export class HostSession implements Session {
   private replicatedAt = 0
   // One replica at a time keeps the latest from queuing behind stale ones.
   private replicaInFlight = false
+  private persisted = -1
+  private persistedAt = 0
   private ticks = 0
   private last = performance.now()
   private joined = 0
@@ -163,16 +177,54 @@ export class HostSession implements Session {
     this.guests.delete(peerId)
     this.sent.delete(peerId)
     this.routed.delete(peerId)
+    this.links.delete(peerId)
   }
 
   // Nothing moves during meetings, so unchanged snapshots are not sent again.
   private publish(id: string, peerId: string): void {
+    const link = this.linkTo(peerId)
+    this.measure(link, peerId)
+    const now = performance.now()
+    if (now - link.sentAt < link.rate.intervalMs - TICK_MS / 2) return
+    // Only the latest snapshot matters, so none queues behind one still on its way.
+    if (link.inFlight) return link.rate.held()
     const snapshot = this.world.snapshotFor(id)
     const message: Message = { type: 'snapshot', snapshot, successor: this.successorPeer }
     const serialized = JSON.stringify(message)
     if (this.sent.get(peerId) === serialized) return
     this.sent.set(peerId, serialized)
-    this.transport.send(message, peerId)
+    link.sentAt = now
+    const delivery = this.transport.send(message, peerId)
+    if (!(delivery instanceof Promise)) return
+    link.inFlight = true
+    void delivery.finally(() => {
+      link.inFlight = false
+      link.rate.delivered()
+    })
+  }
+
+  private linkTo(peerId: string): Link {
+    let link = this.links.get(peerId)
+    if (!link) {
+      link = { rate: new SendRate(), sentAt: -Infinity, inFlight: false, pingedAt: performance.now() }
+      this.links.set(peerId, link)
+    }
+    return link
+  }
+
+  private measure(link: Link, peerId: string): void {
+    const now = performance.now()
+    if (!this.transport.ping || now - link.pingedAt < PING_EVERY_MS) return
+    link.pingedAt = now
+    void this.transport.ping(peerId).then(
+      (ms) => link.rate.roundTrip(ms),
+      () => {},
+    )
+  }
+
+  // Send rate of each guest, in Hz, for the performance measures.
+  sendRates(): number[] {
+    return [...this.links.values()].map((link) => link.rate.hz)
   }
 
   private tick(): void {
@@ -181,6 +233,7 @@ export class HostSession implements Session {
     this.last = now
     this.ticks++
     this.replicate()
+    this.persist()
     this.guests.forEach((id, peerId) => this.publish(id, peerId))
     if (this.ticks % VOICE_EVERY_TICKS === 0) this.routeVoices()
     const snapshot = this.world.snapshotFor(this.selfId)
@@ -199,11 +252,25 @@ export class HostSession implements Session {
     if (!changed && !eventful && age < REPLICA_EVERY_TICKS) return
     this.replicated = this.world.revision
     this.replicatedAt = this.ticks
-    const replica: Replica = { epoch: this.epoch, world: this.world.save(), seats: [...this.seats], joined: this.joined }
     this.replicaInFlight = true
-    void packReplica(replica)
+    void packReplica(this.replica())
       .then((packed) => this.transport.send({ type: 'replica', packed }, peer))
       .finally(() => (this.replicaInFlight = false))
+  }
+
+  private replica(): Replica {
+    return { epoch: this.epoch, world: this.world.save(), seats: [...this.seats], joined: this.joined }
+  }
+
+  private persist(): void {
+    const { persist } = this.events
+    if (!persist) return
+    const age = this.ticks - this.persistedAt
+    const eventful = this.world.revision !== this.persisted && age >= REPLICA_GAP_TICKS
+    if (!eventful && age < REPLICA_EVERY_TICKS) return
+    this.persisted = this.world.revision
+    this.persistedAt = this.ticks
+    persist(this.replica(), this.selfId)
   }
 
   // Each peer only sends its voice to those allowed to hear it, so no client can eavesdrop.

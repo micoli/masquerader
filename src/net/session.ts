@@ -5,6 +5,8 @@ import type { VoiceRoute } from './transport'
 export interface SessionState {
   snapshot: Snapshot | null
   error: 'full' | 'hostAway' | 'hostLeft' | 'replaced' | null
+  // When the host became unreachable, while it still is.
+  awaySince?: number
 }
 
 export interface HostControls {
@@ -24,4 +26,6 @@ export interface Session {
   leave: () => void | Promise<void>
   // Round trip time to the host, null when there is none to measure.
   latency?: () => Promise<number | null>
+  // How often this host updates each guest, in Hz.
+  sendRates?: () => number[]
 }

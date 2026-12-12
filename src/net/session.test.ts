@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { World } from '../shared/core/world'
 import { wearing } from '../shared/core/outfit.fixture'
-import { GameSession } from './gameSession'
+import { GameSession, type Persist } from './gameSession'
 import { GuestSession, HOST_GRACE_MS } from './guestSession'
 import { HostSession } from './hostSession'
 import { LocalHub } from './localHub'
 import type { SessionState } from './session'
-import type { VoiceRoute } from './transport'
+import { loadSavedGame, SAVED_GAME_LIFETIME_MS, type SavedGame, type SavedGameStore } from './savedGame'
+import type { Transport, VoiceRoute } from './transport'
 
 const ticks = vi.hoisted(() => new Set<() => void>())
 
@@ -228,5 +230,120 @@ describe('host migration', () => {
     await vi.advanceTimersByTimeAsync(HOST_GRACE_MS * 2)
     await settle()
     expect(second.state.current.error).toBe('hostLeft')
+  })
+})
+
+describe('saved game', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => {
+    ticks.clear()
+    vi.useRealTimers()
+  })
+
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) {
+      await vi.advanceTimersByTimeAsync(1)
+      ticks.forEach((tick) => tick())
+    }
+    await vi.advanceTimersByTimeAsync(1)
+  }
+
+  const play = (transport: Transport, peerId: string, name: string, start?: 'host' | SavedGame, persist?: Persist) => {
+    const arrival = { name, token: `${peerId.replace(/\d$/, '')}-token` }
+    const session =
+      start === 'host'
+        ? GameSession.host(transport, arrival, persist)
+        : start
+          ? GameSession.resume(transport, arrival, start, persist)
+          : GameSession.join(transport, arrival)
+    const state: { current: SessionState } = { current: { snapshot: null, error: null } }
+    session.subscribe((next) => (state.current = next))
+    return { session, state }
+  }
+
+  const startRound = async () => {
+    const hub = new LocalHub()
+    const saved: { current: SavedGame | null } = { current: null }
+    const persist: Persist = (replica, selfId) => (saved.current = { replica, selfId, savedAt: 0 })
+    const host = play(hub.connect('h'), 'h', 'Host', 'host', persist)
+    const first = play(hub.connect('a'), 'a', 'Ann')
+    const second = play(hub.connect('b'), 'b', 'Bob')
+    await settle()
+    host.session.controls!.addBot()
+    host.session.controls!.start()
+    await settle()
+    return { hub, host, first, second, saved }
+  }
+
+  it('keeps the game on the host device as it goes', async () => {
+    const { saved } = await startRound()
+    expect(saved.current?.selfId).toBe('host')
+    expect(saved.current?.replica.epoch).toBe(0)
+    expect(World.restore(saved.current!.replica.world).phase).toBe('playing')
+  })
+
+  it('keeps guests waiting with a count of the absence, then takes them back once the host resumes', async () => {
+    const { hub, second, saved } = await startRound()
+    hub.disconnect('a')
+    hub.disconnect('h')
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS * 2)
+    await settle()
+    expect(second.state.current.error).toBe('hostLeft')
+    expect(second.state.current.awaySince).toBeTypeOf('number')
+    const id = second.state.current.snapshot!.selfId
+
+    const resumed = play(hub.connect('h2'), 'h2', 'Host', saved.current!)
+    await settle()
+    await settle()
+    expect(resumed.session.hosting).toBe(true)
+    expect(second.state.current.error).toBeNull()
+    expect(second.state.current.awaySince).toBeUndefined()
+    expect(second.state.current.snapshot?.selfId).toBe(id)
+    expect(second.state.current.snapshot?.phase).toBe('playing')
+  })
+
+  it('slows the updates of a guest whose snapshots stay undelivered', async () => {
+    const hub = new LocalHub()
+    const transport = hub.connect('h')
+    const stuck: Transport = { ...transport, send: (message, target) => (message.type === 'snapshot' ? new Promise<void>(() => {}) : transport.send(message, target)) }
+    const host = play(stuck, 'h', 'Host', 'host')
+    play(hub.connect('a'), 'a', 'Ann')
+    await settle()
+    await vi.advanceTimersByTimeAsync(1500)
+    for (let i = 0; i < 6; i++) {
+      await vi.advanceTimersByTimeAsync(40)
+      ticks.forEach((tick) => tick())
+    }
+    expect(host.session.sendRates()).toEqual([20])
+  })
+})
+
+describe('saved game lifetime', () => {
+  const game = (savedAt: number): SavedGame => ({ replica: { epoch: 0, world: {} as never, seats: [], joined: 0 }, selfId: 'host', savedAt })
+
+  const storeOf = (kept: SavedGame | null): SavedGameStore & { cleared: string[] } => {
+    const cleared: string[] = []
+    return {
+      cleared,
+      save: async () => {},
+      load: async () => kept,
+      clear: async (code) => void cleared.push(code),
+    }
+  }
+
+  it('returns a recent saved game', async () => {
+    const recent = game(1000)
+    await expect(loadSavedGame(storeOf(recent), 'ABC123', 2000)).resolves.toBe(recent)
+  })
+
+  it('drops a saved game older than a day', async () => {
+    const store = storeOf(game(0))
+    await expect(loadSavedGame(store, 'ABC123', SAVED_GAME_LIFETIME_MS + 1)).resolves.toBeNull()
+    expect(store.cleared).toEqual(['ABC123'])
+  })
+
+  it('finds nothing when nothing was saved', async () => {
+    await expect(loadSavedGame(storeOf(null), 'ABC123')).resolves.toBeNull()
   })
 })

@@ -1,14 +1,14 @@
 import * as Sentry from '@sentry/react'
 import type { GameSession } from '../net/gameSession'
 import type { SessionState } from '../net/session'
-import { describeMetrics, recordLatency } from './gameMetrics'
+import { describeMetrics, recordLatency, recordSendRate } from './gameMetrics'
 import { device, gameAttributes } from './gameAttributes'
 import { RoundWatcher } from './roundWatcher'
 
 const LATENCY_EVERY_MS = 10_000
 
 // Follows one game from this device: error tags, usage records, join and host migration spans.
-export const watchSession = (session: GameSession, hosted: boolean): (() => void) => {
+export const watchSession = (session: GameSession, hosted: boolean, resumed = false): (() => void) => {
   const rounds = new RoundWatcher((event, attributes) => Sentry.logger.info(event, attributes))
   const deviceKind = device()
   let attributes: Record<string, string> = { role: hosted ? 'host' : 'guest', device: deviceKind }
@@ -17,7 +17,7 @@ export const watchSession = (session: GameSession, hosted: boolean): (() => void
 
   Sentry.setTags(attributes)
   describeMetrics(() => attributes)
-  if (hosted) Sentry.logger.info('game.hosted', { device: deviceKind })
+  if (hosted) Sentry.logger.info(resumed ? 'game.resumed' : 'game.hosted', { device: deviceKind })
 
   const endJoining = (status: string) => {
     joining?.setAttribute('outcome', status)
@@ -46,7 +46,10 @@ export const watchSession = (session: GameSession, hosted: boolean): (() => void
   }
 
   const unsubscribe = session.subscribe(follow)
-  const latency = setInterval(() => void session.latency().then((ms) => ms !== null && recordLatency(ms)), LATENCY_EVERY_MS)
+  const latency = setInterval(() => {
+    void session.latency().then((ms) => ms !== null && recordLatency(ms))
+    session.sendRates().forEach(recordSendRate)
+  }, LATENCY_EVERY_MS)
   const leave = () => {
     if (session.hosting) rounds.leave()
   }

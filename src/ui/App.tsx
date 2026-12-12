@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GameSession } from '../net/gameSession'
 import type { Session } from '../net/session'
-import type { Transport } from '../net/transport'
+import type { Replica, Transport } from '../net/transport'
+import { loadSavedGame, savedGames, type SavedGame } from '../net/savedGame'
 import { createTrysteroTransport } from '../net/trysteroTransport'
 import { VoiceChat } from './audio/voiceChat'
 import { DebugGrid } from './debug/DebugGrid'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
+import { ResumePrompt } from './screens/ResumePrompt'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { debugParams } from './debug/debugParams'
 import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
@@ -18,26 +20,38 @@ interface Game {
   session: Session
   voice: VoiceChat | undefined
   code: string
+  hosting: boolean
   rejoin?: string
   unwatch: () => void
 }
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
 
-const play = (code: string, name: string, hosting: boolean): Game => {
+const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame): Game => {
   const transport = createTrysteroTransport(code)
   const token = loadPlayerToken(code)
   const arrival = { name, token, dress: loadDress() }
-  const session = hosting ? GameSession.host(transport, arrival) : GameSession.join(transport, arrival)
-  return { code, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch: watchSession(session, hosting) }
+  const persist = (replica: Replica, selfId: string) => void savedGames.save(code, { replica, selfId, savedAt: Date.now() })
+  const session =
+    mode === 'join'
+      ? GameSession.join(transport, arrival)
+      : mode === 'host'
+        ? GameSession.host(transport, arrival, persist)
+        : GameSession.resume(transport, arrival, mode, persist)
+  const hosting = mode !== 'join'
+  const unwatch = watchSession(session, hosting, typeof mode === 'object')
+  return { code, hosting, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch }
 }
 
-const hostGame = (code: string, name: string): Game => play(code, name, true)
+const hostGame = (code: string, name: string): Game => {
+  void savedGames.clear(code)
+  return play(code, name, 'host')
+}
 
 const joinGame = (code: string, name: string): Game => {
   // A reload then takes the player straight back to their place.
   history.replaceState(null, '', inviteUrl(code))
-  return play(code, name, false)
+  return play(code, name, 'join')
 }
 
 const joinInvitedGame = () => {
@@ -50,6 +64,17 @@ const joinInvitedGame = () => {
 
 export const App = () => {
   const [game, setGame] = useState<Game | null>(joinInvitedGame)
+  const [resumable, setResumable] = useState<SavedGame | null>(null)
+
+  useEffect(() => {
+    setResumable(null)
+    if (!game || game.hosting) return
+    let current = true
+    void loadSavedGame(savedGames, game.code).then((saved) => current && setResumable(saved))
+    return () => {
+      current = false
+    }
+  }, [game])
 
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
@@ -62,12 +87,26 @@ export const App = () => {
     )
   }
 
-  const quit = () => {
+  const close = () => {
     game.unwatch()
     game.voice?.dispose()
     game.session.leave()
+  }
+
+  const quit = () => {
+    close()
     rememberCode(game.code)
     setGame(null)
+  }
+
+  const resume = (saved: SavedGame) => {
+    close()
+    setGame(play(game.code, loadPlayerName(), saved))
+  }
+
+  const discard = () => {
+    void savedGames.clear(game.code)
+    setResumable(null)
   }
 
   return (
@@ -81,6 +120,9 @@ export const App = () => {
         shareable
         onQuit={quit}
       />
+      {resumable && !game.hosting && (
+        <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />
+      )}
     </main>
   )
 }

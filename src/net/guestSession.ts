@@ -18,6 +18,7 @@ export class GuestSession implements Session {
   private replica: Replica | null = null
   private unpacking = 0
   private timer: ReturnType<typeof setTimeout> | undefined
+  private awaySince: number | undefined
   private state: SessionState = { snapshot: null, error: null }
   private readonly listeners = new Set<(state: SessionState) => void>()
   private readonly voiceListeners = new Set<(route: VoiceRoute) => void>()
@@ -42,6 +43,7 @@ export class GuestSession implements Session {
           if (message.epoch < this.epoch) return
           this.epoch = message.epoch
           this.hostId = from
+          this.awaySince = undefined
           clearTimeout(this.timer)
           if (this.state.error === 'hostAway') this.publish({ ...this.state, error: null })
           return transport.send({ type: 'join', ...arrival }, from)
@@ -101,6 +103,7 @@ export class GuestSession implements Session {
   // The game freezes for everyone while the host may still come back.
   private hostAway(): void {
     this.hostId = null
+    this.awaySince ??= Date.now()
     this.routeVoice({ listeners: [], speakers: {} })
     if (!this.successorPeer) return this.lost()
     this.publish({ ...this.state, error: 'hostAway' })
@@ -122,8 +125,8 @@ export class GuestSession implements Session {
   }
 
   private publish(state: SessionState): void {
-    this.state = state
-    this.listeners.forEach((listener) => listener(state))
+    this.state = { ...state, awaySince: this.awaySince }
+    this.listeners.forEach((listener) => listener(this.state))
   }
 
   private routeVoice(route: VoiceRoute): void {

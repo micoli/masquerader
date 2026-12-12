@@ -1,7 +1,10 @@
 import { GuestSession } from './guestSession'
 import { HostSession, type HostStart } from './hostSession'
 import type { HostControls, Session, SessionState } from './session'
-import type { Arrival, Message, Transport, TransportHandlers, VoiceRoute } from './transport'
+import type { SavedGame } from './savedGame'
+import type { Arrival, Message, Replica, Transport, TransportHandlers, VoiceRoute } from './transport'
+
+export type Persist = (replica: Replica, selfId: string) => void
 
 // A player's session for the whole game, switching between host and guest as the host migrates.
 export class GameSession implements Session {
@@ -16,7 +19,8 @@ export class GameSession implements Session {
   private constructor(
     private readonly transport: Transport,
     private readonly arrival: Arrival,
-    hosting: boolean,
+    start: HostStart | null,
+    private readonly persist?: Persist,
   ) {
     this.relay = {
       selfId: () => transport.selfId(),
@@ -31,16 +35,20 @@ export class GameSession implements Session {
       peerJoin: (peerId) => this.handlers?.peerJoin(peerId),
       peerLeave: (peerId) => this.handlers?.peerLeave(peerId),
     })
-    this.current = hosting ? this.host(arrival) : this.guest()
+    this.current = start ? this.host(start) : this.guest()
     this.follow()
   }
 
-  static host(transport: Transport, arrival: Arrival): GameSession {
-    return new GameSession(transport, arrival, true)
+  static host(transport: Transport, arrival: Arrival, persist?: Persist): GameSession {
+    return new GameSession(transport, arrival, arrival, persist)
+  }
+
+  static resume(transport: Transport, arrival: Arrival, { replica, selfId }: SavedGame, persist?: Persist): GameSession {
+    return new GameSession(transport, arrival, { replica, selfId }, persist)
   }
 
   static join(transport: Transport, arrival: Arrival): GameSession {
-    return new GameSession(transport, arrival, false)
+    return new GameSession(transport, arrival, null)
   }
 
   get controls(): HostControls | undefined {
@@ -74,6 +82,10 @@ export class GameSession implements Session {
     return this.current.latency?.() ?? Promise.resolve(null)
   }
 
+  sendRates(): number[] {
+    return this.current.sendRates?.() ?? []
+  }
+
   leave() {
     this.unsubscribe()
     this.current.leave()
@@ -81,7 +93,10 @@ export class GameSession implements Session {
   }
 
   private host(start: HostStart): HostSession {
-    return new HostSession(this.relay, start, { demoted: (message, from) => this.demote(message, from) })
+    return new HostSession(this.relay, start, {
+      demoted: (message, from) => this.demote(message, from),
+      persist: this.persist,
+    })
   }
 
   private guest(): GuestSession {
