@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { OPENING_KILL_COOLDOWN } from '../../shared/core/config'
 import { World } from '../../shared/core/world'
-import { cuesBetween } from './cues'
+import { cuesBetween, deathNoticeBetween } from './cues'
 
 const startRound = () => {
   const world = new World()
@@ -30,5 +30,32 @@ describe('cues', () => {
     world.act('a', { kind: 'kill' })
     expect(cuesBetween(killer, world.snapshotFor('a'))).toContain('kill')
     expect(cuesBetween(victim, world.snapshotFor('b'))).toEqual(['death'])
+  })
+})
+
+describe('death notice', () => {
+  const { world } = startRound()
+  const alive = world.snapshotFor('b')
+  const dead = { ...alive, alive: false }
+  const meeting = { ...dead, phase: 'meeting' as const }
+
+  it('tells the victim they were killed when it happens', () => {
+    expect(deathNoticeBetween(alive, dead)).toBe('killed')
+  })
+
+  it('says nothing more while the dead player keeps playing', () => {
+    expect(deathNoticeBetween(dead, dead)).toBeNull()
+  })
+
+  it('tells a dead player they are a ghost when play resumes after a meeting', () => {
+    expect(deathNoticeBetween(meeting, dead)).toBe('ghost')
+  })
+
+  it('tells a dead player they are a ghost on joining a round', () => {
+    expect(deathNoticeBetween(null, dead)).toBe('ghost')
+  })
+
+  it('says nothing to the living', () => {
+    expect(deathNoticeBetween(meeting, alive)).toBeNull()
   })
 })

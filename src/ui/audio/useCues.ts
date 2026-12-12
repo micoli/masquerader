@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Snapshot } from '../../shared/core/types'
-import { cuesBetween } from './cues'
+import { cuesBetween, deathNoticeBetween } from './cues'
 import { play } from './sound'
 
 export interface DeathNotice {
   count: number
-  // The player was already dead when the session started, so they did not see the kill.
+  // The player was already dead when play resumed, so they are told they are a ghost rather than killed again.
   ghost: boolean
 }
 
@@ -18,13 +18,9 @@ export const useCues = (snapshot: Snapshot | null, audible: boolean) => {
     const before = previous.current
     previous.current = snapshot
     if (!snapshot) return
-    if (!before) {
-      if (snapshot.phase === 'playing' && !snapshot.alive) setDeath(({ count }) => ({ count: count + 1, ghost: true }))
-      return
-    }
-    const cues = cuesBetween(before, snapshot)
-    if (cues.includes('death')) setDeath(({ count }) => ({ count: count + 1, ghost: false }))
-    if (audible) cues.forEach(play)
+    const notice = deathNoticeBetween(before, snapshot)
+    if (notice) setDeath(({ count }) => ({ count: count + 1, ghost: notice === 'ghost' }))
+    if (before && audible) cuesBetween(before, snapshot).forEach(play)
   }, [snapshot, audible])
 
   return death

@@ -22,3 +22,12 @@ export const cuesBetween = (before: Snapshot, after: Snapshot): Cue[] => {
   if (ventedSelf(before) !== ventedSelf(after)) cues.push('vent')
   return cues
 }
+
+export type DeathMessage = 'killed' | 'ghost'
+
+// A dead player sees their murder once; coming back to play after a meeting or on joining, they are told they are a ghost.
+export const deathNoticeBetween = (before: Snapshot | null, after: Snapshot): DeathMessage | null => {
+  if (after.phase !== 'playing' || after.alive) return null
+  if (!before || before.phase !== 'playing') return 'ghost'
+  return before.alive ? 'killed' : null
+}
