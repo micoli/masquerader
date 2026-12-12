@@ -4,6 +4,7 @@ import { inviteUrl } from '../common/invite'
 import { HudAlignButton } from './HudAlignButton'
 import { InviteButton } from './InviteButton'
 import { InviteDialog } from './InviteDialog'
+import { HelpDialog } from '../help/HelpDialog'
 import { KeybindingsDialog } from '../keys/KeybindingsDialog'
 import { MuteButton } from './MuteButton'
 import { RejoinDialog } from './RejoinDialog'
@@ -33,6 +34,7 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
   const [binding, setBinding] = useState(false)
   const [rejoining, setRejoining] = useState(false)
   const [renaming, setRenaming] = useState(false)
+  const [helping, setHelping] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -101,12 +103,21 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
           >
             ⌨️ {t.keybindings}
           </button>
+          <button
+            onClick={() => {
+              setOpen(false)
+              setHelping(true)
+            }}
+          >
+            ❓ {t.help}
+          </button>
           <hr />
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>
       )}
       {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
       {renaming && onRename && <RenameDialog current={name ?? ''} onRename={onRename} onClose={() => setRenaming(false)} />}
+      {helping && <HelpDialog onClose={() => setHelping(false)} />}
       {binding && <KeybindingsDialog onClose={() => setBinding(false)} />}
       {inviting && <InviteDialog code={code} copied={copied} onClose={() => setInviting(false)} />}
     </div>

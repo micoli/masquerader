@@ -262,6 +262,8 @@ export const fr = {
   pushToTalk: 'Appuyer pour parler',
   holdToTalk: 'Maintenir pour parler',
   keybindings: 'Raccourcis clavier',
+  help: 'Aide',
+  helpContents: 'Sommaire',
   hudCentered: 'Interface : centrée',
   hudWide: 'Interface : pleine largeur',
   hudLayout: 'Interface',

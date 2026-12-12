@@ -2,6 +2,7 @@ import { useState, type FormEvent, type PointerEvent } from 'react'
 import { useI18n } from '../../i18n/language'
 import { NAME_LENGTH } from '../../shared/core/config'
 import { BlurFocusText } from './BlurFocusText'
+import { HelpButton } from '../help/HelpButton'
 import { CODE_LENGTH, invitedCode } from '../common/invite'
 import { isLocalHost } from '../debug/isLocalHost'
 import { LanguageSwitch } from '../menu/LanguageSwitch'
@@ -50,6 +51,7 @@ export const Home = ({ onCreate, onJoin }: Props) => {
 
   return (
     <main className="home" onPointerMove={followPointer} onPointerLeave={centerPointer}>
+      <HelpButton />
       <LanguageSwitch />
       <header className="hero">
         <h1>
