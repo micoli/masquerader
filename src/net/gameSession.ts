@@ -4,7 +4,7 @@ import type { HostControls, Session, SessionState } from './session'
 import type { SavedGame } from './savedGame'
 import type { Arrival, Message, Replica, Transport, TransportHandlers, VoiceRoute } from './transport'
 
-export type Persist = (replica: Replica | null, selfId: string) => void
+export type Persist = (replica: Replica, selfId: string) => void
 
 // A player's session for the whole game, switching between host and guest as the host migrates.
 export class GameSession implements Session {

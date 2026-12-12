@@ -264,7 +264,7 @@ describe('saved game', () => {
   const startRound = async (hostMigration = true) => {
     const hub = new LocalHub()
     const saved: { current: SavedGame | null } = { current: null }
-    const persist: Persist = (replica, selfId) => (saved.current = replica && { replica, selfId, savedAt: 0 })
+    const persist: Persist = (replica, selfId) => (saved.current = { replica, selfId, savedAt: 0 })
     const host = play(hub.connect('h'), 'h', 'Host', 'host', persist)
     const first = play(hub.connect('a'), 'a', 'Ann')
     const second = play(hub.connect('b'), 'b', 'Bob')
@@ -283,18 +283,10 @@ describe('saved game', () => {
     expect(World.restore(saved.current!.replica.world).phase).toBe('playing')
   })
 
-  it('keeps nothing on the device when host takeover is off', async () => {
+  it('keeps the game on the device even when host takeover is off', async () => {
     const { saved } = await startRound(false)
-    expect(saved.current).toBeNull()
-  })
-
-  it('erases the saved game once host takeover is turned off in the lobby', async () => {
-    const { host, saved } = await startRound()
-    expect(saved.current).not.toBeNull()
-    host.session.controls!.backToLobby()
-    host.session.controls!.configure({ hostMigration: false })
-    await settle()
-    expect(saved.current).toBeNull()
+    expect(saved.current?.selfId).toBe('host')
+    expect(World.restore(saved.current!.replica.world).phase).toBe('playing')
   })
 
   it('keeps guests waiting with a count of the absence, then takes them back once the host resumes', async () => {

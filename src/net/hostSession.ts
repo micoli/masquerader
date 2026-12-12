@@ -20,8 +20,8 @@ export type HostStart = Arrival | { replica: Replica; selfId: string }
 export interface HostEvents {
   // Another host with a later epoch took over: this one stops and should become a guest.
   demoted?: (message: Extract<Message, { type: 'host' }>, from: string) => void
-  // Called with the game as it stands, as often as a replica is due, to keep it on this device; null erases it. Only while host takeover is on.
-  persist?: (replica: Replica | null, selfId: string) => void
+  // Called with the game as it stands, as often as a replica is due, to keep it on this device, whether or not a successor is replicated to.
+  persist?: (replica: Replica, selfId: string) => void
 }
 
 interface Link {
@@ -59,7 +59,6 @@ export class HostSession implements Session {
   // One replica at a time keeps the latest from queuing behind stale ones.
   private replicaInFlight = false
   private persisted = -1
-  private stored = false
   private persistedAt = 0
   private ticks = 0
   private last = performance.now()
@@ -266,17 +265,11 @@ export class HostSession implements Session {
   private persist(): void {
     const { persist } = this.events
     if (!persist) return
-    if (!this.world.settings.hostMigration) {
-      if (!this.stored) return
-      this.stored = false
-      return persist(null, this.selfId)
-    }
     const age = this.ticks - this.persistedAt
     const eventful = this.world.revision !== this.persisted && age >= REPLICA_GAP_TICKS
     if (!eventful && age < REPLICA_EVERY_TICKS) return
     this.persisted = this.world.revision
     this.persistedAt = this.ticks
-    this.stored = true
     persist(this.replica(), this.selfId)
   }
 
