@@ -1,12 +1,16 @@
 import type { Settings } from '../shared/core/settings'
 import type { Action, Point, Snapshot } from '../shared/core/types'
-import type { VoiceRoute } from './transport'
+import type { LinkStats, VoiceRoute } from './transport'
 
 export interface SessionState {
   snapshot: Snapshot | null
   error: 'full' | 'hostAway' | 'hostLeft' | 'replaced' | null
   // When the host became unreachable, while it still is.
   awaySince?: number
+}
+
+export interface PlayerLink extends LinkStats {
+  playerId: string
 }
 
 export interface HostControls {
@@ -28,4 +32,6 @@ export interface Session {
   latency?: () => Promise<number | null>
   // How often this host updates each guest, in Hz.
   sendRates?: () => number[]
+  // The connections this player depends on: the host for a guest, every guest for the host.
+  links?: () => Promise<PlayerLink[]>
 }

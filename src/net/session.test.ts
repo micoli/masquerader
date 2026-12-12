@@ -289,6 +289,18 @@ describe('saved game', () => {
     expect(World.restore(saved.current!.replica.world).phase).toBe('playing')
   })
 
+  it('reports the connections of the host to each guest and of a guest to the host', async () => {
+    const hub = new LocalHub()
+    const hostTransport = hub.connect('h')
+    const guestTransport = hub.connect('a')
+    const route = (peerId: string) => ({ peerId, hops: 1, direct: true, bytesSent: 10, bytesReceived: 20 })
+    const host = play({ ...hostTransport, links: async () => [route('a'), route('stranger')] }, 'h', 'Host', 'host')
+    const guest = play({ ...guestTransport, links: async () => [route('h'), route('a2')] }, 'a', 'Ann')
+    await settle()
+    expect(await host.session.links()).toEqual([{ ...route('a'), playerId: 'player-1' }])
+    expect(await guest.session.links()).toEqual([{ ...route('h'), playerId: 'host' }])
+  })
+
   it('keeps guests waiting with a count of the absence, then takes them back once the host resumes', async () => {
     const { hub, second, saved } = await startRound()
     hub.disconnect('a')

@@ -282,6 +282,8 @@ export const fr = {
   settingsHost: 'Hôte',
   settingsHostOnly: "Seul l'hôte peut modifier ces réglages.",
   hudAlignHint: "Sur un grand écran, garde les boutons et les listes à 900 px du centre, ou aux bords de l'écran",
+  netDebug: 'Surimpression réseau',
+  netDebugHint: "Affiche le nombre de sauts et le débit de ta connexion avec l'hôte, ou avec chaque invité si tu héberges.",
   commands: {
     up: 'Avancer',
     down: 'Reculer',

@@ -1,6 +1,6 @@
 import { GuestSession } from './guestSession'
 import { HostSession, type HostStart } from './hostSession'
-import type { HostControls, Session, SessionState } from './session'
+import type { HostControls, PlayerLink, Session, SessionState } from './session'
 import type { SavedGame } from './savedGame'
 import type { Arrival, Message, Replica, Transport, TransportHandlers, VoiceRoute } from './transport'
 
@@ -28,6 +28,7 @@ export class GameSession implements Session {
       send: (message, target) => transport.send(message, target),
       leave: () => {},
       ping: transport.ping,
+      links: transport.links,
       media: transport.media,
     }
     transport.listen({
@@ -80,6 +81,10 @@ export class GameSession implements Session {
 
   latency(): Promise<number | null> {
     return this.current.latency?.() ?? Promise.resolve(null)
+  }
+
+  links(): Promise<PlayerLink[]> {
+    return this.current.links?.() ?? Promise.resolve([])
   }
 
   sendRates(): number[] {

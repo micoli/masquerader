@@ -1,5 +1,5 @@
 import type { Action, Point } from '../shared/core/types'
-import type { Session, SessionState } from './session'
+import type { PlayerLink, Session, SessionState } from './session'
 import { unpackReplica } from './replicaPacking'
 import type { Arrival, Replica, Transport, VoiceRoute } from './transport'
 
@@ -85,6 +85,11 @@ export class GuestSession implements Session {
   latency(): Promise<number | null> {
     if (!this.hostId || !this.transport.ping) return Promise.resolve(null)
     return this.transport.ping(this.hostId).catch(() => null)
+  }
+
+  async links(): Promise<PlayerLink[]> {
+    const links = (await this.transport.links?.()) ?? []
+    return links.filter((link) => link.peerId === this.hostId).map((link) => ({ ...link, playerId: 'host' }))
   }
 
   leave() {

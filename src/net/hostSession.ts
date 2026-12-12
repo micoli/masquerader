@@ -6,6 +6,7 @@ import { measureTick } from '../monitoring/gameMetrics'
 import { SendRate } from './sendRate'
 import { startTicker } from './ticker'
 import type { Arrival, Message, Replica, Seat, Transport, VoiceRoute } from './transport'
+import type { PlayerLink } from './session'
 
 const HOST_ID = 'host'
 const TICK_MS = 1000 / 30
@@ -48,7 +49,7 @@ export class HostSession implements Session {
   private readonly listeners = new Set<(state: SessionState) => void>()
   private readonly stopTicker: () => void
   private readonly sent = new Map<string, string>()
-  private readonly links = new Map<string, Link>()
+  private readonly pipes = new Map<string, Link>()
   private readonly voiceListeners = new Set<(route: VoiceRoute) => void>()
   private voice: VoiceRoute = { listeners: [], speakers: {} }
   private readonly routed = new Map<string, string>()
@@ -177,7 +178,7 @@ export class HostSession implements Session {
     this.guests.delete(peerId)
     this.sent.delete(peerId)
     this.routed.delete(peerId)
-    this.links.delete(peerId)
+    this.pipes.delete(peerId)
   }
 
   // Nothing moves during meetings, so unchanged snapshots are not sent again.
@@ -204,10 +205,10 @@ export class HostSession implements Session {
   }
 
   private linkTo(peerId: string): Link {
-    let link = this.links.get(peerId)
+    let link = this.pipes.get(peerId)
     if (!link) {
       link = { rate: new SendRate(), sentAt: -Infinity, inFlight: false, pingedAt: performance.now() }
-      this.links.set(peerId, link)
+      this.pipes.set(peerId, link)
     }
     return link
   }
@@ -222,9 +223,17 @@ export class HostSession implements Session {
     )
   }
 
+  async links(): Promise<PlayerLink[]> {
+    const links = (await this.transport.links?.()) ?? []
+    return links.flatMap((link) => {
+      const playerId = this.guests.get(link.peerId)
+      return playerId ? [{ ...link, playerId }] : []
+    })
+  }
+
   // Send rate of each guest, in Hz, for the performance measures.
   sendRates(): number[] {
-    return [...this.links.values()].map((link) => link.rate.hz)
+    return [...this.pipes.values()].map((link) => link.rate.hz)
   }
 
   private tick(): void {

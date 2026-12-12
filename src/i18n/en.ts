@@ -284,6 +284,8 @@ export const en: Messages = {
   settingsHost: 'Host',
   settingsHostOnly: 'Only the host can change these settings.',
   hudAlignHint: 'On a wide screen, keep the buttons and lists within 900 px of the centre, or at the edges of the screen',
+  netDebug: 'Network overlay',
+  netDebugHint: 'Shows the number of hops and the throughput of your connection to the host, or to each guest if you host.',
   commands: {
     up: 'Forward',
     down: 'Back',

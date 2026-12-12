@@ -1,7 +1,19 @@
 import { joinRoom } from 'trystero'
-import type { Message, Transport } from './transport'
+import type { LinkStats, Message, Transport } from './transport'
 
 const APP_ID = 'masquerader'
+
+const carried = async (connection: RTCPeerConnection | null): Promise<Pick<LinkStats, 'bytesSent' | 'bytesReceived'>> => {
+  const totals = { bytesSent: 0, bytesReceived: 0 }
+  if (!connection) return totals
+  const reports = await connection.getStats().catch(() => null)
+  reports?.forEach((report) => {
+    if (report.type !== 'data-channel') return
+    totals.bytesSent += report.bytesSent ?? 0
+    totals.bytesReceived += report.bytesReceived ?? 0
+  })
+  return totals
+}
 
 export const createTrysteroTransport = (code: string): Transport => {
   const room = joinRoom({ appId: APP_ID }, code)
@@ -23,6 +35,15 @@ export const createTrysteroTransport = (code: string): Transport => {
     },
     leave: () => room.leave(),
     ping: (peerId) => room.ping(peerId),
+    links: () =>
+      Promise.all(
+        Object.entries(room.getPeers()).map(async ([peerId, { hops, direct, connection }]) => ({
+          peerId,
+          hops,
+          direct,
+          ...(await carried(connection)),
+        })),
+      ),
     media: {
       addStream: (stream, peerId) => void room.addStream(stream, { target: peerId }).catch(() => {}),
       removeStream: (stream, peerId) => room.removeStream(stream, { target: peerId }),

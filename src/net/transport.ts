@@ -50,6 +50,15 @@ export interface TransportHandlers {
   peerLeave: (peerId: string) => void
 }
 
+// What a peer connection has carried so far; hops is 1 for a direct connection.
+export interface LinkStats {
+  peerId: string
+  hops: number
+  direct: boolean
+  bytesSent: number
+  bytesReceived: number
+}
+
 export interface MediaChannel {
   addStream: (stream: MediaStream, peerId: string) => void
   removeStream: (stream: MediaStream, peerId: string) => void
@@ -64,5 +73,6 @@ export interface Transport {
   leave: () => void | Promise<void>
   // Round trip time to a peer, in milliseconds.
   ping?: (peerId: string) => Promise<number>
+  links?: () => Promise<LinkStats[]>
   media?: MediaChannel
 }

@@ -11,6 +11,8 @@ import { Home } from './screens/Home'
 import { ResumePrompt } from './screens/ResumePrompt'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { debugParams } from './debug/debugParams'
+import { useNetDebug } from './debug/useNetDebug'
+import { NetOverlay } from './debug/NetOverlay'
 import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
 import { watchSession } from '../monitoring/watchSession'
 
@@ -64,6 +66,7 @@ const joinInvitedGame = () => {
 
 export const App = () => {
   const [game, setGame] = useState<Game | null>(joinInvitedGame)
+  const netDebug = useNetDebug()
   const [resumable, setResumable] = useState<SavedGame | null>(null)
 
   useEffect(() => {
@@ -120,6 +123,7 @@ export const App = () => {
         shareable
         onQuit={quit}
       />
+      {netDebug && <NetOverlay session={game.session} />}
       {resumable && !game.hosting && (
         <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />
       )}
