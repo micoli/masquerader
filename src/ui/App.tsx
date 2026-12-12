@@ -31,7 +31,8 @@ const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame): Ga
   const transport = createTrysteroTransport(code)
   const token = loadPlayerToken(code)
   const arrival = { name, token, dress: loadDress() }
-  const persist = (replica: Replica, selfId: string) => void savedGames.save(code, { replica, selfId, savedAt: Date.now() })
+  const persist = (replica: Replica | null, selfId: string) =>
+    void (replica ? savedGames.save(code, { replica, selfId, savedAt: Date.now() }) : savedGames.clear(code))
   const session =
     mode === 'join'
       ? GameSession.join(transport, arrival)
