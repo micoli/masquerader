@@ -264,6 +264,8 @@ export const en: Messages = {
   pushToTalk: 'Push to talk',
   holdToTalk: 'Hold to talk',
   keybindings: 'Key bindings',
+  help: 'Help',
+  helpContents: 'Contents',
   hudCentered: 'Interface: centred',
   hudWide: 'Interface: full width',
   hudLayout: 'Interface',
