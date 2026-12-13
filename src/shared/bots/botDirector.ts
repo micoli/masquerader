@@ -29,6 +29,10 @@ const WANDER_EXTRA_SECONDS = 10
 const WANDER_MAX_ROOMS = 3
 const WANDER_REVISIT_SECONDS = 30
 const WANDER_NEAR_TASK = 12
+const STRIKE_MIN_SECONDS = 2
+const STRIKE_EXTRA_SECONDS = 4
+const WARY_SECONDS = 4
+const STALK_DISTANCE = 4
 
 export interface Scene {
   players: () => Player[]
@@ -86,8 +90,10 @@ export class BotDirector {
 
   steer(bot: Thinker, dt: number): Point {
     const prey = this.preyOf(bot)
-    // Close to the prey, the bot walks straight at it instead of following the grid.
-    if (prey && distance(bot, prey) < CHASE_RANGE) return towards(bot, prey, dt)
+    // Close to the prey, a bot that does not stalk walks straight at it instead of following the grid.
+    if (prey && !this.profile().stalks && distance(bot, prey) < CHASE_RANGE) return towards(bot, prey, dt)
+    // A stalking bot keeps its distance until it is time to strike.
+    if (prey && !this.mayStrike(bot) && distance(bot, prey) <= STALK_DISTANCE) return { x: 0, y: 0 }
     return bot.brain.steer(bot, dt, prey ?? this.goalOf(bot), this.scene.shut())
   }
 
@@ -410,11 +416,31 @@ export class BotDirector {
   // The nearest crewmate in sight that no other crewmate is watching.
   private preyOf(bot: Thinker): Player | undefined {
     if (bot.role !== 'impostor' || !bot.alive || bot.killCooldown > 0 || bot.brain.fleeing) return undefined
+    const stalks = this.profile().stalks
     return this.scene
       .players()
       .filter((p) => p.role === 'crewmate' && p.alive && !p.waiting && this.scene.watches(bot, p))
       .filter((p) => !this.isWatched(bot, p))
+      .filter((p) => !stalks || this.isAlone(p, bot))
       .sort((a, b) => distance(bot, a) - distance(bot, b))[0]
+  }
+
+  // A stalking bot waits a few seconds once its kill is ready, and longer after a crewmate saw it.
+  private mayStrike(bot: Thinker): boolean {
+    const profile = this.profile()
+    if (!profile.stalks) return true
+    const { brain } = bot
+    if (bot.killCooldown > 0) {
+      brain.strikeAt = null
+      return false
+    }
+    brain.strikeAt ??= this.clock + STRIKE_MIN_SECONDS + this.scene.random() * STRIKE_EXTRA_SECONDS
+    if (profile.wary && this.clock - brain.seenAt < WARY_SECONDS) return false
+    return this.clock >= brain.strikeAt
+  }
+
+  private isAlone(victim: Player, killer: Player): boolean {
+    return !this.crew().some((p) => p !== victim && p !== killer && distance(p, victim) <= SUSPICION_RANGE)
   }
 
   private isWatched(actor: Player, victim?: Player): boolean {
@@ -429,9 +455,10 @@ export class BotDirector {
 
   private prowl(bot: Thinker, dt: number): void {
     const actions = this.scene.actionsFor(bot)
+    if (this.isWatched(bot, this.preyOf(bot))) bot.brain.seenAt = this.clock
     this.disrupt(bot, actions, dt)
     if (bot.brain.fleeing) return this.slipAway(bot, actions)
-    if (!actions.kill) return
+    if (!actions.kill || !this.mayStrike(bot)) return
     const victim = this.scene.players().find((p) => p.id === actions.kill)!
     if (this.isWatched(bot, victim)) return
     this.scene.act(bot.id, { kind: 'kill' })

@@ -9,6 +9,10 @@ export type WanderStyle = 'random' | 'stale' | 'discreet'
 
 export interface Profile {
   wander: WanderStyle
+  // An impostor bot that stalks waits for its prey to be alone and for a moment to strike.
+  stalks: boolean
+  // One that is wary also holds back after a crewmate saw it.
+  wary: boolean
   powers: PowerReach
   memorySeconds: number
   logSeconds: number
@@ -29,6 +33,8 @@ const EVERY_CLAIM: Remark[] = ['sawKill', 'sawVent', 'contradiction', 'nearBody'
 export const PROFILES: Record<BotDifficulty, Profile> = {
   easy: {
     wander: 'random',
+    stalks: false,
+    wary: false,
     powers: 'none',
     memorySeconds: 8,
     logSeconds: 30,
@@ -45,6 +51,8 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
   },
   normal: {
     wander: 'stale',
+    stalks: true,
+    wary: false,
     powers: 'simple',
     memorySeconds: 15,
     logSeconds: 90,
@@ -61,6 +69,8 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
   },
   hard: {
     wander: 'discreet',
+    stalks: true,
+    wary: true,
     powers: 'all',
     memorySeconds: 25,
     logSeconds: 180,

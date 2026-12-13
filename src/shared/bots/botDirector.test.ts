@@ -83,6 +83,25 @@ describe('bots', () => {
     expect(players.get('bot-1')!.vent).toBeNull()
   })
 
+  describe.each([
+    ['easy', true],
+    ['normal', false],
+    ['hard', false],
+  ] as const)('an impostor on %s with its kill ready next to a lone crewmate', (difficulty, strikesAtOnce) => {
+    it(strikesAtOnce ? 'strikes at once' : 'holds back a moment before striking', () => {
+      const { world, players, put } = startRound('crewmate', 7, difficulty)
+      isolate(players, ['bot-1', 'human'])
+      const [vent] = vents()
+      put('bot-1', vent.x - 3, vent.y - 2)
+      put('human', vent.x - 3.5, vent.y - 2.5)
+      players.get('bot-1')!.killCooldown = 0
+      run(world, 1.5, () => !players.get('human')!.alive)
+      expect(players.get('human')!.alive).toBe(!strikesAtOnce)
+      run(world, 12, () => !players.get('human')!.alive)
+      expect(players.get('human')!.alive).toBe(false)
+    })
+  })
+
   it('reports what it saw and gets the others to follow', () => {
     const { world, players, put } = startRound('impostor')
     run(world, OPENING_KILL_COOLDOWN + 1)
@@ -219,7 +238,7 @@ describe('bots', () => {
   })
 
   it('lies as an impostor: an alibi, then a crewmate to blame and vote against', () => {
-    const { world } = startRound('crewmate', 6)
+    const { world } = startRound('crewmate', 1)
     run(world, 120, () => !!world.snapshotFor('human').meeting?.result)
     const meeting = world.snapshotFor('human').meeting!
     const said = meeting.chat.filter((entry) => entry.from === 'bot-1')

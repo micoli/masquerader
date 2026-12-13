@@ -43,6 +43,9 @@ export class Bot {
   // A stroll through a few rooms, started when a task is done.
   wander: { goal: Point; rooms: number; until: number } | null = null
   wanderDue = false
+  // When an impostor bot with its kill ready may strike, and when a crewmate last saw it.
+  strikeAt: number | null = null
+  seenAt = -Infinity
   readonly sightings = new Map<string, Sighting>()
   readonly trail = new Trail()
   private path: Point[] = []
@@ -62,6 +65,8 @@ export class Bot {
     this.goal = null
     this.wander = null
     this.wanderDue = false
+    this.strikeAt = null
+    this.seenAt = -Infinity
     this.fleeing = false
     this.ventSeconds = 0
     this.crawled = false
