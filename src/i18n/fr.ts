@@ -121,6 +121,7 @@ export const fr = {
     rings: 'Aligner les astres',
     morse: 'Décoder le morse',
     vials: 'Trier les fioles',
+    codex: 'Régler la roue à code',
   },
   rooms: {
     library: 'Bibliothèque',
@@ -209,6 +210,10 @@ export const fr = {
   vialsVial: 'Fiole',
   vialsReset: 'Recommencer',
   vialsDone: 'Fioles triées',
+  codexHint: 'Appuyez sur la flèche sous une roue pour la faire monter : le symbole qui dépasse en bas arrive. Reproduisez le code du dessus.',
+  codexTarget: 'Code à reproduire',
+  codexWheel: 'Roue',
+  codexDone: 'Code réglé',
   swipeHint: 'Passez le carton en suivant le fantôme : ni plus vite, ni plus lentement.',
   accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',

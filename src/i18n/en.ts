@@ -122,6 +122,7 @@ export const en: Messages = {
     rings: 'Align the celestial bodies',
     morse: 'Decode the Morse code',
     vials: 'Sort the vials',
+    codex: 'Set the code wheel',
     delivery: 'Carry the tray',
   },
   rooms: {
@@ -211,6 +212,10 @@ export const en: Messages = {
   vialsVial: 'Vial',
   vialsReset: 'Start over',
   vialsDone: 'Vials sorted',
+  codexHint: 'Press the arrow under a wheel to roll it up: the symbol peeking below comes in. Match the code above.',
+  codexTarget: 'Code to reproduce',
+  codexWheel: 'Wheel',
+  codexDone: 'Code set',
   swipeHint: 'Swipe the card by following the ghost: neither faster nor slower.',
   accessGranted: 'Access granted',
   swipeFailed: 'Missed, try again.',

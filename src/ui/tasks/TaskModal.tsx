@@ -6,6 +6,7 @@ import { BooksGame } from './BooksGame'
 import { CandelabraGame } from './CandelabraGame'
 import { ChampagneGame } from './ChampagneGame'
 import { CupsGame } from './CupsGame'
+import { CodexGame } from './CodexGame'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
 import { LaserGame } from './LaserGame'
@@ -39,6 +40,7 @@ const GAMES = {
   rings: RingsGame,
   morse: MorseGame,
   vials: VialsGame,
+  codex: CodexGame,
 }
 
 const VALIDATED_MS = 1000

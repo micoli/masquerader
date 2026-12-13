@@ -49,7 +49,8 @@
     {"kind":"laser","stations":[{"room":"study","bottom":true}]},
     {"kind":"rings","stations":[{"room":"conservatory"}]},
     {"kind":"morse","stations":[{"room":"gallery"}]},
-    {"kind":"vials","stations":[{"room":"chapel"}]}
+    {"kind":"vials","stations":[{"room":"chapel"}]},
+    {"kind":"codex","stations":[{"room":"ballroom"}]}
   ],
   "passages": [
     [{"room":"library","right":true,"bottom":true},{"room":"kitchen","right":true},{"room":"boilerRoom","right":true}],
