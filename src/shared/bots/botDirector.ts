@@ -139,8 +139,9 @@ export class BotDirector {
     const sabotage = this.scene.sabotage()
     if (sabotage && crew) {
       // Bots split between the stations of a sabotage.
+      const stations = sabotage.stationsIn(this.eyes.building)
       const mates = this.eyes.thinkers().filter((p) => p.alive && p.role === 'crewmate')
-      return sabotage.stations[mates.indexOf(bot) % sabotage.stations.length]
+      return stations[mates.indexOf(bot) % stations.length]
     }
     if (bot.alive) {
       const stroll = this.strollGoal(bot)

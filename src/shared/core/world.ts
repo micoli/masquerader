@@ -538,7 +538,7 @@ export class World {
       tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : (self?.tasks.map(viewOf) ?? []),
       progress: this.progress() ?? 0,
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
-      sabotage: this.sabotage?.view() ?? null,
+      sabotage: this.sabotage?.view(this.current) ?? null,
       doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
       vent: this.ventView(self),
       meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
@@ -778,7 +778,7 @@ export class World {
 
   private startSabotage(player: Player, kind: SabotageKind): void {
     if (!offeredSabotages(this.settings, this.current).includes(kind)) return
-    this.sabotage = new Sabotage(kind, this.current)
+    this.sabotage = new Sabotage(kind)
     if (this.phase === 'playing') this.record?.sabotage(player.id)
   }
 
@@ -814,6 +814,7 @@ export class World {
   private stepSabotage(dt: number): void {
     if (!this.sabotage || !this.isRoaming()) return
     const outcome = this.sabotage.step(
+      this.current,
       dt,
       this.all().filter((p) => p.alive && !p.waiting && !p.vent),
     )

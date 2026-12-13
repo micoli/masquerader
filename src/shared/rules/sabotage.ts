@@ -12,31 +12,28 @@ export const isAt = (position: Point, station: Point): boolean => Math.hypot(pos
 export class Sabotage {
   private remaining: number
 
-  constructor(
-    readonly kind: SabotageKind,
-    private readonly building: Building,
-  ) {
+  constructor(readonly kind: SabotageKind) {
     this.remaining = kind === 'boiler' ? BOILER_SECONDS : Infinity
   }
 
-  get stations(): Place[] {
-    return this.building.sabotage[this.kind]
+  stationsIn(building: Building): Place[] {
+    return building.sabotage[this.kind]
   }
 
   // The boiler needs one player on each of its stations at the same time; the others are repaired by hand.
-  step(dt: number, players: (Point & { id: string })[]): 'repaired' | 'exploded' | null {
+  step(building: Building, dt: number, players: (Point & { id: string })[]): 'repaired' | 'exploded' | null {
     if (this.kind !== 'boiler') return null
-    const [first, second] = this.stations.map((station) => players.filter((p) => isAt(p, station)))
+    const [first, second] = this.stationsIn(building).map((station) => players.filter((p) => isAt(p, station)))
     if (first.some((a) => second.some((b) => a.id !== b.id))) return 'repaired'
     this.remaining -= dt
     return this.remaining <= 0 ? 'exploded' : null
   }
 
-  view(): SabotageView {
+  view(building: Building): SabotageView {
     return {
       kind: this.kind,
       seconds: this.kind === 'boiler' ? Math.ceil(this.remaining) : null,
-      stations: this.stations,
+      stations: this.stationsIn(building),
     }
   }
 }

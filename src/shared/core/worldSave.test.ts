@@ -41,6 +41,18 @@ describe('world save', () => {
     expect(copy.snapshotFor('host').vent?.exits).not.toContainEqual(vent)
   })
 
+  it('resumes a running sabotage without it holding on to the building', () => {
+    const world = new World()
+    world.add('host', 'Host')
+    world.act('host', { kind: 'practiceRole', role: 'impostor' })
+    world.act('host', { kind: 'sabotage', target: 'boiler' })
+    const { sabotage } = world.snapshotFor('host')
+    expect(sabotage?.stations).toEqual(DEFAULT_BUILDING.sabotage.boiler)
+    const save = JSON.parse(JSON.stringify(world.save()))
+    expect(JSON.stringify(save.state)).not.toContain('"$shared":""')
+    expect(World.restore(save).snapshotFor('host').sabotage).toEqual(sabotage)
+  })
+
   it('has no successor unless the host takeover is switched on', () => {
     const world = new World()
     world.host = 'host'
