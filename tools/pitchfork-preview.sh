@@ -1,18 +1,22 @@
 #!/bin/sh
 # Usage: pitchfork-preview.sh <daemon> <port>
-# Follows the logs of a daemon already listening on the port, otherwise starts it and waits for it.
+# Starts the daemon unless its port is already served, then follows its logs until it stops.
+# The preview pane moves to $PORT when <port> is taken (by the daemon itself): $PORT is then forwarded to <port>.
 set -e
 daemon="$1"
 port="$2"
+exposed="${PORT:-$port}"
 
-if ! nc -z localhost "$port" 2>/dev/null; then
-  pitchfork start "$daemon"
-  exec pitchfork wait "$daemon"
+nc -z localhost "$port" 2>/dev/null || pitchfork start "$daemon"
+
+if [ "$exposed" != "$port" ]; then
+  socat TCP-LISTEN:"$exposed",fork,reuseaddr TCP:localhost:"$port" 2>/dev/null &
+  trap 'kill $!' EXIT INT TERM
 fi
 
 if pitchfork list | grep -q "^$daemon .* running"; then
-  exec pitchfork logs "$daemon" --follow -n 20
+  pitchfork wait "$daemon"
+else
+  echo "Port $port is served by a process outside Pitchfork: not following $daemon." >&2
+  while nc -z localhost "$port" 2>/dev/null; do sleep 2; done
 fi
-
-echo "Port $port is served by a process outside Pitchfork: not starting $daemon." >&2
-while nc -z localhost "$port" 2>/dev/null; do sleep 2; done
