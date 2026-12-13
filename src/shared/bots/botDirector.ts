@@ -328,7 +328,7 @@ export class BotDirector {
 
   private note(bot: Thinker, seen: Player): void {
     const spot = spotOf(seen)
-    if (spot) bot.brain.trail.note(seen.id, spot, this.clock)
+    if (spot) bot.brain.trail.note(seen.id, spot, this.clock, this.profile().logSeconds)
   }
 
   private hasProof(bot: Thinker): boolean {

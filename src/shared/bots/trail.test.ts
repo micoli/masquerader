@@ -51,4 +51,12 @@ describe('trail', () => {
     expect(nextTo(all, hall, library)).toBe(true)
     expect(nextTo(all, hall, { room: 'cellar' })).toBe(false)
   })
+
+  it('drops visits older than the retention', () => {
+    const trail = new Trail()
+    trail.note('a', hall, 0, 30)
+    trail.note('a', library, 20, 30)
+    trail.note('a', hall, 40, 30)
+    expect(trail.of('a').map(({ spot }) => spot)).toEqual([library, hall])
+  })
 })

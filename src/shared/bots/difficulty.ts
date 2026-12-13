@@ -7,6 +7,7 @@ export type PowerReach = 'none' | 'simple' | 'all'
 export interface Profile {
   powers: PowerReach
   memorySeconds: number
+  logSeconds: number
   reactionSeconds: number
   heeds: Remark[]
   checksAlibis: boolean
@@ -25,6 +26,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
   easy: {
     powers: 'none',
     memorySeconds: 8,
+    logSeconds: 30,
     reactionSeconds: 12,
     heeds: EVERY_CLAIM,
     checksAlibis: false,
@@ -39,6 +41,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
   normal: {
     powers: 'simple',
     memorySeconds: 15,
+    logSeconds: 90,
     reactionSeconds: 8,
     heeds: EVERY_CLAIM,
     checksAlibis: true,
@@ -53,6 +56,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
   hard: {
     powers: 'all',
     memorySeconds: 25,
+    logSeconds: 180,
     reactionSeconds: 6,
     heeds: EVERY_CLAIM,
     checksAlibis: true,

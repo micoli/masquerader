@@ -68,13 +68,13 @@ export class Bot {
     this.notesRead = 0
     this.warnings = 0
     this.suspicion.clear()
+    this.trail.clear()
     this.adjourn(false)
   }
 
   adjourn(keepsContradictions: boolean): void {
     this.suspicion.adjourn(keepsContradictions)
     this.sightings.clear()
-    this.trail.clear()
     this.heard = 0
   }
 
