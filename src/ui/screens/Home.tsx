@@ -1,12 +1,13 @@
 import { type FormEvent, type PointerEvent, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { LessonId } from '../../shared/tutorial/lesson'
 import { CODE_LENGTH, invitedCode } from '../common/invite'
 import { loadPlayerName, savePlayerName } from '../common/storage'
 import { isLocalHost } from '../debug/isLocalHost'
 import { HelpButton } from '../help/HelpButton'
 import { LanguageSwitch } from '../menu/LanguageSwitch'
-import { TutorialOffer } from '../tutorial/TutorialOffer'
-import { markTutorialOffered, wasTutorialOffered } from '../tutorial/tutorialProgress'
+import { TutorialSection } from '../tutorial/TutorialSection'
+import { isTutorialHidden, loadDoneLessons, markTutorialOffered, setTutorialHidden, wasTutorialOffered } from '../tutorial/tutorialProgress'
 import { BlurFocusText } from './BlurFocusText'
 import { HomeGameSection } from './HomeGameSection'
 import { HomePlayerSection } from './HomePlayerSection'
@@ -31,7 +32,7 @@ const createCode = () =>
 interface Props {
   onCreate: (name: string, code: string) => void
   onJoin: (name: string, code: string) => void
-  onTutorial: () => void
+  onTutorial: (lesson: LessonId) => void
 }
 
 export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
@@ -39,6 +40,7 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
   const [name, setName] = useState(loadPlayerName)
   const [code, setCode] = useState(() => invitedCode() ?? '')
   const [offered, setOffered] = useState(wasTutorialOffered)
+  const [hidden, setHidden] = useState(isTutorialHidden)
   const playerName = name.trim() || loadPlayerName()
 
   const rename = (value: string) => {
@@ -51,9 +53,15 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
     setOffered(true)
   }
 
-  const startTutorial = () => {
+  const hideTutorial = (hide: boolean) => {
+    setTutorialHidden(hide)
+    setHidden(hide)
+    if (hide) dismissOffer()
+  }
+
+  const startTutorial = (lesson: LessonId) => {
     dismissOffer()
-    onTutorial()
+    onTutorial(lesson)
   }
 
   const join = (event: FormEvent) => {
@@ -73,14 +81,20 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
         <BlurFocusText text={t.tagline} />
       </header>
       <HomePlayerSection name={name} onRename={rename} />
-      <HomeGameSection
-        code={code}
-        onCode={setCode}
-        onCreate={() => onCreate(playerName, createCode())}
-        onJoin={join}
-        onTutorial={startTutorial}
-      />
-      {!offered && <TutorialOffer onStart={startTutorial} onLater={dismissOffer} />}
+      <HomeGameSection code={code} onCode={setCode} onCreate={() => onCreate(playerName, createCode())} onJoin={join} />
+      {hidden ? (
+        <button className="link-button" onClick={() => hideTutorial(false)}>
+          {t.tutorial.show}
+        </button>
+      ) : (
+        <TutorialSection
+          offered={!offered}
+          done={loadDoneLessons()}
+          onStart={startTutorial}
+          onSkip={dismissOffer}
+          onHide={() => hideTutorial(true)}
+        />
+      )}
       {isLocalHost(location.hostname) && <a href="?debug=3">{t.debugMode}</a>}
     </main>
   )

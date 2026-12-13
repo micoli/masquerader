@@ -2609,7 +2609,7 @@ kbd {
   border: 1px solid var(--accent);
   border-radius: var(--radius);
 }
-.tutorial-offer h2 {
+.tutorial-offer h3 {
   margin: 0;
   font-family: var(--digits);
   font-size: 1.2rem;
@@ -2733,4 +2733,33 @@ kbd {
   .tutorial-finale {
     animation: none;
   }
+}
+
+.home-tutorial {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+.home-tutorial .tutorial-offer {
+  width: min(28rem, 96vw);
+  margin: 0;
+  box-sizing: border-box;
+}
+.lesson-done {
+  color: var(--success);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.link-button {
+  padding: 0.2rem 0.4rem;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+.link-button:hover {
+  color: var(--text);
 }

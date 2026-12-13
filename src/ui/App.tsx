@@ -104,7 +104,7 @@ export const App = () => {
       <Home
         onCreate={(name, code) => setGame(hostGame(code, name))}
         onJoin={(name, code) => setGame(joinGame(code, name))}
-        onTutorial={() => setLesson('crew')}
+        onTutorial={setLesson}
       />
     )
   }

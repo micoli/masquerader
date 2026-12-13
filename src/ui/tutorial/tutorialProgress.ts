@@ -21,6 +21,12 @@ export const markLessonDone = (lesson: LessonId): boolean => {
   return both
 }
 
+const HIDDEN_KEY = 'tutorialHidden'
+
+export const isTutorialHidden = (): boolean => localStorage.getItem(HIDDEN_KEY) === 'true'
+
+export const setTutorialHidden = (hidden: boolean) => localStorage.setItem(HIDDEN_KEY, String(hidden))
+
 export const wasTutorialOffered = (): boolean => localStorage.getItem(OFFERED_KEY) === 'true'
 
 export const markTutorialOffered = () => localStorage.setItem(OFFERED_KEY, 'true')

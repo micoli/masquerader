@@ -23,7 +23,9 @@ export const en: Messages = {
     offerTitle: 'First time here?',
     offerText: 'Learn the moves of the game in a few minutes, alone against bots.',
     offerStart: 'Start the tutorial',
-    offerLater: 'Later',
+    offerSkip: 'Do not offer it again',
+    hide: 'Do not show again',
+    show: 'Show the tutorial',
     lessonLabel: (index: number, total: number) => `Step ${index} of ${total}`,
     lessons: {
       crew: { title: 'Guest lesson', text: 'Do your tasks, report a body and vote.' },

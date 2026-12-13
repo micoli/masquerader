@@ -22,7 +22,9 @@ export const fr = {
     offerTitle: 'Première visite ?',
     offerText: 'Apprenez les gestes du jeu en quelques minutes, seul contre des bots.',
     offerStart: 'Lancer le tutoriel',
-    offerLater: 'Plus tard',
+    offerSkip: 'Ne plus me le proposer',
+    hide: 'Ne plus afficher',
+    show: 'Afficher le tutoriel',
     lessonLabel: (index: number, total: number) => `Étape ${index} sur ${total}`,
     lessons: {
       crew: { title: 'Leçon des invités', text: 'Faites vos tâches, signalez un cadavre et votez.' },
