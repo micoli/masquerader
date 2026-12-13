@@ -209,7 +209,7 @@ The round is checked after every kill, ejection, task step and departure.
 - **Crew lesson**: walk, do a task, see the crew progress rise, repair the lights sabotaged by the impostor bot, find and report a body (a bot killed by the lesson, never the player), talk with quick remarks, vote. It ends with the result of the vote, whatever it is.
 - **Impostor lesson**: use a vent, sabotage the lights, kill a bot, make a cover walk, then a last meeting where the bots only skip, to show the alibi and the quick remarks without any risk. Bots never call the emergency button during a lesson.
 - The panel names the key the player actually bound, or the touch button on a phone. A lesson can be left at any time; finished lessons are kept on the device, and each is offered again from the home screen and the help.
-- The home screen has a tutorial section with both lessons. It offers the tutorial on a first visit until a lesson is started or the offer is skipped, and never imposes it. "Do not show again", on the home screen or in the window ending a lesson, hides the whole section on this device; a small link then brings it back.
+- The home screen has a tutorial section with both lessons. It never imposes the tutorial. "Do not show again", on the home screen or in the window ending a lesson, hides the whole section on this device; a small link then brings it back.
 - Once both lessons are done, confetti falls and a window explains what to do on the home screen (create a game, join one, get ready); its only button goes back to the home screen.
 
 ## Joining and leaving

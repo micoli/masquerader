@@ -7,7 +7,7 @@ import { duringMeeting } from './duringMeeting'
 import { TutorialDone } from './TutorialDone'
 import { TutorialFinale } from './TutorialFinale'
 import { TutorialPanel } from './TutorialPanel'
-import { finishLesson, markTutorialOffered, setTutorialHidden } from './tutorialProgress'
+import { finishLesson, setTutorialHidden } from './tutorialProgress'
 import { useTutorialView } from './useTutorialView'
 
 interface Props {
@@ -33,7 +33,6 @@ export const TutorialLesson = ({ session, onHome, onLesson }: Props) => {
 
   const stop = () => {
     setTutorialHidden(true)
-    markTutorialOffered()
     onHome()
   }
 

@@ -7,7 +7,7 @@ import { isLocalHost } from '../debug/isLocalHost'
 import { HelpButton } from '../help/HelpButton'
 import { LanguageSwitch } from '../menu/LanguageSwitch'
 import { TutorialSection } from '../tutorial/TutorialSection'
-import { isTutorialHidden, loadDoneLessons, markTutorialOffered, setTutorialHidden, wasTutorialOffered } from '../tutorial/tutorialProgress'
+import { isTutorialHidden, loadDoneLessons, setTutorialHidden } from '../tutorial/tutorialProgress'
 import { BlurFocusText } from './BlurFocusText'
 import { HomeGameSection } from './HomeGameSection'
 import { HomePlayerSection } from './HomePlayerSection'
@@ -39,7 +39,6 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
   const { t } = useI18n()
   const [name, setName] = useState(loadPlayerName)
   const [code, setCode] = useState(() => invitedCode() ?? '')
-  const [offered, setOffered] = useState(wasTutorialOffered)
   const [hidden, setHidden] = useState(isTutorialHidden)
   const playerName = name.trim() || loadPlayerName()
 
@@ -48,20 +47,9 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
     savePlayerName(value)
   }
 
-  const dismissOffer = () => {
-    markTutorialOffered()
-    setOffered(true)
-  }
-
   const hideTutorial = (hide: boolean) => {
     setTutorialHidden(hide)
     setHidden(hide)
-    if (hide) dismissOffer()
-  }
-
-  const startTutorial = (lesson: LessonId) => {
-    dismissOffer()
-    onTutorial(lesson)
   }
 
   const join = (event: FormEvent) => {
@@ -87,13 +75,7 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
           {t.tutorial.show}
         </button>
       ) : (
-        <TutorialSection
-          offered={!offered}
-          done={loadDoneLessons()}
-          onStart={startTutorial}
-          onSkip={dismissOffer}
-          onHide={() => hideTutorial(true)}
-        />
+        <TutorialSection done={loadDoneLessons()} onStart={onTutorial} onHide={() => hideTutorial(true)} />
       )}
       {isLocalHost(location.hostname) && <a href="?debug=3">{t.debugMode}</a>}
     </main>

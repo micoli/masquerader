@@ -1,7 +1,6 @@
 import { LESSONS, type LessonId } from '../../shared/tutorial/lesson'
 
 const DONE_KEY = 'tutorialDone'
-const OFFERED_KEY = 'tutorialOffered'
 
 export const loadDoneLessons = (): LessonId[] => {
   try {
@@ -26,10 +25,6 @@ const HIDDEN_KEY = 'tutorialHidden'
 export const isTutorialHidden = (): boolean => localStorage.getItem(HIDDEN_KEY) === 'true'
 
 export const setTutorialHidden = (hidden: boolean) => localStorage.setItem(HIDDEN_KEY, String(hidden))
-
-export const wasTutorialOffered = (): boolean => localStorage.getItem(OFFERED_KEY) === 'true'
-
-export const markTutorialOffered = () => localStorage.setItem(OFFERED_KEY, 'true')
 
 // The lesson to play after this one: the first one not done yet.
 export const nextLesson = (current: LessonId): LessonId | null => {

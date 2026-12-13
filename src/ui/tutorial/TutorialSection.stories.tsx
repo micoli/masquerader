@@ -4,14 +4,12 @@ import { TutorialSection } from './TutorialSection'
 const meta = {
   title: 'Tutorial/TutorialSection',
   component: TutorialSection,
-  args: { offered: true, done: [], onStart: () => undefined, onSkip: () => undefined, onHide: () => undefined },
+  args: { done: [], onStart: () => undefined, onHide: () => undefined },
 } satisfies Meta<typeof TutorialSection>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const FirstVisit: Story = {}
+export const Default: Story = {}
 
-export const Skipped: Story = { args: { offered: false } }
-
-export const OneLessonDone: Story = { args: { offered: false, done: ['crew'] } }
+export const OneLessonDone: Story = { args: { done: ['crew'] } }

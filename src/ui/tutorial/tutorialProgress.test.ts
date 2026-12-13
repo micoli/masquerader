@@ -1,14 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  finishLesson,
-  isTutorialHidden,
-  loadDoneLessons,
-  markLessonDone,
-  markTutorialOffered,
-  nextLesson,
-  setTutorialHidden,
-  wasTutorialOffered,
-} from './tutorialProgress'
+import { finishLesson, isTutorialHidden, loadDoneLessons, markLessonDone, nextLesson, setTutorialHidden } from './tutorialProgress'
 
 const memory = new Map<string, string>()
 
@@ -60,12 +51,6 @@ describe('the tutorial progress', () => {
     expect(isTutorialHidden()).toBe(true)
     setTutorialHidden(false)
     expect(isTutorialHidden()).toBe(false)
-  })
-
-  it('remembers that the tutorial was offered', () => {
-    expect(wasTutorialOffered()).toBe(false)
-    markTutorialOffered()
-    expect(wasTutorialOffered()).toBe(true)
   })
 
   it('ignores a saved value it cannot read', () => {

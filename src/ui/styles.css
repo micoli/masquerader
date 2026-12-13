@@ -2592,31 +2592,11 @@ kbd {
   margin: 0 0 1.1rem;
   color: var(--muted);
 }
-.tutorial-done-actions,
-.tutorial-offer-actions {
+.tutorial-done-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.6rem;
-}
-.tutorial-offer {
-  position: relative;
-  max-width: 34rem;
-  margin: 1rem auto 0;
-  padding: 1rem 1.2rem;
-  text-align: center;
-  background: var(--glass);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-}
-.tutorial-offer h3 {
-  margin: 0;
-  font-family: var(--digits);
-  font-size: 1.2rem;
-}
-.tutorial-offer p {
-  margin: 0.3rem 0 0.8rem;
-  color: var(--muted);
 }
 @keyframes tutorial-step {
   from {
@@ -2740,11 +2720,6 @@ kbd {
   justify-items: center;
   gap: 0.8rem;
   margin-top: 1rem;
-}
-.home-tutorial .tutorial-offer {
-  width: min(28rem, 96vw);
-  margin: 0;
-  box-sizing: border-box;
 }
 .lesson-done {
   color: var(--success);
