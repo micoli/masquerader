@@ -15,8 +15,9 @@ export const spotOf = (point: Point): Spot | null => locate(building(), point)
 export class Trail {
   private readonly visits = new Map<string, Visit[]>()
 
-  note(id: string, spot: Spot, time: number): void {
-    const visits = this.visits.get(id) ?? []
+  // Visits that ended more than `keepSeconds` ago are dropped.
+  note(id: string, spot: Spot, time: number, keepSeconds = Infinity): void {
+    const visits = (this.visits.get(id) ?? []).filter((visit) => time - visit.to <= keepSeconds)
     this.visits.set(id, visits)
     const last = visits.at(-1)
     if (last && sameSpot(last.spot, spot) && time - last.to <= MERGE_SECONDS) {
@@ -28,6 +29,18 @@ export class Trail {
 
   of(id: string): Visit[] {
     return this.visits.get(id) ?? []
+  }
+
+  // When anyone but `except` was last seen in a room, or -Infinity if never.
+  lastSeenIn(room: string, except: string): number {
+    return Math.max(
+      -Infinity,
+      ...[...this.visits]
+        .filter(([id]) => id !== except)
+        .flatMap(([, visits]) => visits)
+        .filter(({ spot }) => 'room' in spot && spot.room === room)
+        .map(({ to }) => to),
+    )
   }
 
   during(id: string, from: number, to: number): Visit[] {

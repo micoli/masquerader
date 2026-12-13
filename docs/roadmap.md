@@ -6,6 +6,14 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 
 1. Surveillance, to give the Butler and the Doorman company.
 
+## Real life
+
+The [real-life mode](real-life.md) is designed but not built. Left for later:
+
+- **Secret passages**: two linked vent codes, scanned by impostors only.
+- **Spatial powers**: Perfumer, Prompter and the others that need a position or a sight.
+- **Rotating codes**: station and back codes that change, or a minimum delay between scans, against photographed codes.
+
 ## Gameplay
 
 ### Surveillance
@@ -20,7 +28,6 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 ## Social
 
 - **Meeting help**: last rooms where each player was seen by the viewer, time of the death.
-- **Bots**: impostor bots that make up an alibi or accuse, memory of who they met where, difficulty levels.
 - **Tutorial**: a solo round against bots that explains each action.
 
 ## Technical

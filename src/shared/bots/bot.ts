@@ -40,6 +40,16 @@ export class Bot {
   scentTrail: Point[] = []
   notesRead = 0
   warnings = 0
+  // A stroll through a few rooms, started when a task is done.
+  wander: { goal: Point; rooms: number; until: number } | null = null
+  wanderDue = false
+  // When an impostor bot with its kill ready may strike, and when a crewmate last saw it.
+  strikeAt: number | null = null
+  seenAt = -Infinity
+  // After a kill: where the victim fell, how long the bot covers itself, and the room it picked to do so.
+  killedAt: Point | null = null
+  coverUntil = 0
+  coverGoal: Point | null = null
   readonly sightings = new Map<string, Sighting>()
   readonly trail = new Trail()
   private path: Point[] = []
@@ -57,6 +67,13 @@ export class Bot {
     this.pause = 0
     this.worked = 0
     this.goal = null
+    this.wander = null
+    this.wanderDue = false
+    this.strikeAt = null
+    this.seenAt = -Infinity
+    this.killedAt = null
+    this.coverUntil = 0
+    this.coverGoal = null
     this.fleeing = false
     this.ventSeconds = 0
     this.crawled = false
@@ -68,13 +85,13 @@ export class Bot {
     this.notesRead = 0
     this.warnings = 0
     this.suspicion.clear()
+    this.trail.clear()
     this.adjourn(false)
   }
 
   adjourn(keepsContradictions: boolean): void {
     this.suspicion.adjourn(keepsContradictions)
     this.sightings.clear()
-    this.trail.clear()
     this.heard = 0
   }
 
@@ -147,8 +164,12 @@ export class Bot {
 
   // A free spot in a random room: furniture may stand on the room's centre.
   private pickRoom(): Point {
-    const all = Object.values(rooms())
-    const { x, y, width, height } = all[Math.floor(this.random() * all.length)]
+    const names = Object.keys(rooms())
+    return this.pointIn(names[Math.floor(this.random() * names.length)])
+  }
+
+  pointIn(room: string): Point {
+    const { x, y, width, height } = rooms()[room]
     for (;;) {
       const spot = { x: x + 0.5 + Math.floor(this.random() * width), y: y + 0.5 + Math.floor(this.random() * height) }
       if (!isBlocked(spot.x, spot.y)) return spot

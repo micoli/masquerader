@@ -6,6 +6,7 @@ import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
 import { World } from '../core/world'
+import { stationOf } from '../rules/tasks'
 import { vents } from '../rules/vents'
 
 const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647
@@ -55,6 +56,18 @@ describe('bots', () => {
     expect(trail.of('bot-2').map(({ spot }) => spot)).toEqual([{ room: name }])
   })
 
+  it('wanders for a few seconds once a task is done, then goes back to its tasks', () => {
+    const { world, players, put } = startRound('crewmate')
+    isolate(players, ['bot-2'])
+    const bot = players.get('bot-2')!
+    const station = stationOf(bot.tasks.find(stationOf)!)!
+    put('bot-2', station.x, station.y)
+    run(world, 10, () => !!bot.brain!.wander)
+    expect(bot.brain!.wander).not.toBeNull()
+    run(world, 40, () => !bot.brain!.wander)
+    expect(bot.brain!.wander).toBeNull()
+  })
+
   it('hunts a lone crewmate, then escapes through a passage', () => {
     const { world, players, put } = startRound('crewmate')
     isolate(players, ['bot-1', 'human'])
@@ -68,6 +81,43 @@ describe('bots', () => {
     expect(players.get('bot-1')!.vent).not.toBeNull()
     run(world, 10, () => !players.get('bot-1')!.vent)
     expect(players.get('bot-1')!.vent).toBeNull()
+  })
+
+  describe.each([
+    ['easy', true],
+    ['normal', false],
+    ['hard', false],
+  ] as const)('an impostor on %s with its kill ready next to a lone crewmate', (difficulty, strikesAtOnce) => {
+    it(strikesAtOnce ? 'strikes at once' : 'holds back a moment before striking', () => {
+      const { world, players, put } = startRound('crewmate', 7, difficulty)
+      isolate(players, ['bot-1', 'human'])
+      const [vent] = vents()
+      put('bot-1', vent.x - 3, vent.y - 2)
+      put('human', vent.x - 3.5, vent.y - 2.5)
+      players.get('bot-1')!.killCooldown = 0
+      run(world, 1.5, () => !players.get('human')!.alive)
+      expect(players.get('human')!.alive).toBe(!strikesAtOnce)
+      run(world, 12, () => !players.get('human')!.alive)
+      expect(players.get('human')!.alive).toBe(false)
+    })
+  })
+
+  it('walks to the room where it saw crewmates after a kill, far from the body', () => {
+    const { world, players } = startRound('crewmate', 1, 'normal')
+    isolate(players, ['bot-1'])
+    const impostor = players.get('bot-1')!
+    const [name] = Object.entries(rooms()).find(
+      ([, { x, y, width, height }]) => distance({ x: x + width / 2, y: y + height / 2 }, spawn()) > 8,
+    )!
+    const { brain } = impostor
+    brain!.trail.note('bot-2', { room: name }, 0)
+    Object.assign(impostor, { killCooldown: 100 })
+    Object.assign(brain!, { coverUntil: 1000, killedAt: spawn() })
+    run(world, 25, () => {
+      const place = locate(building(), impostor)
+      return !!place && 'room' in place && place.room === name
+    })
+    expect(locate(building(), impostor)).toEqual({ room: name })
   })
 
   it('reports what it saw and gets the others to follow', () => {
@@ -206,7 +256,7 @@ describe('bots', () => {
   })
 
   it('lies as an impostor: an alibi, then a crewmate to blame and vote against', () => {
-    const { world } = startRound('crewmate')
+    const { world } = startRound('crewmate', 1)
     run(world, 120, () => !!world.snapshotFor('human').meeting?.result)
     const meeting = world.snapshotFor('human').meeting!
     const said = meeting.chat.filter((entry) => entry.from === 'bot-1')

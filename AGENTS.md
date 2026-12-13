@@ -30,7 +30,7 @@ Run `npm run lint` (`npm run format` fixes), `npm test` and `npm run build` befo
 
 ## Dev servers
 
-Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `lan`, `building-editor`, `glb-viewer`, `storybook`. Start with `pitchfork start mq/<name>` or the pitchfork MCP server; [.claude/launch.json](.claude/launch.json) goes through `tools/pitchfork-preview.sh`. A server already running belongs to the user: reuse it, never stop it unless you started it.
+Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `lan`, `building-editor`, `glb-viewer`, `storybook`. Start with `pitchfork start mq/<name>` or the pitchfork MCP server; [.claude/launch.json](.claude/launch.json) goes through `tools/pitchfork-preview.sh <daemon> <port> <service>`. Every dev server answers `/healthcheck` with its service name (`tools/healthcheck.ts`); the script starts the daemon when the port is free, stops a node server that answers as another service, forwards the port the preview pane was given (needs `socat`) and follows the daemon logs. A server already running belongs to the user: reuse it, never stop it unless you started it.
 
 ## Conventions
 
@@ -39,3 +39,17 @@ Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `l
 - Every player-facing string goes through `src/i18n`, in both languages.
 - Git hooks in `.githooks` are installed by `npm ci`; do not bypass them.
 - Talk to the maintainer in French.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.

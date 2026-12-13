@@ -1,10 +1,10 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "glb-viewer", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/glb-viewer"], "port": 5190 },
-    { "name": "building-editor", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/building-editor"], "port": 5191 },
-    { "name": "game", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/dev"], "port": 5173 },
-    { "name": "storybook", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/storybook"], "port": 6006 },
-    { "name": "lan", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/lan"], "port": 4173, "url": "https://localhost:4173" }
+    { "name": "glb-viewer", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/glb-viewer", "5190", "mq-glb-viewer"], "port": 5190 },
+    { "name": "building-editor", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/building-editor", "5191", "mq-building-editor"], "port": 5191 },
+    { "name": "game", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/dev", "5173", "mq/dev"], "port": 5173 },
+    { "name": "storybook", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/storybook", "6006", "mq-storybook"], "port": 6006 },
+    { "name": "lan", "runtimeExecutable": "tools/pitchfork-preview.sh", "runtimeArgs": ["mq/lan", "4173", "mq-lan"], "port": 4173, "url": "https://localhost:4173" }
   ]
 }

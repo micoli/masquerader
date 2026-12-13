@@ -152,6 +152,22 @@ _Avoid_: Settings, options
 **Bot difficulty**:
 The round setting deciding how cunning every bot is: naive, shrewd or devious.
 
+**Wander**:
+A bot strolling from room to room between two tasks, to see who is where.
+_Avoid_: Patrol, idle
+
+**Stalk**:
+An impostor bot's way of hunting without rushing its prey: it keeps its distance, waits for the right moment and does not strike at the first chance.
+_Avoid_: Chase, ambush
+
+**Cover walk**:
+An impostor bot showing itself to crewmates, far from its victim's body, after a kill, to have an alibi.
+_Avoid_: Escape, getaway
+
+**Sighting log**:
+What a bot remembers of who it saw where and when, kept for part of the round and across meetings.
+_Avoid_: Memory, history
+
 **Building vote**:
 A proposal to change the building, put to the human players.
 
@@ -276,6 +292,28 @@ The rooms a player went through since the last meeting, as another player rememb
 **Ejection**:
 The removal of the player who received the most votes in a meeting.
 _Avoid_: Elimination, kick
+
+### Real life
+
+**Real-life mode**:
+A way of playing where the players walk through a real house instead of a 3D building; their phones only show tasks, role, notebook and votes.
+_Avoid_: IRL mode, hybrid mode
+
+**Station code**:
+A printed QR code placed in a room of the real house; scanning it opens the station window of the task linked to it.
+_Avoid_: Task QR, marker
+
+**Back code**:
+A printed QR code pinned to a player's back; another player scanning it is how a kill, a poison or a power reaches them, and how their body is reported.
+_Avoid_: Badge, player QR
+
+**Survey**:
+The host walking through the real house before a round, scanning each station code and giving it a room and a task; the result is a building of its own.
+_Avoid_: Setup, calibration
+
+**Meeting point**:
+The place of the real house where players gather when a meeting is called.
+_Avoid_: Rally point
 
 ### Results
 
