@@ -48,6 +48,8 @@ export interface Scene {
   watches: (viewer: Player, target: Point) => boolean
   performing: (player: Player) => boolean
   random: () => number
+  // A directed round: impostor bots wait for orders instead of striking.
+  directed?: () => boolean
   difficulty: () => BotDifficulty
   notebook: (id: string) => Note[]
   trail: (id: string) => Point[]
@@ -107,10 +109,10 @@ export class BotDirector {
     if (this.scene.sabotage() && bot.alive && bot.role === 'crewmate') this.mend(bot, dt)
     else this.labour(bot, dt)
     this.powers.use(bot, dt)
-    if (bot.role === 'impostor') return this.prowl(bot, dt)
+    if (bot.role === 'impostor') return this.scene.directed?.() ? undefined : this.prowl(bot, dt)
     const actions = this.scene.actionsFor(bot)
     if (actions.report) return this.scene.act(bot.id, { kind: 'report' })
-    if (actions.emergency && this.hasProof(bot)) this.scene.act(bot.id, { kind: 'emergency' })
+    if (actions.emergency && !this.scene.directed?.() && this.hasProof(bot)) this.scene.act(bot.id, { kind: 'emergency' })
   }
 
   // Only the crew testifies: an impostor never gives an accomplice away.

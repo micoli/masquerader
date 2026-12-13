@@ -15,6 +15,97 @@ export const fr = {
   code: 'CODE',
   join: 'Rejoindre',
   debugMode: 'Mode debug',
+  tutorial: {
+    menu: 'Tutoriel',
+    menuText: 'Une manche guidée contre des bots, en deux leçons.',
+    start: 'Commencer',
+    offerTitle: 'Première visite ?',
+    offerText: 'Apprenez les gestes du jeu en quelques minutes, seul contre des bots.',
+    offerStart: 'Lancer le tutoriel',
+    offerSkip: 'Ne plus me le proposer',
+    hide: 'Ne plus afficher',
+    show: 'Afficher le tutoriel',
+    lessonLabel: (index: number, total: number) => `Étape ${index} sur ${total}`,
+    lessons: {
+      crew: { title: 'Leçon des invités', text: 'Faites vos tâches, signalez un cadavre et votez.' },
+      impostor: { title: 'Leçon des imposteurs', text: 'Passez par les conduits, sabotez et tuez sans vous faire prendre.' },
+    } as Record<string, { title: string; text: string }>,
+    done: 'Fait',
+    leave: 'Quitter le tutoriel',
+    buttons: {
+      move: 'le pad tactile',
+      use: 'le bouton Utiliser',
+      kill: 'le bouton Tuer',
+      report: 'le bouton Signaler',
+      vent: 'le bouton Conduit',
+    } as Record<string, string>,
+    steps: {
+      move: {
+        title: 'Se déplacer',
+        text: (control: (command: string) => string) => `Marchez avec ${control('move')} pour explorer le manoir.`,
+      },
+      task: {
+        title: 'Faire une tâche',
+        text: (control: (command: string) => string) => `Allez au repère vert, puis ouvrez la tâche avec ${control('use')}.`,
+      },
+      progress: {
+        title: 'Le travail de l’équipe',
+        text: () => 'Chaque tâche finie fait monter la progression des invités. Si elle atteint le bout, vous gagnez.',
+      },
+      lights: {
+        title: 'Réparer la lumière',
+        text: () => 'Un imposteur a éteint les lumières : vous voyez moins loin. Rejoignez le tableau électrique et rallumez.',
+      },
+      body: { title: 'Un cadavre', text: () => 'Quelqu’un a été tué. Rejoignez le repère vert pour trouver le corps.' },
+      report: {
+        title: 'Signaler',
+        text: (control: (command: string) => string) => `Près du corps, utilisez ${control('report')} pour appeler une réunion.`,
+      },
+      discuss: {
+        title: 'Discuter',
+        text: () => 'Parlez ou choisissez une remarque rapide : qui a été vu près du corps ? Les bots répondent.',
+      },
+      vote: { title: 'Voter', text: () => 'Désignez un suspect, ou passez. Le plus voté est éjecté.' },
+      alone: { title: 'Vous êtes imposteur', text: () => 'Vous êtes seul contre tous : personne ne doit découvrir ce que vous faites.' },
+      vent: {
+        title: 'Les conduits',
+        text: (control: (command: string) => string) =>
+          `Rejoignez le repère vert et entrez dans le conduit avec ${control('vent')}, puis ressortez.`,
+      },
+      sabotage: { title: 'Saboter', text: () => 'Ouvrez le menu des sabotages et éteignez les lumières : les invités voient moins loin.' },
+      kill: {
+        title: 'Tuer',
+        text: (control: (command: string) => string) =>
+          `Approchez un invité isolé et utilisez ${control('kill')} quand le délai est écoulé.`,
+      },
+      cover: { title: 'Se couvrir', text: () => 'Éloignez-vous du corps et montrez-vous à un invité : cela vous donne un alibi.' },
+      meeting: {
+        title: 'La réunion',
+        text: () => 'Un invité a trouvé le corps. Défendez-vous avec une remarque rapide : ici, les bots ne voteront pas contre vous.',
+      },
+    } as Record<string, { title: string; text: (control: (command: string) => string) => string }>,
+    finale: {
+      title: 'Bravo, vous êtes prêt !',
+      text: "Vous avez joué les deux leçons. Voici quoi faire sur l'accueil :",
+      steps: [
+        {
+          title: 'Créer une partie.',
+          text: "Cliquez sur « Créer », puis partagez le lien ou le code avec vos amis : ils vous rejoignent depuis l'accueil.",
+        },
+        { title: 'Rejoindre une partie.', text: 'Saisissez le code reçu et cliquez sur « Rejoindre ».' },
+        { title: 'Vous préparer.', text: 'Choisissez votre pseudo et votre tenue ; le bouton « ? » rappelle les règles à tout moment.' },
+      ],
+      home: "Retour à l'accueil",
+    },
+    complete: {
+      title: 'Leçon terminée',
+      text: 'Bravo : vous avez vu les gestes de base.',
+      next: 'Leçon suivante',
+      replay: 'Rejouer la leçon',
+      stop: 'Ne plus proposer le tutoriel',
+      home: "Retour à l'accueil",
+    },
+  },
   invite: 'Inviter',
   linkCopied: 'Lien copié',
   rejoinLink: 'Reprendre ma place ailleurs',

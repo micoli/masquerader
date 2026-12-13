@@ -99,6 +99,13 @@ interface WorldState {
   powers: PowersState
 }
 
+export interface Inspected extends Point {
+  id: string
+  bot: boolean
+  role: Role | null
+  alive: boolean
+}
+
 export const cleanName = (name: unknown): string => String(name).trim().slice(0, NAME_LENGTH)
 
 export class World {
@@ -109,6 +116,8 @@ export class World {
   revision = 0
   host = ''
   forcedRoles = new Map<string, Role>()
+  // Set by a tutorial lesson: impostor bots neither kill nor sabotage unless told to.
+  directed = false
   private players = new Map<string, Player>()
   private bodies: Corpse[] = []
   private meeting: Meeting | null = null
@@ -134,6 +143,7 @@ export class World {
     watches: (viewer, target) => this.watches(viewer, target),
     performing: (player) => !!this.performanceOf(player),
     random: () => this.random(),
+    directed: () => this.directed,
     difficulty: () => this.settings.botDifficulty,
     notebook: (id) => this.powers.notebook(id),
     trail: (id) => this.powers.trailOf(id),
@@ -420,6 +430,20 @@ export class World {
     this.callMeeting(player, null)
   }
 
+  place(id: string, { x, y }: Point): void {
+    const player = this.players.get(id)
+    if (!player) return
+    player.x = x
+    player.y = y
+    player.input = { x: 0, y: 0 }
+    this.revision++
+  }
+
+  // What nobody sees but the game: the roles and the places of everyone.
+  inspect(): Inspected[] {
+    return this.all().map(({ id, bot, role, alive, x, y }) => ({ id, bot, role, alive, x, y }))
+  }
+
   step(dt: number): void {
     const before = this.landmarks()
     this.advanceTime(dt)
@@ -670,6 +694,8 @@ export class World {
   private advance(player: Player, taskId: string): void {
     const task = player.tasks.find((t) => t.id === taskId)
     if (!task || !stationOf(task)) return
+    // A lesson must not end by the bots finishing their tasks.
+    if (this.directed && player.bot && task.step + 1 >= task.stations.length) return
     task.step++
     if (this.phase === 'playing') this.record?.stepDone(player.id, pointsOf(task))
     this.checkVictory()

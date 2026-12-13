@@ -3,7 +3,7 @@ import { recordFrame } from '../monitoring/gameMetrics'
 import { building, useBuilding } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
 import { spawn } from '../shared/building/map'
-import type { PlayerInfo, PlayerState, Snapshot, TaskKind } from '../shared/core/types'
+import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { Manor } from './manor'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
@@ -37,6 +37,7 @@ export class GameRenderer {
   private buildingId = building().id
   private readonly markers = new StationMarkers(0xffd60a)
   private readonly alarms = new StationMarkers(0xff3030)
+  private readonly goal = new StationMarkers(0x34d399, 1, 1.8)
   private readonly performances = new Performances()
   private readonly doors = new ShutDoors()
   private readonly scent = new ScentTrail()
@@ -47,6 +48,7 @@ export class GameRenderer {
   private snapshot: Snapshot | null = null
   private derived: Derived | null = null
   private stations: Marked[] = []
+  private goals: Marked[] = []
   private readonly target = new THREE.Vector3()
   private taskLabel: (kind: TaskKind, step: number) => string = () => ''
 
@@ -77,6 +79,7 @@ export class GameRenderer {
       this.manor.group,
       this.markers.group,
       this.alarms.group,
+      this.goal.group,
       this.performances.group,
       this.doors.group,
       this.scent.group,
@@ -85,6 +88,11 @@ export class GameRenderer {
     this.resizeObserver.observe(container)
     this.resize()
     this.renderer.setAnimationLoop((time) => this.render(time))
+  }
+
+  // Where the tutorial sends the player.
+  setGoal(point: Point | null): void {
+    this.goals = point ? [point] : []
   }
 
   setTaskLabel(label: (kind: TaskKind, step: number) => string): void {
@@ -123,6 +131,7 @@ export class GameRenderer {
     this.manor.dispose()
     this.markers.dispose()
     this.alarms.dispose()
+    this.goal.dispose()
     this.performances.dispose()
     this.doors.dispose()
     this.scent.dispose()
@@ -208,6 +217,7 @@ export class GameRenderer {
     this.performances.sync(derived?.performers ?? [], time / 1000)
     this.scent.sync(snapshot?.trail ?? [])
     this.alarms.sync(derived?.alarms ?? [], time)
+    this.goal.sync(this.goals, time)
     const self = derived?.self
     this.manor.animate(time / 1000)
     const room = snapshot?.doors?.room ?? null
