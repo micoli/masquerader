@@ -40,7 +40,8 @@ export const HomeGameSection = ({ code, onCode, onCreate, onJoin, onTutorial }: 
         </form>
         <div className="home-card">
           <h3>{t.tutorial.menu}</h3>
-          <button onClick={onTutorial}>{t.tutorial.menu}</button>
+          <p>{t.tutorial.menuText}</p>
+          <button onClick={onTutorial}>{t.tutorial.start}</button>
         </div>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/language'
 import type { TutorialView } from '../../shared/tutorial/tutorial'
+import { duringMeeting } from './duringMeeting'
 import { useControls } from './useControls'
 
 interface Props {
@@ -16,7 +17,7 @@ export const TutorialPanel = ({ view, onLeave }: Props) => {
   if (!step) return null
 
   return (
-    <aside className="tutorial-panel" aria-live="polite">
+    <aside className="tutorial-panel" data-meeting={duringMeeting(view) || undefined} aria-live="polite">
       <div className="tutorial-count" aria-label={t.tutorial.lessonLabel(view.index + 1, view.steps)}>
         {view.index + 1}
       </div>

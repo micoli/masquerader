@@ -2638,3 +2638,15 @@ kbd {
     bottom: 9.5rem;
   }
 }
+
+.tutorial-panel[data-meeting] {
+  bottom: 0.5rem;
+}
+.fullscreen[data-tutorial-meeting] .meeting {
+  bottom: 7.5rem;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .fullscreen[data-tutorial-meeting] .meeting {
+    bottom: 9rem;
+  }
+}

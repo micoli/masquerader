@@ -76,6 +76,8 @@ export const App = () => {
   const netLabels = { title: t.netOverlayTitle, none: t.netNone, direct: t.netDirect, relayed: t.netRelayed, hops: t.netHops }
   const [resumable, setResumable] = useState<SavedGame | null>(null)
   const [lesson, setLesson] = useState<LessonId | null>(null)
+  // Bumped to play the same lesson again from the start.
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     setResumable(null)
@@ -89,7 +91,13 @@ export const App = () => {
 
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
-  if (lesson) return <TutorialScreen lesson={lesson} onLesson={setLesson} onHome={() => setLesson(null)} />
+  if (lesson) {
+    const play = (next: LessonId) => {
+      setLesson(next)
+      setAttempt((current) => current + 1)
+    }
+    return <TutorialScreen key={attempt} lesson={lesson} onLesson={play} onHome={() => setLesson(null)} />
+  }
 
   if (!game) {
     return (

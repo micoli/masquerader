@@ -47,6 +47,12 @@ describe('a lesson', () => {
     expect(world.inspect().filter((p) => !p.alive)).toHaveLength(0)
   })
 
+  it('does not let the bots finish the round by doing their tasks', () => {
+    const { world, run } = open(impostorLesson)
+    run(300)
+    expect(world.phase).toBe('playing')
+  })
+
   it('moves on when the player walks, then does a task', () => {
     const { world, tutorial, run } = open(crewLesson)
     run(0.5)
@@ -70,6 +76,12 @@ const play = (lesson: Lesson, behave: (step: string, game: ReturnType<typeof ope
   return { ...game, seen }
 }
 
+// A bot may report the body at once, so a step can go by between two samples: the order is what counts.
+const inOrder = (seen: string[], expected: string[]) => {
+  const positions = seen.map((step) => expected.indexOf(step))
+  return positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1]!))
+}
+
 const act = (game: ReturnType<typeof open>, action: Parameters<World['act']>[1]) => game.world.act(TUTORIAL_SELF, action)
 
 describe('the crew lesson', () => {
@@ -87,13 +99,13 @@ describe('the crew lesson', () => {
         game.world.place(TUTORIAL_SELF, view.goal)
         act(game, { kind: 'repair' })
       }
-      if (step === 'body' && view.goal) game.world.place(TUTORIAL_SELF, { x: view.goal.x + 0.8, y: view.goal.y })
+      if (step === 'body' && view.goal) game.world.place(TUTORIAL_SELF, view.goal)
       if (step === 'report') act(game, { kind: 'report' })
       if (step === 'discuss') act(game, { kind: 'chat', text: 'hello' })
       if (step === 'vote') act(game, { kind: 'vote', target: null })
     })
-    // A bot may report the body first, which skips the step of reporting it.
-    expect(seen.filter((step) => step !== 'report')).toEqual(['move', 'task', 'progress', 'lights', 'body', 'discuss', 'vote'])
+    expect(inOrder(seen, ['move', 'task', 'progress', 'lights', 'body', 'report', 'discuss', 'vote'])).toBe(true)
+    expect(seen.at(-1)).toBe('vote')
     expect(tutorial.complete).toBe(true)
   })
 })
@@ -112,7 +124,8 @@ describe('the impostor lesson', () => {
         act(game, { kind: 'kill' })
       }
     })
-    expect(seen).toEqual(['alone', 'vent', 'sabotage', 'kill', 'cover', 'meeting'])
+    expect(inOrder(seen, ['alone', 'vent', 'sabotage', 'kill', 'cover', 'meeting'])).toBe(true)
+    expect(seen.at(-1)).toBe('meeting')
     expect(tutorial.complete).toBe(true)
   })
 })

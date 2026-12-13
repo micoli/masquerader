@@ -2,7 +2,7 @@ import type { Point } from '../core/types'
 import { crewLesson } from './crewLesson'
 import { impostorLesson } from './impostorLesson'
 import type { Lesson, LessonId, Step, StepId } from './lesson'
-import type { Stage } from './stage'
+import type { LessonStage } from './lessonStage'
 
 export const lessonOf = (id: LessonId): Lesson => (id === 'crew' ? crewLesson : impostorLesson)
 
@@ -23,7 +23,7 @@ export class Tutorial {
 
   constructor(
     readonly lesson: Lesson,
-    private readonly stage: Stage,
+    private readonly stage: LessonStage,
   ) {
     this.steps = lesson.steps()
   }

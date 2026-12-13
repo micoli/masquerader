@@ -694,6 +694,8 @@ export class World {
   private advance(player: Player, taskId: string): void {
     const task = player.tasks.find((t) => t.id === taskId)
     if (!task || !stationOf(task)) return
+    // A lesson must not end by the bots finishing their tasks.
+    if (this.directed && player.bot && task.step + 1 >= task.stations.length) return
     task.step++
     if (this.phase === 'playing') this.record?.stepDone(player.id, pointsOf(task))
     this.checkVictory()

@@ -18,6 +18,7 @@ export const fr = {
   tutorial: {
     menu: 'Tutoriel',
     menuText: 'Une manche guidée contre des bots, en deux leçons.',
+    start: 'Commencer',
     offerTitle: 'Première visite ?',
     offerText: 'Apprenez les gestes du jeu en quelques minutes, seul contre des bots.',
     offerStart: 'Lancer le tutoriel',

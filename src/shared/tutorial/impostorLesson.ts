@@ -4,6 +4,8 @@ import { distanceTo, type Lesson, type Moment, type Step, selfOf } from './lesso
 const INFO_SECONDS = 6
 const COVER_RANGE = 4
 const COVER_SECONDS = 3
+// The lesson moves on by itself when no guest ever comes by.
+const COVER_GIVE_UP_SECONDS = 40
 
 const crewAround = (moment: Moment) => {
   const self = selfOf(moment)
@@ -53,12 +55,13 @@ const impostorSteps = (): Step[] => {
     {
       id: 'cover',
       done: (moment, dt) => {
-        if (moment.view.meeting) return true
+        if (moment.view.meeting || moment.elapsed >= COVER_GIVE_UP_SECONDS) return true
         const self = selfOf(moment)
         const [closest] = crewAround(moment)
         near = self && closest && distanceTo(self, closest) <= COVER_RANGE ? near + dt : 0
         return near >= COVER_SECONDS
       },
+      goal: (moment) => crewAround(moment)[0] ?? null,
     },
     {
       id: 'meeting',

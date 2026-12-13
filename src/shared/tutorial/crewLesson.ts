@@ -1,7 +1,15 @@
+import { isWall } from '../building/map'
 import { distanceTo, type Lesson, type Moment, type Step, selfOf } from './lesson'
 
 const WALKED = 4
 const INFO_SECONDS = 5
+const GIVE_UP_SECONDS = 12
+const BESIDE = [
+  { x: 0.6, y: 0 },
+  { x: -0.6, y: 0 },
+  { x: 0, y: 0.6 },
+  { x: 0, y: -0.6 },
+]
 
 const killer = ({ truth }: Moment) => truth.find((p) => p.bot && p.role === 'impostor')
 
@@ -11,6 +19,8 @@ const crewSteps = (): Step[] => {
   let start: { x: number; y: number } | undefined
   let dark = false
   let victim: { id: string; x: number; y: number } | undefined
+  let pickedAt = 0
+  const refused = new Set<string>()
 
   const bodyAt = () => victim ?? null
 
@@ -45,20 +55,29 @@ const crewSteps = (): Step[] => {
     {
       id: 'body',
       direct: (moment) => {
-        const { truth, stage } = moment
+        const { truth, stage, elapsed } = moment
         const self = selfOf(moment)
         const murderer = killer(moment)
         if (!self || !murderer) return
+        if (victim && elapsed - pickedAt > GIVE_UP_SECONDS) {
+          refused.add(victim.id)
+          victim = undefined
+        }
         if (!victim) {
-          const crew = truth.filter((p) => p.bot && p.role === 'crewmate' && p.alive)
+          const crew = truth.filter((p) => p.bot && p.role === 'crewmate' && p.alive && !refused.has(p.id))
           const [farthest] = crew.sort((a, b) => distanceTo(b, self) - distanceTo(a, self))
           if (!farthest) return
           victim = { id: farthest.id, x: farthest.x, y: farthest.y }
+          pickedAt = elapsed
         }
         const target = truth.find((p) => p.id === victim!.id)
         if (!target?.alive) return
         victim = { id: target.id, x: target.x, y: target.y }
-        stage.place(murderer.id, { x: target.x + 0.5, y: target.y })
+        // Tries each side in turn, so that a wall on one of them cannot keep the kill from happening.
+        const sides = BESIDE.map((side) => ({ x: target.x + side.x, y: target.y + side.y })).filter((spot) => !isWall(spot.x, spot.y))
+        const spot = sides[Math.floor(elapsed * 2) % Math.max(sides.length, 1)]
+        if (!spot) return
+        stage.place(murderer.id, spot)
         stage.act(murderer.id, { kind: 'kill' })
       },
       done: ({ view }) => view.actions.report || !!view.meeting,

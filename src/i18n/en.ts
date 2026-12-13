@@ -19,6 +19,7 @@ export const en: Messages = {
   tutorial: {
     menu: 'Tutorial',
     menuText: 'A guided round against bots, in two lessons.',
+    start: 'Start',
     offerTitle: 'First time here?',
     offerText: 'Learn the moves of the game in a few minutes, alone against bots.',
     offerStart: 'Start the tutorial',

@@ -1,6 +1,6 @@
 import type { Point, Snapshot } from '../core/types'
 import type { Inspected } from '../core/world'
-import type { Stage } from './stage'
+import type { LessonStage } from './lessonStage'
 
 export type LessonId = 'crew' | 'impostor'
 
@@ -25,7 +25,7 @@ export type StepId =
 export interface Moment {
   view: Snapshot
   truth: Inspected[]
-  stage: Stage
+  stage: LessonStage
   // Seconds since the step began.
   elapsed: number
 }
