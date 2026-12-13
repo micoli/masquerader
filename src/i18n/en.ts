@@ -120,6 +120,7 @@ export const en: Messages = {
     books: 'Sort the books',
     laser: 'Guide the laser',
     rings: 'Align the celestial bodies',
+    morse: 'Decode the Morse code',
     delivery: 'Carry the tray',
   },
   rooms: {
@@ -200,6 +201,10 @@ export const en: Messages = {
   ringsMoon: 'Moon',
   ringsSaturn: 'Saturn',
   ringsDone: 'Pattern reproduced',
+  morseHint: 'Decode the Morse message and enter the code. Each digit is five signals; use the chart.',
+  morseMessage: 'Morse message',
+  morseChart: 'Morse chart',
+  morseDone: 'Code entered',
   swipeHint: 'Swipe the card by following the ghost: neither faster nor slower.',
   accessGranted: 'Access granted',
   swipeFailed: 'Missed, try again.',

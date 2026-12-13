@@ -16,7 +16,7 @@ interface Scene {
   drag: { from: Cell; to: Cell } | null
 }
 
-const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D', mice: 'M', cups: 'C', piano: 'P', champagne: 'H', masks: 'A', candelabra: 'L', oscilloscope: 'O', books: 'B', laser: 'R', rings: 'N' }
+const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D', mice: 'M', cups: 'C', piano: 'P', champagne: 'H', masks: 'A', candelabra: 'L', oscilloscope: 'O', books: 'B', laser: 'R', rings: 'N', morse: 'E' }
 
 const marker = (ctx: CanvasRenderingContext2D, x: number, y: number, colour: string, label: string, selected: boolean) => {
   ctx.fillStyle = colour

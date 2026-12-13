@@ -119,6 +119,7 @@ export const fr = {
     books: 'Ranger les livres',
     laser: 'Guider le laser',
     rings: 'Aligner les astres',
+    morse: 'Décoder le morse',
   },
   rooms: {
     library: 'Bibliothèque',
@@ -198,6 +199,10 @@ export const fr = {
   ringsMoon: 'Lune',
   ringsSaturn: 'Saturne',
   ringsDone: 'Motif reproduit',
+  morseHint: 'Décodez le message morse et saisissez le code. Chaque chiffre fait cinq signaux ; aidez-vous de la table.',
+  morseMessage: 'Message morse',
+  morseChart: 'Table morse',
+  morseDone: 'Code saisi',
   swipeHint: 'Passez le carton en suivant le fantôme : ni plus vite, ni plus lentement.',
   accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',
