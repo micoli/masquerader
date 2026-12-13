@@ -13,7 +13,7 @@ describe('laser', () => {
     expect(trace({ row: 1, mirrors: [] }, [])).toEqual([{ x: -1, y: 1 }, { x: GRID, y: 1 }])
   })
 
-  it('always has three mirrors and a solution that reaches the receiver', () => {
+  it('always has four mirrors and a solution that reaches the receiver', () => {
     for (let i = 0; i < 300; i++) {
       const { puzzle } = randomPuzzle()
       expect(puzzle.mirrors).toHaveLength(MIRRORS)
