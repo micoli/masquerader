@@ -46,6 +46,10 @@ export class Bot {
   // When an impostor bot with its kill ready may strike, and when a crewmate last saw it.
   strikeAt: number | null = null
   seenAt = -Infinity
+  // After a kill: where the victim fell, how long the bot covers itself, and the room it picked to do so.
+  killedAt: Point | null = null
+  coverUntil = 0
+  coverGoal: Point | null = null
   readonly sightings = new Map<string, Sighting>()
   readonly trail = new Trail()
   private path: Point[] = []
@@ -67,6 +71,9 @@ export class Bot {
     this.wanderDue = false
     this.strikeAt = null
     this.seenAt = -Infinity
+    this.killedAt = null
+    this.coverUntil = 0
+    this.coverGoal = null
     this.fleeing = false
     this.ventSeconds = 0
     this.crawled = false

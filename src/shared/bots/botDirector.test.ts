@@ -102,6 +102,24 @@ describe('bots', () => {
     })
   })
 
+  it('walks to the room where it saw crewmates after a kill, far from the body', () => {
+    const { world, players } = startRound('crewmate', 1, 'normal')
+    isolate(players, ['bot-1'])
+    const impostor = players.get('bot-1')!
+    const [name] = Object.entries(rooms()).find(
+      ([, { x, y, width, height }]) => distance({ x: x + width / 2, y: y + height / 2 }, spawn()) > 8,
+    )!
+    const { brain } = impostor
+    brain!.trail.note('bot-2', { room: name }, 0)
+    Object.assign(impostor, { killCooldown: 100 })
+    Object.assign(brain!, { coverUntil: 1000, killedAt: spawn() })
+    run(world, 25, () => {
+      const place = locate(building(), impostor)
+      return !!place && 'room' in place && place.room === name
+    })
+    expect(locate(building(), impostor)).toEqual({ room: name })
+  })
+
   it('reports what it saw and gets the others to follow', () => {
     const { world, players, put } = startRound('impostor')
     run(world, OPENING_KILL_COOLDOWN + 1)

@@ -13,6 +13,8 @@ export interface Profile {
   stalks: boolean
   // One that is wary also holds back after a crewmate saw it.
   wary: boolean
+  // After a kill, an impostor bot that covers itself shows up among crewmates far from the body.
+  covers: boolean
   powers: PowerReach
   memorySeconds: number
   logSeconds: number
@@ -35,6 +37,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     wander: 'random',
     stalks: false,
     wary: false,
+    covers: false,
     powers: 'none',
     memorySeconds: 8,
     logSeconds: 30,
@@ -53,6 +56,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     wander: 'stale',
     stalks: true,
     wary: false,
+    covers: true,
     powers: 'simple',
     memorySeconds: 15,
     logSeconds: 90,
@@ -71,6 +75,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     wander: 'discreet',
     stalks: true,
     wary: true,
+    covers: true,
     powers: 'all',
     memorySeconds: 25,
     logSeconds: 180,

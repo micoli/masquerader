@@ -33,6 +33,9 @@ const STRIKE_MIN_SECONDS = 2
 const STRIKE_EXTRA_SECONDS = 4
 const WARY_SECONDS = 4
 const STALK_DISTANCE = 4
+const COVER_MIN_SECONDS = 10
+const COVER_EXTRA_SECONDS = 10
+const CROWD_SECONDS = 20
 
 export interface Scene {
   players: () => Player[]
@@ -349,6 +352,8 @@ export class BotDirector {
 
   private goalOf(bot: Thinker): Point | null {
     if (bot.brain.fleeing) return this.escapeRoute(bot) ?? null
+    const cover = this.coverGoal(bot)
+    if (cover) return cover
     const crew = bot.alive && bot.role === 'crewmate'
     if (crew && this.hasProof(bot) && bot.emergencies > 0) return spawn()
     const sabotage = this.scene.sabotage()
@@ -363,6 +368,35 @@ export class BotDirector {
     }
     const task = bot.tasks.find(stationOf)
     return task ? stationOf(task)! : null
+  }
+
+  // Shows the bot to crewmates far from the body it left, until its kill is ready again.
+  private coverGoal(bot: Thinker): Point | null {
+    const { brain } = bot
+    if (!brain.coverUntil) return null
+    if (!bot.alive || this.clock >= brain.coverUntil || bot.killCooldown <= 0) {
+      brain.coverUntil = 0
+      brain.coverGoal = null
+      return null
+    }
+    brain.coverGoal ??= this.crowdedRoom(bot)
+    return brain.coverGoal
+  }
+
+  // The room where the most crewmates were seen lately, out of reach of the body.
+  private crowdedRoom(bot: Thinker): Point | null {
+    const { trail, killedAt } = bot.brain
+    const since = this.clock - CROWD_SECONDS
+    const crowd = (name: string) =>
+      this.crew().filter((p) => trail.during(p.id, since, this.clock).some(({ spot }) => 'room' in spot && spot.room === name)).length
+    const far = (name: string) => {
+      const { x, y, width, height } = rooms()[name]
+      return !killedAt || distance({ x: x + width / 2, y: y + height / 2 }, killedAt) > SUSPICION_RANGE
+    }
+    const names = Object.keys(rooms()).filter(far)
+    const most = Math.max(0, ...names.map(crowd))
+    if (!most) return null
+    return bot.brain.pointIn(this.pick(names.filter((name) => crowd(name) === most))!)
   }
 
   // A few rooms to look at for a while, once a task is done.
@@ -462,6 +496,11 @@ export class BotDirector {
     const victim = this.scene.players().find((p) => p.id === actions.kill)!
     if (this.isWatched(bot, victim)) return
     this.scene.act(bot.id, { kind: 'kill' })
+    if (this.profile().covers) {
+      bot.brain.killedAt = { x: victim.x, y: victim.y }
+      bot.brain.coverUntil = this.clock + COVER_MIN_SECONDS + this.scene.random() * COVER_EXTRA_SECONDS
+      bot.brain.coverGoal = null
+    }
     if (this.scene.random() < this.profile().selfReportChance && this.scene.actionsFor(bot).report) {
       return this.scene.act(bot.id, { kind: 'report' })
     }
