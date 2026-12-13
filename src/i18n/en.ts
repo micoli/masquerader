@@ -119,7 +119,7 @@ export const en: Messages = {
     oscilloscope: 'Calibrate the oscilloscope',
     books: 'Sort the books',
     laser: 'Guide the laser',
-    rings: 'Align the rings',
+    rings: 'Align the celestial bodies',
     delivery: 'Carry the tray',
   },
   rooms: {

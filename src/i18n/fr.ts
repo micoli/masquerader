@@ -118,7 +118,7 @@ export const fr = {
     oscilloscope: "Régler l'oscilloscope",
     books: 'Ranger les livres',
     laser: 'Guider le laser',
-    rings: 'Aligner les anneaux',
+    rings: 'Aligner les astres',
   },
   rooms: {
     library: 'Bibliothèque',

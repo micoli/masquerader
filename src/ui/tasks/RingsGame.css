@@ -1,8 +1,8 @@
 .rings { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 0.8rem; }
 .rings svg { display: block; width: 18rem; max-width: 100%; aspect-ratio: 1; overflow: visible; }
 .rings .track { fill: none; stroke: #1d1b22; opacity: 0.9; }
-.rings .goal circle { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.9; }
-.rings .goal svg { opacity: 0.4; }
+.rings .goal circle { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.45; }
+.rings .goal svg { opacity: 0.10; }
 .rings .band { transition: transform 0.25s ease; transform-box: fill-box; transform-origin: center; }
 .rings .band .bounds { fill: none; stroke: none; pointer-events: none; }
 .rings .gem { filter: drop-shadow(0 0 3px #000b); }
