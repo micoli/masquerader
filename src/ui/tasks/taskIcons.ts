@@ -21,5 +21,6 @@ export const TASK_ICONS: Record<TaskKind, string[]> = {
   candelabra: ['M12 12v9', 'M8 21h8', 'M5 8v1a7 3 0 0 0 14 0V8', 'M5 5h.01', 'M12 4h.01', 'M19 5h.01', 'M12 7v5'],
   oscilloscope: ['M3 5h18v14H3z', 'M5 12c2-6 3-6 5 0s3 6 5 0 2-3 4-2'],
   books: ['M3 20h18', 'M5 20V8h4v12', 'M10 20V4h4v16', 'M15 20V10h4v10'],
+  laser: ['M2 17h6', 'M8 17l7-10', 'M15 7h6', 'M13 5l4 4'],
   masks: ['M3 9c3-2 6-2 9 0c3-2 6-2 9 0c0 5-3 7-5 7s-3-2-4-2s-2 2-4 2s-5-2-5-7z', 'M7 11h2', 'M15 11h2'],
 }

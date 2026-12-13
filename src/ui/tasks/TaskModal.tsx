@@ -8,6 +8,7 @@ import { ChampagneGame } from './ChampagneGame'
 import { CupsGame } from './CupsGame'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
+import { LaserGame } from './LaserGame'
 import { MasksGame } from './MasksGame'
 import { MiceGame } from './MiceGame'
 import { OscilloscopeGame } from './OscilloscopeGame'
@@ -31,6 +32,7 @@ const GAMES = {
   candelabra: CandelabraGame,
   oscilloscope: OscilloscopeGame,
   books: BooksGame,
+  laser: LaserGame,
 }
 
 const VALIDATED_MS = 1000

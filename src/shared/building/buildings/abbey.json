@@ -45,6 +45,7 @@
     {"kind":"candelabra","stations":[{"room":"crypt","right":true}]},
     {"kind":"oscilloscope","stations":[{"room":"belfry"}]},
     {"kind":"books","stations":[{"room":"scriptorium"}]},
+    {"kind":"laser","stations":[{"room":"cloister","bottom":true}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"refectory","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"brewery"},{"room":"dormitory","bottom":true}]}
   ],

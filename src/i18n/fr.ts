@@ -117,6 +117,7 @@ export const fr = {
     candelabra: 'Allumer le candélabre',
     oscilloscope: "Régler l'oscilloscope",
     books: 'Ranger les livres',
+    laser: 'Guider le laser',
   },
   rooms: {
     library: 'Bibliothèque',
@@ -186,6 +187,10 @@ export const fr = {
   booksHint: 'Choisissez deux livres pour les échanger, jusqu\'à ce qu\'ils soient rangés du plus petit au plus grand.',
   booksBook: 'Livre',
   booksDone: 'Livres rangés',
+  laserHint: 'Tournez les miroirs pour que le laser atteigne le récepteur.',
+  laserBoard: 'Grille de miroirs',
+  laserMirror: 'Miroir',
+  laserDone: 'Récepteur allumé',
   swipeHint: 'Passez le carton en suivant le fantôme : ni plus vite, ni plus lentement.',
   accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',

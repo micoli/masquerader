@@ -45,7 +45,8 @@
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"diningRoom","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"boilerRoom"},{"room":"chapel"}]},
     {"kind":"oscilloscope","stations":[{"room":"study"}]},
-    {"kind":"books","stations":[{"room":"library","right":true,"bottom":true}]}
+    {"kind":"books","stations":[{"room":"library","right":true,"bottom":true}]},
+    {"kind":"laser","stations":[{"room":"study","bottom":true}]}
   ],
   "passages": [
     [{"room":"library","right":true,"bottom":true},{"room":"kitchen","right":true},{"room":"boilerRoom","right":true}],
