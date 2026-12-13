@@ -29,6 +29,7 @@ import { piano } from './models/piano.ts'
 import { radio } from './models/radio.ts'
 import { plant } from './models/plant.ts'
 import { rug } from './models/rug.ts'
+import { vials } from './models/vials.ts'
 import { telegraph } from './models/telegraph.ts'
 import { ringDial } from './models/ring-dial.ts'
 import { safe } from './models/safe.ts'
@@ -61,6 +62,7 @@ export const MODELS: Record<string, () => Part[]> = {
   laser,
   'ring-dial': ringDial,
   telegraph,
+  vials,
   'dining-table': diningTable,
   table: candleTable,
   chair,

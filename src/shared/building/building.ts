@@ -119,6 +119,7 @@ const TASK_MODELS: Record<TaskKind, string> = {
   laser: 'laser',
   rings: 'ring-dial',
   morse: 'telegraph',
+  vials: 'vials',
 }
 
 const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }

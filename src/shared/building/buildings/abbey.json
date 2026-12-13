@@ -48,6 +48,7 @@
     {"kind":"laser","stations":[{"room":"cloister","bottom":true}]},
     {"kind":"rings","stations":[{"room":"herbGarden"}]},
     {"kind":"morse","stations":[{"room":"dormitory","bottom":true}]},
+    {"kind":"vials","stations":[{"room":"refectory"}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"refectory","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"brewery"},{"room":"dormitory","bottom":true}]}
   ],

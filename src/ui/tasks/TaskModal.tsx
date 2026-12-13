@@ -18,6 +18,7 @@ import { RingsGame } from './RingsGame'
 import { SwipeGame } from './SwipeGame'
 import { TargetsGame } from './TargetsGame'
 import { TransferGame } from './TransferGame'
+import { VialsGame } from './VialsGame'
 import { WiresGame } from './WiresGame'
 
 const GAMES = {
@@ -37,6 +38,7 @@ const GAMES = {
   laser: LaserGame,
   rings: RingsGame,
   morse: MorseGame,
+  vials: VialsGame,
 }
 
 const VALIDATED_MS = 1000
