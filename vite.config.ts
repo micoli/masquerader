@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
     { enforce: 'pre', ...mdx() },
     react({ include: /\.(mdx|tsx?)$/ }),
     mode === 'lan' && basicSsl(),
-    healthcheck(mode === 'lan' ? 'mq-lan' : 'masquerader-dev'),
+    healthcheck(mode === 'lan' ? 'mq-lan' : 'mq/dev'),
   ],
   define: { __RELEASE_NAME__: JSON.stringify(mode === 'production' ? commit() : `${commit()}-dev`) },
   build: { sourcemap: 'hidden' },
