@@ -16,6 +16,7 @@ import { MorseGame } from './MorseGame'
 import { OscilloscopeGame } from './OscilloscopeGame'
 import { PianoGame } from './PianoGame'
 import { RingsGame } from './RingsGame'
+import { RobotGame } from './RobotGame'
 import { SwipeGame } from './SwipeGame'
 import { TargetsGame } from './TargetsGame'
 import { TransferGame } from './TransferGame'
@@ -41,6 +42,7 @@ const GAMES = {
   morse: MorseGame,
   vials: VialsGame,
   codex: CodexGame,
+  robot: RobotGame,
 }
 
 const VALIDATED_MS = 1000

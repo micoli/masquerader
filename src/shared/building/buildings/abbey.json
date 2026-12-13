@@ -50,6 +50,7 @@
     {"kind":"morse","stations":[{"room":"dormitory","bottom":true}]},
     {"kind":"vials","stations":[{"room":"refectory"}]},
     {"kind":"codex","stations":[{"room":"crypt"}]},
+    {"kind":"robot","stations":[{"room":"brewery"}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"refectory","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"brewery"},{"room":"dormitory","bottom":true}]}
   ],

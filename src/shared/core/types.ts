@@ -29,7 +29,7 @@ export type Action =
   | { kind: 'dress'; outfit: Outfit; color: string | null }
   | { kind: 'rename'; name: string }
 
-export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks' | 'candelabra' | 'oscilloscope' | 'books' | 'laser' | 'rings' | 'morse' | 'vials' | 'codex'
+export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks' | 'candelabra' | 'oscilloscope' | 'books' | 'laser' | 'rings' | 'morse' | 'vials' | 'codex' | 'robot'
 
 export interface TaskView {
   id: string
