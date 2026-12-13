@@ -44,7 +44,7 @@ Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `l
 
 ### Issue tracker
 
-Issues live in GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live as markdown files under `.scratch/`, versioned with the code. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
