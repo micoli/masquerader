@@ -7,11 +7,15 @@ import {
   addSabotage,
   addTemplate,
   addVent,
+  contains,
   cornerAt,
   normalise,
+  overlaps,
+  placesOf,
   remove,
   roomAt,
   type Selection,
+  samePlace,
 } from './edits'
 import { isOrnament, MODEL_SIZES } from './geometry'
 
@@ -36,6 +40,16 @@ export interface Outcome {
   selection?: Selection | null
   pending?: PlaceJson | null
   status?: string
+}
+
+const footprint = (item: FurnishingJson) =>
+  item.kind === 'furniture'
+    ? { x: item.x, y: item.y, width: item.width ?? 1, height: item.height ?? 1 }
+    : { x: item.x, y: item.y, width: 0.01, height: 0.01 }
+
+const isDuplicate = (existing: FurnishingJson, item: FurnishingJson): boolean => {
+  if (existing.kind === 'furniture' && item.kind === 'furniture') return overlaps(footprint(existing), footprint(item))
+  return existing.kind === item.kind && existing.model === item.model && existing.x === item.x && existing.y === item.y
 }
 
 const furnishingAt = (model: string, turn: number, cell: Cell, b: BuildingJson): FurnishingJson | string => {
@@ -63,7 +77,11 @@ const furnishingAt = (model: string, turn: number, cell: Cell, b: BuildingJson):
 
 export const drawRect = (b: BuildingJson, tool: 'room' | 'corridor', from: Cell, to: Cell): Outcome => {
   const rect = normalise(from, to)
-  if (tool === 'corridor') return { json: addCorridor(b, rect), status: 'Corridor added' }
+  if (tool === 'corridor') {
+    if (b.corridors.some((c) => contains(c, rect))) return { json: b, status: 'Corridor not added: it already exists' }
+    return { json: addCorridor(b, rect), status: 'Corridor added' }
+  }
+  if (Object.values(b.rooms).some((r) => overlaps(r, rect))) return { json: b, status: 'Room not added: it overlaps another room' }
   let n = Object.keys(b.rooms).length + 1
   while (b.rooms[`room${n}`]) n++
   const name = window.prompt('Room name (letters and digits, for example "library")', `room${n}`)?.trim()
@@ -76,6 +94,8 @@ export const click = (b: BuildingJson, o: ToolOptions, cell: Cell, pending: Plac
   if (o.tool === 'furniture') {
     const item = furnishingAt(o.model, o.turn, cell, b)
     if (typeof item === 'string') return { json: b, status: item }
+    if (b.furnishings.some((other) => isDuplicate(other, item)))
+      return { json: b, status: 'Already something here: select it, or erase it first' }
     return { json: addFurnishing(b, item), selection: { type: 'furnishing', index: b.furnishings.length } }
   }
   if (o.tool === 'spawn') {
@@ -85,6 +105,9 @@ export const click = (b: BuildingJson, o: ToolOptions, cell: Cell, pending: Plac
   if (o.tool === 'station' || o.tool === 'vent' || o.tool === 'sabotage') {
     if (!room) return { json: b, status: 'Click inside a room' }
     const place = cornerAt(b, room, cell.x, cell.y)
+    if (placesOf(b).some((other) => samePlace(other, place))) {
+      return { json: b, status: 'This corner is already used: pick another corner or room' }
+    }
     if (o.tool === 'vent') return { json: addVent(b, o.passage, place), status: `Vent added to passage ${o.passage}` }
     if (o.tool === 'sabotage') return { json: addSabotage(b, o.sabotage, place), status: `${o.sabotage} point added` }
     if (o.kind !== 'delivery') return { json: addTemplate(b, o.kind, [place]), status: `${o.kind} station added` }

@@ -10,8 +10,9 @@ import { Legend } from './Legend'
 import { MapCanvas } from './MapCanvas'
 import { MapView3D } from './MapView3D'
 import { Preview3D } from './Preview3D'
+import { StructurePanel } from './StructurePanel'
 import { Toolbar } from './Toolbar'
-import { ToolPalette } from './ToolPalette'
+import { TOOL_KEYS, ToolPalette } from './ToolPalette'
 import type { Outcome, ToolOptions } from './tools'
 import { useDraft } from './useDraft'
 
@@ -110,6 +111,13 @@ export const App = () => {
         event.preventDefault()
         return draft.undo()
       }
+      if (event.key === 'Escape') {
+        setPending(null)
+        setSelection(null)
+        return setOptions((current) => ({ ...current, tool: 'select' }))
+      }
+      const tool = TOOL_KEYS[Number(event.key) - 1]
+      if (tool && !event.metaKey && !event.ctrlKey) return setOptions((current) => ({ ...current, tool }))
       if (!json) return
       if ((event.key === 'Delete' || event.key === 'Backspace') && selection) {
         draft.change(remove(json, selection))
@@ -175,6 +183,7 @@ export const App = () => {
       <div className="side">
         <IssuesPanel issues={issues} />
         {view === 'plan' && <Preview3D built={built} />}
+        <StructurePanel json={json} selection={selection} onChange={draft.change} onSelect={setSelection} />
         <Inspector json={json} selection={selection} models={models} onChange={draft.change} onSelect={setSelection} />
       </div>
     </div>

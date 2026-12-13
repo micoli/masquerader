@@ -33,6 +33,61 @@ export const normalise = (a: { x: number; y: number }, b: { x: number; y: number
   height: Math.abs(a.y - b.y) + 1,
 })
 
+const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height
+
+export interface Handle {
+  west: boolean
+  east: boolean
+  north: boolean
+  south: boolean
+}
+
+export const rectAt = (b: BuildingJson, s: Selection | null): Rect | undefined => {
+  if (s?.type === 'room') return b.rooms[s.name]
+  if (s?.type === 'corridor') return b.corridors[s.index]
+  return undefined
+}
+
+// The edges of a rectangle a cell grabs: only the border cells, and never across a side that is one cell thick.
+export const handleAt = (r: Rect, cell: { x: number; y: number }): Handle | null => {
+  if (!inside(r, cell.x, cell.y)) return null
+  const handle = {
+    west: r.width > 1 && cell.x === r.x,
+    east: r.width > 1 && cell.x === r.x + r.width - 1,
+    north: r.height > 1 && cell.y === r.y,
+    south: r.height > 1 && cell.y === r.y + r.height - 1,
+  }
+  return Object.values(handle).some(Boolean) ? handle : null
+}
+
+// The rectangle once the grabbed edges follow the cell; it keeps at least one cell on each side.
+export const resized = (r: Rect, handle: Handle, cell: { x: number; y: number }): Rect => {
+  const right = r.x + r.width
+  const bottom = r.y + r.height
+  const left = Math.max(0, handle.west ? Math.min(cell.x, right - 1) : r.x)
+  const top = Math.max(0, handle.north ? Math.min(cell.y, bottom - 1) : r.y)
+  const farX = handle.east ? Math.max(cell.x + 1, r.x + 1) : right
+  const farY = handle.south ? Math.max(cell.y + 1, r.y + 1) : bottom
+  return { x: left, y: top, width: farX - left, height: farY - top }
+}
+
+export const overlaps = (a: Rect, b: Rect): boolean =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+export const contains = (outer: Rect, inner: Rect): boolean =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height
+
+export const samePlace = (a: PlaceJson, b: PlaceJson): boolean => a.room === b.room && !!a.right === !!b.right && !!a.bottom === !!b.bottom
+
+export const placesOf = (b: BuildingJson): PlaceJson[] => [
+  ...b.templates.flatMap((t) => t.stations),
+  ...b.passages.flat(),
+  ...Object.values(b.sabotage).flat(),
+]
+
 export const addRoom = (b: BuildingJson, name: string, rect: Rect): BuildingJson => ({
   ...b,
   rooms: { ...b.rooms, [name]: rect },
@@ -128,8 +183,6 @@ export const blankBuilding = (id: string): BuildingJson => ({
   sabotage: { lights: [], boiler: [], communications: [] },
   furnishings: [],
 })
-
-const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height
 
 const shifted = (item: FurnishingJson, dx: number, dy: number): FurnishingJson => ({ ...item, x: item.x + dx, y: item.y + dy })
 

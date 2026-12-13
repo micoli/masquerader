@@ -177,10 +177,9 @@ export const buildOverlay = ({ json, built, selection, tool, hover, drag }: Scen
     add('spawn', ...pin(built.spawn.x, built.spawn.y, 0x34d399, '★', false))
   }
 
-  if (drag) {
-    const x = Math.min(drag.from.x, drag.to.x)
-    const z = Math.min(drag.from.y, drag.to.y)
-    group.add(flat(x, z, Math.abs(drag.from.x - drag.to.x) + 1, Math.abs(drag.from.y - drag.to.y) + 1, 0xa78bfa, 0.45))
+  if (drag?.preview) {
+    const { x, y, width, height } = drag.preview
+    group.add(flat(x, y, width, height, 0xa78bfa, 0.45))
   }
   if (hover) group.add(flat(hover.x, hover.y, 1, 1, 0xffffff, 0.25))
   return group
