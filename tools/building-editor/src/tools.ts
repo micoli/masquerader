@@ -1,9 +1,9 @@
 import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import {
+  addCorridor,
   addFurnishing,
   addRoom,
-  addCorridor,
   addSabotage,
   addTemplate,
   addVent,
@@ -42,7 +42,15 @@ const furnishingAt = (model: string, turn: number, cell: Cell, b: BuildingJson):
   if (!isOrnament(model)) {
     const [baseWidth, baseHeight] = MODEL_SIZES[model] ?? [1, 1]
     const [width, height] = turn % 2 ? [baseHeight, baseWidth] : [baseWidth, baseHeight]
-    return { kind: 'furniture', model, x: cell.x, y: cell.y, ...(turn && { turn }), ...(width > 1 && { width }), ...(height > 1 && { height }) }
+    return {
+      kind: 'furniture',
+      model,
+      x: cell.x,
+      y: cell.y,
+      ...(turn && { turn }),
+      ...(width > 1 && { width }),
+      ...(height > 1 && { height }),
+    }
   }
   if (!model.startsWith('painting-')) return { kind: 'ornament', model, x: cell.x + 0.5, y: cell.y + 0.5, ...(turn && { turn }) }
   const room = roomAt(b, cell.x, cell.y)

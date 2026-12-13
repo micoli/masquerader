@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { CODE_DIGITS, CODE_LENGTH, encode, randomCode, type Pulse } from './morse'
+import { CODE_DIGITS, CODE_LENGTH, encode, type Pulse, randomCode } from './morse'
 import { TaskLayout } from './TaskLayout'
 import './MorseGame.css'
 
@@ -53,12 +53,16 @@ export const MorseGame = ({ validated, onDone }: { validated: boolean; onDone: (
         </div>
         <div className="entry" aria-live="polite">
           {code.map((_, index) => (
-            <span key={index} className="digit">{entered[index] ?? ''}</span>
+            <span key={index} className="digit">
+              {entered[index] ?? ''}
+            </span>
           ))}
         </div>
         <div className="pad">
           {CODE_DIGITS.map((digit) => (
-            <button key={digit} onClick={() => press(digit)}>{digit}</button>
+            <button key={digit} onClick={() => press(digit)}>
+              {digit}
+            </button>
           ))}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { portraitOf } from '../../game/portrait'
-import { outfitKey, type Outfit } from '../../shared/core/outfit'
+import { type Outfit, outfitKey } from '../../shared/core/outfit'
 
 export const usePortrait = (outfit: Outfit, color: string): string | null => {
   const [url, setUrl] = useState<string | null>(null)

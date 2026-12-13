@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { FIBONACCI, MAX_TOTAL, randomTarget, toggle, total } from './levers'
 import { TaskLayout } from './TaskLayout'
@@ -21,7 +21,10 @@ export const LeversGame = ({ validated, onDone }: { validated: boolean; onDone: 
   const classes = ['levers', 'manor-panel', over && 'over', validated && 'cheering'].filter(Boolean).join(' ')
 
   return (
-    <TaskLayout hint={t.leversHint} status={validated ? <span className="recorded">✓ {t.leversDone}</span> : over && <span className="levers-over">{t.leversOver}</span>}>
+    <TaskLayout
+      hint={t.leversHint}
+      status={validated ? <span className="recorded">✓ {t.leversDone}</span> : over && <span className="levers-over">{t.leversOver}</span>}
+    >
       <div className={classes}>
         <div className="gauge" role="status" aria-label={`${t.leversTotal} ${sum} / ${target}`}>
           <div className="line goal">
@@ -38,7 +41,11 @@ export const LeversGame = ({ validated, onDone }: { validated: boolean; onDone: 
             <b>{sum}</b>
             <div className="segments">
               {Array.from({ length: MAX_TOTAL }, (_, index) => (
-                <i key={index} className={index < sum ? (index < target ? 'on' : 'on excess') : undefined} style={{ '--i': index } as CSSProperties} />
+                <i
+                  key={index}
+                  className={index < sum ? (index < target ? 'on' : 'on excess') : undefined}
+                  style={{ '--i': index } as CSSProperties}
+                />
               ))}
             </div>
           </div>

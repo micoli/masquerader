@@ -1,8 +1,8 @@
+import { describe, expect, it } from 'vitest'
 import { building } from '../building/building'
 import { spots } from '../building/locate'
-import { describe, expect, it } from 'vitest'
-import { BOILER_SECONDS, OPENING_KILL_COOLDOWN, OPENING_SABOTAGE_COOLDOWN, REJOIN_SECONDS, RESULT_SECONDS } from './config'
 import { tally } from '../rules/meeting'
+import { BOILER_SECONDS, OPENING_KILL_COOLDOWN, OPENING_SABOTAGE_COOLDOWN, REJOIN_SECONDS, RESULT_SECONDS } from './config'
 import { World } from './world'
 
 const IDS = ['a', 'b', 'c', 'd', 'e']
@@ -39,14 +39,36 @@ const killB = (world: World) => {
   world.act('a', { kind: 'kill' })
 }
 
-const voteAll = (world: World, voters: string[], target: string | null) =>
-  voters.forEach((id) => world.act(id, { kind: 'vote', target }))
+const voteAll = (world: World, voters: string[], target: string | null) => voters.forEach((id) => world.act(id, { kind: 'vote', target }))
 
 describe('tally', () => {
   it('ejects nobody on a tie or a majority of skips', () => {
-    expect(tally(new Map([['a', 'b'], ['b', 'a']]))).toBeNull()
-    expect(tally(new Map([['a', null], ['b', null], ['c', 'a']]))).toBeNull()
-    expect(tally(new Map([['a', 'b'], ['c', 'b'], ['b', 'a']]))).toBe('b')
+    expect(
+      tally(
+        new Map([
+          ['a', 'b'],
+          ['b', 'a'],
+        ]),
+      ),
+    ).toBeNull()
+    expect(
+      tally(
+        new Map([
+          ['a', null],
+          ['b', null],
+          ['c', 'a'],
+        ]),
+      ),
+    ).toBeNull()
+    expect(
+      tally(
+        new Map([
+          ['a', 'b'],
+          ['c', 'b'],
+          ['b', 'a'],
+        ]),
+      ),
+    ).toBe('b')
   })
 })
 

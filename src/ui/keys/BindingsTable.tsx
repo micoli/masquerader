@@ -1,4 +1,4 @@
-import { COMMANDS, type Bindings } from '../../game/keybindings'
+import { type Bindings, COMMANDS } from '../../game/keybindings'
 import { BindingRow } from './BindingRow'
 import type { CaptureTarget } from './useKeyCapture'
 

@@ -7,8 +7,7 @@ describe('isLocalHost', () => {
     (hostname) => expect(isLocalHost(hostname)).toBe(true),
   )
 
-  it.each(['someone.github.io', 'localhost.example.com', '8.8.8.8', '172.32.0.1', '10.example.com'])(
-    'rejects %s',
-    (hostname) => expect(isLocalHost(hostname)).toBe(false),
+  it.each(['someone.github.io', 'localhost.example.com', '8.8.8.8', '172.32.0.1', '10.example.com'])('rejects %s', (hostname) =>
+    expect(isLocalHost(hostname)).toBe(false),
   )
 })

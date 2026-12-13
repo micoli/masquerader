@@ -2,10 +2,21 @@ import { Bot } from '../bots/bot'
 import { BotDirector, type DirectorState } from '../bots/botDirector'
 import { Suspicion } from '../bots/suspicion'
 import { Trail } from '../bots/trail'
-import { decode, encode } from './codec'
 import { BUILDING_IDS, building, useBuilding } from '../building/building'
+import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate, nearSpot, sameSpot, spots } from '../building/locate'
+import { spawn } from '../building/map'
 import { BuildingVote } from '../rules/buildingVote'
+import { isAccusation, Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
+import { RoundRecord } from '../rules/roundRecord'
+import { isAt, offeredSabotages, Sabotage, sabotageStations } from '../rules/sabotage'
+import { budgetOf } from '../rules/taskDifficulty'
+import { assignTasks, isVisual, pointsOf, practice, progressOf, stationOf, type Task, viewOf } from '../rules/tasks'
+import { linkedTo, type Vent, ventNear, vents } from '../rules/vents'
+import { hearing } from '../rules/voice'
+import { caughtIn, float, move } from '../space/movement'
+import { canSee } from '../space/visibility'
+import { decode, encode } from './codec'
 import {
   BUTTON_RANGE,
   DARK_SIGHT_RANGE,
@@ -28,21 +39,26 @@ import {
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { CAPES, GLOVES, HATS, MASKS, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS, type Dress, type Outfit } from './outfit'
-import { spawn } from '../building/map'
-import { isAccusation, Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
-import { RoundRecord } from '../rules/roundRecord'
-import { caughtIn, float, move } from '../space/movement'
-import { clearOf, doorsOf, shutBy, type Shut } from '../building/doors'
+import { CAPES, type Dress, GLOVES, HATS, MASKS, type Outfit, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS } from './outfit'
 import { distance, type Player } from './player'
-import { isAt, offeredSabotages, Sabotage, sabotageStations } from '../rules/sabotage'
-import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
-import { assignTasks, isVisual, pointsOf, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
-import { budgetOf } from '../rules/taskDifficulty'
-import type { Action, Actions, Body, DoorsView, Phase, Performance, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
-import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
-import { canSee } from '../space/visibility'
-import { hearing } from '../rules/voice'
+import { DEFAULT_SETTINGS, type Settings, sanitize } from './settings'
+import type {
+  Action,
+  Actions,
+  Body,
+  DoorsView,
+  Performance,
+  Phase,
+  Point,
+  Remark,
+  Role,
+  RoundSummary,
+  SabotageKind,
+  Snapshot,
+  Spot,
+  VentView,
+  VictoryCause,
+} from './types'
 
 const SPAWN_RADIUS = 2.5
 
@@ -407,16 +423,18 @@ export class World {
       selfId,
       successor: this.successor(),
       settings: this.settings,
-      roster: all.filter((p) => !p.waiting || p === self).map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
-        id,
-        name,
-        color,
-        outfit,
-        bot,
-        connected,
-        waiting,
-        dead: !alive && (omniscient || announced || this.phase === 'ended'),
-      })),
+      roster: all
+        .filter((p) => !p.waiting || p === self)
+        .map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
+          id,
+          name,
+          color,
+          outfit,
+          bot,
+          connected,
+          waiting,
+          dead: !alive && (omniscient || announced || this.phase === 'ended'),
+        })),
       players: this.visibleTo(self, all).map((player) => ({
         id: player.id,
         x: player.x,
@@ -647,7 +665,10 @@ export class World {
 
   private stepSabotage(dt: number): void {
     if (!this.sabotage || !this.isRoaming()) return
-    const outcome = this.sabotage.step(dt, this.all().filter((p) => p.alive && !p.waiting && !p.vent))
+    const outcome = this.sabotage.step(
+      dt,
+      this.all().filter((p) => p.alive && !p.waiting && !p.vent),
+    )
     if (outcome === 'repaired') this.repair()
     if (outcome !== 'exploded') return
     if (this.phase === 'lobby') return this.repair()
@@ -699,7 +720,11 @@ export class World {
   private stepMeeting(dt: number): void {
     const meeting = this.meeting!
     this.director.deliberate(meeting, dt)
-    const done = meeting.step(dt, this.all().filter((p) => !p.waiting), (id) => this.players.get(id)?.role ?? null)
+    const done = meeting.step(
+      dt,
+      this.all().filter((p) => !p.waiting),
+      (id) => this.players.get(id)?.role ?? null,
+    )
     if (!done) return
     if (meeting.result) this.record?.votes(meeting.result.votes, (id) => this.players.get(id)?.role ?? null)
     const ejected = meeting.result?.ejected ? this.players.get(meeting.result.ejected) : undefined
@@ -785,11 +810,13 @@ export class World {
     if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
     if (!named && remark !== 'alibi') return
     if (!SPOTTED.includes(remark)) {
-      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false) && isAccusation(remark)) this.record?.accusation(player.id, remark, named!.id)
+      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false) && isAccusation(remark))
+        this.record?.accusation(player.id, remark, named!.id)
       return
     }
     if (remark === 'contradiction' && !spot) {
-      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false)) this.record?.contradiction(player.id, named!.role === 'impostor')
+      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false))
+        this.record?.contradiction(player.id, named!.role === 'impostor')
       return
     }
     const known = spot && spots(building()).find((candidate) => sameSpot(candidate, spot))
@@ -884,7 +911,11 @@ export class World {
   }
 
   private pickColor(preferred: string | null, self?: Player): string {
-    const used = new Set(this.all().filter((p) => p !== self).map((p) => p.color))
+    const used = new Set(
+      this.all()
+        .filter((p) => p !== self)
+        .map((p) => p.color),
+    )
     if (preferred && !used.has(preferred)) return preferred
     if (self && !used.has(self.color)) return self.color
     const free = COLORS.filter((color) => !used.has(color))
@@ -895,7 +926,14 @@ export class World {
   private randomOutfit(): Outfit {
     const any = <T>(options: T[]) => options[Math.floor(Math.random() * options.length)]
     const maybe = (options: string[]) => any([null, ...options])
-    return { silhouette: any(SILHOUETTES), mask: any(MASKS), hat: maybe(HATS), gloves: maybe(GLOVES), cape: maybe(CAPES), tints: { main: any(TINT_IDS), second: any(TINT_IDS) } }
+    return {
+      silhouette: any(SILHOUETTES),
+      mask: any(MASKS),
+      hat: maybe(HATS),
+      gloves: maybe(GLOVES),
+      cape: maybe(CAPES),
+      tints: { main: any(TINT_IDS), second: any(TINT_IDS) },
+    }
   }
 
   private pickOne<T>(options: T[]): T {

@@ -68,7 +68,9 @@ export class ViewerScene {
   // Models sit on a square-ish grid of equal cells, each as wide as the biggest model.
   show(items: ShownModel[]) {
     this.models.clear()
-    this.mixers = items.filter(({ clips }) => clips.length > 0).map(({ object, clips }) => ({ mixer: new THREE.AnimationMixer(object), clips }))
+    this.mixers = items
+      .filter(({ clips }) => clips.length > 0)
+      .map(({ object, clips }) => ({ mixer: new THREE.AnimationMixer(object), clips }))
     const boxes = items.map(({ object }) => {
       object.position.set(0, 0, 0)
       object.updateMatrixWorld(true)
@@ -186,7 +188,11 @@ export class ViewerScene {
 
   private draw() {
     const { clientWidth, clientHeight } = this.canvas
-    if (this.canvas.width !== Math.round(clientWidth * this.renderer.getPixelRatio()) || this.canvas.height !== Math.round(clientHeight * this.renderer.getPixelRatio())) this.resize()
+    if (
+      this.canvas.width !== Math.round(clientWidth * this.renderer.getPixelRatio()) ||
+      this.canvas.height !== Math.round(clientHeight * this.renderer.getPixelRatio())
+    )
+      this.resize()
     const delta = this.clock.getDelta()
     for (const { mixer } of this.mixers) mixer.update(delta)
     this.controls.update()

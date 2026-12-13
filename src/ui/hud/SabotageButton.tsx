@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import { useCooldownRatio } from './useCooldownRatio'
 import { SabotageIcon, type SabotageIconKind } from './SabotageIcon'
+import { useCooldownRatio } from './useCooldownRatio'
 
 interface Props {
   kind: SabotageIconKind

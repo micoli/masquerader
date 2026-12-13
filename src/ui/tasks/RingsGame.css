@@ -1,17 +1,98 @@
-.rings { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 0.8rem; }
-.rings svg { display: block; width: 18rem; max-width: 100%; aspect-ratio: 1; overflow: visible; }
-.rings .track { fill: none; stroke: #1d1b22; opacity: 0.9; }
-.rings .goal circle { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.45; }
-.rings .goal svg { opacity: 0.10; }
-.rings .band { transition: transform 0.25s ease; transform-box: fill-box; transform-origin: center; }
-.rings .band .bounds { fill: none; stroke: none; pointer-events: none; }
-.rings .gem { filter: drop-shadow(0 0 3px #000b); }
-.rings.locked .gem { animation: gem-flash 0.3s ease-in-out 3; }
-@keyframes gem-flash { 50% { filter: drop-shadow(0 0 10px #fbbf24) brightness(1.6); } }
-@media (prefers-reduced-motion: reduce) { .rings .band { transition: none; } .rings.locked .gem { animation: none; } }
-@media (max-height: 520px) { .rings svg { width: 10rem; } .astros button { width: 2.8rem; height: 2.8rem; } }
-.astros { display: flex; gap: 1.1rem; }
-.astros button { width: 3.4rem; height: 3.4rem; padding: 0.55rem; border-radius: 50%; border: 3px solid #c8962e; color: var(--tone); background: radial-gradient(circle at 50% 40%, #2a1a12, #0c0604 70%); box-shadow: 0 0 0 1px #5a3c0c, inset 0 0 0 2px color-mix(in srgb, var(--tone) 45%, transparent), 0 4px 8px #000b; cursor: pointer; }
-.astros button svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 70%, transparent)); }
-.astros button:hover:not(:disabled) { border-color: #f0c766; filter: brightness(1.2); }
-.astros button:active:not(:disabled) { transform: translateY(2px); }
+.rings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem;
+}
+.rings svg {
+  display: block;
+  width: 18rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.rings .track {
+  fill: none;
+  stroke: #1d1b22;
+  opacity: 0.9;
+}
+.rings .goal circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  opacity: 0.45;
+}
+.rings .goal svg {
+  opacity: 0.1;
+}
+.rings .band {
+  transition: transform 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rings .band .bounds {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+.rings .gem {
+  filter: drop-shadow(0 0 3px #000b);
+}
+.rings.locked .gem {
+  animation: gem-flash 0.3s ease-in-out 3;
+}
+@keyframes gem-flash {
+  50% {
+    filter: drop-shadow(0 0 10px #fbbf24) brightness(1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rings .band {
+    transition: none;
+  }
+  .rings.locked .gem {
+    animation: none;
+  }
+}
+@media (max-height: 520px) {
+  .rings svg {
+    width: 10rem;
+  }
+  .astros button {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+}
+.astros {
+  display: flex;
+  gap: 1.1rem;
+}
+.astros button {
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0.55rem;
+  border-radius: 50%;
+  border: 3px solid #c8962e;
+  color: var(--tone);
+  background: radial-gradient(circle at 50% 40%, #2a1a12, #0c0604 70%);
+  box-shadow:
+    0 0 0 1px #5a3c0c,
+    inset 0 0 0 2px color-mix(in srgb, var(--tone) 45%, transparent),
+    0 4px 8px #000b;
+  cursor: pointer;
+}
+.astros button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tone) 70%, transparent));
+}
+.astros button:hover:not(:disabled) {
+  border-color: #f0c766;
+  filter: brightness(1.2);
+}
+.astros button:active:not(:disabled) {
+  transform: translateY(2px);
+}

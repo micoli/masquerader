@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { isAccusation } from '../../shared/rules/meeting'
 import type { PlayerInfo, Remark, RemarkEntry, Spot } from '../../shared/core/types'
+import { isAccusation } from '../../shared/rules/meeting'
 import { SpotSelect } from './SpotSelect'
 
 interface Props {
@@ -52,12 +52,7 @@ export const CardMenu = ({ player, said, spots, onRemark }: Props) => {
           {t[remark](player.name)}
         </button>
       ))}
-      <button
-        type="button"
-        role="menuitem"
-        disabled={used('contradiction') || !spots.length}
-        onClick={() => setContradicting(true)}
-      >
+      <button type="button" role="menuitem" disabled={used('contradiction') || !spots.length} onClick={() => setContradicting(true)}>
         {t.contradict(player.name)}
       </button>
     </div>

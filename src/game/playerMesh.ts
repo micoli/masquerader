@@ -1,7 +1,7 @@
 import * as THREE from 'three'
+import { type Outfit, sameOutfit } from '../shared/core/outfit'
 import type { PlayerInfo, PlayerState, Point } from '../shared/core/types'
 import { createBlobShadow } from './blobShadow'
-import { sameOutfit, type Outfit } from '../shared/core/outfit'
 import { loadFigure } from './figure'
 import { createNameTag, disposeNameTag } from './nameTag'
 

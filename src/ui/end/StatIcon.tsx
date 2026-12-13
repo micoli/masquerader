@@ -16,7 +16,16 @@ const PATHS: Record<StatKey, string[]> = {
 }
 
 export const StatIcon = ({ stat }: { stat: StatKey }) => (
-  <svg className="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    className="stat-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     {PATHS[stat].map((d) => (
       <path key={d} d={d} />
     ))}

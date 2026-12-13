@@ -1,5 +1,5 @@
-import type { Rect } from './furnish'
 import type { SabotageKind, TaskKind } from '../core/types'
+import type { Rect } from './furnish'
 
 export const WALL_SKINS = ['plaster', 'stone', 'brick'] as const
 

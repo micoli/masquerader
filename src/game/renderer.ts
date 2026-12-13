@@ -1,9 +1,9 @@
 import * as THREE from 'three'
-import { propOf } from '../shared/building/decor'
+import { recordFrame } from '../monitoring/gameMetrics'
 import { building, useBuilding } from '../shared/building/building'
+import { propOf } from '../shared/building/decor'
 import { spawn } from '../shared/building/map'
 import type { PlayerInfo, Snapshot, TaskKind } from '../shared/core/types'
-import { recordFrame } from '../monitoring/gameMetrics'
 import { Manor } from './manor'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
@@ -43,12 +43,28 @@ export class GameRenderer {
     const sun = new THREE.DirectionalLight(0xfff1d6, 1.6)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
-    Object.assign(sun.shadow.camera, { left: -SHADOW_RANGE, right: SHADOW_RANGE, top: SHADOW_RANGE, bottom: -SHADOW_RANGE, near: 1, far: 60 })
+    Object.assign(sun.shadow.camera, {
+      left: -SHADOW_RANGE,
+      right: SHADOW_RANGE,
+      top: SHADOW_RANGE,
+      bottom: -SHADOW_RANGE,
+      near: 1,
+      far: 60,
+    })
     sun.shadow.camera.updateProjectionMatrix()
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.03
     this.sun = sun
-    this.scene.add(new THREE.AmbientLight(0xffffff, 0.9), sun, sun.target, this.manor.group, this.markers.group, this.alarms.group, this.performances.group, this.doors.group)
+    this.scene.add(
+      new THREE.AmbientLight(0xffffff, 0.9),
+      sun,
+      sun.target,
+      this.manor.group,
+      this.markers.group,
+      this.alarms.group,
+      this.performances.group,
+      this.doors.group,
+    )
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()

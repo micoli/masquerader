@@ -42,7 +42,15 @@ export interface Dress {
   color: string | null
 }
 
-type ReadyMade = [silhouette: string, mask: string, hat: string | null, gloves: string | null, cape: string | null, main: string, second: string]
+type ReadyMade = [
+  silhouette: string,
+  mask: string,
+  hat: string | null,
+  gloves: string | null,
+  cape: string | null,
+  main: string,
+  second: string,
+]
 
 const READY_MADE: ReadyMade[] = [
   ['character-male-a', 'cat', 'jester', null, null, 'scarlet', 'emerald'],
@@ -92,6 +100,7 @@ export const sanitizeOutfit = (raw: unknown, fallback: Outfit): Outfit => {
 
 export const sanitizeColor = (raw: unknown): string | null => (COLORS.includes(raw as string) ? (raw as string) : null)
 
-export const outfitKey = ({ silhouette, mask, hat, gloves, cape, tints }: Outfit) => [silhouette, mask, hat, gloves, cape, tints.main, tints.second].join('|')
+export const outfitKey = ({ silhouette, mask, hat, gloves, cape, tints }: Outfit) =>
+  [silhouette, mask, hat, gloves, cape, tints.main, tints.second].join('|')
 
 export const sameOutfit = (a: Outfit, b: Outfit) => outfitKey(a) === outfitKey(b)

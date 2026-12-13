@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { useI18n } from '../../i18n/language'
-import type { Action, Snapshot } from '../../shared/core/types'
 import { getBindings } from '../../game/bindingStore'
 import { commandOf } from '../../game/keybindings'
+import { useI18n } from '../../i18n/language'
+import type { Action, Snapshot } from '../../shared/core/types'
 import { CommandKey } from '../keys/CommandKey'
 
 interface Props {
@@ -60,8 +60,16 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   return (
     <div className="actions">
       {use}
-      {actions.vent && <button onClick={() => onAct({ kind: 'vent' })}>{t.vent} <CommandKey command="vent" /></button>}
-      {actions.emergency && <button onClick={() => onAct({ kind: 'emergency' })}>{t.emergency} <CommandKey command="use" /></button>}
+      {actions.vent && (
+        <button onClick={() => onAct({ kind: 'vent' })}>
+          {t.vent} <CommandKey command="vent" />
+        </button>
+      )}
+      {actions.emergency && (
+        <button onClick={() => onAct({ kind: 'emergency' })}>
+          {t.emergency} <CommandKey command="use" />
+        </button>
+      )}
       {phase === 'playing' && (
         <button disabled={!actions.report} onClick={() => onAct({ kind: 'report' })}>
           {t.report} <CommandKey command="report" />
@@ -69,7 +77,8 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       )}
       {role === 'impostor' && phase === 'playing' && (
         <button className="primary" disabled={!actions.kill} onClick={() => onAct({ kind: 'kill' })}>
-          {t.kill} <CommandKey command="kill" />{actions.killCooldown > 0 && ` ${actions.killCooldown}s`}
+          {t.kill} <CommandKey command="kill" />
+          {actions.killCooldown > 0 && ` ${actions.killCooldown}s`}
         </button>
       )}
     </div>

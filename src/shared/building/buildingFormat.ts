@@ -2,8 +2,7 @@ import type { BuildingJson } from './buildingSchema'
 
 const line = (value: unknown) => JSON.stringify(value)
 
-const block = (items: string[], indent = '    ') =>
-  items.length ? `[\n${items.map((item) => indent + item).join(',\n')}\n  ]` : '[]'
+const block = (items: string[], indent = '    ') => (items.length ? `[\n${items.map((item) => indent + item).join(',\n')}\n  ]` : '[]')
 
 // One entry per line, so that a building diffs and reads like a plan.
 export const formatBuilding = (b: BuildingJson): string => {
@@ -14,7 +13,7 @@ export const formatBuilding = (b: BuildingJson): string => {
   "height": ${b.height},
   "spawnRoom": ${line(b.spawnRoom)},
   "wallSkin": ${line(b.wallSkin)},
-  "rooms": {\n${rooms.map((room) => '    ' + room).join(',\n')}\n  },
+  "rooms": {\n${rooms.map((room) => `    ${room}`).join(',\n')}\n  },
   "corridors": ${block(b.corridors.map(line))},
   "templates": ${block(b.templates.map(line))},
   "passages": ${block(b.passages.map(line))},

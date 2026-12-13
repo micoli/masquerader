@@ -19,10 +19,16 @@ export const bicorne = () => [
   box(0.06, 0, TOP + 0.02, 0.02, 0.05, 0.06, 'gold'),
 ]
 
-const point = (side: number) => move(rotate(box(0, 0, 0, 0.09, 0.09, 0.22, 'white', [0.15, 0.15]), side * 40, 'Y'), side * 0.06, 0, TOP + 0.03)
+const point = (side: number) =>
+  move(rotate(box(0, 0, 0, 0.09, 0.09, 0.22, 'white', [0.15, 0.15]), side * 40, 'Y'), side * 0.06, 0, TOP + 0.03)
 
 export const jester = () => [
-  ...recoloured('tint', [box(0, 0, TOP - 0.01, 0.3, 0.3, 0.06, 'white'), point(-1), point(1), move(box(0, 0, 0, 0.09, 0.09, 0.2, 'white', [0.15, 0.15]), 0, 0, TOP + 0.04)]),
+  ...recoloured('tint', [
+    box(0, 0, TOP - 0.01, 0.3, 0.3, 0.06, 'white'),
+    point(-1),
+    point(1),
+    move(box(0, 0, 0, 0.09, 0.09, 0.2, 'white', [0.15, 0.15]), 0, 0, TOP + 0.04),
+  ]),
   ...[-1, 1].map((side) => cyl(side * 0.2, 0, TOP + 0.17, 0.025, 0.05, 'gold', 6)),
   cyl(0, 0, TOP + 0.23, 0.025, 0.05, 'gold', 6),
 ]

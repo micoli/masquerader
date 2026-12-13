@@ -8,7 +8,16 @@ describe('vials', () => {
 
   it('pours onto the same colour, moving the whole run that fits', () => {
     expect(pour([[1, 0, 0], [0]], 0, 1)).toEqual([[1], [0, 0, 0]])
-    expect(pour([[0, 0], [1, 0]], 0, 1)).toEqual([[0], [1, 0, 0]])
+    expect(
+      pour(
+        [
+          [0, 0],
+          [1, 0],
+        ],
+        0,
+        1,
+      ),
+    ).toEqual([[0], [1, 0, 0]])
   })
 
   it('refuses a different colour, a full vial, an empty source and itself', () => {
@@ -36,6 +45,14 @@ describe('vials', () => {
 
   it('spots a dead end', () => {
     expect(solvable([[0, 1, 0], [1, 0, 1], [], [2, 2, 2], [3, 3, 3]])).toBe(true)
-    expect(solvable([[0, 1, 0], [1, 0, 1], [2, 2, 2], [3, 3, 3], [4, 4, 4]])).toBe(false)
+    expect(
+      solvable([
+        [0, 1, 0],
+        [1, 0, 1],
+        [2, 2, 2],
+        [3, 3, 3],
+        [4, 4, 4],
+      ]),
+    ).toBe(false)
   })
 })

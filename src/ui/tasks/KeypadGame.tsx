@@ -1,7 +1,7 @@
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { TaskLayout } from './TaskLayout'
 import { shuffle } from './shuffle'
+import { TaskLayout } from './TaskLayout'
 import './KeypadGame.css'
 
 const LENGTH = 5
@@ -44,7 +44,11 @@ export const KeypadGame = ({ validated, onDone }: { validated: boolean; onDone: 
         <output className="dial">{colored(typed.padEnd(LENGTH, '·'))}</output>
         <div className={validated ? 'keypad sparkle' : 'keypad'}>
           {digits.map((digit, index) => (
-            <button key={digit} style={{ ...tone(digit), '--delay': `${((index * 7) % 10) * 70}ms` } as CSSProperties} onClick={() => press(digit)}>
+            <button
+              key={digit}
+              style={{ ...tone(digit), '--delay': `${((index * 7) % 10) * 70}ms` } as CSSProperties}
+              onClick={() => press(digit)}
+            >
               {digit}
             </button>
           ))}

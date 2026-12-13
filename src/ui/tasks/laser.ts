@@ -62,11 +62,15 @@ const ahead = (from: Cell, direction: Direction): Cell[] => {
 const extend = (row: number, from: Cell, direction: Direction, mirrors: Cell[], solution: boolean[]): Puzzle[] => {
   const cells = ahead(from, direction)
   if (mirrors.length === MIRRORS) return [{ row, receiver: cells.at(-1)!, mirrors, solution }]
-  return cells.slice(0, -1).flatMap((cell) =>
-    mirrors.some((mirror) => same(mirror, cell))
-      ? []
-      : PERPENDICULAR[direction].flatMap((out) => extend(row, cell, out, [...mirrors, cell], [...solution, reflect(direction, true) === out])),
-  )
+  return cells
+    .slice(0, -1)
+    .flatMap((cell) =>
+      mirrors.some((mirror) => same(mirror, cell))
+        ? []
+        : PERPENDICULAR[direction].flatMap((out) =>
+            extend(row, cell, out, [...mirrors, cell], [...solution, reflect(direction, true) === out]),
+          ),
+    )
 }
 
 let layoutsCache: Puzzle[] | undefined

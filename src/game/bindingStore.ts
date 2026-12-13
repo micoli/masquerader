@@ -1,4 +1,4 @@
-import { DEFAULT_BINDINGS, parseBindings, type Bindings } from './keybindings'
+import { type Bindings, DEFAULT_BINDINGS, parseBindings } from './keybindings'
 
 const STORAGE_KEY = 'keybindings'
 

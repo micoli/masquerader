@@ -10,5 +10,9 @@ interface Props {
 export const Portrait = ({ outfit, color }: Props) => {
   const url = usePortrait(outfit, color)
 
-  return <span className="portrait" style={{ borderColor: color, background: url ? undefined : color }}>{url && <img src={url} alt="" />}</span>
+  return (
+    <span className="portrait" style={{ borderColor: color, background: url ? undefined : color }}>
+      {url && <img src={url} alt="" />}
+    </span>
+  )
 }

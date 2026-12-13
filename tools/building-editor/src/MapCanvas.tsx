@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { type MouseEvent, useEffect, useRef } from 'react'
 import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
 import { CELL, draw } from './draw'

@@ -1,7 +1,7 @@
-import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
-import { centerOf, furniture, NORTH, ornament, placer, SOUTH, type Place, type Prop, type Rect, type Room } from './furnish'
-import { standOnRugs } from './rugs'
 import type { Point, SabotageKind, TaskKind } from '../core/types'
+import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
+import { centerOf, furniture, NORTH, ornament, type Place, type Prop, placer, type Rect, type Room, SOUTH } from './furnish'
+import { standOnRugs } from './rugs'
 
 export interface BuildingDef {
   id: string
@@ -30,8 +30,7 @@ export interface Building extends BuildingDef {
   solid: Set<number>
 }
 
-const isSouthern = (rooms: Record<Room, Rect>, { room, y }: Place) =>
-  y > rooms[room].y + rooms[room].height / 2
+const isSouthern = (rooms: Record<Room, Rect>, { room, y }: Place) => y > rooms[room].y + rooms[room].height / 2
 
 // A station prop stands between its station and the nearest of the north and south walls.
 export const propCell = (rooms: Record<Room, Rect>, station: Place): Point => ({
@@ -68,9 +67,7 @@ export const fromJson = (json: BuildingJson): BuildingDef => {
 
 export const compile = (def: BuildingDef): Building => {
   const spawn = centerOf(def.rooms[def.spawnRoom])
-  const vents = def.passages
-    .flatMap((places, passage) => places.map((vent) => ({ ...vent, passage })))
-    .map((vent, id) => ({ ...vent, id }))
+  const vents = def.passages.flatMap((places, passage) => places.map((vent) => ({ ...vent, passage }))).map((vent, id) => ({ ...vent, id }))
   const stations = [
     ...def.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: TASK_MODELS[kind] }))),
     ...(Object.keys(def.sabotage) as SabotageKind[]).flatMap((kind) =>

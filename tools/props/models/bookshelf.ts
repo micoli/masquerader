@@ -1,5 +1,5 @@
-import type { Part } from '../mesh.ts'
 import { box, type Color } from '../kit.ts'
+import type { Part } from '../mesh.ts'
 
 const BOOK_COLORS: Color[] = ['red', 'blue', 'green', 'cream', 'gold']
 

@@ -6,7 +6,29 @@ import { alphaOf, type Layer } from './focus'
 import type { Cell, Tool } from './tools'
 import type { Drag } from './usePointerTools'
 
-const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D', mice: 'M', cups: 'C', piano: 'P', champagne: 'H', masks: 'A', candelabra: 'L', oscilloscope: 'O', books: 'B', laser: 'R', rings: 'N', morse: 'E', vials: 'V', codex: 'X', robot: 'Y', levers: 'F' }
+const TASK_LETTER: Record<string, string> = {
+  wires: 'W',
+  swipe: 'S',
+  keypad: 'K',
+  targets: 'T',
+  transfer: 'G',
+  delivery: 'D',
+  mice: 'M',
+  cups: 'C',
+  piano: 'P',
+  champagne: 'H',
+  masks: 'A',
+  candelabra: 'L',
+  oscilloscope: 'O',
+  books: 'B',
+  laser: 'R',
+  rings: 'N',
+  morse: 'E',
+  vials: 'V',
+  codex: 'X',
+  robot: 'Y',
+  levers: 'F',
+}
 const ABOVE = 10
 
 interface Scene {
@@ -70,10 +92,7 @@ const frame = (x: number, z: number, width: number, depth: number, height: numbe
 }
 
 const pin = (x: number, z: number, colour: number, text: string, selected: boolean): THREE.Object3D[] => {
-  const disc = new THREE.Mesh(
-    new THREE.CircleGeometry(0.36, 20),
-    new THREE.MeshBasicMaterial({ color: colour, depthTest: false }),
-  )
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.36, 20), new THREE.MeshBasicMaterial({ color: colour, depthTest: false }))
   disc.rotation.x = -Math.PI / 2
   disc.position.set(x, 0.08, z)
   disc.renderOrder = ABOVE
@@ -117,18 +136,42 @@ export const buildOverlay = ({ json, built, selection, tool, hover, drag }: Scen
       stations.forEach((s, step) =>
         add(
           'stations',
-          ...pin(s.x, s.y, 0xffd60a, TASK_LETTER[kind] ?? '?', selection?.type === 'station' && selection.template === template && selection.step === step),
+          ...pin(
+            s.x,
+            s.y,
+            0xffd60a,
+            TASK_LETTER[kind] ?? '?',
+            selection?.type === 'station' && selection.template === template && selection.step === step,
+          ),
         ),
       ),
     )
     built.passages.forEach((vents, passage) =>
       vents.forEach((v, index) =>
-        add('vents', ...pin(v.x, v.y, 0x9aa0b4, String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index)),
+        add(
+          'vents',
+          ...pin(
+            v.x,
+            v.y,
+            0x9aa0b4,
+            String(passage),
+            selection?.type === 'vent' && selection.passage === passage && selection.index === index,
+          ),
+        ),
       ),
     )
-    ;SABOTAGE_KINDS.forEach((kind) =>
+    SABOTAGE_KINDS.forEach((kind) =>
       built.sabotage[kind].forEach((s, index) =>
-        add('sabotage', ...pin(s.x, s.y, 0xff4d4d, SABOTAGE_MARKS[kind], selection?.type === 'sabotage' && selection.kind === kind && selection.index === index)),
+        add(
+          'sabotage',
+          ...pin(
+            s.x,
+            s.y,
+            0xff4d4d,
+            SABOTAGE_MARKS[kind],
+            selection?.type === 'sabotage' && selection.kind === kind && selection.index === index,
+          ),
+        ),
       ),
     )
     add('spawn', ...pin(built.spawn.x, built.spawn.y, 0x34d399, '★', false))

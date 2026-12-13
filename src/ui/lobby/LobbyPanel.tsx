@@ -39,7 +39,9 @@ export const LobbyPanel = ({ snapshot, controls, code, shareable, initialTab = '
       <LobbyTabBar current={tab} alert={snapshot.buildingVote && tab !== 'game' ? 'game' : undefined} onSelect={setTab} />
 
       <div className="lobby-tab-panel" id="lobby-tab-panel" role="tabpanel" aria-labelledby={`lobby-tab-${tab}`}>
-        {tab === 'players' && <LobbyPlayersTab snapshot={snapshot} controls={controls} code={shareable ? code : undefined} onAct={onAct} onRename={onRename} />}
+        {tab === 'players' && (
+          <LobbyPlayersTab snapshot={snapshot} controls={controls} code={shareable ? code : undefined} onAct={onAct} onRename={onRename} />
+        )}
         {tab === 'outfit' && <LobbyOutfitTab snapshot={snapshot} onAct={onAct} />}
         {tab === 'game' && <LobbyGameTab snapshot={snapshot} controls={controls} onAct={onAct} />}
         {tab === 'preferences' && <PreferencesTab />}

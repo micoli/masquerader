@@ -5,7 +5,13 @@ const meta = {
   title: 'Outfit/OutfitEditor',
   component: OutfitEditor,
   args: { taken: [], confirm: { onWear: () => {}, onCancel: () => {} } },
-  decorators: [(Story) => <div className="outfit-inline" style={{ width: '20rem' }}>{Story()}</div>],
+  decorators: [
+    (Story) => (
+      <div className="outfit-inline" style={{ width: '20rem' }}>
+        {Story()}
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof OutfitEditor>
 
 export default meta

@@ -33,10 +33,7 @@ export const useDraft = () => {
     [],
   )
 
-  const markSaved = useCallback(
-    () => setDraft((current) => ({ ...current, saved: JSON.stringify(current.json) })),
-    [],
-  )
+  const markSaved = useCallback(() => setDraft((current) => ({ ...current, saved: JSON.stringify(current.json) })), [])
 
   return {
     json: draft.json,

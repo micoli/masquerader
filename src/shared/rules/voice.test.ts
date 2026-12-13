@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { spawn } from '../building/map'
 import { VOICE_FULL_RANGE, VOICE_RANGE } from '../core/config'
 import { canSee } from '../space/visibility'
-import { hearing, volume, type Voice } from './voice'
+import { hearing, type Voice, volume } from './voice'
 
 const voice = (id: string, offset = 0, changes: Partial<Voice> = {}): Voice => ({
   id,
@@ -19,7 +19,8 @@ const behindWall = (): Voice => {
   for (let dx = -VOICE_RANGE + 1; dx < VOICE_RANGE; dx++) {
     for (let dy = -VOICE_RANGE + 1; dy < VOICE_RANGE; dy++) {
       const point = { x: origin.x + dx + 0.5, y: origin.y + dy + 0.5 }
-      if (Math.hypot(dx, dy) < VOICE_RANGE - 1 && !canSee(origin, point, VOICE_RANGE)) return { id: 'b', ...point, ghost: false, vented: false }
+      if (Math.hypot(dx, dy) < VOICE_RANGE - 1 && !canSee(origin, point, VOICE_RANGE))
+        return { id: 'b', ...point, ghost: false, vented: false }
     }
   }
   throw new Error('no wall near the spawn')

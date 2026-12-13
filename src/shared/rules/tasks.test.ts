@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { collides } from '../space/movement'
-import { findPath } from '../space/path'
 import { spawn } from '../building/map'
-import { assignTasks, pointsOf, templates, type Task } from './tasks'
-import { budgetOf } from './taskDifficulty'
 import { SETTING_CHOICES } from '../core/settings'
 import { World } from '../core/world'
+import { collides } from '../space/movement'
+import { findPath } from '../space/path'
+import { budgetOf } from './taskDifficulty'
+import { assignTasks, pointsOf, type Task, templates } from './tasks'
 
 interface Internals {
   players: Map<string, { x: number; y: number; alive: boolean; tasks: Task[] }>
@@ -31,10 +31,12 @@ const doAll = (world: World, players: Internals['players'], id: string) => {
 
 describe('tasks', () => {
   it('puts every station within reach', () => {
-    templates().flatMap((t) => t.stations).forEach((station) => {
-      expect(collides(station.x, station.y)).toBe(false)
-      expect(findPath(spawn(), station).length).toBeGreaterThan(0)
-    })
+    templates()
+      .flatMap((t) => t.stations)
+      .forEach((station) => {
+        expect(collides(station.x, station.y)).toBe(false)
+        expect(findPath(spawn(), station).length).toBeGreaterThan(0)
+      })
   })
 
   it('gives every player tasks worth exactly the same points', () => {

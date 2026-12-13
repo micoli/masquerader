@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { shuffle } from './shuffle'
 import { TaskLayout } from './TaskLayout'
-import { VenetianMask, type MaskLook } from './VenetianMask'
+import { type MaskLook, VenetianMask } from './VenetianMask'
 import './MasksGame.css'
 
 const LOOKS: MaskLook[] = [

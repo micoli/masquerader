@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { VoiceChat } from '../audio/voiceChat'
 import { HelpDialog } from '../help/HelpDialog'
 import { PreferencesDialog } from '../lobby/PreferencesDialog'
-import { MuteButton } from './MuteButton'
-import { RejoinDialog } from './RejoinDialog'
-import type { VoiceChat } from '../audio/voiceChat'
+import type { VoiceChatState } from '../voice/useVoiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
 import { VoiceToggle } from '../voice/VoiceToggle'
-import type { VoiceChatState } from '../voice/useVoiceChat'
 import { VoiceVolume } from '../voice/VoiceVolume'
+import { MuteButton } from './MuteButton'
+import { RejoinDialog } from './RejoinDialog'
 
 interface Props {
   rejoin?: string

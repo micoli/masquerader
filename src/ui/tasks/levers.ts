@@ -14,7 +14,9 @@ const sumOf = (mask: number) => total(FIBONACCI.map((_, index) => Boolean(mask &
 
 // How many levers each way of making the amount uses.
 export const leverCounts = (amount: number): number[] =>
-  Array.from({ length: subsets }, (_, mask) => mask).filter((mask) => sumOf(mask) === amount).map(size)
+  Array.from({ length: subsets }, (_, mask) => mask)
+    .filter((mask) => sumOf(mask) === amount)
+    .map(size)
 
 // The amount to reach: the sum of three levers that no one or two levers can make.
 export const randomTarget = (random: () => number = Math.random): number => {

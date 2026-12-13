@@ -16,7 +16,29 @@ interface Scene {
   drag: { from: Cell; to: Cell } | null
 }
 
-const TASK_LETTER: Record<string, string> = { wires: 'W', swipe: 'S', keypad: 'K', targets: 'T', transfer: 'G', delivery: 'D', mice: 'M', cups: 'C', piano: 'P', champagne: 'H', masks: 'A', candelabra: 'L', oscilloscope: 'O', books: 'B', laser: 'R', rings: 'N', morse: 'E', vials: 'V', codex: 'X', robot: 'Y', levers: 'F' }
+const TASK_LETTER: Record<string, string> = {
+  wires: 'W',
+  swipe: 'S',
+  keypad: 'K',
+  targets: 'T',
+  transfer: 'G',
+  delivery: 'D',
+  mice: 'M',
+  cups: 'C',
+  piano: 'P',
+  champagne: 'H',
+  masks: 'A',
+  candelabra: 'L',
+  oscilloscope: 'O',
+  books: 'B',
+  laser: 'R',
+  rings: 'N',
+  morse: 'E',
+  vials: 'V',
+  codex: 'X',
+  robot: 'Y',
+  levers: 'F',
+}
 
 const marker = (ctx: CanvasRenderingContext2D, x: number, y: number, colour: string, label: string, selected: boolean) => {
   ctx.fillStyle = colour
@@ -96,19 +118,40 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, to
     ctx.globalAlpha = alpha('stations')
     built.templates.forEach(({ kind, stations }, template) =>
       stations.forEach((s, step) =>
-        marker(ctx, s.x, s.y, '#ffd60a', TASK_LETTER[kind] ?? '?', selection?.type === 'station' && selection.template === template && selection.step === step),
+        marker(
+          ctx,
+          s.x,
+          s.y,
+          '#ffd60a',
+          TASK_LETTER[kind] ?? '?',
+          selection?.type === 'station' && selection.template === template && selection.step === step,
+        ),
       ),
     )
     ctx.globalAlpha = alpha('vents')
     built.passages.forEach((vents, passage) =>
       vents.forEach((v, index) =>
-        marker(ctx, v.x, v.y, '#9aa0b4', String(passage), selection?.type === 'vent' && selection.passage === passage && selection.index === index),
+        marker(
+          ctx,
+          v.x,
+          v.y,
+          '#9aa0b4',
+          String(passage),
+          selection?.type === 'vent' && selection.passage === passage && selection.index === index,
+        ),
       ),
     )
     ctx.globalAlpha = alpha('sabotage')
-    ;SABOTAGE_KINDS.forEach((kind) =>
+    SABOTAGE_KINDS.forEach((kind) =>
       built.sabotage[kind].forEach((s, index) =>
-        marker(ctx, s.x, s.y, '#ff4d4d', SABOTAGE_MARKS[kind], selection?.type === 'sabotage' && selection.kind === kind && selection.index === index),
+        marker(
+          ctx,
+          s.x,
+          s.y,
+          '#ff4d4d',
+          SABOTAGE_MARKS[kind],
+          selection?.type === 'sabotage' && selection.kind === kind && selection.index === index,
+        ),
       ),
     )
     ctx.globalAlpha = alpha('spawn')

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { BOT_NAMES } from '../../shared/core/identity'
-import { READY_MADE_OUTFITS, type Dress } from '../../shared/core/outfit'
+import { type Dress, READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { loadShelf, saveShelf } from '../common/storage'
 import { SavedSlot } from './SavedSlot'
 import { keep, type SavedOutfit } from './savedOutfits'

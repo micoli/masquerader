@@ -118,11 +118,11 @@ export class Meeting {
       seconds: Math.max(0, Math.ceil(this.remaining)),
       voted: [...this.votes.keys()],
       ownVote: this.votes.get(id),
-      chat: this.chat
-        .filter((entry) => dead || !entry.dead)
-        .map(({ dead: ghost, ...entry }) => (ghost ? { ...entry, ghost } : entry)),
+      chat: this.chat.filter((entry) => dead || !entry.dead).map(({ dead: ghost, ...entry }) => (ghost ? { ...entry, ghost } : entry)),
       remarksAbout: this.remarksAbout(),
-      said: this.remarks.filter((said) => said.from === id).map(({ remark, about, spot }) => (spot ? { remark, about, spot } : { remark, about })),
+      said: this.remarks
+        .filter((said) => said.from === id)
+        .map(({ remark, about, spot }) => (spot ? { remark, about, spot } : { remark, about })),
       result: this.result,
     }
   }

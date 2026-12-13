@@ -1,8 +1,8 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { TaskLayout } from './TaskLayout'
 import { shuffle } from './shuffle'
-import { WireCables, type Picked, type Side, type Terminals } from './WireCables'
+import { TaskLayout } from './TaskLayout'
+import { type Picked, type Side, type Terminals, WireCables } from './WireCables'
 import './WiresGame.css'
 
 const WIRES = ['#c1122f', '#2453c4', '#e8a917', '#1f8a55']
@@ -13,9 +13,7 @@ export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: (
   const [picked, setPicked] = useState<Picked | null>(null)
   const [joined, setJoined] = useState<string[]>([])
   const board = useRef<HTMLDivElement>(null)
-  const [layout, setLayout] = useState<{ width: number; height: number; terminals: Record<string, Terminals> } | null>(
-    null,
-  )
+  const [layout, setLayout] = useState<{ width: number; height: number; terminals: Record<string, Terminals> } | null>(null)
 
   useLayoutEffect(() => {
     const element = board.current!

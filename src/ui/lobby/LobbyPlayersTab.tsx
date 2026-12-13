@@ -24,18 +24,18 @@ export const LobbyPlayersTab = ({ snapshot, controls, code, onAct, onRename }: P
     <>
       {code && <InviteShare code={code} />}
       {controls && (
-          <div className="row">
-              <span>{t.bots}</span>
-              <div className="stepper">
-                  <button aria-label={t.removeBot} disabled={!bots} onClick={controls.removeBot}>
-                      −
-                  </button>
-                  <strong>{bots}</strong>
-                  <button aria-label={t.addBot} disabled={snapshot.roster.length >= MAX_PLAYERS} onClick={controls.addBot}>
-                      +
-                  </button>
-              </div>
+        <div className="row">
+          <span>{t.bots}</span>
+          <div className="stepper">
+            <button aria-label={t.removeBot} disabled={!bots} onClick={controls.removeBot}>
+              −
+            </button>
+            <strong>{bots}</strong>
+            <button aria-label={t.addBot} disabled={snapshot.roster.length >= MAX_PLAYERS} onClick={controls.addBot}>
+              +
+            </button>
           </div>
+        </div>
       )}
       <ul className="players">
         {present.map(({ id, name, color, bot }) => {

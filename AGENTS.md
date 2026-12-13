@@ -26,7 +26,7 @@ Use the terms of [GLOSSARY.md](GLOSSARY.md) and avoid the words it lists under `
 
 ## Checks
 
-Run `npm test` and `npm run build` before finishing a change, and `npm run sim` when touching bots, meetings or `src/shared/sim`. Tests sit next to the code as `*.test.ts`; a UI component gets a `*.stories.tsx` next to it.
+Run `npm run lint` (`npm run format` fixes), `npm test` and `npm run build` before finishing a change, and `npm run sim` when touching bots, meetings or `src/shared/sim`. Tests sit next to the code as `*.test.ts`; a UI component gets a `*.stories.tsx` next to it.
 
 ## Dev servers
 

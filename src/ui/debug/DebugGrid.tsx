@@ -3,8 +3,8 @@ import { GuestSession } from '../../net/guestSession'
 import { HostSession } from '../../net/hostSession'
 import { LocalHub } from '../../net/localHub'
 import type { Session } from '../../net/session'
-import { ForcedRole } from './ForcedRole'
 import { GameScreen } from '../screens/GameScreen'
+import { ForcedRole } from './ForcedRole'
 
 const createGame = (count: number) => {
   const hub = new LocalHub()
@@ -58,13 +58,7 @@ export const DebugGrid = ({ count }: { count: number }) => {
       </div>
       <div className="grid">
         {game.sessions.map((session, index) => (
-          <GameScreen
-            key={index}
-            session={session}
-            code="DEBUG"
-            active={index === active}
-            onFocus={() => setActive(index)}
-          />
+          <GameScreen key={index} session={session} code="DEBUG" active={index === active} onFocus={() => setActive(index)} />
         ))}
       </div>
     </main>

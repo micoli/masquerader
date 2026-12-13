@@ -17,8 +17,7 @@ const CAPS = {
 const WORTH = { votes: 8, reports: 6, exposures: 2, sabotages: 5, vents: 2 }
 
 // A task step is worth less the later it is done in the round.
-export const taskValue = (seconds: number): number =>
-  Math.max(MIN_TASK_VALUE, 1 - ((1 - MIN_TASK_VALUE) * seconds) / DECAY_SECONDS)
+export const taskValue = (seconds: number): number => Math.max(MIN_TASK_VALUE, 1 - ((1 - MIN_TASK_VALUE) * seconds) / DECAY_SECONDS)
 
 export interface Tally {
   role: Role

@@ -1,7 +1,7 @@
-import { wearing } from './outfit.fixture'
 import { describe, expect, it } from 'vitest'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
 import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS } from './outfit'
+import { wearing } from './outfit.fixture'
 
 const fallback = wearing(SILHOUETTES[0])
 

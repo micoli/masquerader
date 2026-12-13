@@ -1,9 +1,9 @@
-import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from '../core/config'
 import { isBlocked } from '../building/decor'
 import { isShut, NOTHING_SHUT } from '../building/doors'
 import { rooms } from '../building/map'
-import { findPath } from '../space/path'
+import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from '../core/config'
 import type { Point } from '../core/types'
+import { findPath } from '../space/path'
 import { Suspicion } from './suspicion'
 import { Trail } from './trail'
 
@@ -128,9 +128,7 @@ export class Bot {
 
   // A goal drifting a little, such as a walking player, keeps the current path.
   private aim(goal: Point | null): void {
-    const unchanged = goal
-      ? this.goal && Math.hypot(goal.x - this.goal.x, goal.y - this.goal.y) <= REPLAN_DISTANCE
-      : !this.goal
+    const unchanged = goal ? this.goal && Math.hypot(goal.x - this.goal.x, goal.y - this.goal.y) <= REPLAN_DISTANCE : !this.goal
     if (unchanged) return
     this.goal = goal && { x: goal.x, y: goal.y }
     this.path = []

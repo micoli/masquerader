@@ -15,7 +15,12 @@ export const ColourPicker = ({ color, taken, onChange }: Props) => {
       <h4>{t.colour}</h4>
       <p className="setting-note">{t.colourHint}</p>
       <div className="swatches">
-        <button className={color === null ? 'any chosen' : 'any'} aria-pressed={color === null} title={t.anyColour} onClick={() => onChange(null)}>
+        <button
+          className={color === null ? 'any chosen' : 'any'}
+          aria-pressed={color === null}
+          title={t.anyColour}
+          onClick={() => onChange(null)}
+        >
           ?
         </button>
         {COLORS.map((option) => (

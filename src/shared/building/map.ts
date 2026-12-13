@@ -1,5 +1,5 @@
-import { building } from './building'
 import type { Point } from '../core/types'
+import { building } from './building'
 
 export const mapWidth = (): number => building().width
 export const mapHeight = (): number => building().height

@@ -36,7 +36,11 @@ export const assignTasks = (budget: number, random: () => number, visualTasks = 
   const candidates = templates()
     .map((template, index) => ({ template, index }))
     .filter(({ template }) => visualTasks || template.kind !== 'candelabra')
-  return pickBudget(candidates.map(({ template }) => worth(template)), budget, random).map((position) => {
+  return pickBudget(
+    candidates.map(({ template }) => worth(template)),
+    budget,
+    random,
+  ).map((position) => {
     const { template, index } = candidates[position]!
     return { id: `task-${index}`, ...template, step: 0 }
   })

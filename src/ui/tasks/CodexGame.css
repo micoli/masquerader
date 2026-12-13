@@ -1,20 +1,151 @@
-.codex { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; padding: 1rem; }
-.codex .goal { display: flex; gap: 0.7rem; padding: 0.5rem 0.9rem; border-radius: 6px; background: #0c0604; box-shadow: inset 0 0 8px #000; color: #fbbf24; }
-.codex .goal svg { width: 2.2rem; height: 2.2rem; filter: drop-shadow(0 0 4px #fbbf2488); }
-.codex .wheels { display: flex; gap: 0.8rem; }
-.codex .wheel { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
-.codex .window { position: relative; width: 3.6rem; height: 5.4rem; border: 3px solid #c8962e; border-radius: 0.5rem; background: linear-gradient(#0c0604, #2a1a12 50%, #0c0604); box-shadow: 0 0 0 1px #5a3c0c, inset 0 0 10px #000; color: #e8d9b0; overflow: hidden; }
-.codex .strip { position: absolute; left: 0; right: 0; top: -1.3rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; animation: codex-roll 0.2s ease-out; }
-.codex .strip svg { width: 2.4rem; height: 2.4rem; }
-.codex .strip .past, .codex .strip .next { opacity: 0.3; }
-.codex .wheel button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 3px solid #c8962e; color: #fbbf24; display: grid; place-items: center; padding: 0; background: radial-gradient(circle at 50% 40%, #2a1a12, #0c0604 70%); box-shadow: 0 0 0 1px #5a3c0c, 0 4px 8px #000b; cursor: pointer; }
-.codex .wheel .arrow { width: 0.9rem; height: 0.75rem; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.codex .wheel button:hover:not(:disabled) { border-color: #f0c766; filter: brightness(1.2); }
-.codex .wheel button:active:not(:disabled) { transform: translateY(2px); }
-.codex.cheering .window { color: #4ade80; border-color: #4ade80; animation: codex-cheer 1s ease-in-out backwards; animation-delay: calc(var(--index) * 100ms); }
-.codex.cheering .goal { animation: codex-glow 1s ease-in-out; }
-@keyframes codex-roll { from { translate: 0 2.8rem; } }
-@keyframes codex-cheer { 0%, 100% { translate: 0 0; } 30% { translate: 0 -0.8rem; box-shadow: 0 0 18px 4px #4ade80aa, inset 0 0 10px #000; } 60% { translate: 0 0; } 80% { translate: 0 -0.3rem; } }
-@keyframes codex-glow { 40% { box-shadow: inset 0 0 8px #000, 0 0 24px 6px #4ade80aa; } }
-@media (prefers-reduced-motion: reduce) { .codex .strip, .codex.cheering .window, .codex.cheering .goal { animation: none; } }
-@media (max-height: 520px) { .codex .window { width: 2.8rem; height: 4rem; } .codex .strip { top: -1rem; gap: 0.3rem; } .codex .strip svg { width: 1.8rem; height: 1.8rem; } }
+.codex {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1rem;
+}
+.codex .goal {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  background: #0c0604;
+  box-shadow: inset 0 0 8px #000;
+  color: #fbbf24;
+}
+.codex .goal svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  filter: drop-shadow(0 0 4px #fbbf2488);
+}
+.codex .wheels {
+  display: flex;
+  gap: 0.8rem;
+}
+.codex .wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.codex .window {
+  position: relative;
+  width: 3.6rem;
+  height: 5.4rem;
+  border: 3px solid #c8962e;
+  border-radius: 0.5rem;
+  background: linear-gradient(#0c0604, #2a1a12 50%, #0c0604);
+  box-shadow:
+    0 0 0 1px #5a3c0c,
+    inset 0 0 10px #000;
+  color: #e8d9b0;
+  overflow: hidden;
+}
+.codex .strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  animation: codex-roll 0.2s ease-out;
+}
+.codex .strip svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.codex .strip .past,
+.codex .strip .next {
+  opacity: 0.3;
+}
+.codex .wheel button {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 3px solid #c8962e;
+  color: #fbbf24;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: radial-gradient(circle at 50% 40%, #2a1a12, #0c0604 70%);
+  box-shadow:
+    0 0 0 1px #5a3c0c,
+    0 4px 8px #000b;
+  cursor: pointer;
+}
+.codex .wheel .arrow {
+  width: 0.9rem;
+  height: 0.75rem;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.codex .wheel button:hover:not(:disabled) {
+  border-color: #f0c766;
+  filter: brightness(1.2);
+}
+.codex .wheel button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.codex.cheering .window {
+  color: #4ade80;
+  border-color: #4ade80;
+  animation: codex-cheer 1s ease-in-out backwards;
+  animation-delay: calc(var(--index) * 100ms);
+}
+.codex.cheering .goal {
+  animation: codex-glow 1s ease-in-out;
+}
+@keyframes codex-roll {
+  from {
+    translate: 0 2.8rem;
+  }
+}
+@keyframes codex-cheer {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 -0.8rem;
+    box-shadow:
+      0 0 18px 4px #4ade80aa,
+      inset 0 0 10px #000;
+  }
+  60% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0 -0.3rem;
+  }
+}
+@keyframes codex-glow {
+  40% {
+    box-shadow:
+      inset 0 0 8px #000,
+      0 0 24px 6px #4ade80aa;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codex .strip,
+  .codex.cheering .window,
+  .codex.cheering .goal {
+    animation: none;
+  }
+}
+@media (max-height: 520px) {
+  .codex .window {
+    width: 2.8rem;
+    height: 4rem;
+  }
+  .codex .strip {
+    top: -1rem;
+    gap: 0.3rem;
+  }
+  .codex .strip svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}

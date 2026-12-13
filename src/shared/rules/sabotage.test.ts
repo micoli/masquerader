@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BOILER_SECONDS, DARK_SIGHT_RANGE, IMPOSTOR_SIGHT_RANGE, OPENING_SABOTAGE_COOLDOWN } from '../core/config'
-import { findPath } from '../space/path'
 import { spawn } from '../building/map'
+import { BOILER_SECONDS, DARK_SIGHT_RANGE, IMPOSTOR_SIGHT_RANGE, OPENING_SABOTAGE_COOLDOWN } from '../core/config'
+import { World } from '../core/world'
 import { collides } from '../space/movement'
+import { findPath } from '../space/path'
 import { sabotageStations } from './sabotage'
 import { vents } from './vents'
-import { World } from '../core/world'
 
 interface Internals {
   players: Map<string, { x: number; y: number }>

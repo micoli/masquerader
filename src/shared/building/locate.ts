@@ -1,6 +1,6 @@
+import type { Point, Spot } from '../core/types'
 import type { Building } from './building'
 import type { Rect, Room } from './furnish'
-import type { Point, Spot } from '../core/types'
 
 export type Whereabouts = Spot | null
 

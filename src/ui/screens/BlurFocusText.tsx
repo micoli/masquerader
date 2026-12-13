@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties } from 'react'
+import { type CSSProperties, Fragment } from 'react'
 
 export const BlurFocusText = ({ text }: { text: string }) => {
   let index = 0

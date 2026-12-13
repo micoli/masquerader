@@ -7,7 +7,7 @@ const near = (a: { x: number; y: number }, x: number, y: number) => Math.floor(a
 // What sits under a cell, the smallest things first.
 export const pick = (b: BuildingJson, built: Building | null, x: number, y: number): Selection | null => {
   if (built) {
-    const furnishing = b.furnishings.findLastIndex((item, i) => {
+    const furnishing = b.furnishings.findLastIndex((_item, i) => {
       const prop = built.props.find((p) => p === built.furnishings[i])
       if (prop?.cells.length) return prop.cells.some((c) => c.x === x && c.y === y)
       return !!prop && near(prop, x, y)

@@ -1,12 +1,12 @@
 import type {
-  LinkStats,
-  MediaChannel,
   Message as LibMessage,
   Replica as LibReplica,
-  Seat,
-  Speaker,
   Transport as LibTransport,
   TransportHandlers as LibTransportHandlers,
+  LinkStats,
+  MediaChannel,
+  Seat,
+  Speaker,
   VoiceRoute,
 } from '@micoli/p2p-game'
 import type { GameProtocol } from './protocol'

@@ -1,5 +1,5 @@
-import type { Fate, PlayerSummary, Remark, Role, RoundSummary, VictoryCause } from '../core/types'
 import type { Outfit } from '../core/outfit'
+import type { Fate, PlayerSummary, Remark, Role, RoundSummary, VictoryCause } from '../core/types'
 import { scoreLines, taskValue, totalOf } from './scoring'
 import { awardTitles } from './titles'
 
@@ -171,7 +171,7 @@ export class RoundRecord {
 
   private settle(id: string, fate: Fate): boolean {
     const entry = this.entries.get(id)
-    if (!entry || entry.fate !== 'survived') return false
+    if (entry?.fate !== 'survived') return false
     entry.fate = fate
     entry.end = this.clock
     return true

@@ -13,7 +13,16 @@ const PATHS: Record<Title, string[]> = {
 }
 
 export const TitleIcon = ({ title }: { title: Title }) => (
-  <svg className="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    className="title-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     {PATHS[title].map((d) => (
       <path key={d} d={d} />
     ))}

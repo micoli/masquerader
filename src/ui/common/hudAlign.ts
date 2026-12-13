@@ -1,4 +1,4 @@
-import { loadHudAlign, saveHudAlign, type HudAlign } from './storage'
+import { type HudAlign, loadHudAlign, saveHudAlign } from './storage'
 
 const show = (align: HudAlign) => {
   document.documentElement.dataset.hud = align

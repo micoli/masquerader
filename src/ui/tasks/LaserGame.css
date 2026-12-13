@@ -1,25 +1,152 @@
-.laser { display: flex; justify-content: center; padding: 0.8rem; }
-.laser svg { display: block; width: 19rem; max-width: 100%; aspect-ratio: 1; overflow: visible; }
-.laser .board { fill: #0b1410; stroke: #5a3c0c; stroke-width: 4; }
-.laser .cells { fill: none; stroke: #2f6b4a; stroke-width: 1; opacity: 0.6; }
-.laser .emitter { fill: #62646e; stroke: #c8962e; stroke-width: 2; }
-.laser .beam { fill: none; stroke: #f87171; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 4px #ef4444); }
-.laser .beam { stroke-dasharray: 1; animation: beam-draw 0.35s linear, beam-glow 1.2s ease-in-out 0.35s infinite alternate; }
-.laser .flow { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 3 17; opacity: 0; animation: beam-flow 0.8s linear infinite, beam-appear 0.1s linear 0.35s forwards; pointer-events: none; }
-.laser .receiver { fill: #1d1b22; stroke: #c8962e; stroke-width: 3; }
-.laser.locked .beam { stroke: #fde68a; filter: drop-shadow(0 0 8px #fbbf24); }
-.laser.locked .receiver { fill: #fde68a; animation: receiver-flash 0.3s ease-in-out 3; }
-.laser .mirror { cursor: pointer; transition: transform 0.2s ease; outline: none; }
-.laser .mirror line { stroke: #bfe6f2; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 3px #8fc4e8); }
-.laser .mirror .hit { fill: transparent; }
-.laser .mirror:hover line, .laser .mirror:focus-visible line { stroke: #fff; }
-@keyframes receiver-flash { 50% { filter: drop-shadow(0 0 10px #fbbf24); scale: 1.3; transform-box: fill-box; transform-origin: center; } }
-@media (prefers-reduced-motion: reduce) { .laser .mirror { transition: none; } .laser.locked .receiver { animation: none; } }
-@media (max-height: 520px) { .laser svg { width: 13rem; } }
-@keyframes beam-glow-gold { from { filter: drop-shadow(0 0 5px #fbbf24); } to { filter: drop-shadow(0 0 12px #fbbf24); } }
-@keyframes beam-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes beam-glow { from { filter: drop-shadow(0 0 2px #ef4444); } to { filter: drop-shadow(0 0 7px #ef4444); } }
-@keyframes beam-flow { to { stroke-dashoffset: -20; } }
-@keyframes beam-appear { to { opacity: 0.9; } }
-.laser.locked .beam { animation: beam-glow-gold 0.3s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .laser .beam, .laser.locked .beam { animation: none; } .laser .flow { animation: none; opacity: 0; } }
+.laser {
+  display: flex;
+  justify-content: center;
+  padding: 0.8rem;
+}
+.laser svg {
+  display: block;
+  width: 19rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.laser .board {
+  fill: #0b1410;
+  stroke: #5a3c0c;
+  stroke-width: 4;
+}
+.laser .cells {
+  fill: none;
+  stroke: #2f6b4a;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.laser .emitter {
+  fill: #62646e;
+  stroke: #c8962e;
+  stroke-width: 2;
+}
+.laser .beam {
+  fill: none;
+  stroke: #f87171;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #ef4444);
+}
+.laser .beam {
+  stroke-dasharray: 1;
+  animation:
+    beam-draw 0.35s linear,
+    beam-glow 1.2s ease-in-out 0.35s infinite alternate;
+}
+.laser .flow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 3 17;
+  opacity: 0;
+  animation:
+    beam-flow 0.8s linear infinite,
+    beam-appear 0.1s linear 0.35s forwards;
+  pointer-events: none;
+}
+.laser .receiver {
+  fill: #1d1b22;
+  stroke: #c8962e;
+  stroke-width: 3;
+}
+.laser.locked .beam {
+  stroke: #fde68a;
+  filter: drop-shadow(0 0 8px #fbbf24);
+}
+.laser.locked .receiver {
+  fill: #fde68a;
+  animation: receiver-flash 0.3s ease-in-out 3;
+}
+.laser .mirror {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  outline: none;
+}
+.laser .mirror line {
+  stroke: #bfe6f2;
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px #8fc4e8);
+}
+.laser .mirror .hit {
+  fill: transparent;
+}
+.laser .mirror:hover line,
+.laser .mirror:focus-visible line {
+  stroke: #fff;
+}
+@keyframes receiver-flash {
+  50% {
+    filter: drop-shadow(0 0 10px #fbbf24);
+    scale: 1.3;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laser .mirror {
+    transition: none;
+  }
+  .laser.locked .receiver {
+    animation: none;
+  }
+}
+@media (max-height: 520px) {
+  .laser svg {
+    width: 13rem;
+  }
+}
+@keyframes beam-glow-gold {
+  from {
+    filter: drop-shadow(0 0 5px #fbbf24);
+  }
+  to {
+    filter: drop-shadow(0 0 12px #fbbf24);
+  }
+}
+@keyframes beam-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes beam-glow {
+  from {
+    filter: drop-shadow(0 0 2px #ef4444);
+  }
+  to {
+    filter: drop-shadow(0 0 7px #ef4444);
+  }
+}
+@keyframes beam-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes beam-appear {
+  to {
+    opacity: 0.9;
+  }
+}
+.laser.locked .beam {
+  animation: beam-glow-gold 0.3s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .laser .beam,
+  .laser.locked .beam {
+    animation: none;
+  }
+  .laser .flow {
+    animation: none;
+    opacity: 0;
+  }
+}

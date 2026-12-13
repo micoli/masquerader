@@ -1,7 +1,7 @@
+import { execSync } from 'node:child_process'
 import mdx from '@mdx-js/rollup'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
-import { execSync } from 'node:child_process'
 import { defineConfig } from 'vitest/config'
 
 const commit = () => {

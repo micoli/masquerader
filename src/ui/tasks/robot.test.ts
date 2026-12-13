@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GRID, MAX_COMMANDS, randomPuzzle, run, shortest, step, type Puzzle } from './robot'
+import { GRID, MAX_COMMANDS, type Puzzle, randomPuzzle, run, shortest, step } from './robot'
 
 const puzzle: Puzzle = { start: { x: 0, y: 3, dir: 0 }, goal: { x: 2, y: 1 }, walls: [{ x: 1, y: 2 }] }
 
@@ -38,7 +38,15 @@ describe('robot', () => {
 
   it('finds the shortest route', () => {
     expect(shortest(puzzle)).toBe(5)
-    expect(shortest({ ...puzzle, walls: [{ x: 0, y: 2 }, { x: 1, y: 3 }] })).toBeUndefined()
+    expect(
+      shortest({
+        ...puzzle,
+        walls: [
+          { x: 0, y: 2 },
+          { x: 1, y: 3 },
+        ],
+      }),
+    ).toBeUndefined()
   })
 
   it('draws puzzles that fit in the program', () => {

@@ -6,8 +6,7 @@ export interface MaskLook {
   ornament: 'gem' | 'feather' | 'none'
 }
 
-const FACE =
-  'M4 15 C10 4 25 5 32 11 C39 5 54 4 60 15 C61 27 49 35 39 31 C36 30 33 27 32 24 C31 27 28 30 25 31 C15 35 3 27 4 15 Z'
+const FACE = 'M4 15 C10 4 25 5 32 11 C39 5 54 4 60 15 C61 27 49 35 39 31 C36 30 33 27 32 24 C31 27 28 30 25 31 C15 35 3 27 4 15 Z'
 
 export const VenetianMask = ({ color, trim, ornament }: MaskLook) => (
   <svg className="venetian-mask" viewBox="0 0 64 40" aria-hidden="true">

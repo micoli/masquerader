@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { Action, MeetingView, PlayerInfo, Spot } from '../../shared/core/types'
+import { PlayerTag } from '../hud/PlayerTag'
 import { AlibiForm } from './AlibiForm'
 import { Ballot } from './Ballot'
 import { Chat } from './Chat'
-import { PlayerTag } from '../hud/PlayerTag'
 import { VoteResultView } from './VoteResultView'
 import './MeetingPanel.css'
 

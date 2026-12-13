@@ -19,7 +19,14 @@ export const DoorsMenu = ({ rooms, disabled, cooldown, onClose }: Props) => {
 
   return (
     <>
-      <SabotageButton kind="doors" label={t.sabotageDoors} cooldown={cooldown} disabled={disabled} expanded={open} onClick={() => setOpen(!open)} />
+      <SabotageButton
+        kind="doors"
+        label={t.sabotageDoors}
+        cooldown={cooldown}
+        disabled={disabled}
+        expanded={open}
+        onClick={() => setOpen(!open)}
+      />
       {open && (
         <div className="doors-menu">
           {rooms.map((room) => (

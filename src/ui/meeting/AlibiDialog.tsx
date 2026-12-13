@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { PlayerInfo, Spot } from '../../shared/core/types'
 import { SpotSelect } from './SpotSelect'

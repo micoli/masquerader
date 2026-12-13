@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { snapshotOf } from '../stories/snapshot'
 import { InLobbyPanel } from '../stories/InLobbyPanel'
+import { snapshotOf } from '../stories/snapshot'
 import { LobbyOutfitTab } from './LobbyOutfitTab'
 
 const meta = {

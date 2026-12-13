@@ -1,7 +1,11 @@
-import { box, cyl, type Color } from '../kit.ts'
+import { box, type Color, cyl } from '../kit.ts'
 
 export const painting = (sky: Color, ground: Color, motif: 'portrait' | 'landscape') => {
-  const frame = [box(0, 0, 0, 0.74, 0.05, 0.52, 'gold'), box(0, -0.028, 0.06, 0.62, 0.012, 0.4, sky), box(0, -0.036, 0.06, 0.62, 0.012, 0.15, ground)]
+  const frame = [
+    box(0, 0, 0, 0.74, 0.05, 0.52, 'gold'),
+    box(0, -0.028, 0.06, 0.62, 0.012, 0.4, sky),
+    box(0, -0.036, 0.06, 0.62, 0.012, 0.15, ground),
+  ]
   if (motif === 'portrait')
     return [
       ...frame,

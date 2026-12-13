@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { CAPES, GLOVES, HATS, MASKS, TINTS, type Dress, type Outfit } from '../../shared/core/outfit'
+import { CAPES, type Dress, GLOVES, HATS, MASKS, type Outfit, TINTS } from '../../shared/core/outfit'
 import { loadDress } from '../common/storage'
 import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
@@ -56,10 +56,45 @@ export const OutfitEditor = ({ taken, current, confirm }: Props) => {
         {tab === 'presets' && <OutfitShelf dress={dress} onPick={setDress} />}
         {tab === 'accessories' && (
           <>
-            <AccessoryPicker title={t.mask} kind="mask" {...accessory} options={MASKS} names={t.masks} value={dress.outfit.mask} onChange={(mask) => mask && restyle({ mask })} />
-            <AccessoryPicker title={t.hat} kind="hat" {...accessory} options={HATS} names={t.hats} value={dress.outfit.hat} optional onChange={(hat) => restyle({ hat })} />
-            <AccessoryPicker title={t.gloves} kind="gloves" {...accessory} options={GLOVES} names={t.glovesKinds} value={dress.outfit.gloves} optional onChange={(gloves) => restyle({ gloves })} />
-            <AccessoryPicker title={t.cape} kind="cape" {...accessory} options={CAPES} names={t.capes} value={dress.outfit.cape} optional onChange={(cape) => restyle({ cape })} />
+            <AccessoryPicker
+              title={t.mask}
+              kind="mask"
+              {...accessory}
+              options={MASKS}
+              names={t.masks}
+              value={dress.outfit.mask}
+              onChange={(mask) => mask && restyle({ mask })}
+            />
+            <AccessoryPicker
+              title={t.hat}
+              kind="hat"
+              {...accessory}
+              options={HATS}
+              names={t.hats}
+              value={dress.outfit.hat}
+              optional
+              onChange={(hat) => restyle({ hat })}
+            />
+            <AccessoryPicker
+              title={t.gloves}
+              kind="gloves"
+              {...accessory}
+              options={GLOVES}
+              names={t.glovesKinds}
+              value={dress.outfit.gloves}
+              optional
+              onChange={(gloves) => restyle({ gloves })}
+            />
+            <AccessoryPicker
+              title={t.cape}
+              kind="cape"
+              {...accessory}
+              options={CAPES}
+              names={t.capes}
+              value={dress.outfit.cape}
+              optional
+              onChange={(cape) => restyle({ cape })}
+            />
           </>
         )}
         {tab === 'tints' && <TintPicker tints={dress.outfit.tints} onChange={(tints) => restyle({ tints })} />}

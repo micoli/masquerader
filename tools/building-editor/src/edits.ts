@@ -16,8 +16,7 @@ export type Selection =
   | { type: 'vent'; passage: number; index: number }
   | { type: 'sabotage'; kind: SabotageKind; index: number }
 
-export const sameSelection = (a: Selection | null, b: Selection | null): boolean =>
-  !!a && !!b && JSON.stringify(a) === JSON.stringify(b)
+export const sameSelection = (a: Selection | null, b: Selection | null): boolean => !!a && !!b && JSON.stringify(a) === JSON.stringify(b)
 
 export const roomAt = (b: BuildingJson, x: number, y: number): string | undefined =>
   Object.entries(b.rooms).find(([, r]) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height)?.[0]
@@ -172,7 +171,7 @@ export const move = (b: BuildingJson, s: Selection, dx: number, dy: number, targ
 export const rotate = (b: BuildingJson, index: number): BuildingJson => {
   const item = b.furnishings[index]
   if (!item) return b
-  const turn = (((item.turn ?? 0) + 1) % 4)
+  const turn = ((item.turn ?? 0) + 1) % 4
   if (item.kind === 'ornament') return updateFurnishing(b, index, { turn })
   return updateFurnishing(b, index, { turn, width: item.height ?? 1, height: item.width ?? 1 })
 }

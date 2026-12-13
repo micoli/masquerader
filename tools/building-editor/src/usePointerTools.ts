@@ -3,7 +3,7 @@ import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
 import { move as moveSelection, type Selection } from './edits'
 import { pick } from './hit'
-import { click, drawRect, erase, type Cell, type Outcome, type ToolOptions } from './tools'
+import { type Cell, click, drawRect, erase, type Outcome, type ToolOptions } from './tools'
 
 export interface Drag {
   from: Cell

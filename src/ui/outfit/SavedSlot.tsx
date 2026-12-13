@@ -23,7 +23,13 @@ export const SavedSlot = ({ slot, defaultName, onWear, onSave, onRename, onClear
 
   return (
     <li>
-      <input type="text" aria-label={t.outfitName} value={slot.name} maxLength={NAME_LENGTH} onChange={(event) => onRename(event.target.value)} />
+      <input
+        type="text"
+        aria-label={t.outfitName}
+        value={slot.name}
+        maxLength={NAME_LENGTH}
+        onChange={(event) => onRename(event.target.value)}
+      />
       <button onClick={onWear}>{t.wearSaved}</button>
       <button className="icon-button" title={t.overwrite} aria-label={t.overwrite} onClick={() => onSave(slot.name)}>
         <SaveIcon />

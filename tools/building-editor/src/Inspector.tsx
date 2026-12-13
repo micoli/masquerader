@@ -1,6 +1,6 @@
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import type { Rect } from '../../../src/shared/building/furnish'
-import { remove, renameRoom, rotate, updateFurnishing, updateRect, type Selection } from './edits'
+import { remove, renameRoom, rotate, type Selection, updateFurnishing, updateRect } from './edits'
 
 interface Props {
   json: BuildingJson
@@ -20,7 +20,12 @@ const Number_ = ({ label, value, onChange }: { label: string; value: number; onC
 const RectFields = ({ rect, onChange }: { rect: Rect; onChange: (rect: Rect) => void }) => (
   <>
     {(['x', 'y', 'width', 'height'] as const).map((key) => (
-      <Number_ key={key} label={key} value={rect[key]} onChange={(value) => onChange({ ...rect, [key]: Math.max(key === 'width' || key === 'height' ? 1 : 0, Math.round(value)) })} />
+      <Number_
+        key={key}
+        label={key}
+        value={rect[key]}
+        onChange={(value) => onChange({ ...rect, [key]: Math.max(key === 'width' || key === 'height' ? 1 : 0, Math.round(value)) })}
+      />
     ))}
   </>
 )
@@ -64,15 +69,31 @@ export const Inspector = ({ json, selection, models, onChange, onSelect }: Props
           </label>
           <Number_ label="x" value={furnishing.x} onChange={(x) => onChange(updateFurnishing(json, selection.index, { x }))} />
           <Number_ label="y" value={furnishing.y} onChange={(y) => onChange(updateFurnishing(json, selection.index, { y }))} />
-          <Number_ label="turn (quarter turns)" value={furnishing.turn ?? 0} onChange={(turn) => onChange(updateFurnishing(json, selection.index, { turn: ((Math.round(turn) % 4) + 4) % 4 }))} />
+          <Number_
+            label="turn (quarter turns)"
+            value={furnishing.turn ?? 0}
+            onChange={(turn) => onChange(updateFurnishing(json, selection.index, { turn: ((Math.round(turn) % 4) + 4) % 4 }))}
+          />
           {furnishing.kind === 'furniture' && (
             <>
-              <Number_ label="width" value={furnishing.width ?? 1} onChange={(width) => onChange(updateFurnishing(json, selection.index, { width: Math.max(1, Math.round(width)) }))} />
-              <Number_ label="height" value={furnishing.height ?? 1} onChange={(height) => onChange(updateFurnishing(json, selection.index, { height: Math.max(1, Math.round(height)) }))} />
+              <Number_
+                label="width"
+                value={furnishing.width ?? 1}
+                onChange={(width) => onChange(updateFurnishing(json, selection.index, { width: Math.max(1, Math.round(width)) }))}
+              />
+              <Number_
+                label="height"
+                value={furnishing.height ?? 1}
+                onChange={(height) => onChange(updateFurnishing(json, selection.index, { height: Math.max(1, Math.round(height)) }))}
+              />
             </>
           )}
           {furnishing.kind === 'ornament' && (
-            <Number_ label="lift" value={furnishing.lift ?? 0} onChange={(lift) => onChange(updateFurnishing(json, selection.index, { lift }))} />
+            <Number_
+              label="lift"
+              value={furnishing.lift ?? 0}
+              onChange={(lift) => onChange(updateFurnishing(json, selection.index, { lift }))}
+            />
           )}
         </>
       )}

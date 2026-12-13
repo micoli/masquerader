@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { outfitKey, type Outfit } from '../shared/core/outfit'
+import { type Outfit, outfitKey } from '../shared/core/outfit'
 import { loadFigure } from './figure'
 
 const SIZE = 128

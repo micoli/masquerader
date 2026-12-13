@@ -1,6 +1,6 @@
-import { SIGHT_RANGE } from '../core/config'
 import { isShut, NOTHING_SHUT } from '../building/doors'
 import { isWall } from '../building/map'
+import { SIGHT_RANGE } from '../core/config'
 import type { Point } from '../core/types'
 
 const SAMPLE_STEP = 0.1

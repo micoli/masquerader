@@ -67,7 +67,12 @@ describe('titles', () => {
   })
 
   it('gives the grand reporter title to those with the most true remarks, three at least', () => {
-    const players = [player('a', { trueRemarks: 4 }), player('b', { trueRemarks: 4 }), player('c', { trueRemarks: 3 }), player('d', { trueRemarks: 2 })]
+    const players = [
+      player('a', { trueRemarks: 4 }),
+      player('b', { trueRemarks: 4 }),
+      player('c', { trueRemarks: 3 }),
+      player('d', { trueRemarks: 2 }),
+    ]
     expect(titlesOf(players, 'a')).toContain('reporter')
     expect(titlesOf(players, 'b')).toContain('reporter')
     expect(titlesOf(players, 'c')).not.toContain('reporter')
@@ -83,11 +88,7 @@ describe('titles', () => {
   })
 
   it('gives the camper title to the survivors who walked the least', () => {
-    const players = [
-      player('a', { distance: 5 }),
-      player('b', { distance: 20 }),
-      player('c', { distance: 1, fate: 'killed' }),
-    ]
+    const players = [player('a', { distance: 5 }), player('b', { distance: 20 }), player('c', { distance: 1, fate: 'killed' })]
     expect(titlesOf(players, 'a')).toContain('camper')
     expect(titlesOf(players, 'b')).not.toContain('camper')
     expect(titlesOf(players, 'c')).not.toContain('camper')

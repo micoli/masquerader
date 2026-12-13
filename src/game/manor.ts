@@ -21,8 +21,7 @@ const cellsOfMap = () =>
     y: Math.floor(i / mapWidth()),
   }))
 
-const bordersFloor = ({ x, y }: Point) =>
-  [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => !isWall(x + dx, y + dy)))
+const bordersFloor = ({ x, y }: Point) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => !isWall(x + dx, y + dy)))
 
 const buildTiles = (tiles: Tile[], height: number, material = new THREE.MeshStandardMaterial()): THREE.InstancedMesh => {
   const geometry = new THREE.BoxGeometry(1, height, 1)
@@ -46,9 +45,7 @@ export class Manor {
   constructor() {
     const cells = cellsOfMap()
     const { wallSkin } = building()
-    const floor = cells
-      .filter(({ x, y }) => !isWall(x, y))
-      .map((cell) => ({ ...cell, color: FLOOR_COLORS[(cell.x + cell.y) % 2] }))
+    const floor = cells.filter(({ x, y }) => !isWall(x, y)).map((cell) => ({ ...cell, color: FLOOR_COLORS[(cell.x + cell.y) % 2] }))
     const walls = cells
       .filter((cell) => isWall(cell.x, cell.y) && bordersFloor(cell))
       .map((cell) => ({ ...cell, color: wallColor(wallSkin, cell.x, cell.y) }))

@@ -35,7 +35,14 @@ export const box = (size: Vec3, at: Vec3, color: number, taper: readonly [number
   ]
   return {
     vertices: [...rectangle(1, 1, z), ...rectangle(taper[0], taper[1], z + sz)],
-    faces: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
+    faces: [
+      [0, 3, 2, 1],
+      [4, 5, 6, 7],
+      [0, 1, 5, 4],
+      [1, 2, 6, 5],
+      [2, 3, 7, 6],
+      [3, 0, 4, 7],
+    ],
     color,
   }
 }
@@ -75,8 +82,7 @@ export const lathe = (profile: readonly (readonly [number, number])[], segments:
 
 const mapVertices = (part: Part, map: (vertex: Vec3) => Vec3): Part => ({ ...part, vertices: part.vertices.map(map) })
 
-export const move = (part: Part, dx: number, dy: number, dz: number): Part =>
-  mapVertices(part, ([x, y, z]) => [x + dx, y + dy, z + dz])
+export const move = (part: Part, dx: number, dy: number, dz: number): Part => mapVertices(part, ([x, y, z]) => [x + dx, y + dy, z + dz])
 
 export const rotate = (part: Part, degrees: number, axis: 'X' | 'Y' | 'Z'): Part => {
   const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)]

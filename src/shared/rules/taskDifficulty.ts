@@ -30,8 +30,7 @@ export const POINTS_PER_TASK_COUNT = 2
 
 export const budgetOf = (taskCount: number): number => taskCount * POINTS_PER_TASK_COUNT
 
-export const worth = (template: { kind: TaskKind; stations: unknown[] }): number =>
-  DIFFICULTY[template.kind] * template.stations.length
+export const worth = (template: { kind: TaskKind; stations: unknown[] }): number => DIFFICULTY[template.kind] * template.stations.length
 
 const reachability = (values: number[], budget: number): boolean[][] => {
   const from: boolean[][] = Array.from({ length: values.length + 1 }, () => Array<boolean>(budget + 1).fill(false))

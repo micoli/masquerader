@@ -1,13 +1,13 @@
-import { compile, fromJson, withBuilding } from './building'
-import { WALL_SKINS, type BuildingJson, type PlaceJson } from './buildingSchema'
 import { PLAYER_RADIUS } from '../core/config'
-import { isBlocked } from './decor'
-import { isWall } from './map'
-import { collides } from '../space/movement'
-import { findPath } from '../space/path'
 import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
+import { collides } from '../space/movement'
+import { findPath } from '../space/path'
+import { compile, fromJson, withBuilding } from './building'
+import { type BuildingJson, type PlaceJson, WALL_SKINS } from './buildingSchema'
+import { isBlocked } from './decor'
+import { isWall } from './map'
 
 const SPAWN_CLEARANCE = 2 + PLAYER_RADIUS
 
@@ -23,7 +23,11 @@ const structure = (json: BuildingJson): string[] => {
   const issues: string[] = []
   if (!json.rooms[json.spawnRoom]) issues.push(`Unknown spawn room "${json.spawnRoom}"`)
   if (!WALL_SKINS.includes(json.wallSkin)) issues.push(`Unknown wall skin "${json.wallSkin}"`)
-  const unknown = new Set(references(json).filter(({ room }) => !json.rooms[room]).map(({ room }) => room))
+  const unknown = new Set(
+    references(json)
+      .filter(({ room }) => !json.rooms[room])
+      .map(({ room }) => room),
+  )
   unknown.forEach((room) => issues.push(`A station or vent points at the unknown room "${room}"`))
   const worths = json.templates.filter(({ kind }) => kind !== 'candelabra').map(worth)
   SETTING_CHOICES.taskCount
@@ -36,7 +40,14 @@ const cells = (width: number, height: number): Point[] =>
   Array.from({ length: width * height }, (_, i) => ({ x: i % width, y: Math.floor(i / width) }))
 
 const list = (label: string, points: Point[]): string[] =>
-  points.length ? [`${label}: ${points.slice(0, 6).map(({ x, y }) => `(${x},${y})`).join(' ')}${points.length > 6 ? ' …' : ''}`] : []
+  points.length
+    ? [
+        `${label}: ${points
+          .slice(0, 6)
+          .map(({ x, y }) => `(${x},${y})`)
+          .join(' ')}${points.length > 6 ? ' …' : ''}`,
+      ]
+    : []
 
 // What makes a building playable: everything reachable, every spot free, a wall all around.
 export const checkBuilding = (json: BuildingJson): string[] => {
@@ -55,7 +66,12 @@ export const checkBuilding = (json: BuildingJson): string[] => {
     }))
     const doorways = floor
       .filter((cell) => !inRoom(cell))
-      .flatMap(({ x, y }) => [{ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 }])
+      .flatMap(({ x, y }) => [
+        { x: x + 1, y },
+        { x: x - 1, y },
+        { x, y: y + 1 },
+        { x, y: y - 1 },
+      ])
       .filter(({ x, y }) => !isWall(x, y))
     return [
       ...list(
@@ -66,16 +82,24 @@ export const checkBuilding = (json: BuildingJson): string[] => {
         'Free cells that cannot be reached from the spawn',
         floor.filter(({ x, y }) => !isBlocked(x, y)).filter((cell) => !findPath(building.spawn, cell).length),
       ),
-      ...list('Stations, sabotage points or vents on a blocked cell', destinations.filter(({ x, y }) => collides(x, y))),
-      ...list('Blocked cell in front of a station', fronts.filter(({ x, y }) => isBlocked(x, y))),
+      ...list(
+        'Stations, sabotage points or vents on a blocked cell',
+        destinations.filter(({ x, y }) => collides(x, y)),
+      ),
+      ...list(
+        'Blocked cell in front of a station',
+        fronts.filter(({ x, y }) => isBlocked(x, y)),
+      ),
       ...list(
         'Blocked cell around the spawn',
         floor.filter(
-          ({ x, y }) =>
-            Math.hypot(x + 0.5 - building.spawn.x, y + 0.5 - building.spawn.y) <= SPAWN_CLEARANCE && isBlocked(x, y),
+          ({ x, y }) => Math.hypot(x + 0.5 - building.spawn.x, y + 0.5 - building.spawn.y) <= SPAWN_CLEARANCE && isBlocked(x, y),
         ),
       ),
-      ...list('Blocked doorway', doorways.filter(({ x, y }) => isBlocked(x, y))),
+      ...list(
+        'Blocked doorway',
+        doorways.filter(({ x, y }) => isBlocked(x, y)),
+      ),
     ]
   })
 }
