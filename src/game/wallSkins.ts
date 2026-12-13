@@ -7,6 +7,7 @@ const MORTAR = '#7d7d7d'
 interface Skin {
   colors: THREE.Color[]
   pattern?: (ctx: CanvasRenderingContext2D) => void
+  floor?: [THREE.Color, THREE.Color]
 }
 
 const shade = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, seed: number) => {
@@ -62,8 +63,14 @@ const SKINS: Record<WallSkin, Skin> = {
   stone: { colors: [0x9c958a, 0x8f897f, 0xa69f92].map((hex) => new THREE.Color(hex)), pattern: stones },
   brick: { colors: [0xa0523d, 0x93493a, 0xab5d45].map((hex) => new THREE.Color(hex)), pattern: bricks },
   hedge: { colors: [0x3f7a35, 0x367030, 0x468540].map((hex) => new THREE.Color(hex)), pattern: leaves },
+  hull: {
+    colors: [0x9ea4aa, 0x949aa0, 0xa8aeb4].map((hex) => new THREE.Color(hex)),
+    floor: [new THREE.Color(0xb08d5e), new THREE.Color(0xa3815a)],
+  },
   wood: { colors: [0x8a5a35, 0x7d4f2e, 0x956440].map((hex) => new THREE.Color(hex)), pattern: planks },
 }
+
+const FLOOR_COLORS: [THREE.Color, THREE.Color] = [new THREE.Color(0x8a5a3b), new THREE.Color(0x7a4e33)]
 
 const textures = new Map<WallSkin, THREE.Texture>()
 
@@ -88,3 +95,5 @@ export const wallColor = (skin: WallSkin, x: number, y: number) => {
 }
 
 export const wallMaterial = (skin: WallSkin) => new THREE.MeshStandardMaterial({ map: textureOf(skin) })
+
+export const floorColor = (skin: WallSkin, x: number, y: number) => (SKINS[skin].floor ?? FLOOR_COLORS)[(x + y) % 2]

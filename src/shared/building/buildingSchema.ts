@@ -1,7 +1,7 @@
 import type { SabotageKind, TaskKind } from '../core/types'
 import type { Rect } from './furnish'
 
-export const WALL_SKINS = ['plaster', 'stone', 'brick', 'hedge', 'wood'] as const
+export const WALL_SKINS = ['plaster', 'stone', 'brick', 'hedge', 'wood', 'hull'] as const
 
 export type WallSkin = (typeof WALL_SKINS)[number]
 
