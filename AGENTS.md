@@ -39,3 +39,17 @@ Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `l
 - Every player-facing string goes through `src/i18n`, in both languages.
 - Git hooks in `.githooks` are installed by `npm ci`; do not bypass them.
 - Talk to the maintainer in French.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
