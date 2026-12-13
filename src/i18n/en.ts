@@ -117,6 +117,7 @@ export const en: Messages = {
     masks: 'Match the masks',
     candelabra: 'Light the candelabra',
     oscilloscope: 'Calibrate the oscilloscope',
+    books: 'Sort the books',
     delivery: 'Carry the tray',
   },
   rooms: {
@@ -184,6 +185,9 @@ export const en: Messages = {
   oscFrequency: 'Frequency',
   oscAmplitude: 'Amplitude',
   oscPhase: 'Phase',
+  booksHint: 'Pick two books to swap them, until they stand from the shortest to the tallest.',
+  booksBook: 'Book',
+  booksDone: 'Books sorted',
   swipeHint: 'Swipe the card by following the ghost: neither faster nor slower.',
   accessGranted: 'Access granted',
   swipeFailed: 'Missed, try again.',

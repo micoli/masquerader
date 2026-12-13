@@ -116,6 +116,7 @@ export const fr = {
     masks: 'Assortir les masques',
     candelabra: 'Allumer le candélabre',
     oscilloscope: "Régler l'oscilloscope",
+    books: 'Ranger les livres',
   },
   rooms: {
     library: 'Bibliothèque',
@@ -182,6 +183,9 @@ export const fr = {
   oscFrequency: 'Fréquence',
   oscAmplitude: 'Amplitude',
   oscPhase: 'Phase',
+  booksHint: 'Choisissez deux livres pour les échanger, jusqu\'à ce qu\'ils soient rangés du plus petit au plus grand.',
+  booksBook: 'Livre',
+  booksDone: 'Livres rangés',
   swipeHint: 'Passez le carton en suivant le fantôme : ni plus vite, ni plus lentement.',
   accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { TaskView } from '../../shared/core/types'
 import { taskLabel } from './taskLabel'
+import { BooksGame } from './BooksGame'
 import { CandelabraGame } from './CandelabraGame'
 import { ChampagneGame } from './ChampagneGame'
 import { CupsGame } from './CupsGame'
@@ -29,6 +30,7 @@ const GAMES = {
   masks: MasksGame,
   candelabra: CandelabraGame,
   oscilloscope: OscilloscopeGame,
+  books: BooksGame,
 }
 
 const VALIDATED_MS = 1000
