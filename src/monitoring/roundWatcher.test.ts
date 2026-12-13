@@ -23,6 +23,10 @@ const summary: RoundSummary = {
     {
       ...player('host'),
       role: 'crewmate',
+      special: null,
+      lover: null,
+      uses: 0,
+      won: false,
       fate: 'survived',
       killer: null,
       survival: 1,
@@ -49,6 +53,10 @@ const summary: RoundSummary = {
     {
       ...player('bot-1', true),
       role: 'impostor',
+      special: null,
+      lover: null,
+      uses: 0,
+      won: false,
       fate: 'survived',
       killer: null,
       survival: 1,

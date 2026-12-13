@@ -38,4 +38,19 @@ describe('host settings kept on the device', () => {
     saveHostSettings(settings)
     expect(loadHostSettings()).toEqual(settings)
   })
+
+  it('remembers the chance of each special role and of the lovers', () => {
+    const first = worldGames.create()
+    first.controls.configure({ roles: { ...first.world.settings.roles, forger: 50, jester: 100 }, loversChance: 25 })
+    const next = worldGames.create().world.settings
+    expect(next.roles).toMatchObject({ forger: 50, jester: 100, butler: 0 })
+    expect(next.loversChance).toBe(25)
+  })
+
+  it('drops role chances out of range and keeps the others', () => {
+    localStorage.setItem('hostSettings', JSON.stringify({ roles: { forger: 33, valet: 75, unknown: 100 }, loversChance: 60 }))
+    const loaded = loadHostSettings()
+    expect(loaded.roles).toEqual({ ...DEFAULT_SETTINGS.roles, valet: 75 })
+    expect(loaded.loversChance).toBe(0)
+  })
 })

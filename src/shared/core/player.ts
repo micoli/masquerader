@@ -1,13 +1,22 @@
 import type { Bot } from '../bots/bot'
+import type { SpecialRole } from '../roles/roles'
 import type { Task } from '../rules/tasks'
 import type { Vent } from '../rules/vents'
 import type { PlayerInfo, PlayerState, Point, Role } from './types'
 
-export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'ghost' | 'vented' | 'performing'> {
+export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise'> {
   input: Point
   away: number
   brain: Bot | null
   role: Role | null
+  special: SpecialRole | null
+  // The other half of a pair of lovers.
+  lover: string | null
+  power: PowerState
+  disguise: Disguise | null
+  // Ejected by a vote, and so a candidate for the valet.
+  ejected: boolean
+  disruptions: number
   alive: boolean
   announced: boolean
   killCooldown: number
@@ -18,6 +27,18 @@ export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'gho
   vent: Vent | null
   voice: boolean
   preferredColor: string | null
+}
+
+export interface PowerState {
+  cooldown: number
+  // A power used once is spent until the next meeting, or for the round.
+  spent: boolean
+  uses: number
+}
+
+export interface Disguise {
+  as: string
+  seconds: number
 }
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)

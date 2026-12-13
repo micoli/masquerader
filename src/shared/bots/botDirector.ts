@@ -5,13 +5,14 @@ import { spawn } from '../building/map'
 import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
-import type { Action, Actions, Point, Remark, RemarkEntry, SabotageKind, Spot } from '../core/types'
+import type { Action, Actions, Note, Point, Remark, RemarkEntry, SabotageKind, Spot } from '../core/types'
 import { isAccusation, type Meeting, type Said } from '../rules/meeting'
 import type { Sabotage } from '../rules/sabotage'
 import { stationOf } from '../rules/tasks'
 import { linkedTo, vents } from '../rules/vents'
 import { type Bot, towards } from './bot'
-import { PROFILES, type Profile } from './difficulty'
+import { BotPowers } from './botPowers'
+import { type PowerReach, PROFILES, type Profile } from './difficulty'
 import { HEARSAY, PROOF } from './suspicion'
 import { spotOf } from './trail'
 
@@ -36,6 +37,9 @@ export interface Scene {
   performing: (player: Player) => boolean
   random: () => number
   difficulty: () => BotDifficulty
+  notebook: (id: string) => Note[]
+  trail: (id: string) => Point[]
+  reach: () => PowerReach
 }
 
 type Thinker = Player & { brain: Bot }
@@ -51,7 +55,15 @@ export class BotDirector {
   private calledAt = 0
   private body: (Point & { id: string }) | undefined
 
-  constructor(private readonly scene: Scene) {}
+  private readonly powers: BotPowers
+
+  constructor(private readonly scene: Scene) {
+    this.powers = new BotPowers(scene, {
+      crew: () => this.crew(),
+      watched: (actor, victim) => this.isWatched(actor, victim),
+      closestTo: (bot, spot, among) => this.closestTo(bot, spot, among),
+    })
+  }
 
   save(): DirectorState {
     return { clock: this.clock, calledAt: this.calledAt, body: this.body }
@@ -80,6 +92,7 @@ export class BotDirector {
     if (bot.vent) return this.lurk(bot, dt)
     if (this.scene.sabotage() && bot.alive && bot.role === 'crewmate') this.mend(bot, dt)
     else this.labour(bot, dt)
+    this.powers.use(bot, dt)
     if (bot.role === 'impostor') return this.prowl(bot, dt)
     const actions = this.scene.actionsFor(bot)
     if (actions.report) return this.scene.act(bot.id, { kind: 'report' })
@@ -107,6 +120,7 @@ export class BotDirector {
         .sort(([, a], [, b]) => distance(a, body) - distance(b, body))
       if (closest) bot.brain.suspicion.witness(closest[0], 'nearBody')
     })
+    this.thinkers().forEach((bot) => this.powers.read(bot, body))
   }
 
   deliberate(meeting: Meeting, dt: number): void {
@@ -115,15 +129,16 @@ export class BotDirector {
       .forEach((bot) => {
         if (bot.role === 'crewmate') this.listen(bot, meeting)
         if (bot.brain.wantsToSpeak(dt)) this.speak(bot, meeting)
+        if (bot.special === 'falseWitness') this.powers.forge(bot, meeting, () => this.frame(bot, meeting))
         if (meeting.stage !== 'voting' || meeting.hasVoted(bot.id) || !bot.brain.wantsToVote(dt)) return
         const companion = meeting.remarksSince(0).find((said) => said.from === bot.id && said.remark === 'alibi')?.about
         const [, clue] = bot.brain.suspicion.found((id) => id === companion)[0] ?? []
         const covered = (id: string) => id === companion && !(clue && (isAccusation(clue.remark) || clue.remark === 'contradiction'))
         const others = (id: string) => id !== bot.id && this.living(id) && !covered(id)
-        meeting.vote(
-          bot.id,
-          bot.role === 'impostor' ? this.frame(bot, meeting) : bot.brain.suspicion.prime(others, this.profile().weighsCredibility),
-        )
+        const choice =
+          bot.role === 'impostor' ? this.frame(bot, meeting) : bot.brain.suspicion.prime(others, this.profile().weighsCredibility)
+        this.powers.bet(bot, choice)
+        meeting.vote(bot.id, choice)
       })
   }
 

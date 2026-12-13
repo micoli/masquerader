@@ -31,7 +31,7 @@ describe('world save', () => {
   it('keeps an impostor inside the very vent of the building', () => {
     const world = new World()
     world.add('host', 'Host')
-    world.act('host', { kind: 'practiceRole', impostor: true })
+    world.act('host', { kind: 'practiceRole', role: 'impostor' })
     const [vent] = vents()
     Object.assign(playerOf(world, 'host'), { x: vent.x, y: vent.y })
     world.act('host', { kind: 'vent' })

@@ -1,4 +1,4 @@
-export const COMMANDS = ['up', 'down', 'left', 'right', 'use', 'kill', 'report', 'vent', 'mic'] as const
+export const COMMANDS = ['up', 'down', 'left', 'right', 'use', 'kill', 'report', 'vent', 'power', 'mic'] as const
 
 export type Command = (typeof COMMANDS)[number]
 
@@ -16,6 +16,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   kill: ['KeyF', ''],
   report: ['KeyR', ''],
   vent: ['KeyV', ''],
+  power: ['KeyE', ''],
   mic: ['KeyM', ''],
 }
 

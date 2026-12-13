@@ -1,3 +1,5 @@
+import { RoleGuide } from '../../ui/help/RoleGuide'
+
 ## The ball
 
 A masked ball gathers 4 to 10 players, humans or bots. Among the **guests** hide one or two **impostors**. The guests win by finishing every task or ejecting every impostor. The impostors win when they are as many as the living guests, or when the boiler explodes.
@@ -37,6 +39,18 @@ Only the colour tells players apart: the mask, the ring on the floor, the name a
 - Report a body nearby, or ring the bell near the starting point (once per round).
 - Talk in the chat or with quick remarks: suspicion, accusation, alibi, contradiction. An alibi can lie.
 - Vote for a player or skip. The most voted is ejected; a tie ejects nobody.
+
+## Special roles
+
+The host can turn special roles on in the **Roles** tab of the lobby, giving each a chance from 0 to 100 %. At the start of the round, each active role rolls its chance and replaces a plain player of its side. A card then opens: tap the role banner to read it again. At least 2 plain guests always remain.
+
+- **Power**: the button next to *Use* and *Report* (key **E** by default). It stays greyed during its cooldown, or until the meeting is over, and lights up when a target is in range.
+- **Results**: they arrive as a private message and are kept in the **notebook**, which can be read during meetings too.
+- **Neutrals**: a neutral replaces a guest (from 6 players) and has their own goal. They do not count among the guests for parity. The jester ends the round when ejected; the other neutrals win without stopping it.
+- **Lovers**: a link drawn on two players of any side. When one dies, so does the other; they also win if both are alive at the end.
+- **Trying**: in the lobby, each card has a *Try* button to play that role against the other players, with no consequence.
+
+<RoleGuide />
 
 ## Ghosts
 

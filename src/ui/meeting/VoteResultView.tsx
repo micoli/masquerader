@@ -35,6 +35,11 @@ export const VoteResultView = ({ result, roster }: Props) => {
           t.nobodyEjected
         )}
       </strong>
+      {result.penitence && (
+        <p className="penitence">
+          {result.penitence.impostor ? t.penitence(find(result.penitence.impostor)?.name ?? '?') : t.penitenceNone}
+        </p>
+      )}
       <ul className="tally">
         {groupByTarget(result.votes).map(([target, voters]) => (
           <li key={target ?? ''} className={target !== null && target === result.ejected ? 'ejected' : undefined}>

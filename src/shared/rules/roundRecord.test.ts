@@ -9,6 +9,8 @@ const entrant = (id: string, role: 'crewmate' | 'impostor' = 'crewmate', steps =
   outfit: wearing('character-male-a'),
   bot: false,
   role,
+  special: null,
+  lover: null,
   steps,
   points: steps * 2,
 })

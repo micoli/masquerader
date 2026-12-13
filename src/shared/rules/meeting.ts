@@ -1,6 +1,7 @@
 import { CHAT_HISTORY, CHAT_LENGTH, RESULT_SECONDS } from '../core/config'
 import type { Settings } from '../core/settings'
 import type { ChatEntry, MeetingView, Remark, RemarkEntry, Role, Stage, VoteResult } from '../core/types'
+import type { SpecialRole } from '../roles/roles'
 
 // The quick remarks a human can post: noIdea names nobody, an alibi may name a companion, the others a suspect.
 export const QUICK_REMARKS: Remark[] = ['noIdea', 'suspect', 'nearBody', 'sawKill', 'sawVent', 'alibi', 'contradiction']
@@ -33,11 +34,15 @@ export class Meeting {
   private readonly chat: (ChatEntry & { dead: boolean })[] = []
   // Unlike the chat, never trimmed: limits and counts last the whole meeting.
   private readonly remarks: Said[] = []
+  // What each gambler bets on: a player, or null for nobody.
+  readonly bets = new Map<string, string | null>()
 
   constructor(
     readonly caller: string,
     readonly body: string | null,
     private readonly settings: Settings,
+    // Players who can only vote.
+    readonly muted: ReadonlySet<string> = new Set(),
   ) {
     this.stage = settings.discussionSeconds ? 'discussion' : 'voting'
     this.remaining = settings.discussionSeconds || settings.votingSeconds
@@ -61,8 +66,15 @@ export class Meeting {
     this.votes.set(voter, target)
   }
 
+  bet(gambler: string, target: string | null): boolean {
+    if (this.stage !== 'voting' || this.votes.has(gambler) || this.bets.has(gambler)) return false
+    this.bets.set(gambler, target)
+    return true
+  }
+
   // Returns false when the remark was refused.
   say(entry: ChatEntry, dead: boolean): boolean {
+    if (this.muted.has(entry.from)) return false
     if ('remark' in entry && !this.admits(entry.from, entry)) return false
     if ('remark' in entry) this.remarks.push({ ...entry, dead })
     this.chat.push('text' in entry ? { ...entry, dead, text: entry.text.slice(0, CHAT_LENGTH) } : { ...entry, dead })
@@ -88,7 +100,12 @@ export class Meeting {
   }
 
   // Returns true once the result has been shown long enough.
-  step(dt: number, voters: Voter[], roleOf: (id: string) => Role | null): boolean {
+  step(
+    dt: number,
+    voters: Voter[],
+    roleOf: (id: string) => Role | null,
+    specialOf: (id: string) => SpecialRole | null = () => null,
+  ): boolean {
     this.remaining -= dt
     const expected = voters.filter((v) => v.alive && v.connected)
     const everyoneVoted = this.stage === 'voting' && expected.every((v) => this.votes.has(v.id))
@@ -104,13 +121,19 @@ export class Meeting {
       votes: Object.fromEntries(this.votes),
       ejected,
       role: ejected && this.settings.confirmEjects ? roleOf(ejected) : null,
+      ...(ejected && specialOf(ejected) === 'penitent' ? { penitence: { impostor: this.firstImpostorAgainst(ejected, roleOf) } } : {}),
     }
     this.stage = 'result'
     this.remaining = RESULT_SECONDS
     return false
   }
 
-  viewFor(id: string, dead: boolean): MeetingView {
+  // Votes keep the order in which they were cast.
+  private firstImpostorAgainst(target: string, roleOf: (id: string) => Role | null): string | null {
+    return [...this.votes].find(([voter, voted]) => voted === target && roleOf(voter) === 'impostor')?.[0] ?? null
+  }
+
+  viewFor(id: string, dead: boolean, archivist = false): MeetingView {
     return {
       caller: this.caller,
       body: this.body,
@@ -123,6 +146,9 @@ export class Meeting {
       said: this.remarks
         .filter((said) => said.from === id)
         .map(({ remark, about, spot }) => (spot ? { remark, about, spot } : { remark, about })),
+      muted: [...this.muted],
+      ...(archivist ? { ballots: Object.fromEntries(this.votes) } : {}),
+      ...(this.bets.has(id) ? { bet: this.bets.get(id) } : {}),
       result: this.result,
     }
   }

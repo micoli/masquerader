@@ -82,6 +82,8 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
       active
       spots={SPOTS}
       here={SPOTS[0]!}
+      special={null}
+      power={null}
       onAct={act}
     />
   )

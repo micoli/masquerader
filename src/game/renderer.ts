@@ -3,11 +3,13 @@ import { recordFrame } from '../monitoring/gameMetrics'
 import { building, useBuilding } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
 import { spawn } from '../shared/building/map'
-import type { PlayerInfo, Snapshot, TaskKind } from '../shared/core/types'
+import type { PlayerInfo, PlayerState, Snapshot, TaskKind } from '../shared/core/types'
 import { Manor } from './manor'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
+import { ScentTrail } from './scentTrail'
 import { ShutDoors } from './shutDoors'
+import type { Marked } from './stationMarkers'
 import { StationMarkers } from './stationMarkers'
 
 const VIEW_SIZE = 12
@@ -16,6 +18,15 @@ const VIEW_WIDTH = 9
 const SHADOW_RANGE = 14
 const SUN_OFFSET = new THREE.Vector3(6, 8, -2)
 const CAMERA_OFFSET = new THREE.Vector3(14, 14, 14)
+
+// What a frame reads of a snapshot, worked out once when the snapshot arrives rather than on every frame.
+interface Derived {
+  states: Map<string, PlayerState>
+  infos: Map<string, PlayerInfo>
+  performers: PlayerState[]
+  alarms: Marked[]
+  self: PlayerState | undefined
+}
 
 export class GameRenderer {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -28,11 +39,15 @@ export class GameRenderer {
   private readonly alarms = new StationMarkers(0xff3030)
   private readonly performances = new Performances()
   private readonly doors = new ShutDoors()
+  private readonly scent = new ScentTrail()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(spawn().x, 0, spawn().y)
   private readonly timer = new THREE.Timer()
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
+  private derived: Derived | null = null
+  private stations: Marked[] = []
+  private readonly target = new THREE.Vector3()
   private taskLabel: (kind: TaskKind, step: number) => string = () => ''
 
   constructor(private readonly container: HTMLElement) {
@@ -64,6 +79,7 @@ export class GameRenderer {
       this.alarms.group,
       this.performances.group,
       this.doors.group,
+      this.scent.group,
     )
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
@@ -73,11 +89,31 @@ export class GameRenderer {
 
   setTaskLabel(label: (kind: TaskKind, step: number) => string): void {
     this.taskLabel = label
+    if (this.snapshot) this.stations = this.stationsOf(this.snapshot)
   }
 
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
     if (snapshot.building !== this.buildingId) this.rebuild(snapshot.building)
+    this.derived = {
+      states: new Map(snapshot.players.map((state) => [state.id, state])),
+      infos: new Map(snapshot.roster.map((info) => [info.id, info])),
+      performers: snapshot.players.filter((state) => state.performing),
+      alarms: this.markedOf(snapshot)?.sabotage?.stations.map(propOf) ?? [],
+      self: snapshot.players.find((state) => state.id === snapshot.selfId),
+    }
+    this.stations = this.stationsOf(snapshot)
+  }
+
+  private markedOf(snapshot: Snapshot): Snapshot | null {
+    if (snapshot.phase === 'playing' || snapshot.phase === 'lobby') return snapshot
+    return null
+  }
+
+  private stationsOf(snapshot: Snapshot): Marked[] {
+    const marked = this.markedOf(snapshot)
+    if (!marked || marked.sabotage?.kind === 'communications') return []
+    return marked.tasks.flatMap(({ kind, step, station }) => (station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : []))
   }
 
   dispose(): void {
@@ -89,6 +125,7 @@ export class GameRenderer {
     this.alarms.dispose()
     this.performances.dispose()
     this.doors.dispose()
+    this.scent.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -118,9 +155,9 @@ export class GameRenderer {
     this.camera.updateProjectionMatrix()
   }
 
-  private syncMeshes(snapshot: Snapshot, dt: number): void {
+  private syncMeshes(snapshot: Snapshot, { states, infos }: Derived, dt: number): void {
     const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
-    const known = new Set([...snapshot.roster.map((p) => p.id), ...bodies.map((b) => b.key)])
+    const known = new Set([...infos.keys(), ...bodies.map((b) => b.key)])
     this.meshes.forEach((mesh, id) => {
       if (known.has(id)) return
       this.scene.remove(mesh.group)
@@ -128,28 +165,30 @@ export class GameRenderer {
       this.meshes.delete(id)
     })
     snapshot.roster.forEach((info) => {
-      const mesh = this.dressed(info)
-      const state = snapshot.players.find((p) => p.id === info.id)
+      const state = states.get(info.id)
+      // A disguised player wears the look of the one they copy.
+      const look = (state?.disguise && infos.get(state.disguise)) || info
+      const mesh = this.dressed(info.id, look)
       if (!state) return mesh.hide()
       mesh.apply(state, dt)
     })
     bodies.forEach((body) => {
       const mesh = this.meshes.get(body.key)
       if (mesh) return mesh.fall(dt)
-      const info = snapshot.roster.find((p) => p.id === body.id)
+      const info = infos.get(body.id)
       if (info) this.addMesh(body.key, new PlayerMesh(info)).lie(body)
     })
   }
 
-  // A player who changes their outfit in the lobby gets a new mesh.
-  private dressed(info: PlayerInfo): PlayerMesh {
-    const mesh = this.meshes.get(info.id)
-    if (mesh?.wears(info)) return mesh
+  // A player who changes their outfit in the lobby, or disguises, gets a new mesh.
+  private dressed(id: string, look: PlayerInfo): PlayerMesh {
+    const mesh = this.meshes.get(id)
+    if (mesh?.wears(look)) return mesh
     if (mesh) {
       this.scene.remove(mesh.group)
       mesh.dispose()
     }
-    return this.addMesh(info.id, new PlayerMesh(info))
+    return this.addMesh(id, new PlayerMesh(look))
   }
 
   private addMesh(id: string, mesh: PlayerMesh): PlayerMesh {
@@ -162,22 +201,19 @@ export class GameRenderer {
     this.timer.update(time)
     const dt = this.timer.getDelta()
     recordFrame(dt * 1000)
-    if (this.snapshot) this.syncMeshes(this.snapshot, dt)
-    const playing = this.snapshot?.phase === 'playing' ? this.snapshot : null
-    const marked = playing ?? (this.snapshot?.phase === 'lobby' ? this.snapshot : null)
-    const jammed = marked?.sabotage?.kind === 'communications'
-    const stations = (jammed ? [] : marked?.tasks)?.flatMap(({ kind, step, station }) =>
-      station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : [],
-    )
-    this.markers.sync(stations ?? [], time)
-    this.performances.sync(this.snapshot?.players ?? [], time / 1000)
-    this.alarms.sync(marked?.sabotage?.stations.map(propOf) ?? [], time)
-    const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
+    const { snapshot, derived } = this
+    if (snapshot && derived) this.syncMeshes(snapshot, derived, dt)
+    const playing = snapshot?.phase === 'playing' ? snapshot : null
+    this.markers.sync(this.stations, time)
+    this.performances.sync(derived?.performers ?? [], time / 1000)
+    this.scent.sync(snapshot?.trail ?? [])
+    this.alarms.sync(derived?.alarms ?? [], time)
+    const self = derived?.self
     this.manor.animate(time / 1000)
-    const room = this.snapshot?.doors?.room ?? null
+    const room = snapshot?.doors?.room ?? null
     this.doors.sync(this.buildingId, room)
-    this.manor.light(self && !self.ghost && playing ? self : null, this.snapshot?.sight ?? 0, room)
-    if (self) this.focus.lerp(new THREE.Vector3(self.x, 0, self.y), Math.min(1, dt * 10))
+    this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room)
+    if (self) this.focus.lerp(this.target.set(self.x, 0, self.y), Math.min(1, dt * 10))
     this.sun.target.position.copy(this.focus)
     this.sun.position.copy(this.focus).add(SUN_OFFSET)
     this.camera.position.copy(this.focus).add(CAMERA_OFFSET)

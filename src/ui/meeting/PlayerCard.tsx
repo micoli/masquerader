@@ -7,6 +7,7 @@ import { ACCUSATION_ICON, REMARK_ICONS } from './remarkIcons'
 interface Props {
   player: PlayerInfo
   meeting: MeetingView
+  roster: PlayerInfo[]
   isSelf: boolean
   interactive: boolean
   open: boolean
@@ -14,9 +15,10 @@ interface Props {
   children?: ReactNode
 }
 
-export const PlayerCard = ({ player, meeting, isSelf, interactive, open, onClick, children }: Props) => {
+export const PlayerCard = ({ player, meeting, roster, isSelf, interactive, open, onClick, children }: Props) => {
   const { t } = useI18n()
   const counts = meeting.remarksAbout[player.id] ?? {}
+  const ballot = meeting.ballots?.[player.id]
   const accusations = (counts.sawKill ?? 0) + (counts.sawVent ?? 0)
   const indicators = [
     { icon: ACCUSATION_ICON, value: accusations, title: t.accusations },
@@ -54,6 +56,10 @@ export const PlayerCard = ({ player, meeting, isSelf, interactive, open, onClick
             {meeting.ownVote === player.id && <em className="your-vote">{t.yourVote}</em>}
             {meeting.caller === player.id && <em>{meeting.body ? t.reported : t.rangBell}</em>}
             {meeting.body === player.id && <em className="victim">{t.victim}</em>}
+            {meeting.muted.includes(player.id) && <em className="muted">{t.mutedBadge}</em>}
+            {ballot !== undefined && (
+              <em className="ballot">{ballot ? t.ballotFor(roster.find((p) => p.id === ballot)?.name ?? '?') : `→ ${t.skip}`}</em>
+            )}
           </span>
         </span>
         <span className="card-counts">

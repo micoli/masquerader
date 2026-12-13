@@ -1,3 +1,5 @@
+import { RoleGuide } from '../../ui/help/RoleGuide'
+
 ## Le bal
 
 Un bal masqué réunit de 4 à 10 joueurs, humains ou bots. Parmi les **invités** se cachent un ou deux **imposteurs**. Les invités gagnent en finissant toutes leurs tâches ou en éjectant tous les imposteurs. Les imposteurs gagnent quand ils sont aussi nombreux que les invités vivants, ou quand la chaudière explose.
@@ -37,6 +39,18 @@ Seule la couleur distingue les joueurs : le masque, l'anneau au sol, le nom et l
 - Signalez un cadavre proche, ou sonnez la cloche près du point de départ (une fois par manche).
 - Discutez dans le chat ou avec les remarques rapides : soupçon, accusation, alibi, contradiction. Un alibi peut mentir.
 - Votez pour un joueur ou passez. Le plus désigné est éjecté ; une égalité n'éjecte personne.
+
+## Rôles spéciaux
+
+Le maître de la partie peut activer des rôles spéciaux dans l'onglet **Rôles** du salon, avec une chance de 0 à 100 % pour chacun. Au début de la manche, chaque rôle actif tente sa chance et remplace un joueur ordinaire de son camp. Une carte s'ouvre alors : touchez la bannière du rôle pour la relire. Il reste toujours au moins 2 invités ordinaires.
+
+- **Pouvoir** : le bouton à côté de *Utiliser* et *Signaler* (touche **E** par défaut). Il se grise pendant son délai, ou jusqu'à la fin de la réunion, et s'allume quand une cible est à portée.
+- **Résultats** : ils arrivent dans un message privé et restent dans le **carnet**, lisible aussi en réunion.
+- **Neutres** : un neutre remplace un invité (à partir de 6 joueurs) et a son propre but. Il ne compte pas parmi les invités pour la parité. Le bouffon met fin à la manche quand on l'éjecte ; les autres neutres gagnent sans l'arrêter.
+- **Amoureux** : un lien tiré sur deux joueurs de n'importe quel camp. Quand l'un meurt, l'autre meurt aussi ; ils gagnent en plus s'ils sont vivants tous les deux à la fin.
+- **Essai** : dans le salon, chaque carte a un bouton *Essayer* pour jouer ce rôle contre les autres joueurs, sans conséquence.
+
+<RoleGuide />
 
 ## Fantômes
 

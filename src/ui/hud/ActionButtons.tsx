@@ -4,6 +4,7 @@ import { commandOf } from '../../game/keybindings'
 import { useI18n } from '../../i18n/language'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { CommandKey } from '../keys/CommandKey'
+import { PowerButton } from './PowerButton'
 
 interface Props {
   snapshot: Snapshot
@@ -14,7 +15,7 @@ interface Props {
 
 export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   const { t } = useI18n()
-  const { actions, role, alive, phase, vent, spectating } = snapshot
+  const { actions, role, special, alive, phase, vent, spectating } = snapshot
 
   useEffect(() => {
     if (!active) return
@@ -40,7 +41,14 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
     </button>
   )
 
-  if (!alive || (phase === 'lobby' && role !== 'impostor')) return <div className="actions">{use}</div>
+  if (!alive || (phase === 'lobby' && role !== 'impostor')) {
+    return (
+      <div className="actions">
+        {use}
+        {alive && <PowerButton snapshot={snapshot} active={active} onAct={onAct} />}
+      </div>
+    )
+  }
 
   if (vent) {
     return (
@@ -60,6 +68,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   return (
     <div className="actions">
       {use}
+      <PowerButton snapshot={snapshot} active={active} onAct={onAct} />
       {actions.vent && (
         <button onClick={() => onAct({ kind: 'vent' })}>
           {t.vent} <CommandKey command="vent" />
@@ -77,7 +86,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       )}
       {role === 'impostor' && phase === 'playing' && (
         <button className="primary" disabled={!actions.kill} onClick={() => onAct({ kind: 'kill' })}>
-          {t.kill} <CommandKey command="kill" />
+          {special === 'poisoner' ? t.roles.poisoner.action : t.kill} <CommandKey command="kill" />
           {actions.killCooldown > 0 && ` ${actions.killCooldown}s`}
         </button>
       )}

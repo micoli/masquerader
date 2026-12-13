@@ -15,16 +15,16 @@ const put = (world: World, id: string, at: { x: number; y: number }) => {
 describe('exploring as an impostor', () => {
   it('toggles the impostor role in the lobby only', () => {
     const world = lobby()
-    world.act('a', { kind: 'practiceRole', impostor: true })
+    world.act('a', { kind: 'practiceRole', role: 'impostor' })
     expect(world.snapshotFor('a').role).toBe('impostor')
     expect(world.snapshotFor('b').role).toBeNull()
-    world.act('a', { kind: 'practiceRole', impostor: false })
+    world.act('a', { kind: 'practiceRole', role: null })
     expect(world.snapshotFor('a').role).toBeNull()
   })
 
   it('lets the impostor use vents and sabotage without ending anything', () => {
     const world = lobby()
-    world.act('a', { kind: 'practiceRole', impostor: true })
+    world.act('a', { kind: 'practiceRole', role: 'impostor' })
     const [vent] = vents()
     put(world, 'a', vent)
     expect(world.snapshotFor('a').actions).toMatchObject({ vent: true, sabotage: true, kill: null })
@@ -49,7 +49,7 @@ describe('exploring as an impostor', () => {
     const world = new World()
     ;['a', 'b', 'c', 'd'].forEach((id) => world.add(id, id))
     world.forcedRoles.set('a', 'crewmate')
-    world.act('a', { kind: 'practiceRole', impostor: true })
+    world.act('a', { kind: 'practiceRole', role: 'impostor' })
     world.start()
     expect(world.snapshotFor('a').role).toBe('crewmate')
   })

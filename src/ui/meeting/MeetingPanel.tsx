@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Action, MeetingView, PlayerInfo, Spot } from '../../shared/core/types'
+import type { Action, MeetingView, PlayerInfo, PowerView, Spot } from '../../shared/core/types'
+import type { SpecialRole } from '../../shared/roles/roles'
 import { PlayerTag } from '../hud/PlayerTag'
 import { AlibiForm } from './AlibiForm'
 import { Ballot } from './Ballot'
+import { BetForm } from './BetForm'
 import { Chat } from './Chat'
+import { ForgeForm } from './ForgeForm'
 import { VoteResultView } from './VoteResultView'
 import './MeetingPanel.css'
 
@@ -16,6 +19,8 @@ interface Props {
   active: boolean
   spots: Spot[]
   here: Spot | null
+  special: SpecialRole | null
+  power: PowerView | null
   onAct: (action: Action) => void
 }
 
@@ -23,7 +28,7 @@ type Tab = 'vote' | 'discussion'
 
 const finePointer = () => window.matchMedia('(pointer: fine)').matches
 
-export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, here, onAct }: Props) => {
+export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, here, special, power, onAct }: Props) => {
   const { t } = useI18n()
   const [tab, setTab] = useState<Tab>('vote')
   const [autoFocus] = useState(() => active && finePointer())
@@ -33,6 +38,7 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
   const unread = tab === 'vote' && lastSeen !== seen
   const saidNoIdea = meeting.said.some((entry) => entry.remark === 'noIdea')
   const canGiveAlibi = alive && !meeting.result && !meeting.said.some((entry) => entry.remark === 'alibi')
+  const canBet = special === 'gambler' && alive && meeting.stage === 'voting' && meeting.ownVote === undefined
   const companions = roster.filter((player) => player.id !== selfId && !player.dead && !player.waiting)
 
   useEffect(() => {
@@ -90,6 +96,17 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
               companions={companions}
               onSend={(spot, companion) => onAct({ kind: 'remark', remark: 'alibi', about: companion, spot })}
             />
+          )}
+          {canBet && (
+            <BetForm
+              roster={roster}
+              selfId={selfId}
+              placed={meeting.bet !== undefined}
+              onBet={(target) => onAct({ kind: 'bet', target })}
+            />
+          )}
+          {special === 'falseWitness' && power?.ready && (
+            <ForgeForm roster={roster} selfId={selfId} onForge={(target, about) => onAct({ kind: 'power', target, about })} />
           )}
         </Chat>
       </div>

@@ -35,6 +35,11 @@ export class Bot {
   fleeing = false
   ventSeconds = 0
   crawled = false
+  // The player the bot scented, with the trail it followed, and how much of its notebook it has weighed.
+  scented: string | null = null
+  scentTrail: Point[] = []
+  notesRead = 0
+  warnings = 0
   readonly sightings = new Map<string, Sighting>()
   readonly trail = new Trail()
   private path: Point[] = []
@@ -58,6 +63,10 @@ export class Bot {
   }
 
   forget(): void {
+    this.scented = null
+    this.scentTrail = []
+    this.notesRead = 0
+    this.warnings = 0
     this.suspicion.clear()
     this.adjourn(false)
   }

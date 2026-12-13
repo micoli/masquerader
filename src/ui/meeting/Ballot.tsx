@@ -93,6 +93,7 @@ export const Ballot = ({ roster, selfId, alive, meeting, spots, onAct }: Props) 
             key={player.id}
             player={player}
             meeting={meeting}
+            roster={roster}
             isSelf={player.id === selfId}
             interactive={interactive(player)}
             open={menuFor === player.id}

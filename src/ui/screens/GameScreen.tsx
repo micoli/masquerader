@@ -3,9 +3,9 @@ import { ignoreHeldKeys, readKeyboard } from '../../game/input'
 import { GameRenderer } from '../../game/renderer'
 import { useI18n } from '../../i18n/language'
 import type { Session, SessionState } from '../../net/session'
-import { BUILDINGS } from '../../shared/building/building'
+import { BUILDINGS, type Building } from '../../shared/building/building'
 import { locate, spots } from '../../shared/building/locate'
-import type { Action, Point, Snapshot, TaskKind } from '../../shared/core/types'
+import type { Action, Point, Snapshot, Spot, TaskKind } from '../../shared/core/types'
 import { useCues } from '../audio/useCues'
 import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
@@ -15,6 +15,7 @@ import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
 import { HostBar } from '../hud/HostBar'
+import { Notebook } from '../hud/Notebook'
 import { Notice } from '../hud/Notice'
 import { RoleBanner } from '../hud/RoleBanner'
 import { RoomBadge } from '../hud/RoomBadge'
@@ -26,12 +27,15 @@ import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { TopMenu } from '../menu/TopMenu'
 import { OutfitButton } from '../outfit/OutfitButton'
+import { RoleReveal } from '../roles/RoleReveal'
+import { useRoleReveal } from '../roles/useRoleReveal'
 import { RepairModal } from '../tasks/RepairModal'
 import { TaskModal } from '../tasks/TaskModal'
 import { taskLabel } from '../tasks/taskLabel'
 import { useVoiceChat } from '../voice/useVoiceChat'
 import { useVoiceRoute } from '../voice/useVoiceRoute'
 import { VoicePanel } from '../voice/VoicePanel'
+import { sameSessionState } from './sameInterface'
 
 const INPUT_MS = 50
 const REPAIR = 'repair'
@@ -48,9 +52,16 @@ interface Props {
   onFocus?: () => void
 }
 
+const spotsCache = new WeakMap<Building, Spot[]>()
+
 const spotsOf = (snapshot: Snapshot) => {
   const building = BUILDINGS[snapshot.building]
-  return building ? spots(building) : []
+  if (!building) return []
+  const known = spotsCache.get(building)
+  if (known) return known
+  const found = spots(building)
+  spotsCache.set(building, found)
+  return found
 }
 
 const hereOf = (snapshot: Snapshot) => {
@@ -75,6 +86,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   labelRef.current = label
   const { snapshot } = state
   const death = useCues(snapshot, active)
+  const reveal = useRoleReveal(snapshot)
   useVoiceRoute(session, voice)
   const voiceChat = useVoiceChat(session, voice, snapshot?.selfId)
   const act = useCallback((action: Action) => session.act(action), [session])
@@ -118,6 +130,10 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
     if (alive === false) setOpenTask(null)
   }, [alive])
 
+  // Someone broke into the task being done.
+  const disruptions = snapshot?.disruptions
+  useEffect(() => setOpenTask(null), [disruptions])
+
   useEffect(() => {
     if (!windowOpen || !active) return
     const escape = (event: KeyboardEvent) => {
@@ -135,7 +151,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
     rendererRef.current = renderer
     const unsubscribe = session.subscribe((next) => {
       if (next.snapshot) renderer.update(next.snapshot)
-      setState(next)
+      setState((current) => (sameSessionState(current, next) ? current : next))
     })
     const direction = (): Point => {
       const stick = stickRef.current
@@ -164,7 +180,9 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
       <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
       {snapshot && <RoomBadge snapshot={snapshot} />}
-      {snapshot && <RoleBanner snapshot={snapshot} />}
+      {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
+      {snapshot && <Notebook snapshot={snapshot} />}
+      {snapshot && reveal.open && <RoleReveal snapshot={snapshot} onClose={reveal.hide} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot?.phase === 'lobby' && (
@@ -205,6 +223,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
           active={active}
           spots={spotsOf(snapshot)}
           here={hereOf(snapshot)}
+          special={snapshot.special}
+          power={snapshot.actions.power}
           onAct={act}
         />
       )}

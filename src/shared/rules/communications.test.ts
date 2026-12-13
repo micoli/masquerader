@@ -43,7 +43,7 @@ describe('communications sabotage', () => {
     const world = new World(() => 0.5)
     world.add('ann', 'ann')
     world.configure({ communicationsSabotage: true })
-    world.act('ann', { kind: 'practiceRole', impostor: true })
+    world.act('ann', { kind: 'practiceRole', role: 'impostor' })
     world.act('ann', { kind: 'sabotage', target: 'communications' })
     expect(world.snapshotFor('ann').sabotage?.kind).toBe('communications')
     world.act('ann', { kind: 'proposeBuilding', id: 'abbey' })

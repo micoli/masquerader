@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { PlayerSummary } from '../../shared/core/types'
 import { Portrait } from '../common/Portrait'
+import { RoleIcon } from '../roles/RoleIcon'
+import { LOVERS } from '../roles/roleGlyphs'
 import { StatIcon } from './StatIcon'
 import { COLUMNS, scoreBreakdown, statValue } from './stats'
 
@@ -20,6 +22,17 @@ export const SummaryRow = ({ player, killer, self, order }: Props) => {
       <span className="summary-name">
         <Portrait outfit={player.outfit} color={player.color} />
         {player.name}
+        {player.special && (
+          <small className="summary-role" title={t.roles[player.special].name}>
+            <RoleIcon glyph={player.special} size={14} /> {t.roles[player.special].name}
+          </small>
+        )}
+        {player.lover && <RoleIcon glyph={LOVERS} size={14} />}
+        {player.won && (
+          <b className="winner-mark" title={t.winnerMark}>
+            ★
+          </b>
+        )}
       </span>
       <span className="summary-fate">
         <em>{t.fates[player.fate]}</em>

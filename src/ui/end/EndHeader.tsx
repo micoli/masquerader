@@ -1,20 +1,20 @@
 import { useI18n } from '../../i18n/language'
-import type { Role, RoundSummary } from '../../shared/core/types'
+import type { RoundSummary, Winner } from '../../shared/core/types'
 import { formatDuration } from './stats'
 
 interface Props {
-  winner: Role
+  winner: Winner
   summary: RoundSummary
-  selfRole: Role | undefined
+  won: boolean | undefined
 }
 
-export const EndHeader = ({ winner, summary, selfRole }: Props) => {
+export const EndHeader = ({ winner, summary, won }: Props) => {
   const { t } = useI18n()
 
   return (
     <header className={`end-header ${winner}`}>
-      {selfRole && <p className={selfRole === winner ? 'outcome won' : 'outcome lost'}>{selfRole === winner ? t.victory : t.defeat}</p>}
-      <h2>{winner === 'crewmate' ? t.crewWins : t.impostorsWin}</h2>
+      {won !== undefined && <p className={won ? 'outcome won' : 'outcome lost'}>{won ? t.victory : t.defeat}</p>}
+      <h2>{{ crewmate: t.crewWins, impostor: t.impostorsWin, jester: t.jesterWins }[winner]}</h2>
       <p className="cause">{t.victoryCauses[summary.cause]}</p>
       <p className="round-facts">
         <span>{formatDuration(summary.duration)}</span>
