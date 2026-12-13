@@ -1,4 +1,4 @@
-export const BOOK_COUNT = 6
+export const BOOK_COUNT = 5
 
 // A shelf lists the book heights, from the left to the right of the shelf.
 export const isSorted = (shelf: number[]): boolean => shelf.every((height, index) => index === 0 || shelf[index - 1]! <= height)
