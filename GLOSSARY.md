@@ -17,6 +17,10 @@ _Avoid_: AI, NPC
 The player whose machine runs the game that all others join.
 _Avoid_: Server
 
+**Dedicated host**:
+A host that takes no part in the round and runs on a fixed device, such as a plugged-in desktop, so that a sleeping phone or a weak connection no longer stops the game. Only in the real-life mode.
+_Avoid_: Server, game master
+
 **Successor**:
 The human player chosen to become the host if the host disappears, preferably a ghost.
 _Avoid_: Backup host, heir
@@ -310,6 +314,10 @@ _Avoid_: Badge, player QR
 **Survey**:
 The host walking through the real house before a round, scanning each station code and giving it a room and a task; the result is a building of its own.
 _Avoid_: Setup, calibration
+
+**Surveyor**:
+The connected phone, named by the host, that walks through the house to make the survey.
+_Avoid_: Mapper, scout
 
 **Meeting point**:
 The place of the real house where players gather when a meeting is called.

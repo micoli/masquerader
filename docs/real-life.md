@@ -11,8 +11,15 @@ A way of playing where the players walk through a real house; the phone scans co
 
 ## Players
 
-- 4 to 12 humans, no bots. The host plays on their own phone.
+- 4 to 12 humans, no bots. The host plays on their own phone, or is a dedicated host.
 - Each player wears a back code, a numbered badge from a reusable board of 12, and scans their own badge in the lobby to bind it to their place, their colour and their role for this game. The binding is forgotten afterwards.
+
+## Dedicated host
+
+- The host may run on a device that plays no part in the round, such as a plugged-in desktop, so that a phone going to sleep or leaving the wifi no longer stops the game.
+- A dedicated host holds the game, starts the round and changes the settings. It takes no place: no badge, no role, no tasks, not in the roster, not counted in the 4 to 12 players, not a successor.
+- Its screen never shows what the players must not see: it shows the lobby, which badges are bound, who is connected, the phase and the timers, but no role, no task and no fate, since people stand around it.
+- If it disappears, a successor takes over as in [ADR 0009](adr/0009-host-migration-to-a-replicated-successor.md) and plays from then on.
 
 ## Codes
 
@@ -23,11 +30,11 @@ A way of playing where the players walk through a real house; the phone scans co
 
 ## Survey
 
-- Before a round the host walks through the house and scans the station codes of the board one by one, giving each a type, a room and, for a task, the task.
+- Before a round a surveyor walks through the house with their phone and scans the station codes of the board one by one, giving each a type, a room and, for a task, the task. The surveyor is a connected phone named by the host, who is the surveyor if they play on a phone; with a dedicated host it is any player's phone. The survey is sent to the host as it is made.
 - Types: a task station, the emergency button, boiler repair A and B, communications repair, the meeting point.
 - A type missing from the survey turns the matching mechanic off: no boiler codes, no boiler sabotage.
 - To play, the survey needs enough task stations for the players, an emergency button and a meeting point.
-- The survey is kept on the host's device as a building of its own and used again every evening. It is copied to the successor when a round starts.
+- The survey is kept on the host's device as a building of its own and used again every evening, whoever surveyed. It is copied to the successor when a round starts.
 
 ## Round
 
