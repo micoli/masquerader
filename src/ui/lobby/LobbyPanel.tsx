@@ -13,12 +13,14 @@ import { PreferencesTab } from './PreferencesTab'
 interface Props {
   snapshot: Snapshot
   controls?: HostControls
+  code?: string
+  shareable?: boolean
   initialTab?: LobbyTab
   onAct: (action: Action) => void
   onRename: (name: string) => void
 }
 
-export const LobbyPanel = ({ snapshot, controls, initialTab = 'players', onAct, onRename }: Props) => {
+export const LobbyPanel = ({ snapshot, controls, code, shareable, initialTab = 'players', onAct, onRename }: Props) => {
   const { t } = useI18n()
   const [tab, setTab] = useState<LobbyTab>(initialTab)
   const present = snapshot.roster.filter((player) => player.connected)
@@ -37,7 +39,7 @@ export const LobbyPanel = ({ snapshot, controls, initialTab = 'players', onAct, 
       <LobbyTabBar current={tab} alert={snapshot.buildingVote && tab !== 'game' ? 'game' : undefined} onSelect={setTab} />
 
       <div className="lobby-tab-panel" id="lobby-tab-panel" role="tabpanel" aria-labelledby={`lobby-tab-${tab}`}>
-        {tab === 'players' && <LobbyPlayersTab snapshot={snapshot} controls={controls} onAct={onAct} onRename={onRename} />}
+        {tab === 'players' && <LobbyPlayersTab snapshot={snapshot} controls={controls} code={shareable ? code : undefined} onAct={onAct} onRename={onRename} />}
         {tab === 'outfit' && <LobbyOutfitTab snapshot={snapshot} onAct={onAct} />}
         {tab === 'game' && <LobbyGameTab snapshot={snapshot} controls={controls} onAct={onAct} />}
         {tab === 'preferences' && <PreferencesTab />}

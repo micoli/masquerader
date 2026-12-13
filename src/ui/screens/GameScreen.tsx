@@ -162,13 +162,9 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
       <TopMenu
-        code={code}
         rejoin={rejoin}
         voice={voice}
         voiceChat={voiceChat}
-        shareable={shareable}
-        name={snapshot?.roster.find((p) => p.id === snapshot.selfId)?.name}
-        onRename={rename}
         onQuit={onQuit}
       />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
@@ -176,7 +172,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
-      {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} onRename={rename} />}
+      {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} code={code} shareable={shareable} onAct={act} onRename={rename} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
       {repairing && (

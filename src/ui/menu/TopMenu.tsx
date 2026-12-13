@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { inviteUrl } from '../common/invite'
-import { HudAlignButton } from './HudAlignButton'
-import { InviteButton } from './InviteButton'
-import { InviteDialog } from './InviteDialog'
 import { HelpDialog } from '../help/HelpDialog'
-import { KeybindingsDialog } from '../keys/KeybindingsDialog'
+import { PreferencesDialog } from '../lobby/PreferencesDialog'
 import { MuteButton } from './MuteButton'
 import { RejoinDialog } from './RejoinDialog'
-import { RenameDialog } from './RenameDialog'
 import type { VoiceChat } from '../audio/voiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
 import { VoiceToggle } from '../voice/VoiceToggle'
@@ -16,25 +11,18 @@ import type { VoiceChatState } from '../voice/useVoiceChat'
 import { VoiceVolume } from '../voice/VoiceVolume'
 
 interface Props {
-  code: string
   rejoin?: string
   voice?: VoiceChat
   voiceChat: VoiceChatState
-  shareable?: boolean
-  name?: string
-  onRename?: (name: string) => void
   onQuit?: () => void
 }
 
-export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRename, onQuit }: Props) => {
+export const TopMenu = ({ rejoin, voice, voiceChat, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [inviting, setInviting] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const [binding, setBinding] = useState(false)
   const [rejoining, setRejoining] = useState(false)
-  const [renaming, setRenaming] = useState(false)
   const [helping, setHelping] = useState(false)
+  const [preferring, setPreferring] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -52,16 +40,6 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
     }
   }, [open])
 
-  const invite = () => {
-    setOpen(false)
-    setInviting(true)
-    setCopied(false)
-    navigator.clipboard?.writeText(inviteUrl(code)).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    )
-  }
-
   return (
     <div className="top-menu" ref={root}>
       <button className="burger" aria-expanded={open} aria-label={t.menu} title={t.menu} onClick={() => setOpen(!open)}>
@@ -69,9 +47,7 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
       </button>
       {open && (
         <div className="menu-panel">
-          {shareable && <InviteButton code={code} onInvite={invite} />}
           <MuteButton />
-          <HudAlignButton />
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
           {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
@@ -85,23 +61,13 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
               🔑 {t.rejoinLink}
             </button>
           )}
-          {onRename && (
-            <button
-              onClick={() => {
-                setOpen(false)
-                setRenaming(true)
-              }}
-            >
-              ✏️ {t.changeNickname}
-            </button>
-          )}
           <button
             onClick={() => {
               setOpen(false)
-              setBinding(true)
+              setPreferring(true)
             }}
           >
-            ⌨️ {t.keybindings}
+            ⚙️ {t.lobbyTabs.preferences}
           </button>
           <button
             onClick={() => {
@@ -116,10 +82,8 @@ export const TopMenu = ({ code, rejoin, voice, voiceChat, shareable, name, onRen
         </div>
       )}
       {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
-      {renaming && onRename && <RenameDialog current={name ?? ''} onRename={onRename} onClose={() => setRenaming(false)} />}
+      {preferring && <PreferencesDialog onClose={() => setPreferring(false)} />}
       {helping && <HelpDialog onClose={() => setHelping(false)} />}
-      {binding && <KeybindingsDialog onClose={() => setBinding(false)} />}
-      {inviting && <InviteDialog code={code} copied={copied} onClose={() => setInviting(false)} />}
     </div>
   )
 }
