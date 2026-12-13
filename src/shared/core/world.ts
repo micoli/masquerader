@@ -408,6 +408,7 @@ export class World {
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
+    if (action.kind === 'skipDiscussion') return this.skipDiscussion(player)
     if (action.kind === 'proposeBuilding') return this.proposeBuilding(player, action.id)
     if (action.kind === 'voteBuilding') return this.voteBuilding(player, action.agree)
     if (action.kind === 'practiceRole') return this.practiceRole(player, action.role)
@@ -909,6 +910,11 @@ export class World {
     if (!this.meeting || !voter.alive) return
     if (target !== null && !this.players.get(target)?.alive) return
     this.meeting.vote(voter.id, target)
+  }
+
+  private skipDiscussion(player: Player): void {
+    if (!this.meeting || !player.alive || player.bot) return
+    this.meeting.skipDiscussion(player.id)
   }
 
   private isRoaming(): boolean {

@@ -28,6 +28,7 @@ export type Action =
   | { kind: 'crawl'; to: number }
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
+  | { kind: 'skipDiscussion' }
   | { kind: 'chat'; text: string }
   | { kind: 'remark'; remark: Remark; about: string | null; spot?: Spot }
   | { kind: 'proposeBuilding'; id: string }
@@ -152,6 +153,8 @@ export interface MeetingView {
   body: string | null
   stage: Stage
   seconds: number
+  // Humans asking to end the discussion early, out of the humans able to.
+  skip: { count: number; total: number; own: boolean }
   voted: string[]
   ownVote: string | null | undefined
   chat: ChatLine[]

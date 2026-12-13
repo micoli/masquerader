@@ -22,7 +22,7 @@ const rosterFor = (scenario: Scenario): PlayerInfo[] => [
 
 const SPOTS = spots(Object.values(BUILDINGS)[0]!)
 
-const votersOf = (roster: PlayerInfo[]): Voter[] => roster.map(({ id, dead }) => ({ id, alive: !dead, connected: true }))
+const votersOf = (roster: PlayerInfo[]): Voter[] => roster.map(({ id, dead }) => ({ id, alive: !dead, connected: true, bot: id !== SELF }))
 
 const roleOf = (id: string) => (id === IMPOSTOR ? 'impostor' : 'crewmate')
 
@@ -67,6 +67,7 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
 
   const act = (action: Action) => {
     if (action.kind === 'vote') meeting.vote(SELF, action.target)
+    if (action.kind === 'skipDiscussion') meeting.skipDiscussion(SELF)
     if (action.kind === 'chat') meeting.say({ from: SELF, text: action.text }, ghost)
     if (action.kind === 'remark') meeting.say({ from: SELF, remark: action.remark, about: action.about, spot: action.spot }, ghost)
     setTick((count) => count + 1)

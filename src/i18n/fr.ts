@@ -181,6 +181,7 @@ export const fr = {
   send: 'Envoyer',
   voteIn: 'Vote dans',
   resumeIn: 'Reprise dans',
+  skipDiscussion: 'Passer la discussion',
   rangBell: 'a sonné',
   reported: 'a signalé',
   victim: 'victime',

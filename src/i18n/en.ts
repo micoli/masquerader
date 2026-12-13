@@ -172,6 +172,7 @@ export const en: Messages = {
   send: 'Send',
   voteIn: 'Vote in',
   resumeIn: 'Back in',
+  skipDiscussion: 'Skip the discussion',
   rangBell: 'rang the bell',
   reported: 'reported',
   victim: 'victim',
