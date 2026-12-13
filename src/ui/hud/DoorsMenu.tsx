@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { SabotageButton } from './SabotageButton'
 
 interface Props {
   rooms: string[]
   disabled: boolean
+  cooldown: number
   onClose: (room: string) => void
 }
 
-export const DoorsMenu = ({ rooms, disabled, onClose }: Props) => {
+export const DoorsMenu = ({ rooms, disabled, cooldown, onClose }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
@@ -17,9 +19,7 @@ export const DoorsMenu = ({ rooms, disabled, onClose }: Props) => {
 
   return (
     <>
-      <button disabled={disabled} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t.sabotageDoors}
-      </button>
+      <SabotageButton kind="doors" label={t.sabotageDoors} cooldown={cooldown} disabled={disabled} expanded={open} onClick={() => setOpen(!open)} />
       {open && (
         <div className="doors-menu">
           {rooms.map((room) => (

@@ -30,14 +30,15 @@ import {
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
 import { CAPES, GLOVES, HATS, MASKS, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS, type Dress, type Outfit } from './outfit'
 import { spawn } from '../building/map'
-import { Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
+import { isAccusation, Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
 import { caughtIn, float, move } from '../space/movement'
 import { clearOf, doorsOf, shutBy, type Shut } from '../building/doors'
 import { distance, type Player } from './player'
 import { isAt, offeredSabotages, Sabotage, sabotageStations } from '../rules/sabotage'
 import { DEFAULT_SETTINGS, sanitize, type Settings } from './settings'
-import { assignTasks, isVisual, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
+import { assignTasks, isVisual, pointsOf, practice, progressOf, stationOf, viewOf, type Task } from '../rules/tasks'
+import { budgetOf } from '../rules/taskDifficulty'
 import type { Action, Actions, Body, DoorsView, Phase, Performance, PlayerInfo, PlayerState, Point, Remark, Role, RoundSummary, SabotageKind, Snapshot, Spot, VentView, VictoryCause } from './types'
 import { linkedTo, ventNear, vents, type Vent } from '../rules/vents'
 import { canSee } from '../space/visibility'
@@ -281,7 +282,7 @@ export class World {
       player.alive = true
       player.announced = false
       player.emergencies = EMERGENCIES_PER_PLAYER
-      player.tasks = assignTasks(this.settings.taskCount, this.random, this.settings.visualTasks)
+      player.tasks = assignTasks(budgetOf(this.settings.taskCount), this.random, this.settings.visualTasks)
       player.working = null
       player.brain?.forget()
     })
@@ -294,6 +295,7 @@ export class World {
         bot,
         role: role!,
         steps: tasks.reduce((sum, task) => sum + task.stations.length, 0),
+        points: tasks.reduce((sum, task) => sum + task.stations.length * pointsOf(task), 0),
       })),
     )
     this.sabotage = null
@@ -568,7 +570,7 @@ export class World {
     const task = player.tasks.find((t) => t.id === taskId)
     if (!task || !stationOf(task)) return
     task.step++
-    if (this.phase === 'playing') this.record?.stepDone(player.id)
+    if (this.phase === 'playing') this.record?.stepDone(player.id, pointsOf(task))
     this.checkVictory()
   }
 
@@ -684,7 +686,7 @@ export class World {
     if (this.sabotage?.kind === 'boiler') this.repair()
     this.doors = null
     this.meeting = new Meeting(caller.id, bodyId, this.settings)
-    this.record?.callMeeting(caller.id)
+    this.record?.callMeeting(caller.id, !!body)
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.input = { x: 0, y: 0 }
@@ -707,6 +709,7 @@ export class World {
       this.record?.eject(ejected.id)
     }
     this.meeting = null
+    this.record?.adjourn()
     this.phase = 'playing'
     this.director.adjourn()
     this.gather()
@@ -781,7 +784,10 @@ export class World {
     const named = about === null ? null : this.players.get(about)
     if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
     if (!named && remark !== 'alibi') return
-    if (!SPOTTED.includes(remark)) return void this.meeting.say({ from: player.id, remark, about: named!.id }, false)
+    if (!SPOTTED.includes(remark)) {
+      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false) && isAccusation(remark)) this.record?.accusation(player.id, remark, named!.id)
+      return
+    }
     if (remark === 'contradiction' && !spot) {
       if (this.meeting.say({ from: player.id, remark, about: named!.id }, false)) this.record?.contradiction(player.id, named!.role === 'impostor')
       return
@@ -825,7 +831,7 @@ export class World {
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null
-    this.summary = this.record?.summarize(cause, this.progress() ?? 0) ?? null
+    this.summary = this.record?.summarize(cause, this.progress() ?? 0, winner) ?? null
   }
 
   private visibleTo(self: Player | undefined, all: Player[]): Player[] {

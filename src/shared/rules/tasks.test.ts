@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { spawn } from '../building/map'
-import { templates, type Task } from './tasks'
+import { assignTasks, pointsOf, templates, type Task } from './tasks'
+import { budgetOf } from './taskDifficulty'
+import { SETTING_CHOICES } from '../core/settings'
 import { World } from '../core/world'
 
 interface Internals {
@@ -32,6 +34,16 @@ describe('tasks', () => {
     templates().flatMap((t) => t.stations).forEach((station) => {
       expect(collides(station.x, station.y)).toBe(false)
       expect(findPath(spawn(), station).length).toBeGreaterThan(0)
+    })
+  })
+
+  it('gives every player tasks worth exactly the same points', () => {
+    const total = (tasks: Task[]) => tasks.reduce((sum, task) => sum + pointsOf(task) * task.stations.length, 0)
+    SETTING_CHOICES.taskCount.forEach((count) => {
+      for (let i = 0; i < 30; i++) {
+        expect(total(assignTasks(budgetOf(count), Math.random, false))).toBe(budgetOf(count))
+        expect(total(assignTasks(budgetOf(count), Math.random, true))).toBe(budgetOf(count))
+      }
     })
   })
 

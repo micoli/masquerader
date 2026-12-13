@@ -23,10 +23,18 @@ import { maskStand } from './models/mask-stand.ts'
 import { mouseHole } from './models/mouse-hole.ts'
 import { painting } from './models/painting.ts'
 import { pew } from './models/pew.ts'
+import { laser } from './models/laser.ts'
+import { oscilloscope } from './models/oscilloscope.ts'
 import { piano } from './models/piano.ts'
 import { radio } from './models/radio.ts'
 import { plant } from './models/plant.ts'
 import { rug } from './models/rug.ts'
+import { levers } from './models/levers.ts'
+import { robot } from './models/robot.ts'
+import { codex } from './models/codex.ts'
+import { vials } from './models/vials.ts'
+import { telegraph } from './models/telegraph.ts'
+import { ringDial } from './models/ring-dial.ts'
 import { safe } from './models/safe.ts'
 import { stove } from './models/stove.ts'
 import { candleTable } from './models/table.ts'
@@ -53,6 +61,14 @@ export const MODELS: Record<string, () => Part[]> = {
   'fuse-box': fuseBox,
   valve,
   radio,
+  oscilloscope,
+  laser,
+  'ring-dial': ringDial,
+  telegraph,
+  vials,
+  codex,
+  robot,
+  levers,
   'dining-table': diningTable,
   table: candleTable,
   chair,

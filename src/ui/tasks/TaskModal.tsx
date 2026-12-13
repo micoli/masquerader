@@ -2,17 +2,26 @@ import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { TaskView } from '../../shared/core/types'
 import { taskLabel } from './taskLabel'
+import { BooksGame } from './BooksGame'
 import { CandelabraGame } from './CandelabraGame'
 import { ChampagneGame } from './ChampagneGame'
 import { CupsGame } from './CupsGame'
+import { CodexGame } from './CodexGame'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
+import { LaserGame } from './LaserGame'
+import { LeversGame } from './LeversGame'
 import { MasksGame } from './MasksGame'
 import { MiceGame } from './MiceGame'
+import { MorseGame } from './MorseGame'
+import { OscilloscopeGame } from './OscilloscopeGame'
 import { PianoGame } from './PianoGame'
+import { RingsGame } from './RingsGame'
+import { RobotGame } from './RobotGame'
 import { SwipeGame } from './SwipeGame'
 import { TargetsGame } from './TargetsGame'
 import { TransferGame } from './TransferGame'
+import { VialsGame } from './VialsGame'
 import { WiresGame } from './WiresGame'
 
 const GAMES = {
@@ -27,6 +36,15 @@ const GAMES = {
   champagne: ChampagneGame,
   masks: MasksGame,
   candelabra: CandelabraGame,
+  oscilloscope: OscilloscopeGame,
+  books: BooksGame,
+  laser: LaserGame,
+  rings: RingsGame,
+  morse: MorseGame,
+  vials: VialsGame,
+  codex: CodexGame,
+  robot: RobotGame,
+  levers: LeversGame,
 }
 
 const VALIDATED_MS = 1000

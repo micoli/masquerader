@@ -1,6 +1,7 @@
 import { building } from '../building/building'
 import type { Place } from '../building/places'
 import type { TaskKind, TaskView } from '../core/types'
+import { DIFFICULTY, pickBudget, worth } from './taskDifficulty'
 
 export interface Task {
   id: string
@@ -30,12 +31,18 @@ export const practice = (): Task[] => {
 }
 
 // The candelabra only exists to be seen, so it goes away with the visual tasks.
-export const assignTasks = (count: number, random: () => number, visualTasks = true): Task[] =>
-  templates().map((template, index) => ({ template, index, order: random() }))
+// Every player gets tasks worth the same total of points, whatever the tasks drawn.
+export const assignTasks = (budget: number, random: () => number, visualTasks = true): Task[] => {
+  const candidates = templates()
+    .map((template, index) => ({ template, index }))
     .filter(({ template }) => visualTasks || template.kind !== 'candelabra')
-    .sort((a, b) => a.order - b.order)
-    .slice(0, count)
-    .map(({ template, index }) => ({ id: `task-${index}`, ...template, step: 0 }))
+  return pickBudget(candidates.map(({ template }) => worth(template)), budget, random).map((position) => {
+    const { template, index } = candidates[position]!
+    return { id: `task-${index}`, ...template, step: 0 }
+  })
+}
+
+export const pointsOf = (task: Task): number => DIFFICULTY[task.kind]
 
 export const stationOf = (task: Task): Place | undefined => task.stations[task.step]
 

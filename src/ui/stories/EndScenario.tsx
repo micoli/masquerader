@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { HostControls } from '../../net/session'
 import { BOT_NAMES, COLORS } from '../../shared/core/identity'
 import { DEFAULT_SETTINGS } from '../../shared/core/settings'
-import type { Action, BuildingVoteView, Fate, PlayerInfo, PlayerSummary, Role, RoundSummary, Snapshot, VictoryCause } from '../../shared/core/types'
+import type { Action, BuildingVoteView, Fate, PlayerInfo, PlayerSummary, Role, RoundSummary, Snapshot, Title, VictoryCause } from '../../shared/core/types'
 import { EndScreen } from '../end/EndScreen'
 import { SELF } from './players'
 
@@ -74,11 +74,14 @@ const playedBy = (outcome: Outcome): Outcome => ({
   ),
 })
 
+const TITLES_OF: Title[][] = [['worker', 'detective'], ['witness'], ['reporter', 'survivor'], [], ['serialKiller'], ['saboteur', 'marathon']]
+
 const playerSummary = (id: string, index: number, outcome: Outcome, impostors: string[]): PlayerSummary => {
   const [fate, survival, killer] = outcome.fates[id] ?? ['survived', outcome.duration]
   const impostor = impostors.includes(id)
   const role: Role = impostor ? 'impostor' : 'crewmate'
   const totalSteps = impostor ? 0 : 6
+  const steps = impostor ? 0 : Math.min(totalSteps, Math.round(outcome.progress * totalSteps) + (index % 2))
   return {
     id,
     name: NAMES[id],
@@ -90,16 +93,24 @@ const playerSummary = (id: string, index: number, outcome: Outcome, impostors: s
     killer: killer ?? null,
     survival,
     distance: 180 + index * 47.3,
-    steps: impostor ? 0 : Math.min(totalSteps, Math.round(outcome.progress * totalSteps) + (index % 2)),
+    steps,
     totalSteps,
+    score: impostor ? 30 + index * 5 : 40 + steps * 8,
+    scoreLines: impostor ? { kills: 20, sabotages: 5, vents: 4 } : { tasks: steps * 6, votes: 8, reports: 6, exposures: 2 },
+    reports: index % 2,
     kills: Object.values(outcome.fates).filter(([, , by]) => by === id).length,
     sabotages: impostor ? 1 + (index % 3) : 0,
     vents: impostor ? 2 + index : 0,
     meetings: index % 3,
     votes: 2,
+    skips: index % 2,
     rightVotes: impostor ? 0 : index % 3,
     falseAlibis: impostor ? 1 + (index % 2) : 0,
     rightContradictions: impostor ? 0 : index % 2,
+    remarks: 2 + (index % 3),
+    trueRemarks: 2,
+    remarkDelay: 3 + index,
+    titles: TITLES_OF[index] ?? [],
   }
 }
 

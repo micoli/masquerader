@@ -4,6 +4,7 @@ import { sortRoster } from '../common/sortRoster'
 import { EndFooter } from './EndFooter'
 import { EndHeader } from './EndHeader'
 import { SideTable } from './SideTable'
+import { TitlesSection } from './TitlesSection'
 import './EndScreen.css'
 
 interface Props {
@@ -27,6 +28,7 @@ export const EndScreen = ({ snapshot, winner, summary, controls, onAct }: Props)
         <SideTable role={sides[0]} won players={first} everyone={sorted} selfId={snapshot.selfId} firstOrder={0} />
         <SideTable role={sides[1]} won={false} players={second} everyone={sorted} selfId={snapshot.selfId} firstOrder={first.length} />
       </div>
+      <TitlesSection players={sorted} />
       <EndFooter snapshot={snapshot} controls={controls} onAct={onAct} />
     </div>
   )

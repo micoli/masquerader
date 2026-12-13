@@ -1,0 +1,14 @@
+.bookshelf { display: flex; flex-direction: column; align-items: center; padding: 1.2rem 1rem 1rem; }
+.bookshelf .books { display: flex; align-items: flex-end; justify-content: center; gap: 0.35rem; height: 10rem; }
+.book { position: relative; width: 2.1rem; height: calc(3.5rem + 6rem * var(--size)); padding: 0; border-radius: 3px 3px 0 0; border: 0; border-left: 3px solid rgba(255, 255, 255, 0.25); border-top: 4px solid #c8962e; background: linear-gradient(90deg, var(--spine), color-mix(in srgb, var(--spine) 60%, #000)); box-shadow: 0 3px 6px #0008; cursor: pointer; transition: translate 0.15s ease, filter 0.15s ease; }
+.book::after { content: ''; position: absolute; left: 0; right: 0; top: 28%; height: 0.35rem; background: #c8962e; opacity: 0.7; }
+.book:hover { filter: brightness(1.2); }
+.book.picked { translate: 0 -0.8rem; filter: brightness(1.35); box-shadow: 0 0 12px #fbbf24; }
+.bookshelf .plank { width: 100%; height: 0.7rem; border-radius: 3px; background: linear-gradient(#a56d40, #6e442a); box-shadow: 0 3px 6px #000a; }
+@media (prefers-reduced-motion: reduce) { .book { transition: none; } }
+@media (max-height: 520px) { .bookshelf .books { height: 7.5rem; } .book { height: calc(2.5rem + 4.5rem * var(--size)); } }
+@keyframes cheer { 0%, 100% { translate: 0 0; filter: none; } 40% { translate: 0 -1.1rem; filter: brightness(1.5) drop-shadow(0 0 10px rgba(251, 191, 36, 0.9)); } }
+.books.cheering .book { animation: cheer 0.5s ease-in-out both; animation-delay: var(--delay); }
+.books.cheering .book::before { content: '✦'; position: absolute; top: -1.3rem; left: 50%; translate: -50% 0; font-size: 1rem; color: #fde68a; text-shadow: 0 0 6px #fbbf24; animation: twinkle-book 0.5s ease-in-out both; animation-delay: var(--delay); }
+@keyframes twinkle-book { 0%, 100% { opacity: 0; scale: 0.3; } 50% { opacity: 1; scale: 1.2; } }
+@media (prefers-reduced-motion: reduce) { .books.cheering .book, .books.cheering .book::before { animation: none; } }

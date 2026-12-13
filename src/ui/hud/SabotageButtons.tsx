@@ -3,6 +3,7 @@ import { BUILDINGS } from '../../shared/building/building'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { offeredSabotages } from '../../shared/rules/sabotage'
 import { DoorsMenu } from './DoorsMenu'
+import { SabotageButton } from './SabotageButton'
 
 interface Props {
   snapshot: Snapshot
@@ -19,17 +20,25 @@ export const SabotageButtons = ({ snapshot, onAct }: Props) => {
   const labels = { lights: t.sabotageLights, boiler: t.sabotageBoiler, communications: t.sabotageCommunications }
 
   return (
-    <div className="sabotage-buttons">
+    <div className="sabotage-buttons" onClick={(event) => event.stopPropagation()}>
       {offeredSabotages(settings, building).map((target) => (
-        <button key={target} disabled={!actions.sabotage} onClick={() => onAct({ kind: 'sabotage', target })}>
-          {labels[target]}
-        </button>
+        <SabotageButton
+          key={target}
+          kind={target}
+          label={labels[target]}
+          cooldown={actions.sabotageCooldown}
+          disabled={!actions.sabotage}
+          onClick={() => onAct({ kind: 'sabotage', target })}
+        />
       ))}
-      {actions.sabotageCooldown > 0 && <small>{actions.sabotageCooldown}s</small>}
       {settings.doorsSabotage && (
-        <DoorsMenu rooms={Object.keys(building.rooms)} disabled={!actions.doors} onClose={(room) => onAct({ kind: 'closeDoors', room })} />
+        <DoorsMenu
+          rooms={Object.keys(building.rooms)}
+          disabled={!actions.doors}
+          cooldown={actions.doorsCooldown}
+          onClose={(room) => onAct({ kind: 'closeDoors', room })}
+        />
       )}
-      {settings.doorsSabotage && actions.doorsCooldown > 0 && <small>{actions.doorsCooldown}s</small>}
     </div>
   )
 }

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { snapshotOf } from '../stories/snapshot'
 import { TaskList } from './TaskList'
 
-const meta = { title: 'HUD/TaskList', component: TaskList } satisfies Meta<typeof TaskList>
+const meta = { title: 'HUD/TaskList', component: TaskList, args: { onAct: () => {} } } satisfies Meta<typeof TaskList>
 
 export default meta
 
@@ -24,4 +24,13 @@ export const Crewmate: Story = {
 
 export const CommunicationsJammed: Story = {
   args: { snapshot: snapshotOf({ sabotage: { kind: 'communications', seconds: 30, stations: [] } }) },
+}
+
+export const Impostor: Story = {
+  args: {
+    snapshot: snapshotOf({
+      role: 'impostor',
+      tasks: [{ id: 'a', kind: 'wires', step: 0, steps: 1, station }],
+    }),
+  },
 }

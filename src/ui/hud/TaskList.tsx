@@ -1,22 +1,39 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Snapshot, TaskView } from '../../shared/core/types'
+import type { Action, Snapshot, TaskView } from '../../shared/core/types'
 import { TaskIcon } from '../tasks/TaskIcon'
 import { taskLabel } from '../tasks/taskLabel'
+import { SabotageButtons } from './SabotageButtons'
 
 const stateOf = ({ station, step }: TaskView) => {
   if (!station) return 'done'
   return step > 0 ? 'started' : 'todo'
 }
 
-export const TaskList = ({ snapshot }: { snapshot: Snapshot }) => {
+interface Props {
+  snapshot: Snapshot
+  onAct: (action: Action) => void
+}
+
+export const TaskList = ({ snapshot, onAct }: Props) => {
   const { t } = useI18n()
   const { tasks, role, progress, phase } = snapshot
   const [open, setOpen] = useState(true)
 
+  const sabotage = <SabotageButtons snapshot={snapshot} onAct={onAct} />
+
+  if (phase === 'lobby' && role === 'impostor') return <aside className="task-list practice">{sabotage}</aside>
+
   if (phase !== 'playing' || !role) return null
 
-  if (snapshot.sabotage?.kind === 'communications') return <aside className="task-list jammed">{t.tasksJammed}</aside>
+  if (snapshot.sabotage?.kind === 'communications') {
+    return (
+      <aside className="task-list jammed">
+        {t.tasksJammed}
+        {sabotage}
+      </aside>
+    )
+  }
 
   const describe = ({ kind, step, steps, station }: TaskView) =>
     [station && `${t.rooms[station.room] ?? station.room} : `, taskLabel(t, kind, step), steps > 1 && ` (${step}/${steps})`]
@@ -43,6 +60,7 @@ export const TaskList = ({ snapshot }: { snapshot: Snapshot }) => {
           ))}
         </ul>
       )}
+      {sabotage}
     </aside>
   )
 }

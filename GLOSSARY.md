@@ -256,3 +256,29 @@ The rooms a player went through since the last meeting, as another player rememb
 **Ejection**:
 The removal of the player who received the most votes in a meeting.
 _Avoid_: Elimination, kick
+
+### Results
+
+**Score**:
+The points a player earned in a round, out of 100: for a crewmate their tasks, the later the fewer points, right votes, reports and exposed lies; for an impostor their murders, sabotages and secret passages; plus a bonus for the winning side.
+_Avoid_: Points total, rating
+
+**Task difficulty**:
+How demanding a task is, as a number of points per step; every player is given tasks adding up to the same total.
+_Avoid_: Level, tier, mini-game
+
+**Title**:
+An honour awarded to the players who stood out in a round, shown in its own section of the end screen; tied players share it, and a title nobody earned is not shown.
+_Avoid_: Award, badge, achievement
+
+**Best worker**:
+The title of the crewmates who finished every step of their tasks.
+
+**Best detective**:
+The title of the crewmates whose every vote named an impostor, at least one vote being cast.
+
+**Most reliable witness**:
+The title of the players who made only true quick remarks, at least two, and made them soonest after the discussion began.
+
+**Grand reporter**:
+The title of the players who made the most true quick remarks, at least three.

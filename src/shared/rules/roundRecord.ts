@@ -1,5 +1,7 @@
-import type { Fate, PlayerSummary, Role, RoundSummary, VictoryCause } from '../core/types'
+import type { Fate, PlayerSummary, Remark, Role, RoundSummary, VictoryCause } from '../core/types'
 import type { Outfit } from '../core/outfit'
+import { scoreLines, taskValue, totalOf } from './scoring'
+import { awardTitles } from './titles'
 
 export interface Entrant {
   id: string
@@ -9,17 +11,27 @@ export interface Entrant {
   bot: boolean
   role: Role
   steps: number
+  points: number
 }
 
-type Entry = Omit<PlayerSummary, 'survival'> & { end: number | null }
+type Entry = Omit<PlayerSummary, 'survival' | 'remarkDelay' | 'titles' | 'score' | 'scoreLines'> & {
+  end: number | null
+  delays: number
+  taskPoints: number
+  taskBudget: number
+}
 
 // What every player of a round did, kept even for those who left before its end.
 export class RoundRecord {
   private clock = 0
   private readonly entries = new Map<string, Entry>()
+  private meetingAt = 0
+  // Who did what since the last meeting, to tell whether an accusation is true.
+  private readonly killers = new Set<string>()
+  private readonly venters = new Set<string>()
 
   constructor(entrants: Entrant[]) {
-    entrants.forEach(({ steps, ...identity }) =>
+    entrants.forEach(({ steps, points, ...identity }) =>
       this.entries.set(identity.id, {
         ...identity,
         fate: 'survived',
@@ -28,14 +40,21 @@ export class RoundRecord {
         distance: 0,
         steps: 0,
         totalSteps: steps,
+        reports: 0,
+        taskPoints: 0,
+        taskBudget: identity.role === 'crewmate' ? points : 0,
         kills: 0,
         sabotages: 0,
         vents: 0,
         meetings: 0,
         votes: 0,
+        skips: 0,
         rightVotes: 0,
         falseAlibis: 0,
         rightContradictions: 0,
+        remarks: 0,
+        trueRemarks: 0,
+        delays: 0,
       }),
     )
   }
@@ -49,9 +68,11 @@ export class RoundRecord {
     if (entry) entry.distance += length
   }
 
-  stepDone(id: string): void {
+  stepDone(id: string, points: number): void {
     const entry = this.entries.get(id)
-    if (entry) entry.steps++
+    if (!entry) return
+    entry.steps++
+    if (entry.role === 'crewmate') entry.taskPoints += points * taskValue(this.clock)
   }
 
   sabotage(id: string): void {
@@ -61,17 +82,28 @@ export class RoundRecord {
 
   vent(id: string): void {
     const entry = this.entries.get(id)
-    if (entry) entry.vents++
+    if (!entry) return
+    entry.vents++
+    this.venters.add(id)
   }
 
-  callMeeting(id: string): void {
+  callMeeting(id: string, reported = false): void {
+    this.meetingAt = this.clock
     const entry = this.entries.get(id)
-    if (entry) entry.meetings++
+    if (!entry) return
+    entry.meetings++
+    if (reported) entry.reports++
+  }
+
+  adjourn(): void {
+    this.killers.clear()
+    this.venters.clear()
   }
 
   kill(killer: string, victim: string): void {
     if (!this.settle(victim, 'killed')) return
     this.entries.get(victim)!.killer = killer
+    this.killers.add(killer)
     const entry = this.entries.get(killer)
     if (entry) entry.kills++
   }
@@ -86,12 +118,22 @@ export class RoundRecord {
 
   alibi(id: string, truthful: boolean): void {
     const entry = this.entries.get(id)
-    if (entry && !truthful) entry.falseAlibis++
+    if (!entry) return
+    if (!truthful) entry.falseAlibis++
+    this.remark(entry, truthful)
   }
 
   contradiction(id: string, rightly: boolean): void {
     const entry = this.entries.get(id)
-    if (entry && rightly) entry.rightContradictions++
+    if (!entry) return
+    if (rightly) entry.rightContradictions++
+    this.remark(entry, rightly)
+  }
+
+  accusation(id: string, remark: Remark, about: string): void {
+    const entry = this.entries.get(id)
+    if (!entry) return
+    this.remark(entry, (remark === 'sawKill' ? this.killers : this.venters).has(about))
   }
 
   votes(ballots: Record<string, string | null>, roleOf: (id: string) => Role | null): void {
@@ -99,17 +141,32 @@ export class RoundRecord {
       const entry = this.entries.get(voter)
       if (!entry) return
       entry.votes++
+      if (target === null) entry.skips++
       if (target !== null && roleOf(target) === 'impostor') entry.rightVotes++
     })
   }
 
-  summarize(cause: VictoryCause, progress: number): RoundSummary {
-    return {
-      cause,
-      duration: this.clock,
-      progress,
-      players: [...this.entries.values()].map(({ end, ...entry }) => ({ ...entry, survival: end ?? this.clock })),
-    }
+  summarize(cause: VictoryCause, progress: number, winner: Role): RoundSummary {
+    const crewmates = [...this.entries.values()].filter(({ role }) => role === 'crewmate').length
+    const players = [...this.entries.values()].map(({ end, delays, taskPoints, taskBudget, ...entry }) => {
+      const lines = scoreLines({ ...entry, taskPoints, taskBudget, crewmates, won: entry.role === winner })
+      return {
+        ...entry,
+        score: totalOf(lines),
+        scoreLines: lines,
+        survival: end ?? this.clock,
+        remarkDelay: entry.remarks ? delays / entry.remarks : null,
+        titles: [],
+      }
+    })
+    const titles = awardTitles(players)
+    return { cause, duration: this.clock, progress, players: players.map((player) => ({ ...player, titles: titles.get(player.id) ?? [] })) }
+  }
+
+  private remark(entry: Entry, truthful: boolean): void {
+    entry.remarks++
+    entry.delays += this.clock - this.meetingAt
+    if (truthful) entry.trueRemarks++
   }
 
   private settle(id: string, fate: Fate): boolean {

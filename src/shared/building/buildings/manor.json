@@ -43,7 +43,16 @@
     {"kind":"masks","stations":[{"room":"gallery","bottom":true}]},
     {"kind":"candelabra","stations":[{"room":"chapel","bottom":true}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"diningRoom","right":true,"bottom":true}]},
-    {"kind":"delivery","stations":[{"room":"boilerRoom"},{"room":"chapel"}]}
+    {"kind":"delivery","stations":[{"room":"boilerRoom"},{"room":"chapel"}]},
+    {"kind":"oscilloscope","stations":[{"room":"study"}]},
+    {"kind":"books","stations":[{"room":"library","right":true,"bottom":true}]},
+    {"kind":"laser","stations":[{"room":"study","bottom":true}]},
+    {"kind":"rings","stations":[{"room":"conservatory"}]},
+    {"kind":"morse","stations":[{"room":"gallery"}]},
+    {"kind":"vials","stations":[{"room":"chapel"}]},
+    {"kind":"codex","stations":[{"room":"ballroom"}]},
+    {"kind":"robot","stations":[{"room":"diningRoom"}]},
+    {"kind":"levers","stations":[{"room":"boilerRoom"}]}
   ],
   "passages": [
     [{"room":"library","right":true,"bottom":true},{"room":"kitchen","right":true},{"room":"boilerRoom","right":true}],

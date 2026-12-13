@@ -22,7 +22,6 @@ import { RoomBadge } from '../hud/RoomBadge'
 import { RoleBanner } from '../hud/RoleBanner'
 import { Roster } from '../hud/Roster'
 import { SabotageAlert } from '../hud/SabotageAlert'
-import { SabotageButtons } from '../hud/SabotageButtons'
 import { TaskList } from '../hud/TaskList'
 import { TopMenu } from '../menu/TopMenu'
 import { TaskModal } from '../tasks/TaskModal'
@@ -176,11 +175,10 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
       {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
-      {snapshot && <TaskList snapshot={snapshot} />}
+      {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} onRename={rename} />}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
-      {snapshot && !windowOpen && <SabotageButtons snapshot={snapshot} onAct={act} />}
       {repairing && (
         <RepairModal
           kind={snapshot?.sabotage?.kind === 'communications' ? 'communications' : 'lights'}

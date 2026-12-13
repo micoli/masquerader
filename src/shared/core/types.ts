@@ -7,6 +7,9 @@ export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
 export type Role = 'crewmate' | 'impostor'
 export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler'
 export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted'
+export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'victory'
+export type ScoreLines = Partial<Record<ScoreLine, number>>
+export type Title = 'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur'
 
 export type Action =
   | { kind: 'kill' }
@@ -29,7 +32,7 @@ export type Action =
   | { kind: 'dress'; outfit: Outfit; color: string | null }
   | { kind: 'rename'; name: string }
 
-export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks' | 'candelabra'
+export type TaskKind = 'wires' | 'swipe' | 'keypad' | 'targets' | 'transfer' | 'delivery' | 'mice' | 'cups' | 'piano' | 'champagne' | 'masks' | 'candelabra' | 'oscilloscope' | 'books' | 'laser' | 'rings' | 'morse' | 'vials' | 'codex' | 'robot' | 'levers'
 
 export interface TaskView {
   id: string
@@ -161,14 +164,24 @@ export interface PlayerSummary {
   distance: number
   steps: number
   totalSteps: number
+  // Final points: the sum of the lines.
+  score: number
+  scoreLines: ScoreLines
+  reports: number
   kills: number
   sabotages: number
   vents: number
   meetings: number
   votes: number
+  skips: number
   rightVotes: number
   falseAlibis: number
   rightContradictions: number
+  remarks: number
+  trueRemarks: number
+  // Average seconds between the start of a meeting and a checkable remark; null without any.
+  remarkDelay: number | null
+  titles: Title[]
 }
 
 export interface RoundSummary {

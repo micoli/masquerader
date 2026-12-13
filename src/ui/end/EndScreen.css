@@ -46,6 +46,14 @@
 .stat-icon { width: 1rem; height: 1rem; flex: none; }
 .summary-stat .stat-icon { display: none; }
 
+.titles { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem; border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); }
+.titles h3 { margin: 0; font-size: 1rem; color: var(--accent); }
+.titles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.5rem; }
+.title-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.1rem 0.6rem; padding: 0.5rem 0.7rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); animation: end-rise 0.4s ease-out both; }
+.title-icon { grid-row: span 2; width: 1.8rem; height: 1.8rem; color: var(--accent); }
+.title-card strong { font-size: 0.9rem; }
+.title-winners { display: flex; flex-wrap: wrap; gap: 0.2rem 0.7rem; font-size: 0.8rem; color: var(--muted); }
+.title-winner { display: inline-flex; align-items: center; gap: 0.3rem; }
 .end-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.8rem; margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--border); }
 .end-footer .building { position: static; translate: none; }
 .end-footer .waiting-host { margin: 0; color: var(--muted); font-style: italic; }
@@ -63,7 +71,7 @@
   100% { opacity: 0; translate: calc(var(--drift) * 6rem) 26rem; rotate: calc(360deg + var(--spin) * 720deg); }
 }
 @keyframes end-rise { from { opacity: 0; translate: 0 0.6rem; } }
-@media (prefers-reduced-motion: reduce) { .end-header, .summary-row { animation: none; } .confetti { display: none; } }
+@media (prefers-reduced-motion: reduce) { .end-header, .summary-row, .title-card { animation: none; } .confetti { display: none; } }
 
 @container (max-width: 600px) {
   .end { inset: 3rem 0.25rem 0.25rem; padding: 0.8rem; }
