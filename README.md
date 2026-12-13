@@ -34,11 +34,7 @@ npm test
 npm run build
 ```
 
-```bash
-npm run sim
-```
-
-`npm run sim` plays 30 rounds between bots at each difficulty and fails when a bot breaks a rule of conduct (a crewmate lying about where it was, an impostor giving its accomplice away, a vote without a word…) or when its testimony drifts too far from what really happened; the [Bot simulation](.github/workflows/simulation.yml) workflow runs it on every pull request. `SIM_SEED=7 SIM_DIFFICULTY=hard npm run sim` replays a single round and prints its meetings, roles revealed; the workflow can be started by hand with the same seed and difficulty.
+`npm test` includes a simulation that plays 30 rounds between bots at each difficulty and fails when a bot breaks a rule of conduct (a crewmate lying about where it was, an impostor giving its accomplice away, a vote without a word…) or when its testimony drifts too far from what really happened. `SIM_SEED=7 SIM_DIFFICULTY=hard npm test -- bots` replays a single round and prints its meetings, roles revealed.
 
 `npm run storybook` opens [Storybook](https://storybook.js.org) on http://localhost:6006/ with the interface screens and windows on their own: the minigames and repair windows, the meeting panel (`discussion`, `voting`, `result`, `ghost`), the end screen, the outfit dialog, the lobby and the HUD elements. A new component gets a `*.stories.tsx` file next to it.
 

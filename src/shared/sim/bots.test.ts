@@ -1,8 +1,11 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { BOT_DIFFICULTIES, type BotDifficulty } from '../core/settings'
 import { type Counts, inspect, rate, tally, type Verdict } from './coherence'
 import { type GameRecord, type GameSetup, simulate } from './simulate'
 import { transcript } from './transcript'
+
+// Whole rounds played between bots: slower than the other tests.
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 300_000 })
 
 const GAMES = 30
 const SPECIAL_GAMES = 10
