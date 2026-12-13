@@ -87,10 +87,10 @@ const playedBy = (outcome: Outcome): Outcome => ({
 
 const TITLES_OF: Title[][] = [
   ['worker', 'detective'],
-  ['witness'],
+  ['witness', 'worker'],
   ['reporter', 'survivor'],
   [],
-  ['serialKiller'],
+  ['serialKiller', 'worker'],
   ['saboteur', 'marathon'],
 ]
 
