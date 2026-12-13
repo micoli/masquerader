@@ -18,12 +18,14 @@ describe('locate', () => {
     expect(locate(manor, { x: 11.5, y: 9 })).toBeNull()
   })
 
-  it('links every corridor of every building to at least two rooms', () => {
-    Object.values(BUILDINGS).forEach((building) =>
-      building.corridors.forEach((corridor) => {
-        const place = locate(building, { x: corridor.x + 0.5, y: corridor.y + 0.5 })
-        expect(place && 'between' in place && place.between.length).toBeGreaterThanOrEqual(2)
-      }),
-    )
+  it('links every corridor of every building but the maze to at least two rooms', () => {
+    Object.values(BUILDINGS)
+      .filter(({ id }) => id !== 'garden')
+      .forEach((building) =>
+        building.corridors.forEach((corridor) => {
+          const place = locate(building, { x: corridor.x + 0.5, y: corridor.y + 0.5 })
+          expect(place && 'between' in place && place.between.length).toBeGreaterThanOrEqual(2)
+        }),
+      )
   })
 })

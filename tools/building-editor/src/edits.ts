@@ -120,6 +120,7 @@ export const blankBuilding = (id: string): BuildingJson => ({
   height: 20,
   spawnRoom: 'hall',
   wallSkin: 'plaster',
+  icon: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='2' fill='%23c9b79c'/%3E%3C/svg%3E",
   rooms: { hall: { x: 8, y: 6, width: 12, height: 8 } },
   corridors: [],
   templates: [],

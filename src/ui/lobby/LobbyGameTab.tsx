@@ -1,6 +1,6 @@
 import { useI18n } from '../../i18n/language'
 import type { HostControls } from '../../net/session'
-import { BUILDING_IDS } from '../../shared/building/building'
+import { BUILDING_IDS, BUILDINGS } from '../../shared/building/building'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { BuildingVotePanel } from './BuildingVotePanel'
 import { LobbySettings } from './LobbySettings'
@@ -27,7 +27,8 @@ export const LobbyGameTab = ({ snapshot, controls, onAct }: Props) => {
               disabled={!!snapshot.buildingVote}
               onClick={() => id !== snapshot.building && onAct({ kind: 'proposeBuilding', id })}
             >
-              {t.buildings[id] ?? id}
+              <img src={BUILDINGS[id]!.icon} alt="" />
+              <span>{t.buildings[id] ?? id}</span>
             </button>
           ))}
         </div>
