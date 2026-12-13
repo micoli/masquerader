@@ -4,10 +4,9 @@ import { shutBy } from '../shared/building/doors'
 import type { Point } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
 import { Props } from './props'
-import { wallColor, wallMaterial } from './wallSkins'
+import { floorColor, wallColor, wallMaterial } from './wallSkins'
 
 const WALL_HEIGHT = 0.9
-const FLOOR_COLORS = [new THREE.Color(0x8a5a3b), new THREE.Color(0x7a4e33)]
 const SHADOW = 0.18
 
 interface Tile extends Point {
@@ -48,7 +47,7 @@ export class Manor {
     const { wallSkin } = building
     const floor = cells
       .filter(({ x, y }) => !isWall(building, x, y))
-      .map((cell) => ({ ...cell, color: FLOOR_COLORS[(cell.x + cell.y) % 2] }))
+      .map((cell) => ({ ...cell, color: floorColor(wallSkin, cell.x, cell.y) }))
     const walls = cells
       .filter((cell) => isWall(building, cell.x, cell.y) && bordersFloor(building, cell))
       .map((cell) => ({ ...cell, color: wallColor(wallSkin, cell.x, cell.y) }))

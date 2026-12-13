@@ -1,4 +1,5 @@
 import { type Dress, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from '../../shared/core/outfit'
+import { generatePlayerName } from '../../shared/core/playerName'
 import { readShelf, type Shelf } from '../outfit/savedOutfits'
 
 const NAME_KEY = 'playerName'
@@ -9,7 +10,7 @@ export const savePlayerName = (name: string) => localStorage.setItem(NAME_KEY, n
 export const loadPlayerName = (): string => {
   const saved = localStorage.getItem(NAME_KEY)?.trim()
   if (saved) return saved
-  const name = `Guest-${crypto.getRandomValues(new Uint16Array(1))[0] % 1000}`
+  const name = generatePlayerName()
   savePlayerName(name)
   return name
 }

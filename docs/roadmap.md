@@ -35,5 +35,4 @@ The [real-life mode](real-life.md) is designed but not built. Left for later:
 
 ## Content
 
-- **Buildings**: an outdoor garden maze, a theatre, a liner.
 - **Ambience**: ball music that grows tense as crewmates fall, events such as fireworks or the music stopping.
