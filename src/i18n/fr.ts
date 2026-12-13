@@ -102,6 +102,7 @@ export const fr = {
       text: 'Bravo : vous avez vu les gestes de base.',
       next: 'Leçon suivante',
       replay: 'Rejouer la leçon',
+      stop: 'Ne plus proposer le tutoriel',
       home: "Retour à l'accueil",
     },
   },

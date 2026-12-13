@@ -4,7 +4,7 @@ import { TutorialDone } from './TutorialDone'
 const meta = {
   title: 'Tutorial/TutorialDone',
   component: TutorialDone,
-  args: { onNext: () => undefined, onReplay: () => undefined, onHome: () => undefined },
+  args: { onNext: () => undefined, onReplay: () => undefined, onHome: () => undefined, onStop: () => undefined },
 } satisfies Meta<typeof TutorialDone>
 
 export default meta

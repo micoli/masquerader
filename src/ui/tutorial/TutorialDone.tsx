@@ -4,9 +4,11 @@ interface Props {
   onNext: () => void
   onReplay: () => void
   onHome: () => void
+  // Goes home and hides the tutorial from there.
+  onStop: () => void
 }
 
-export const TutorialDone = ({ onNext, onReplay, onHome }: Props) => {
+export const TutorialDone = ({ onNext, onReplay, onHome, onStop }: Props) => {
   const { t } = useI18n()
 
   return (
@@ -20,6 +22,9 @@ export const TutorialDone = ({ onNext, onReplay, onHome }: Props) => {
         <button onClick={onReplay}>{t.tutorial.complete.replay}</button>
         <button onClick={onHome}>{t.tutorial.complete.home}</button>
       </div>
+      <button className="link-button" onClick={onStop}>
+        {t.tutorial.complete.stop}
+      </button>
     </div>
   )
 }

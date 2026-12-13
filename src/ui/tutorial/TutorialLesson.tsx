@@ -7,7 +7,7 @@ import { duringMeeting } from './duringMeeting'
 import { TutorialDone } from './TutorialDone'
 import { TutorialFinale } from './TutorialFinale'
 import { TutorialPanel } from './TutorialPanel'
-import { finishLesson } from './tutorialProgress'
+import { finishLesson, markTutorialOffered, setTutorialHidden } from './tutorialProgress'
 import { useTutorialView } from './useTutorialView'
 
 interface Props {
@@ -31,11 +31,19 @@ export const TutorialLesson = ({ session, onHome, onLesson }: Props) => {
     setFinished(all)
   }, [view.complete, session.lesson])
 
+  const stop = () => {
+    setTutorialHidden(true)
+    markTutorialOffered()
+    onHome()
+  }
+
   return (
     <main className="fullscreen" data-tutorial-meeting={duringMeeting(view) || undefined}>
       <GameScreen session={session} code="" active goal={view.goal} onQuit={onHome} />
       {view.complete && finished && <TutorialFinale onHome={onHome} />}
-      {view.complete && next && <TutorialDone onNext={() => onLesson(next)} onReplay={() => onLesson(session.lesson)} onHome={onHome} />}
+      {view.complete && next && (
+        <TutorialDone onNext={() => onLesson(next)} onReplay={() => onLesson(session.lesson)} onHome={onHome} onStop={stop} />
+      )}
       {!view.complete && <TutorialPanel view={view} onLeave={onHome} />}
     </main>
   )

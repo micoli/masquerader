@@ -93,6 +93,7 @@ export const en: Messages = {
       text: 'Well done: you have seen the basic moves.',
       next: 'Next lesson',
       replay: 'Replay the lesson',
+      stop: 'Do not offer the tutorial again',
       home: 'Back to the home screen',
     },
   },
