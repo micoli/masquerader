@@ -1,4 +1,4 @@
-export type Astro = 'sun' | 'moon' | 'jupiter'
+export type Astro = 'sun' | 'moon' | 'saturn'
 
 const RAYS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4)
 
@@ -33,9 +33,9 @@ export const AstroIcon = ({ astro, x, y, size, className }: Props) => {
   }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...frame}>
-      <circle cx={12} cy={12} r={9} fill="currentColor" />
-      <path d="M4 9h16M3.4 13h17.2M5 17h14" stroke="#0008" strokeWidth={1.6} fill="none" />
-      <ellipse cx={15} cy={15} rx={2.4} ry={1.4} fill="#0007" />
+      <circle cx={12} cy={12} r={6} fill="currentColor" />
+      <ellipse cx={12} cy={12} rx={10.5} ry={3.3} transform="rotate(-22 12 12)" fill="none" stroke="#000a" strokeWidth={3.4} />
+      <ellipse cx={12} cy={12} rx={10.5} ry={3.3} transform="rotate(-22 12 12)" fill="none" stroke="currentColor" strokeWidth={1.7} />
     </svg>
   )
 }

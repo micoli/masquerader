@@ -10,11 +10,13 @@ const RADII = [38, 70, 102]
 const ASTROS: { astro: Astro; tone: string }[] = [
   { astro: 'sun', tone: '#fbbf24' },
   { astro: 'moon', tone: '#e2e8f0' },
-  { astro: 'jupiter', tone: '#fb7185' },
+  { astro: 'saturn', tone: '#fb7185' },
 ]
 const BAND = 26
 const ICON = 18
 const EXTENT = RADII.at(-1)! + BAND / 2 + 6
+
+const slotAngle = (slot: number) => (slot / SLOTS) * 360
 
 const slotPosition = (radius: number, slot: number) => {
   const angle = (slot / SLOTS) * 2 * Math.PI
@@ -28,7 +30,7 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
   const [turns, setTurns] = useState<number[]>(start)
   const [order] = useState(buttonOrder)
 
-  const labels: Record<Astro, string> = { sun: t.ringsSun, moon: t.ringsMoon, jupiter: t.ringsJupiter }
+  const labels: Record<Astro, string> = { sun: t.ringsSun, moon: t.ringsMoon, saturn: t.ringsSaturn }
 
   const turn = (index: number) => {
     if (validated) return
@@ -49,7 +51,7 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
               if (!marked) return null
               const { x, y } = slotPosition(RADII[index]!, slot)
               return (
-                <g key={`${index}-${slot}`} className="goal" transform={`translate(${x} ${y})`} style={{ color: ASTROS[index]!.tone }}>
+                <g key={`${index}-${slot}`} className="goal" transform={`translate(${x} ${y}) rotate(${slotAngle(slot)})`} style={{ color: ASTROS[index]!.tone }}>
                   <circle r={11} />
                   <AstroIcon astro={ASTROS[index]!.astro} x={-ICON / 2} y={-ICON / 2} size={ICON} />
                 </g>
@@ -62,13 +64,10 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
               {ring.map((marked, slot) => {
                 if (!marked) return null
                 const { x, y } = slotPosition(RADII[index]!, slot)
-                // The icon turns back as fast as its ring, so it always stands upright like its ghost.
+                // The top of each icon points away from the centre, and turns with its ring.
                 return (
-                  <g key={slot} transform={`translate(${x} ${y})`} style={{ color: ASTROS[index]!.tone }}>
-                    <g className="gem" style={{ transform: `rotate(${-turns[index]! * (360 / SLOTS)}deg)` }}>
-                      <circle className="bounds" r={11} />
-                      <AstroIcon astro={ASTROS[index]!.astro} x={-ICON / 2} y={-ICON / 2} size={ICON} />
-                    </g>
+                  <g key={slot} className="gem" transform={`translate(${x} ${y}) rotate(${slotAngle(slot)})`} style={{ color: ASTROS[index]!.tone }}>
+                    <AstroIcon astro={ASTROS[index]!.astro} x={-ICON / 2} y={-ICON / 2} size={ICON} />
                   </g>
                 )
               })}
