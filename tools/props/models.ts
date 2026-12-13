@@ -23,6 +23,7 @@ import { maskStand } from './models/mask-stand.ts'
 import { mouseHole } from './models/mouse-hole.ts'
 import { painting } from './models/painting.ts'
 import { pew } from './models/pew.ts'
+import { oscilloscope } from './models/oscilloscope.ts'
 import { piano } from './models/piano.ts'
 import { radio } from './models/radio.ts'
 import { plant } from './models/plant.ts'
@@ -53,6 +54,7 @@ export const MODELS: Record<string, () => Part[]> = {
   'fuse-box': fuseBox,
   valve,
   radio,
+  oscilloscope,
   'dining-table': diningTable,
   table: candleTable,
   chair,

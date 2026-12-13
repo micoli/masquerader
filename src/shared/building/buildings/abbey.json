@@ -43,6 +43,7 @@
     {"kind":"champagne","stations":[{"room":"kitchen"}]},
     {"kind":"masks","stations":[{"room":"cloister","right":true,"bottom":true}]},
     {"kind":"candelabra","stations":[{"room":"crypt","right":true}]},
+    {"kind":"oscilloscope","stations":[{"room":"belfry"}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"refectory","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"brewery"},{"room":"dormitory","bottom":true}]}
   ],
