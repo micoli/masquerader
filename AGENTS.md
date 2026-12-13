@@ -30,7 +30,7 @@ Run `npm run lint` (`npm run format` fixes), `npm test` and `npm run build` befo
 
 ## Dev servers
 
-Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `lan`, `building-editor`, `glb-viewer`, `storybook`. Start with `pitchfork start mq/<name>` or the pitchfork MCP server; [.claude/launch.json](.claude/launch.json) goes through `tools/pitchfork-preview.sh <daemon> <port>`, which starts the daemon unless its port is already served, follows its logs, and forwards the port the preview pane was given (needs `socat`). A server already running belongs to the user: reuse it, never stop it unless you started it.
+Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `lan`, `building-editor`, `glb-viewer`, `storybook`. Start with `pitchfork start mq/<name>` or the pitchfork MCP server; [.claude/launch.json](.claude/launch.json) goes through `tools/pitchfork-preview.sh <daemon> <port> <service>`. Every dev server answers `/healthcheck` with its service name (`tools/healthcheck.ts`); the script starts the daemon when the port is free, stops a node server that answers as another service, forwards the port the preview pane was given (needs `socat`) and follows the daemon logs. A server already running belongs to the user: reuse it, never stop it unless you started it.
 
 ## Conventions
 

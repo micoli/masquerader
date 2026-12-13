@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { formatBuilding } from '../../src/shared/building/buildingFormat'
 import type { BuildingJson } from '../../src/shared/building/buildingSchema'
+import { healthcheck } from '../healthcheck'
 
 const editorDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(editorDir, '../..')
@@ -68,6 +69,6 @@ export default defineConfig({
   root: editorDir,
   publicDir: resolve(rootDir, 'public'),
   cacheDir: resolve(rootDir, 'node_modules/.vite-building-editor'),
-  plugins: [react(), buildingApi()],
+  plugins: [react(), buildingApi(), healthcheck('mq-building-editor')],
   server: { host: 'localhost', port: 5191, strictPort: true, fs: { allow: [rootDir] } },
 })

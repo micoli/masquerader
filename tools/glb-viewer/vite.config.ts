@@ -2,6 +2,7 @@ import { readdirSync, statSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+import { healthcheck } from '../healthcheck'
 
 const viewerDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(viewerDir, '../..')
@@ -41,6 +42,6 @@ export default defineConfig({
   root: viewerDir,
   publicDir,
   cacheDir: resolve(rootDir, 'node_modules/.vite-glb-viewer'),
-  plugins: [modelCatalog()],
+  plugins: [modelCatalog(), healthcheck('mq-glb-viewer')],
   server: { host: 'localhost', port: 5190, strictPort: true, fs: { allow: [rootDir] } },
 })
