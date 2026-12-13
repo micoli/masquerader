@@ -2584,9 +2584,9 @@ kbd {
 }
 .tutorial-done h2 {
   margin: 0 0 0.4rem;
-  font-family: var(--digits);
   font-size: 1.6rem;
   color: var(--success);
+  font-weight: 800;
 }
 .tutorial-done p {
   margin: 0 0 1.1rem;
@@ -2678,10 +2678,10 @@ kbd {
 }
 .tutorial-finale h2 {
   margin: 0 0 0.5rem;
-  font-family: var(--digits);
   font-size: 1.8rem;
   color: var(--success);
   text-align: center;
+  font-weight: 800;
 }
 .tutorial-finale p {
   margin: 0 0 0.8rem;
@@ -2696,7 +2696,7 @@ kbd {
 }
 .tutorial-finale li::marker {
   color: var(--accent);
-  font-family: var(--digits);
+  font-weight: 700;
 }
 .tutorial-finale button {
   display: block;
