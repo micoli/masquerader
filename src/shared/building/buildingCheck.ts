@@ -2,6 +2,7 @@ import { PLAYER_RADIUS } from '../core/config'
 import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
+import { isDecorative } from '../rules/taskKinds'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { compile, fromJson, isWall } from './building'
@@ -31,7 +32,7 @@ const structure = (json: BuildingJson): string[] => {
       .map(({ room }) => room),
   )
   unknown.forEach((room) => issues.push(`A station or vent points at the unknown room "${room}"`))
-  const worths = json.templates.filter(({ kind }) => kind !== 'candelabra').map(worth)
+  const worths = json.templates.filter(({ kind }) => !isDecorative(kind)).map(worth)
   SETTING_CHOICES.taskCount
     .filter((count) => !canReach(worths, budgetOf(count)))
     .forEach((count) => issues.push(`The tasks cannot add up to exactly ${budgetOf(count)} points, the workload of ${count}`))
