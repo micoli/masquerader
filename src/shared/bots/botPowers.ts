@@ -5,7 +5,7 @@ import type { SpecialRole } from '../roles/roles'
 import { SPECS } from '../roles/roles'
 import type { Meeting } from '../rules/meeting'
 import type { Bot } from './bot'
-import type { Scene } from './botDirector'
+import type { Scene } from './botScene'
 import type { PowerReach } from './difficulty'
 import { spotOf } from './trail'
 
