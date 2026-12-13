@@ -1,13 +1,13 @@
 import { type FormEvent, type PointerEvent, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { NAME_LENGTH } from '../../shared/core/config'
 import { CODE_LENGTH, invitedCode } from '../common/invite'
 import { loadPlayerName, savePlayerName } from '../common/storage'
 import { isLocalHost } from '../debug/isLocalHost'
 import { HelpButton } from '../help/HelpButton'
 import { LanguageSwitch } from '../menu/LanguageSwitch'
-import { OutfitDialog } from '../outfit/OutfitDialog'
 import { BlurFocusText } from './BlurFocusText'
+import { HomeGameSection } from './HomeGameSection'
+import { HomePlayerSection } from './HomePlayerSection'
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -35,7 +35,6 @@ export const Home = ({ onCreate, onJoin }: Props) => {
   const { t } = useI18n()
   const [name, setName] = useState(loadPlayerName)
   const [code, setCode] = useState(() => invitedCode() ?? '')
-  const [dressing, setDressing] = useState(false)
   const playerName = name.trim() || loadPlayerName()
 
   const rename = (value: string) => {
@@ -59,32 +58,8 @@ export const Home = ({ onCreate, onJoin }: Props) => {
         </h1>
         <BlurFocusText text={t.tagline} />
       </header>
-      <input
-        type="text"
-        aria-label={t.nickname}
-        placeholder={t.nickname}
-        value={name}
-        maxLength={NAME_LENGTH}
-        onChange={(e) => rename(e.target.value)}
-      />
-      <button onClick={() => setDressing(true)}>🎭 {t.myOutfit}</button>
-      {dressing && <OutfitDialog taken={[]} onClose={() => setDressing(false)} />}
-      <button className="primary" onClick={() => onCreate(playerName, createCode())}>
-        {t.createGame}
-      </button>
-      <span>{t.or}</span>
-      <form onSubmit={join}>
-        <input
-          type="text"
-          aria-label={t.gameCode}
-          placeholder={t.code}
-          autoComplete="off"
-          value={code}
-          maxLength={CODE_LENGTH}
-          onChange={(e) => setCode(e.target.value.trim().toUpperCase())}
-        />
-        <button disabled={code.length !== CODE_LENGTH}>{t.join}</button>
-      </form>
+      <HomePlayerSection name={name} onRename={rename} />
+      <HomeGameSection code={code} onCode={setCode} onCreate={() => onCreate(playerName, createCode())} onJoin={join} />
       {isLocalHost(location.hostname) && <a href="?debug=3">{t.debugMode}</a>}
     </main>
   )
