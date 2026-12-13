@@ -45,7 +45,7 @@ export const BooksGame = ({ validated, onDone }: { validated: boolean; onDone: (
   return (
     <TaskLayout hint={t.booksHint} status={validated && <span className="recorded">✓ {t.booksDone}</span>}>
       <div className="bookshelf manor-panel">
-        <div className="books">
+        <div className={validated ? 'books cheering' : 'books'}>
           {shelf.map((height, index) => (
             <button
               key={height}
@@ -54,7 +54,7 @@ export const BooksGame = ({ validated, onDone }: { validated: boolean; onDone: (
                 else elements.current.delete(height)
               }}
               className={picked === index ? 'book picked' : 'book'}
-              style={{ '--size': height / BOOK_COUNT, '--spine': SPINES[height - 1] } as CSSProperties}
+              style={{ '--size': height / BOOK_COUNT, '--spine': SPINES[height - 1], '--delay': `${index * 100}ms` } as CSSProperties}
               aria-pressed={picked === index}
               aria-label={`${t.booksBook} ${height}`}
               onClick={() => pick(index)}
