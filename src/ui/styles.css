@@ -2246,3 +2246,246 @@ kbd {
     font-size: 0.7rem;
   }
 }
+
+/* Special roles */
+.role-icon {
+  flex: none;
+  vertical-align: -0.25em;
+}
+.role-banner .role-banner-card {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+.role-banner .role-banner-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.role-banner.neutral {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+.power-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.power-button small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.power-status {
+  align-self: flex-end;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.power-picker {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(20rem, 92vw);
+  max-height: 90%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px #000a;
+}
+.power-picker h3 {
+  margin: 0;
+}
+.power-picker ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.power-picker li button {
+  width: 100%;
+}
+.notebook {
+  position: absolute;
+  z-index: 7;
+  bottom: 3.5rem;
+  left: calc(var(--gutter) + 0.5rem);
+  max-width: min(22rem, 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.notebook ol {
+  margin: 0;
+  padding: 0.6rem 0.8rem 0.6rem 1.8rem;
+  max-height: 14rem;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.notebook ol ul {
+  margin: 0.2rem 0;
+  padding-left: 1rem;
+}
+.role-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: #000b;
+  backdrop-filter: blur(4px);
+}
+.role-reveal-body {
+  width: min(24rem, 94%);
+  max-height: 96%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.2rem;
+}
+.role-reveal-body h2 {
+  margin: 0;
+  text-align: center;
+}
+.lover-note {
+  margin: 0;
+  text-align: center;
+  color: #f472b6;
+}
+.role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+}
+.role-card.impostor {
+  border-top-color: var(--danger);
+}
+.role-card.neutral {
+  border-top-color: #fbbf24;
+}
+.role-card.lovers {
+  border-top-color: #f472b6;
+}
+.role-card header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.role-card h3 {
+  margin: 0;
+}
+.role-card small {
+  color: var(--muted);
+}
+.role-card dl {
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.role-card dt {
+  margin-top: 0.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.role-card dd {
+  margin: 0;
+}
+.role-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: var(--radius-sm);
+}
+.role-row > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.2rem;
+  list-style: none;
+}
+.role-row > summary small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.role-row.on > summary {
+  color: var(--success);
+}
+.role-row[open] {
+  padding-bottom: 0.5rem;
+}
+.role-row button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.bet-form,
+.forge-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0;
+}
+.bet-form label,
+.forge-form label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.player-card em.muted {
+  color: var(--muted);
+}
+.player-card em.ballot {
+  color: var(--accent);
+}
+.vote-result .penitence {
+  margin: 0.4rem 0;
+  color: #fbbf24;
+}
+.summary-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.4rem;
+  color: var(--muted);
+}
+.winner-mark {
+  margin-left: 0.3rem;
+  color: #fbbf24;
+}
+.role-guide {
+  display: grid;
+  gap: 0.5rem;
+}
+.role-guide article {
+  padding: 0.7rem;
+}

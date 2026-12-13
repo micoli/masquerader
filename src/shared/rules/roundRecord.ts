@@ -1,5 +1,6 @@
 import type { Outfit } from '../core/outfit'
-import type { Fate, PlayerSummary, Remark, Role, RoundSummary, VictoryCause } from '../core/types'
+import type { Fate, PlayerSummary, Remark, Role, RoundSummary, VictoryCause, Winner } from '../core/types'
+import type { SpecialRole } from '../roles/roles'
 import { scoreLines, taskValue, totalOf } from './scoring'
 import { awardTitles } from './titles'
 
@@ -10,11 +11,13 @@ export interface Entrant {
   outfit: Outfit
   bot: boolean
   role: Role
+  special: SpecialRole | null
+  lover: string | null
   steps: number
   points: number
 }
 
-type Entry = Omit<PlayerSummary, 'survival' | 'remarkDelay' | 'titles' | 'score' | 'scoreLines'> & {
+type Entry = Omit<PlayerSummary, 'survival' | 'remarkDelay' | 'titles' | 'score' | 'scoreLines' | 'won'> & {
   end: number | null
   delays: number
   taskPoints: number
@@ -43,6 +46,7 @@ export class RoundRecord {
         reports: 0,
         taskPoints: 0,
         taskBudget: identity.role === 'crewmate' ? points : 0,
+        uses: 0,
         kills: 0,
         sabotages: 0,
         vents: 0,
@@ -73,6 +77,23 @@ export class RoundRecord {
     if (!entry) return
     entry.steps++
     if (entry.role === 'crewmate') entry.taskPoints += points * taskValue(this.clock)
+  }
+
+  power(id: string): void {
+    const entry = this.entries.get(id)
+    if (entry) entry.uses++
+  }
+
+  heartbreak(id: string): void {
+    this.settle(id, 'heartbroken')
+  }
+
+  revive(id: string): void {
+    const entry = this.entries.get(id)
+    if (!entry) return
+    entry.fate = 'survived'
+    entry.end = null
+    entry.killer = null
   }
 
   sabotage(id: string): void {
@@ -146,12 +167,14 @@ export class RoundRecord {
     })
   }
 
-  summarize(cause: VictoryCause, progress: number, winner: Role): RoundSummary {
+  summarize(cause: VictoryCause, progress: number, winner: Winner, winners?: ReadonlySet<string>): RoundSummary {
     const crewmates = [...this.entries.values()].filter(({ role }) => role === 'crewmate').length
     const players = [...this.entries.values()].map(({ end, delays, taskPoints, taskBudget, ...entry }) => {
-      const lines = scoreLines({ ...entry, taskPoints, taskBudget, crewmates, won: entry.role === winner })
+      const won = winners ? winners.has(entry.id) : entry.role === winner
+      const lines = scoreLines({ ...entry, taskPoints, taskBudget, crewmates, won })
       return {
         ...entry,
+        won,
         score: totalOf(lines),
         scoreLines: lines,
         survival: end ?? this.clock,

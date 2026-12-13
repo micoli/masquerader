@@ -1,3 +1,5 @@
+import { CHANCES, type Chance, noChances, type RoleChances, SPECIAL_ROLES } from '../roles/roles'
+
 export const BOT_DIFFICULTIES = ['easy', 'normal', 'hard'] as const
 
 export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number]
@@ -14,6 +16,8 @@ export interface Settings {
   doorsSabotage: boolean
   hostMigration: boolean
   botDifficulty: BotDifficulty
+  roles: RoleChances
+  loversChance: Chance
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -28,6 +32,8 @@ export const DEFAULT_SETTINGS: Settings = {
   doorsSabotage: false,
   hostMigration: false,
   botDifficulty: 'normal',
+  roles: noChances(),
+  loversChance: 0,
 }
 
 export const SETTING_CHOICES = {
@@ -37,6 +43,8 @@ export const SETTING_CHOICES = {
   discussionSeconds: [0, 15, 30, 60],
   votingSeconds: [30, 60, 120, 180],
 }
+
+const isChance = (value: unknown): value is Chance => CHANCES.some((chance) => chance === value)
 
 export const sanitize = (settings: Settings, changes: Partial<Settings>): Settings => {
   const next = { ...settings }
@@ -49,6 +57,14 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
   if (typeof changes.communicationsSabotage === 'boolean') next.communicationsSabotage = changes.communicationsSabotage
   if (typeof changes.doorsSabotage === 'boolean') next.doorsSabotage = changes.doorsSabotage
   if (typeof changes.hostMigration === 'boolean') next.hostMigration = changes.hostMigration
+  if (isChance(changes.loversChance)) next.loversChance = changes.loversChance
+  if (changes.roles && typeof changes.roles === 'object') {
+    next.roles = { ...settings.roles }
+    SPECIAL_ROLES.forEach((role) => {
+      const chance = (changes.roles as Partial<RoleChances>)[role]
+      if (isChance(chance)) next.roles[role] = chance
+    })
+  }
   if (BOT_DIFFICULTIES.some((level) => level === changes.botDifficulty)) next.botDifficulty = changes.botDifficulty!
   return next
 }

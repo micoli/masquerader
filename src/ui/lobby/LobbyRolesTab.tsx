@@ -1,0 +1,57 @@
+import { useI18n } from '../../i18n/language'
+import type { HostControls } from '../../net/session'
+import type { Action, Snapshot } from '../../shared/core/types'
+import { CREWMATE_ROLES, IMPOSTOR_ROLES, NEUTRAL_ROLES, type SpecialRole } from '../../shared/roles/roles'
+import { LOVERS } from '../roles/roleGlyphs'
+import { LobbyRoleRow } from './LobbyRoleRow'
+
+interface Props {
+  snapshot: Snapshot
+  controls?: HostControls
+  onAct: (action: Action) => void
+}
+
+const GROUPS = [
+  { title: 'crewmate', roles: CREWMATE_ROLES },
+  { title: 'impostor', roles: IMPOSTOR_ROLES },
+  { title: 'sideNeutral', roles: NEUTRAL_ROLES },
+] as const
+
+// Neutrals have nothing to try: their goal is played in a round.
+const NOT_PRACTICABLE: SpecialRole[] = [...NEUTRAL_ROLES]
+
+export const LobbyRolesTab = ({ snapshot, controls, onAct }: Props) => {
+  const { t } = useI18n()
+  const { settings, special } = snapshot
+
+  return (
+    <>
+      <p className="setting-note">{controls ? t.rolesNote : t.settingsHostOnly}</p>
+      {GROUPS.map(({ title, roles }) => (
+        <section key={title}>
+          <h4>{t[title]}</h4>
+          {roles.map((role) => (
+            <LobbyRoleRow
+              key={role}
+              role={role}
+              chance={settings.roles[role]}
+              trying={special === role}
+              onChance={controls && ((chance) => controls.configure({ roles: { ...settings.roles, [role]: chance } }))}
+              onTry={
+                NOT_PRACTICABLE.includes(role) ? undefined : () => onAct({ kind: 'practiceRole', role: special === role ? null : role })
+              }
+            />
+          ))}
+        </section>
+      ))}
+      <section>
+        <h4>{t.lovers.name}</h4>
+        <LobbyRoleRow
+          role={LOVERS}
+          chance={settings.loversChance}
+          onChance={controls && ((chance) => controls.configure({ loversChance: chance }))}
+        />
+      </section>
+    </>
+  )
+}

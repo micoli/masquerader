@@ -7,6 +7,7 @@ import type { PlayerInfo, Snapshot, TaskKind } from '../shared/core/types'
 import { Manor } from './manor'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
+import { ScentTrail } from './scentTrail'
 import { ShutDoors } from './shutDoors'
 import { StationMarkers } from './stationMarkers'
 
@@ -28,6 +29,7 @@ export class GameRenderer {
   private readonly alarms = new StationMarkers(0xff3030)
   private readonly performances = new Performances()
   private readonly doors = new ShutDoors()
+  private readonly scent = new ScentTrail()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(spawn().x, 0, spawn().y)
   private readonly timer = new THREE.Timer()
@@ -64,6 +66,7 @@ export class GameRenderer {
       this.alarms.group,
       this.performances.group,
       this.doors.group,
+      this.scent.group,
     )
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
@@ -89,6 +92,7 @@ export class GameRenderer {
     this.alarms.dispose()
     this.performances.dispose()
     this.doors.dispose()
+    this.scent.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -128,8 +132,10 @@ export class GameRenderer {
       this.meshes.delete(id)
     })
     snapshot.roster.forEach((info) => {
-      const mesh = this.dressed(info)
       const state = snapshot.players.find((p) => p.id === info.id)
+      // A disguised player wears the look of the one they copy.
+      const look = (state?.disguise && snapshot.roster.find((p) => p.id === state.disguise)) || info
+      const mesh = this.dressed(info.id, look)
       if (!state) return mesh.hide()
       mesh.apply(state, dt)
     })
@@ -141,15 +147,15 @@ export class GameRenderer {
     })
   }
 
-  // A player who changes their outfit in the lobby gets a new mesh.
-  private dressed(info: PlayerInfo): PlayerMesh {
-    const mesh = this.meshes.get(info.id)
-    if (mesh?.wears(info)) return mesh
+  // A player who changes their outfit in the lobby, or disguises, gets a new mesh.
+  private dressed(id: string, look: PlayerInfo): PlayerMesh {
+    const mesh = this.meshes.get(id)
+    if (mesh?.wears(look)) return mesh
     if (mesh) {
       this.scene.remove(mesh.group)
       mesh.dispose()
     }
-    return this.addMesh(info.id, new PlayerMesh(info))
+    return this.addMesh(id, new PlayerMesh(look))
   }
 
   private addMesh(id: string, mesh: PlayerMesh): PlayerMesh {
@@ -171,6 +177,7 @@ export class GameRenderer {
     )
     this.markers.sync(stations ?? [], time)
     this.performances.sync(this.snapshot?.players ?? [], time / 1000)
+    this.scent.sync(this.snapshot?.trail ?? [])
     this.alarms.sync(marked?.sabotage?.stations.map(propOf) ?? [], time)
     const self = this.snapshot?.players.find((p) => p.id === this.snapshot?.selfId)
     this.manor.animate(time / 1000)

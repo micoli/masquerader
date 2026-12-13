@@ -57,6 +57,26 @@ _Avoid_: Traitor, killer
 A dead or ejected player, who no longer votes and can only talk to other ghosts.
 _Avoid_: Spectator
 
+**Special role**:
+A role drawn on top of a player's team, giving a power or a goal of its own: a plain crewmate or impostor becomes, for instance, a Fortune teller or a Poisoner. Off unless the host gives it a chance.
+_Avoid_: Class, job, perk
+
+**Power**:
+What a special role can do, used once a round, once between two meetings or after a cooldown; some are passive.
+_Avoid_: Ability, skill, spell
+
+**Neutral**:
+A special role that plays as a crewmate with a goal of its own and is left out of the count for parity.
+_Avoid_: Third party, solo role
+
+**Lovers**:
+Two players of any team bound together: when one dies, so does the other. A link on top of their roles, not a role.
+_Avoid_: Couple, pair
+
+**Notebook**:
+The private list of the results of a player's power, readable during meetings.
+_Avoid_: Journal, log
+
 **Roster**:
 The list of the players of a game, humans first then bots, each alphabetically.
 _Avoid_: Scoreboard
@@ -136,7 +156,7 @@ The round setting deciding how cunning every bot is: naive, shrewd or devious.
 A proposal to change the building, put to the human players.
 
 **Practice**:
-Trying tasks, vents and sabotages in the lobby, with no effect on any round.
+Trying tasks, vents, sabotages and special roles in the lobby, with no effect on any round.
 _Avoid_: Tutorial, training
 
 **Waiting player**:
@@ -152,10 +172,10 @@ One play from role assignment to the victory of a side.
 _Avoid_: Match
 
 **Victory cause**:
-Why a round ended: crew progress complete, every impostor ejected, the last impostor deserting, impostors matching the living crewmates, or the boiler exploding.
+Why a round ended: crew progress complete, every impostor ejected, the last impostor deserting, impostors matching the living crewmates, the boiler exploding, or the jester being ejected.
 
 **Fate**:
-How a player's round ended: survived, killed, ejected, or deserted by leaving during the round.
+How a player's round ended: survived, killed, ejected, deserted by leaving during the round, or heartbroken when their lover died.
 
 ### Actions
 

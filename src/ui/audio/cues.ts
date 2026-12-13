@@ -5,10 +5,13 @@ export type Cue = 'start' | 'death' | 'meeting' | 'ejection' | 'alarm' | 'task' 
 const stepsOf = (snapshot: Snapshot) => snapshot.tasks.reduce((sum, task) => sum + task.step, 0)
 const ventedSelf = (snapshot: Snapshot) => !!snapshot.vent
 
+const wonBy = (snapshot: Snapshot): boolean =>
+  snapshot.summary?.players.find((player) => player.id === snapshot.selfId)?.won ?? snapshot.winner === snapshot.role
+
 export const cuesBetween = (before: Snapshot, after: Snapshot): Cue[] => {
   if (before.phase !== after.phase) {
     if (after.phase === 'meeting') return ['meeting']
-    if (after.phase === 'ended') return [after.winner === after.role ? 'win' : 'defeat']
+    if (after.phase === 'ended') return [wonBy(after) ? 'win' : 'defeat']
     return before.phase === 'lobby' && after.phase === 'playing' ? ['start'] : []
   }
   if (after.phase === 'meeting') return !before.meeting?.result && after.meeting?.result ? ['ejection'] : []

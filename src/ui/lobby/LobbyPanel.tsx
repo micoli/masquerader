@@ -6,6 +6,7 @@ import type { Action, Snapshot } from '../../shared/core/types'
 import { LobbyGameTab } from './LobbyGameTab'
 import { LobbyOutfitTab } from './LobbyOutfitTab'
 import { LobbyPlayersTab } from './LobbyPlayersTab'
+import { LobbyRolesTab } from './LobbyRolesTab'
 import { LobbyTabBar } from './LobbyTabBar'
 import type { LobbyTab } from './lobbyTabs'
 import { PreferencesTab } from './PreferencesTab'
@@ -44,6 +45,7 @@ export const LobbyPanel = ({ snapshot, controls, code, shareable, initialTab = '
         )}
         {tab === 'outfit' && <LobbyOutfitTab snapshot={snapshot} onAct={onAct} />}
         {tab === 'game' && <LobbyGameTab snapshot={snapshot} controls={controls} onAct={onAct} />}
+        {tab === 'roles' && <LobbyRolesTab snapshot={snapshot} controls={controls} onAct={onAct} />}
         {tab === 'preferences' && <PreferencesTab />}
       </div>
 

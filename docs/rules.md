@@ -21,7 +21,7 @@ What the game does, with its numbers. Terms are defined in [GLOSSARY.md](../GLOS
 ## Lobby
 
 - Only the host starts a round, adds or removes bots, and changes the round settings.
-- Anyone can practise: every station of the building can be tried, a player can walk as an impostor to use vents and sabotages, and nothing counts. A boiler that explodes in the lobby is simply repaired.
+- Anyone can practise: every station of the building can be tried, a player can walk as an impostor to use vents and sabotages, or try a special role, and nothing counts. A boiler that explodes in the lobby is simply repaired.
 - Players can vote for another building, see [Building vote](#building-vote). Changing it ends any sabotage being practised.
 
 ## Round settings
@@ -41,12 +41,14 @@ Only the listed values can be chosen, and only in the lobby.
 | Doors sabotage | yes, no | no |
 | Host takeover | yes, no | no |
 | Bot difficulty | naive, shrewd, devious | shrewd |
+| Chance of each special role | 0, 25, 50, 75, 100 % | 0 % |
+| Chance of the lovers | 0, 25, 50, 75, 100 % | 0 % |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
 
 ## Start of a round and after each meeting
 
-- Roles are drawn at random; one player forced as impostor or crewmate for debugging is honoured first.
+- Roles are drawn at random; one player forced as impostor or crewmate for debugging is honoured first. Special roles are then drawn, see [Special roles](#special-roles).
 - Everyone starts alive with one use of the emergency button and a task list: distinct tasks drawn from the building, up to the number set.
 - Everyone is placed on a ring around the spawn point.
 - Cooldowns start again: kills at 10 s (or the kill cooldown if it is shorter), the first sabotage and the first shut doors at 15 s, the emergency button at 15 s.
@@ -102,6 +104,69 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - **Doors**, when the setting is on: the impostor picks a room, whose doors, one at each entrance, shut for 10 s. Living players cannot pass or see through them, impostors included; ghosts, vents and voices go through. Whoever stands in an entrance is pushed into the room; whoever only brushes it stays on their side.
 - Doors do not count as the one sabotage at a time: they can be shut during any other. They have their own cooldown, shared by the impostors: 30 s after they reopen. A meeting opens them.
 
+## Special roles
+
+Every role is off by default: a round with none plays as before. A power is used once a round, once between two meetings (counted from the start of the round or the end of a meeting), or after a cooldown like the kill.
+
+### Drawing
+
+- In the lobby, the host gives each role a chance of 0, 25, 50, 75 or 100 %, and the lovers too.
+- Teams are drawn first. Then each active role, in random order, is rolled against its chance; when it passes, it replaces a plain player of its team drawn at random. A neutral replaces a crewmate, and only from 6 players.
+- A role is drawn at most once a round, and a player gets at most one. At least 2 plain crewmates stay, and the Valet is only drawn with 2 impostors. A player whose team was forced for debugging never becomes a neutral.
+- The lovers are drawn last, from 6 players, among all players, special roles included.
+- Each player only receives their own role. Impostors see who their allies are, not their roles.
+
+### Telling the player
+
+- A card opens at the start of the round, with the role's icon, goal, power, use and limit; the role banner opens it again.
+- The power button sits next to use and report, with a key that can be rebound (E by default). It stays greyed during the cooldown, or until the end of the meeting, and lights up when a target is in range. It picks its target as the nearest player in sight within 3 cells, from a list of players, from a list of rooms, or needs none. No power is used in a vent, by a ghost or during a meeting, except the False witness's.
+- Results are private and kept in a notebook, readable during meetings.
+- In the lobby, each role card can be tried: the power works against the other players and bots with a 5 s cooldown, and nothing counts. The tried role is forgotten when a round starts. Neutrals and the lovers only show their card.
+- The end screen shows each player's role, a heart for the lovers and a star for each winner.
+
+### Crewmates
+
+| Role | Power | Use | Limit |
+| --- | --- | --- | --- |
+| Butler | Reads the guest register from anywhere, with names: who was in each room 10 s ago. | Once between two meetings | No roles; already 10 s old. |
+| Bodyguard | Picks one player to protect: a kill or a poison on them fails and the bodyguard is warned. The protection ends at the next meeting. | Once between two meetings | Never themselves. |
+| Perfumer | Scents a player: for 30 s, a trail shows to the perfumer alone where they walk. | Cooldown 30 s | One player at a time. |
+| Doorman | Logs who enters and leaves a chosen room, with the time. | Once a round | Vents escape the log. |
+| Fortune teller | Draws a card on a nearby player: learns whether they are on the same team as another living player picked at random. Every neutral stands alone. | Once between two meetings | Relative answer only. |
+| Firefighter | Repairs the boiler alone by standing still for 8 s at one of its stations. | At each boiler sabotage | Stands still while doing it. |
+| Penitent | When ejected, the impostor who voted for them first is revealed; when none did, everyone is told so. | Passive | Only pays off once dead. |
+| Archivist | Sees each vote as it is cast, while the others wait for the vote to close. | Passive, in each meeting | |
+
+### Impostors
+
+| Role | Power | Use | Limit |
+| --- | --- | --- | --- |
+| Poisoner | In place of the kill: the victim dies 20 s later, wherever they are, and the body appears there. The countdown only runs during a round, not during a meeting. | Kill cooldown | The victim can still talk and vote meanwhile. |
+| Pickpocket | Steals the task step a nearby crewmate is doing: their window closes and they must start again. | Cooldown 30 s | Can be seen doing it; steps already done stay done. |
+| Forger | Takes the colour and outfit of a nearby non-impostor for 15 s. The roster, meetings and bodies stay true. It ends on entering a vent, on killing and at a meeting. | Cooldown 45 s | Two copies walk around; the real one may have an alibi. |
+| Black widow | The nearest witness of a kill is muted during the next meeting, in voice and chat, and can only vote. Everyone sees who is muted. | Passive, at each kill | The silence is itself a clue. |
+| Prompter | Turns the lights off in one room for 20 s: guests inside see up to 2.5 cells. No other sabotage meanwhile; the sabotage cooldown starts when it ends. | Sabotage cooldown | Shorter than the lights sabotage. |
+| Illusionist | Leaves a fake body that vanishes when reported, calling a meeting with no victim. | Once a round | Looks like the body of a living guest. |
+| False witness | In a meeting, posts a suspicion in another player's name, against any living player. | Once a round | The player sees it and can deny it. |
+| Valet | Cannot kill; brings an ejected impostor back to life at the spawn point. | Once a round | Useless until an impostor is ejected. |
+
+### Neutrals
+
+A neutral plays as a crewmate (tasks, sight, can be killed) but has their own goal.
+
+- Living neutrals do not count towards parity: the impostors win when they are at least as many as the living crewmates, neutrals aside.
+- A neutral who reaches their goal wins, and the round goes on; at the end, the winning team is shown with them. A neutral who dies before reaching it does not win. The Jester is the exception: their ejection ends the round, and only they win.
+
+| Role | Goal |
+| --- | --- |
+| Jester | Wins when ejected. |
+| Blackmailer | Wins when the player secretly picked at the start, of any team, is ejected. |
+| Gambler | Bets before each vote, once, on who is ejected, or on nobody; wins after three right bets. |
+
+### Lovers
+
+Lovers are a link drawn on top of the roles, not a role: two players of any team, each keeping their role and team. When one dies (kill, poison, ejection), so does the other, whose fate is "died of grief"; a body is left unless the death came from a vote. Besides their team's victory, they win if both are alive at the end.
+
 ## Vents
 
 - An impostor within 1.2 cells of a vent can enter it, and leave it again. Inside, they are invisible and cannot move, kill or report.
@@ -113,7 +178,7 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - Living players chat, up to 200 characters a message, and the last 50 messages are kept. Ghosts chat among themselves and only ghosts read them.
 - Living players can also post quick remarks: suspecting a player, having seen them near the body, an accusation (having seen them kill or use a vent, once per meeting), an alibi (the room or corridor where they were when the meeting was called, possibly with a companion, once per meeting), or a contradiction (another player's alibi is false: they were seen elsewhere). An alibi can be a lie.
 - Votes are secret until the vote closes. A vote cannot be changed. A vote can target a living player or skip.
-- The most voted target is ejected. A tie, or a skip in the lead, ejects nobody. The ejected player becomes a ghost, and their role is shown when it is set to be revealed.
+- The most voted target is ejected. A tie, or a skip in the lead, ejects nobody. The ejected player becomes a ghost, and their role is shown when it is set to be revealed. A special role is never shown.
 - A meeting removes all the bodies.
 
 ## Voice
@@ -131,7 +196,8 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 The round is checked after every kill, ejection, task step and departure.
 
 - The crewmates win when every task is done, or when no impostor is left alive, ejected or gone.
-- The impostors win when they are at least as many as the living crewmates, or when a boiler sabotage is not repaired.
+- The impostors win when they are at least as many as the living crewmates, neutrals not counted, or when a boiler sabotage is not repaired.
+- The jester wins alone when ejected, ending the round.
 - At the end everyone sees the victory cause, the length of the round, the final crew progress, and each player of the round, even one who left: role, fate (survived, killed and by whom, ejected, left), survival time, distance walked and meetings called; for crewmates the task steps done, the votes against an impostor and the lies of an impostor exposed by a contradiction, for impostors the kills, sabotages, vent entries, false alibis and votes. Nothing of it is sent before the end.
 - The host takes everyone back to the lobby; the others wait for them. Anyone can propose another building meanwhile.
 

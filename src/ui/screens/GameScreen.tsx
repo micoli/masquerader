@@ -15,6 +15,7 @@ import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
 import { HostBar } from '../hud/HostBar'
+import { Notebook } from '../hud/Notebook'
 import { Notice } from '../hud/Notice'
 import { RoleBanner } from '../hud/RoleBanner'
 import { RoomBadge } from '../hud/RoomBadge'
@@ -26,6 +27,8 @@ import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { TopMenu } from '../menu/TopMenu'
 import { OutfitButton } from '../outfit/OutfitButton'
+import { RoleReveal } from '../roles/RoleReveal'
+import { useRoleReveal } from '../roles/useRoleReveal'
 import { RepairModal } from '../tasks/RepairModal'
 import { TaskModal } from '../tasks/TaskModal'
 import { taskLabel } from '../tasks/taskLabel'
@@ -75,6 +78,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   labelRef.current = label
   const { snapshot } = state
   const death = useCues(snapshot, active)
+  const reveal = useRoleReveal(snapshot)
   useVoiceRoute(session, voice)
   const voiceChat = useVoiceChat(session, voice, snapshot?.selfId)
   const act = useCallback((action: Action) => session.act(action), [session])
@@ -117,6 +121,10 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   useEffect(() => {
     if (alive === false) setOpenTask(null)
   }, [alive])
+
+  // Someone broke into the task being done.
+  const disruptions = snapshot?.disruptions
+  useEffect(() => setOpenTask(null), [disruptions])
 
   useEffect(() => {
     if (!windowOpen || !active) return
@@ -164,7 +172,9 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
       <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
       {snapshot && <RoomBadge snapshot={snapshot} />}
-      {snapshot && <RoleBanner snapshot={snapshot} />}
+      {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
+      {snapshot && <Notebook snapshot={snapshot} />}
+      {snapshot && reveal.open && <RoleReveal snapshot={snapshot} onClose={reveal.hide} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot?.phase === 'lobby' && (
@@ -205,6 +215,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
           active={active}
           spots={spotsOf(snapshot)}
           here={hereOf(snapshot)}
+          special={snapshot.special}
+          power={snapshot.actions.power}
           onAct={act}
         />
       )}

@@ -12,7 +12,7 @@ export const PracticeRoleToggle = ({ snapshot, onAct }: Props) => {
 
   return (
     <div className="practice-role">
-      <button onClick={() => onAct({ kind: 'practiceRole', impostor: !impostor })}>
+      <button onClick={() => onAct({ kind: 'practiceRole', role: impostor ? null : 'impostor' })}>
         {impostor ? t.practiceCrewmate : t.practiceImpostor}
       </button>
     </div>

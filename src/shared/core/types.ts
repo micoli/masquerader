@@ -1,12 +1,17 @@
 import type { Place } from '../building/places'
+import type { Aim, SpecialRole } from '../roles/roles'
 import type { Outfit } from './outfit'
 import type { Settings } from './settings'
 
 export type Point = { x: number; y: number }
 export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
 export type Role = 'crewmate' | 'impostor'
-export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler'
-export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted'
+// A neutral wins alone, ending the round only for the jester.
+export type Winner = Role | 'jester'
+export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler' | 'jester'
+export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted' | 'heartbroken'
+// What a player can try out in the lobby: a special role, or a plain impostor.
+export type PracticeRole = SpecialRole | 'impostor' | null
 export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'victory'
 export type ScoreLines = Partial<Record<ScoreLine, number>>
 export type Title = 'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur'
@@ -27,7 +32,9 @@ export type Action =
   | { kind: 'remark'; remark: Remark; about: string | null; spot?: Spot }
   | { kind: 'proposeBuilding'; id: string }
   | { kind: 'voteBuilding'; agree: boolean }
-  | { kind: 'practiceRole'; impostor: boolean }
+  | { kind: 'practiceRole'; role: PracticeRole }
+  | { kind: 'power'; target?: string | null; about?: string | null; room?: string }
+  | { kind: 'bet'; target: string | null }
   | { kind: 'voice'; enabled: boolean }
   | { kind: 'dress'; outfit: Outfit; color: string | null }
   | { kind: 'rename'; name: string }
@@ -101,6 +108,8 @@ export interface PlayerState {
   ghost: boolean
   vented: boolean
   performing?: Performance
+  // The player whose colour and outfit this one wears.
+  disguise?: string
 }
 
 // A visual task someone can be seen working on.
@@ -134,6 +143,8 @@ export interface VoteResult {
   votes: Record<string, string | null>
   ejected: string | null
   role: Role | null
+  // Set when a penitent is ejected: the impostor who voted for them first, if any.
+  penitence?: { impostor: string | null }
 }
 
 export interface MeetingView {
@@ -146,6 +157,12 @@ export interface MeetingView {
   chat: ChatLine[]
   remarksAbout: Record<string, Partial<Record<Remark, number>>>
   said: RemarkEntry[]
+  // Players who can only vote this time.
+  muted: string[]
+  // Every vote as it is cast, for the archivist only.
+  ballots?: Record<string, string | null>
+  // The gambler's own bet: undefined before betting, null for nobody.
+  bet?: string | null
   result: VoteResult | null
 }
 
@@ -157,6 +174,28 @@ export interface BuildingVoteView {
   against: number
   ownVote: boolean | null
 }
+
+export interface PowerView {
+  aim: Aim
+  // Usable right now, with a target when one is needed.
+  ready: boolean
+  cooldown: number
+  // Why a spent power is unavailable.
+  wait: 'meeting' | 'round' | null
+  target: string | null
+  // Seconds left of what the power is doing, or of the hold that repairs the boiler.
+  active: number | null
+  // Right bets of the gambler.
+  tally: number | null
+}
+
+// What a player's notebook keeps of the results of their power.
+export type Note =
+  | { kind: 'fortune'; a: string; b: string; same: boolean }
+  | { kind: 'register'; rooms: { room: string; players: string[] }[] }
+  | { kind: 'door'; room: string; player: string; enter: boolean; at: number }
+  | { kind: 'warning'; victim: string }
+  | { kind: 'blackmail'; target: string }
 
 export interface Actions {
   kill: string | null
@@ -170,6 +209,7 @@ export interface Actions {
   sabotageCooldown: number
   doors: boolean
   doorsCooldown: number
+  power: PowerView | null
 }
 
 export interface PlayerSummary {
@@ -179,6 +219,10 @@ export interface PlayerSummary {
   outfit: Outfit
   bot: boolean
   role: Role
+  special: SpecialRole | null
+  lover: string | null
+  uses: number
+  won: boolean
   fate: Fate
   killer: string | null
   survival: number
@@ -223,6 +267,13 @@ export interface Snapshot {
   players: PlayerState[]
   bodies: Body[]
   role: Role | null
+  special: SpecialRole | null
+  lover: string | null
+  notebook: Note[]
+  // Where the scented player walked, for the perfumer.
+  trail: Point[]
+  // Bumped when someone breaks into the player's task.
+  disruptions: number
   alive: boolean
   spectating: boolean
   partners: string[]
@@ -234,7 +285,8 @@ export interface Snapshot {
   doors: DoorsView | null
   vent: VentView | null
   meeting: MeetingView | null
-  winner: Role | null
+  winner: Winner | null
   roles: Record<string, Role> | null
+  specials: Record<string, SpecialRole> | null
   summary: RoundSummary | null
 }

@@ -82,6 +82,8 @@ export class BotDirector {
     else this.labour(bot, dt)
     if (bot.role === 'impostor') return this.prowl(bot, dt)
     const actions = this.scene.actionsFor(bot)
+    // Of every power, only the fortune teller's is simple enough for a bot.
+    if (bot.special === 'fortuneTeller' && actions.power?.ready) this.scene.act(bot.id, { kind: 'power' })
     if (actions.report) return this.scene.act(bot.id, { kind: 'report' })
     if (actions.emergency && this.hasProof(bot)) this.scene.act(bot.id, { kind: 'emergency' })
   }
