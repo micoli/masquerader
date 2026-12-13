@@ -9,6 +9,7 @@ bind_address = "0.0.0.0"
 run = "npm run dev -- --port 5173 --strictPort"
 dir = "."
 ready_http = "http://localhost:5173/"
+port = 5173
 boot_start = false
 retry = false
 
@@ -23,6 +24,7 @@ retry = false
 run = "npm run building-editor"
 dir = "."
 ready_http = "http://localhost:5191/"
+port = 5191
 boot_start = false
 retry = false
 
@@ -30,6 +32,7 @@ retry = false
 run = "npm run glb-viewer"
 dir = "."
 ready_http = "http://localhost:5190/"
+port = 5190
 boot_start = false
 retry = false
 
@@ -37,5 +40,6 @@ retry = false
 run = "npm run storybook"
 dir = "."
 ready_http = "http://localhost:6006/"
+port = 6006
 boot_start = false
 retry = false
