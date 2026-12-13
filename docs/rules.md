@@ -206,8 +206,8 @@ The round is checked after every kill, ejection, task step and departure.
 - A solo round against bots, played on the player's own device with no other player, no game code and no network. Nothing in it counts, and it never writes a saved game: reloading the page returns to the home screen.
 - Two lessons, each in the Manor with 4 players (the player and 3 bots), 1 impostor, 3 tasks each, a short kill cooldown, no special role and neither the doors nor the communications sabotage.
 - The player is never blocked: they walk where they please, and the panel shows the current instruction with a marker on its goal. The bots follow their usual behaviour; the lesson only places them and triggers the kill and the sabotage at the right step.
-- **Crew lesson**: walk, do a task, see the crew progress rise, report a body (a bot killed by the lesson, never the player), talk with quick remarks, vote, repair the lights. It ends after the vote, whatever its result.
-- **Impostor lesson**: kill an isolated bot, use a vent, sabotage the lights, make a cover walk, then a last meeting where the bots only skip, to show the alibi and the quick remarks without any risk.
+- **Crew lesson**: walk, do a task, see the crew progress rise, repair the lights sabotaged by the impostor bot, find and report a body (a bot killed by the lesson, never the player), talk with quick remarks, vote. It ends with the result of the vote, whatever it is.
+- **Impostor lesson**: use a vent, sabotage the lights, kill a bot, make a cover walk, then a last meeting where the bots only skip, to show the alibi and the quick remarks without any risk. Bots never call the emergency button during a lesson.
 - The panel names the key the player actually bound, or the touch button on a phone. A lesson can be left at any time; finished lessons are kept on the device, and each is offered again from the home screen and the help.
 - The home screen offers the tutorial once, on a first visit, and never imposes it.
 
