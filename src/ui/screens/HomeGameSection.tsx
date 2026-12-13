@@ -7,9 +7,10 @@ interface Props {
   onCode: (code: string) => void
   onCreate: () => void
   onJoin: (event: FormEvent) => void
+  onTutorial: () => void
 }
 
-export const HomeGameSection = ({ code, onCode, onCreate, onJoin }: Props) => {
+export const HomeGameSection = ({ code, onCode, onCreate, onJoin, onTutorial }: Props) => {
   const { t } = useI18n()
 
   return (
@@ -37,6 +38,10 @@ export const HomeGameSection = ({ code, onCode, onCreate, onJoin }: Props) => {
             <button disabled={code.length !== CODE_LENGTH}>{t.join}</button>
           </div>
         </form>
+        <div className="home-card">
+          <h3>{t.tutorial.menu}</h3>
+          <button onClick={onTutorial}>{t.tutorial.menu}</button>
+        </div>
       </div>
     </section>
   )

@@ -8,6 +8,7 @@ import type { Session } from '../net/session'
 import type { Replica, Transport } from '../net/transport'
 import { createTrysteroTransport } from '../net/trysteroTransport'
 import type { Snapshot } from '../shared/core/types'
+import type { LessonId } from '../shared/tutorial/lesson'
 import { VoiceChat } from './audio/voiceChat'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
@@ -16,6 +17,7 @@ import { debugParams } from './debug/debugParams'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
 import { ResumePrompt } from './screens/ResumePrompt'
+import { TutorialScreen } from './tutorial/TutorialScreen'
 
 const debugPlayers = Number(debugParams.get('debug'))
 
@@ -73,6 +75,7 @@ export const App = () => {
   const netDebug = useNetDebug()
   const netLabels = { title: t.netOverlayTitle, none: t.netNone, direct: t.netDirect, relayed: t.netRelayed, hops: t.netHops }
   const [resumable, setResumable] = useState<SavedGame | null>(null)
+  const [lesson, setLesson] = useState<LessonId | null>(null)
 
   useEffect(() => {
     setResumable(null)
@@ -86,8 +89,16 @@ export const App = () => {
 
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
+  if (lesson) return <TutorialScreen lesson={lesson} onLesson={setLesson} onHome={() => setLesson(null)} />
+
   if (!game) {
-    return <Home onCreate={(name, code) => setGame(hostGame(code, name))} onJoin={(name, code) => setGame(joinGame(code, name))} />
+    return (
+      <Home
+        onCreate={(name, code) => setGame(hostGame(code, name))}
+        onJoin={(name, code) => setGame(joinGame(code, name))}
+        onTutorial={() => setLesson('crew')}
+      />
+    )
   }
 
   const close = () => {

@@ -5,6 +5,8 @@ import { loadPlayerName, savePlayerName } from '../common/storage'
 import { isLocalHost } from '../debug/isLocalHost'
 import { HelpButton } from '../help/HelpButton'
 import { LanguageSwitch } from '../menu/LanguageSwitch'
+import { TutorialOffer } from '../tutorial/TutorialOffer'
+import { markTutorialOffered, wasTutorialOffered } from '../tutorial/tutorialProgress'
 import { BlurFocusText } from './BlurFocusText'
 import { HomeGameSection } from './HomeGameSection'
 import { HomePlayerSection } from './HomePlayerSection'
@@ -29,17 +31,29 @@ const createCode = () =>
 interface Props {
   onCreate: (name: string, code: string) => void
   onJoin: (name: string, code: string) => void
+  onTutorial: () => void
 }
 
-export const Home = ({ onCreate, onJoin }: Props) => {
+export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
   const { t } = useI18n()
   const [name, setName] = useState(loadPlayerName)
   const [code, setCode] = useState(() => invitedCode() ?? '')
+  const [offered, setOffered] = useState(wasTutorialOffered)
   const playerName = name.trim() || loadPlayerName()
 
   const rename = (value: string) => {
     setName(value)
     savePlayerName(value)
+  }
+
+  const dismissOffer = () => {
+    markTutorialOffered()
+    setOffered(true)
+  }
+
+  const startTutorial = () => {
+    dismissOffer()
+    onTutorial()
   }
 
   const join = (event: FormEvent) => {
@@ -59,7 +73,14 @@ export const Home = ({ onCreate, onJoin }: Props) => {
         <BlurFocusText text={t.tagline} />
       </header>
       <HomePlayerSection name={name} onRename={rename} />
-      <HomeGameSection code={code} onCode={setCode} onCreate={() => onCreate(playerName, createCode())} onJoin={join} />
+      <HomeGameSection
+        code={code}
+        onCode={setCode}
+        onCreate={() => onCreate(playerName, createCode())}
+        onJoin={join}
+        onTutorial={startTutorial}
+      />
+      {!offered && <TutorialOffer onStart={startTutorial} onLater={dismissOffer} />}
       {isLocalHost(location.hostname) && <a href="?debug=3">{t.debugMode}</a>}
     </main>
   )

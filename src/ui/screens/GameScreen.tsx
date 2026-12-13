@@ -48,6 +48,8 @@ interface Props {
   rejoin?: string
   active: boolean
   shareable?: boolean
+  // Where the tutorial sends the player.
+  goal?: Point | null
   onQuit?: () => void
   onFocus?: () => void
 }
@@ -70,7 +72,7 @@ const hereOf = (snapshot: Snapshot) => {
   return building && self ? locate(building, self) : null
 }
 
-export const GameScreen = ({ session, voice, code, rejoin, active, shareable, onQuit, onFocus }: Props) => {
+export const GameScreen = ({ session, voice, code, rejoin, active, shareable, goal, onQuit, onFocus }: Props) => {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<GameRenderer | null>(null)
@@ -172,6 +174,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   }, [session])
 
   useEffect(() => rendererRef.current?.setTaskLabel(label), [label])
+  useEffect(() => rendererRef.current?.setGoal(goal ?? null), [goal])
   usePreparedPortraits(snapshot?.roster)
 
   return (
