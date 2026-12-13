@@ -1,4 +1,4 @@
-export const GRID = 4
+export const GRID = 5
 export const MIRRORS = 4
 
 export type Direction = 'N' | 'E' | 'S' | 'W'
