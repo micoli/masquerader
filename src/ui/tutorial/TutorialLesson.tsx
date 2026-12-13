@@ -6,7 +6,7 @@ import { GameScreen } from '../screens/GameScreen'
 import { duringMeeting } from './duringMeeting'
 import { TutorialDone } from './TutorialDone'
 import { TutorialPanel } from './TutorialPanel'
-import { markLessonDone, nextLesson } from './tutorialProgress'
+import { finishLesson } from './tutorialProgress'
 import { useTutorialView } from './useTutorialView'
 
 interface Props {
@@ -23,8 +23,9 @@ export const TutorialLesson = ({ session, onHome, onLesson }: Props) => {
   useEffect(() => {
     if (!view.complete || counted.current) return
     counted.current = true
-    if (markLessonDone(session.lesson)) reportTutorialCompleted()
-    setNext(nextLesson(session.lesson))
+    const { all, next: following } = finishLesson(session.lesson)
+    if (all) reportTutorialCompleted()
+    setNext(following)
   }, [view.complete, session.lesson])
 
   return (

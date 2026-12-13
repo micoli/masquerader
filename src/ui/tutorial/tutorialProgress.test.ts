@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { loadDoneLessons, markLessonDone, markTutorialOffered, nextLesson, wasTutorialOffered } from './tutorialProgress'
+import { finishLesson, loadDoneLessons, markLessonDone, markTutorialOffered, nextLesson, wasTutorialOffered } from './tutorialProgress'
 
 const memory = new Map<string, string>()
 
@@ -32,6 +32,17 @@ describe('the tutorial progress', () => {
     expect(nextLesson('crew')).toBe('impostor')
     markLessonDone('impostor')
     expect(nextLesson('crew')).toBeNull()
+  })
+
+  it('offers the other lesson after the first one', () => {
+    expect(finishLesson('crew')).toEqual({ all: false, next: 'impostor' })
+  })
+
+  it('offers nothing after the second lesson, whichever it is', () => {
+    finishLesson('impostor')
+    expect(finishLesson('crew')).toEqual({ all: true, next: null })
+    finishLesson('crew')
+    expect(finishLesson('impostor')).toEqual({ all: true, next: null })
   })
 
   it('remembers that the tutorial was offered', () => {

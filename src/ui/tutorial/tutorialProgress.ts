@@ -30,3 +30,9 @@ export const nextLesson = (current: LessonId): LessonId | null => {
   const done = loadDoneLessons()
   return LESSONS.find((lesson) => lesson !== current && !done.includes(lesson)) ?? null
 }
+
+// Records a finished lesson. Once both are done there is nothing left to play next, whatever the order.
+export const finishLesson = (lesson: LessonId): { all: boolean; next: LessonId | null } => {
+  const all = markLessonDone(lesson)
+  return { all, next: all ? null : nextLesson(lesson) }
+}
