@@ -5,12 +5,14 @@ import { Suspicion } from '../bots/suspicion'
 import { Trail } from '../bots/trail'
 import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../building/building'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
-import { locate, nearSpot, sameSpot, spots } from '../building/locate'
+import { locate } from '../building/locate'
 import { drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
 import { BuildingVote } from '../rules/buildingVote'
-import { isAccusation, Meeting, QUICK_REMARKS, SPOTTED } from '../rules/meeting'
+import { type Graveyard, heartbreak, slay } from '../rules/death'
+import { Meeting } from '../rules/meeting'
+import { postRemark } from '../rules/remarks'
 import { RoundRecord } from '../rules/roundRecord'
 import { isAt, offeredSabotages, Sabotage } from '../rules/sabotage'
 import { budgetOf } from '../rules/taskDifficulty'
@@ -727,11 +729,9 @@ export class World {
     if (killer.special === 'poisoner') return this.powers.poison(killer, victim)
     this.director.witness(killer, 'sawKill', killer, victim)
     this.powers.killed(killer, victim)
-    this.fall(victim)
     killer.x = victim.x
     killer.y = victim.y
-    this.record?.kill(killer.id, victim.id)
-    this.heartbreak(victim)
+    slay(this.graveyard(), killer.id, victim)
     this.checkVictory()
   }
 
@@ -739,27 +739,18 @@ export class World {
   private murder(killerId: string, victim: Player): void {
     const killer = this.players.get(killerId)
     if (killer) this.powers.killed(killer, victim)
-    this.fall(victim)
-    this.record?.kill(killerId, victim.id)
-    this.heartbreak(victim)
+    slay(this.graveyard(), killerId, victim)
     this.checkVictory()
   }
 
-  private fall(victim: Player): void {
-    victim.alive = false
-    this.powers.dropFakeOf(victim.id)
-    this.bodies.push({ id: victim.id, x: victim.x, y: victim.y })
-  }
-
-  // The lover of whoever dies dies too, leaving a body unless the death came from a vote.
-  private heartbreak(dead: Player): void {
-    const lover = dead.lover ? this.players.get(dead.lover) : undefined
-    if (!lover?.alive) return
-    if (this.phase === 'playing') this.fall(lover)
-    lover.alive = false
-    lover.announced = this.phase !== 'playing'
-    this.record?.heartbreak(lover.id)
-    this.heartbreak(lover)
+  private graveyard(): Graveyard {
+    return {
+      phase: this.phase,
+      players: this.players,
+      bodies: this.bodies,
+      record: this.record,
+      dropFakeOf: (id) => this.powers.dropFakeOf(id),
+    }
   }
 
   private revive(player: Player): void {
@@ -896,7 +887,7 @@ export class World {
       ejected.ejected = true
       ejected.announced = true
       this.record?.eject(ejected.id)
-      this.heartbreak(ejected)
+      heartbreak(this.graveyard(), ejected)
     }
     this.meeting = null
     this.record?.adjourn()
@@ -989,28 +980,8 @@ export class World {
   }
 
   private remark(player: Player, remark: Remark, about: string | null, spot?: Spot): void {
-    if (!this.meeting || !QUICK_REMARKS.includes(remark)) return
-    if (remark === 'noIdea') return void this.meeting.say({ from: player.id, remark, about: null }, !player.alive)
-    if (!player.alive) return
-    const named = about === null ? null : this.players.get(about)
-    if (named === undefined || (named && (!named.alive || named.waiting || named === player))) return
-    if (!named && remark !== 'alibi') return
-    if (!SPOTTED.includes(remark)) {
-      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false) && isAccusation(remark))
-        this.record?.accusation(player.id, remark, named!.id)
-      return
-    }
-    if (remark === 'contradiction' && !spot) {
-      if (this.meeting.say({ from: player.id, remark, about: named!.id }, false))
-        this.record?.contradiction(player.id, named!.role === 'impostor')
-      return
-    }
-    const known = spot && spots(this.current).find((candidate) => sameSpot(candidate, spot))
-    if (!known || !this.meeting.say({ from: player.id, remark, about: named?.id ?? null, spot: known }, false)) return
-    // Until the meeting ends, everyone stands where they were when it was called.
-    const real = locate(this.current, player)
-    if (remark === 'alibi') this.record?.alibi(player.id, !!real && nearSpot(real, known))
-    else this.record?.contradiction(player.id, named!.role === 'impostor')
+    if (!this.meeting) return
+    postRemark({ meeting: this.meeting, record: this.record, players: this.players, building: this.current }, player, remark, about, spot)
   }
 
   private expire(dt: number): void {
