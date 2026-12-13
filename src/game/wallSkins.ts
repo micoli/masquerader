@@ -38,10 +38,31 @@ const bricks = (ctx: CanvasRenderingContext2D) => {
   }
 }
 
+const leaves = (ctx: CanvasRenderingContext2D) => {
+  ctx.fillStyle = '#4d6b3a'
+  ctx.fillRect(0, 0, SIZE, SIZE)
+  for (let i = 0; i < 90; i++) {
+    const light = 200 + ((i * 53) % 55)
+    ctx.fillStyle = `rgb(${light}, ${light}, ${light})`
+    ctx.beginPath()
+    ctx.arc((i * 37) % SIZE, (i * 61) % SIZE, 5 + (i % 4), 0, Math.PI * 2)
+    ctx.fill()
+  }
+}
+
+const planks = (ctx: CanvasRenderingContext2D) => {
+  ctx.fillStyle = MORTAR
+  ctx.fillRect(0, 0, SIZE, SIZE)
+  const height = SIZE / 6
+  for (let row = 0; row < 6; row++) shade(ctx, 0, row * height + 1.5, SIZE, height - 3, row * 7)
+}
+
 const SKINS: Record<WallSkin, Skin> = {
   plaster: { colors: [new THREE.Color(0xc9b79c)] },
   stone: { colors: [0x9c958a, 0x8f897f, 0xa69f92].map((hex) => new THREE.Color(hex)), pattern: stones },
   brick: { colors: [0xa0523d, 0x93493a, 0xab5d45].map((hex) => new THREE.Color(hex)), pattern: bricks },
+  hedge: { colors: [0x3f7a35, 0x367030, 0x468540].map((hex) => new THREE.Color(hex)), pattern: leaves },
+  wood: { colors: [0x8a5a35, 0x7d4f2e, 0x956440].map((hex) => new THREE.Color(hex)), pattern: planks },
 }
 
 const textures = new Map<WallSkin, THREE.Texture>()
