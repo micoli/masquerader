@@ -152,6 +152,22 @@ _Avoid_: Settings, options
 **Bot difficulty**:
 The round setting deciding how cunning every bot is: naive, shrewd or devious.
 
+**Wander**:
+A bot strolling from room to room between two tasks, to see who is where.
+_Avoid_: Patrol, idle
+
+**Stalk**:
+An impostor bot's way of hunting without rushing its prey: it keeps its distance, waits for the right moment and does not strike at the first chance.
+_Avoid_: Chase, ambush
+
+**Cover walk**:
+An impostor bot showing itself to crewmates, far from its victim's body, after a kill, to have an alibi.
+_Avoid_: Escape, getaway
+
+**Sighting log**:
+What a bot remembers of who it saw where and when, kept for part of the round and across meetings.
+_Avoid_: Memory, history
+
 **Building vote**:
 A proposal to change the building, put to the human players.
 

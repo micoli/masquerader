@@ -20,7 +20,6 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 ## Social
 
 - **Meeting help**: last rooms where each player was seen by the viewer, time of the death.
-- **Bots**: impostor bots that make up an alibi or accuse, memory of who they met where, difficulty levels.
 - **Tutorial**: a solo round against bots that explains each action.
 
 ## Technical
