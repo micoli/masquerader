@@ -39,15 +39,71 @@
   letter-spacing: -0.02em;
 }
 .meeting .timer {
+  --timer-color: var(--accent);
   margin-left: auto;
-  padding: 0.15rem 0.7rem;
-  border-radius: 999px;
+  align-self: center;
+  position: relative;
+  overflow: hidden;
+  width: 11rem;
+  padding: 0.25rem 0.8rem;
+  border-radius: var(--radius-sm);
   background: var(--surface-hi);
-  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
 }
 .meeting .timer.voting {
-  background: rgba(244, 63, 94, 0.2);
-  color: #fda4af;
+  --timer-color: #fda4af;
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.5);
+}
+.meeting .timer.result {
+  --timer-color: var(--success);
+}
+.meeting .timer[data-urgent] {
+  --timer-color: var(--danger);
+}
+.meeting .timer-head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.meeting .timer-label {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.meeting .timer-value {
+  color: var(--timer-color);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.meeting .timer-value small {
+  margin-left: 0.1rem;
+  color: var(--muted);
+  font-size: 0.65em;
+  font-weight: 600;
+}
+.meeting .timer-bar {
+  position: absolute;
+  inset: 0;
+}
+.meeting .timer-bar i {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--timer-color) 35%, transparent);
+  transition:
+    width 1s linear,
+    background-color 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meeting .timer-bar i {
+    transition: none;
+  }
 }
 .meeting-tabs {
   display: none;
