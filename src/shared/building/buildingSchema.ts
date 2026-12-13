@@ -23,6 +23,7 @@ export interface BuildingJson {
   corridors: Rect[]
   spawnRoom: string
   wallSkin: WallSkin
+  icon: string
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
   passages: PlaceJson[][]
   sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }

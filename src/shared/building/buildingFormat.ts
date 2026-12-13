@@ -13,6 +13,7 @@ export const formatBuilding = (b: BuildingJson): string => {
   "height": ${b.height},
   "spawnRoom": ${line(b.spawnRoom)},
   "wallSkin": ${line(b.wallSkin)},
+  "icon": ${line(b.icon)},
   "rooms": {\n${rooms.map((room) => `    ${room}`).join(',\n')}\n  },
   "corridors": ${block(b.corridors.map(line))},
   "templates": ${block(b.templates.map(line))},

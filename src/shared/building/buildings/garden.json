@@ -4,6 +4,7 @@
   "height": 37,
   "spawnRoom": "fountain",
   "wallSkin": "hedge",
+  "icon": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='%232f6b32'/%3E%3Cpath d='M8 8h16v16H12v-8h4v4' fill='none' stroke='%23d9c58a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 8v18M20 12v8' fill='none' stroke='%23d9c58a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23f4f1e0'/%3E%3C/svg%3E",
   "rooms": {
     "gazebo": { "x": 3, "y": 3, "width": 7, "height": 5 },
     "roseGarden": { "x": 17, "y": 3, "width": 9, "height": 5 },

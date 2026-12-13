@@ -1732,13 +1732,21 @@ kbd {
   color: var(--muted);
 }
 .lobby-panel .building-choices {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
   gap: 0.4rem;
 }
 .lobby-panel .building-choices button {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
   padding: 0.55rem 0.4rem;
   background: rgba(255, 255, 255, 0.04);
+}
+.lobby-panel .building-choices button img {
+  width: 2.2rem;
+  height: 2.2rem;
 }
 .lobby-panel .building-choices button.chosen {
   background: rgba(167, 139, 250, 0.22);

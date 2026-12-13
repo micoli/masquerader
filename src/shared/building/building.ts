@@ -11,6 +11,7 @@ export interface BuildingDef {
   corridors: Rect[]
   spawnRoom: Room
   wallSkin: WallSkin
+  icon: string
   templates: { kind: TaskKind; stations: Place[] }[]
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
@@ -54,6 +55,7 @@ export const fromJson = (json: BuildingJson): BuildingDef => {
     corridors: json.corridors,
     spawnRoom: json.spawnRoom,
     wallSkin: json.wallSkin,
+    icon: json.icon,
     templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(at) })),
     passages: json.passages.map((places) => places.map(at)),
     sabotage: {

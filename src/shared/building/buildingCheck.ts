@@ -9,6 +9,8 @@ import { type BuildingJson, type PlaceJson, WALL_SKINS } from './buildingSchema'
 import { isBlocked } from './decor'
 import { isWall } from './map'
 
+const ICON_PREFIX = 'data:image/svg+xml'
+
 const SPAWN_CLEARANCE = 2 + PLAYER_RADIUS
 
 const references = (json: BuildingJson): PlaceJson[] => [
@@ -22,6 +24,7 @@ const references = (json: BuildingJson): PlaceJson[] => [
 const structure = (json: BuildingJson): string[] => {
   const issues: string[] = []
   if (!json.rooms[json.spawnRoom]) issues.push(`Unknown spawn room "${json.spawnRoom}"`)
+  if (!json.icon?.startsWith(ICON_PREFIX)) issues.push('The icon must be an embedded SVG data URI')
   if (!WALL_SKINS.includes(json.wallSkin)) issues.push(`Unknown wall skin "${json.wallSkin}"`)
   const unknown = new Set(
     references(json)
