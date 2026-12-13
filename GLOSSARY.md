@@ -176,8 +176,16 @@ _Avoid_: Memory, history
 A proposal to change the building, put to the human players.
 
 **Practice**:
-Trying tasks, vents, sabotages and special roles in the lobby, with no effect on any round.
-_Avoid_: Tutorial, training
+Trying tasks, vents, sabotages and special roles freely in the lobby, with no effect on any round. Nothing guides the player, unlike the tutorial.
+_Avoid_: Training
+
+**Tutorial**:
+A solo round against bots, played on the player's own device, that walks a new player through the actions of the game, one lesson at a time. Nothing in it counts.
+_Avoid_: Training, onboarding, demo
+
+**Lesson**:
+One part of the tutorial, played in the role of one team: the crew lesson or the impostor lesson.
+_Avoid_: Level, chapter, mission
 
 **Waiting player**:
 A player who joined during a round and takes part from the next one.

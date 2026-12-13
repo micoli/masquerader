@@ -28,7 +28,6 @@ The [real-life mode](real-life.md) is designed but not built. Left for later:
 ## Social
 
 - **Meeting help**: last rooms where each player was seen by the viewer, time of the death.
-- **Tutorial**: a solo round against bots that explains each action.
 
 ## Technical
 
