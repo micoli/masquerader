@@ -40,7 +40,10 @@ export const LaserGame = ({ validated, onDone }: { validated: boolean; onDone: (
           <rect className="board" x={0} y={0} width={SIZE} height={SIZE} rx={4} />
           <path className="cells" d={Array.from({ length: GRID - 1 }, (_, i) => `M${(i + 1) * CELL} 0V${SIZE}M0 ${(i + 1) * CELL}H${SIZE}`).join('')} />
           <rect className="emitter" x={-52} y={center(puzzle.row) - 10} width={22} height={20} rx={3} />
-          <polyline className="beam" points={beam} />
+          <g key={beam}>
+            <polyline className="beam" pathLength={1} points={beam} />
+            <polyline className="flow" points={beam} />
+          </g>
           <circle className="receiver" cx={center(puzzle.receiver.x)} cy={center(puzzle.receiver.y)} r={11} />
           {puzzle.mirrors.map((mirror, index) => (
             <g
