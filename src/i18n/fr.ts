@@ -118,6 +118,7 @@ export const fr = {
     oscilloscope: "Régler l'oscilloscope",
     books: 'Ranger les livres',
     laser: 'Guider le laser',
+    rings: 'Aligner les anneaux',
   },
   rooms: {
     library: 'Bibliothèque',
@@ -191,6 +192,10 @@ export const fr = {
   laserBoard: 'Grille de miroirs',
   laserMirror: 'Miroir',
   laserDone: 'Récepteur allumé',
+  ringsHint: 'Cliquez sur un anneau pour le tourner, jusqu\'à ce que les gemmes recouvrent le motif en pointillés.',
+  ringsBoard: 'Anneaux concentriques',
+  ringsRing: 'Anneau',
+  ringsDone: 'Motif reproduit',
   swipeHint: 'Passez le carton en suivant le fantôme : ni plus vite, ni plus lentement.',
   accessGranted: 'Accès accordé',
   swipeFailed: 'Raté, recommencez.',

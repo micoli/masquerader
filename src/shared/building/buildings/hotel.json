@@ -44,6 +44,7 @@
     {"kind":"oscilloscope","stations":[{"room":"hallway"}]},
     {"kind":"books","stations":[{"room":"room101","bottom":true}]},
     {"kind":"laser","stations":[{"room":"room102"}]},
+    {"kind":"rings","stations":[{"room":"room103","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"kitchen"},{"room":"restaurant","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"lobby","right":true,"bottom":true},{"room":"room102","bottom":true}]}
   ],

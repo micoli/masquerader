@@ -119,6 +119,7 @@ export const en: Messages = {
     oscilloscope: 'Calibrate the oscilloscope',
     books: 'Sort the books',
     laser: 'Guide the laser',
+    rings: 'Align the rings',
     delivery: 'Carry the tray',
   },
   rooms: {
@@ -193,6 +194,10 @@ export const en: Messages = {
   laserBoard: 'Mirror grid',
   laserMirror: 'Mirror',
   laserDone: 'Receiver lit',
+  ringsHint: 'Click a ring to turn it, until the gems cover the dotted pattern.',
+  ringsBoard: 'Concentric rings',
+  ringsRing: 'Ring',
+  ringsDone: 'Pattern reproduced',
   swipeHint: 'Swipe the card by following the ghost: neither faster nor slower.',
   accessGranted: 'Access granted',
   swipeFailed: 'Missed, try again.',

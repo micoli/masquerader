@@ -13,6 +13,7 @@ import { MasksGame } from './MasksGame'
 import { MiceGame } from './MiceGame'
 import { OscilloscopeGame } from './OscilloscopeGame'
 import { PianoGame } from './PianoGame'
+import { RingsGame } from './RingsGame'
 import { SwipeGame } from './SwipeGame'
 import { TargetsGame } from './TargetsGame'
 import { TransferGame } from './TransferGame'
@@ -33,6 +34,7 @@ const GAMES = {
   oscilloscope: OscilloscopeGame,
   books: BooksGame,
   laser: LaserGame,
+  rings: RingsGame,
 }
 
 const VALIDATED_MS = 1000

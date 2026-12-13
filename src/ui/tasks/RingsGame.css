@@ -1,0 +1,13 @@
+.rings { display: flex; justify-content: center; padding: 0.8rem; }
+.rings svg { display: block; width: 18rem; max-width: 100%; aspect-ratio: 1; overflow: visible; }
+.rings .track { fill: none; stroke: #1d1b22; opacity: 0.9; }
+.rings .goal { fill: none; stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.9; }
+.rings .band { cursor: pointer; outline: none; transition: transform 0.25s ease; transform-box: fill-box; transform-origin: center; }
+.rings .band .bounds { fill: none; stroke: none; pointer-events: none; }
+.rings .band .hit { fill: none; stroke: transparent; }
+.rings .band .gem { stroke: #fff8; stroke-width: 1.5; filter: drop-shadow(0 0 3px #000b); }
+.rings .band:hover .hit, .rings .band:focus-visible .hit { stroke: rgba(255, 255, 255, 0.12); }
+.rings.locked .gem { animation: gem-flash 0.3s ease-in-out 3; }
+@keyframes gem-flash { 50% { filter: drop-shadow(0 0 10px #fbbf24) brightness(1.6); } }
+@media (prefers-reduced-motion: reduce) { .rings .band { transition: none; } .rings.locked .gem { animation: none; } }
+@media (max-height: 520px) { .rings svg { width: 12rem; } }
