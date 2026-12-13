@@ -4,6 +4,7 @@ const PATHS: Record<StatKey, string[]> = {
   survival: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M12 7v5l3 2'],
   distance: ['M3 19l5-5 4 3 5-7 4 3', 'M17 10h3v3'],
   meetings: ['M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z', 'M10 20a2 2 0 0 0 4 0'],
+  score: ['M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z'],
   tasks: ['M4 12l5 5L20 6'],
   rightVotes: ['M4 11h16v9H4z', 'M8 7l3 3 5-6'],
   votes: ['M4 11h16v9H4z', 'M9 11V4h6v7'],

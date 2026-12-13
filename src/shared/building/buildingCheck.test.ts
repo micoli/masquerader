@@ -10,6 +10,11 @@ describe('checkBuilding', () => {
     expect(checkBuilding(base)).toEqual([])
   })
 
+  it('reports tasks that cannot add up to the workload', () => {
+    const broken: BuildingJson = { ...base, templates: base.templates.slice(0, 1) }
+    expect(checkBuilding(broken).join('\n')).toContain('points')
+  })
+
   it('reports a station that points at an unknown room', () => {
     const broken = { ...base, passages: [[{ room: 'attic' }]] }
     expect(checkBuilding(broken)[0]).toContain('attic')

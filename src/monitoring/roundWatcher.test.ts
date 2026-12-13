@@ -20,8 +20,8 @@ const summary: RoundSummary = {
   duration: 312.4,
   progress: 1,
   players: [
-    { ...player('host'), role: 'crewmate', fate: 'survived', killer: null, survival: 1, distance: 0, steps: 4, totalSteps: 4, kills: 0, sabotages: 0, vents: 0, meetings: 1, votes: 1, rightVotes: 0, falseAlibis: 0, rightContradictions: 0 },
-    { ...player('bot-1', true), role: 'impostor', fate: 'survived', killer: null, survival: 1, distance: 0, steps: 0, totalSteps: 0, kills: 2, sabotages: 1, vents: 3, meetings: 0, votes: 1, rightVotes: 0, falseAlibis: 1, rightContradictions: 0 },
+    { ...player('host'), role: 'crewmate', fate: 'survived', killer: null, survival: 1, distance: 0, steps: 4, totalSteps: 4, score: 90, scoreLines: {}, reports: 0, kills: 0, sabotages: 0, vents: 0, meetings: 1, votes: 1, skips: 0, rightVotes: 0, falseAlibis: 0, rightContradictions: 0, remarks: 0, trueRemarks: 0, remarkDelay: null, titles: [] },
+    { ...player('bot-1', true), role: 'impostor', fate: 'survived', killer: null, survival: 1, distance: 0, steps: 0, totalSteps: 0, score: 40, scoreLines: {}, reports: 0, kills: 2, sabotages: 1, vents: 3, meetings: 0, votes: 1, skips: 0, rightVotes: 0, falseAlibis: 1, rightContradictions: 0, remarks: 1, trueRemarks: 0, remarkDelay: 3, titles: [] },
   ],
 }
 
