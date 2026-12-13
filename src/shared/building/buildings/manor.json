@@ -51,7 +51,8 @@
     {"kind":"morse","stations":[{"room":"gallery"}]},
     {"kind":"vials","stations":[{"room":"chapel"}]},
     {"kind":"codex","stations":[{"room":"ballroom"}]},
-    {"kind":"robot","stations":[{"room":"diningRoom"}]}
+    {"kind":"robot","stations":[{"room":"diningRoom"}]},
+    {"kind":"levers","stations":[{"room":"boilerRoom"}]}
   ],
   "passages": [
     [{"room":"library","right":true,"bottom":true},{"room":"kitchen","right":true},{"room":"boilerRoom","right":true}],

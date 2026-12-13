@@ -10,6 +10,7 @@ import { CodexGame } from './CodexGame'
 import { DeliveryGame } from './DeliveryGame'
 import { KeypadGame } from './KeypadGame'
 import { LaserGame } from './LaserGame'
+import { LeversGame } from './LeversGame'
 import { MasksGame } from './MasksGame'
 import { MiceGame } from './MiceGame'
 import { MorseGame } from './MorseGame'
@@ -43,6 +44,7 @@ const GAMES = {
   vials: VialsGame,
   codex: CodexGame,
   robot: RobotGame,
+  levers: LeversGame,
 }
 
 const VALIDATED_MS = 1000

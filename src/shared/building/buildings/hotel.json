@@ -49,6 +49,7 @@
     {"kind":"vials","stations":[{"room":"room105"}]},
     {"kind":"codex","stations":[{"room":"restaurant"}]},
     {"kind":"robot","stations":[{"room":"lobby"}]},
+    {"kind":"levers","stations":[{"room":"kitchen"}]},
     {"kind":"delivery","stations":[{"room":"kitchen"},{"room":"restaurant","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"lobby","right":true,"bottom":true},{"room":"room102","bottom":true}]}
   ],

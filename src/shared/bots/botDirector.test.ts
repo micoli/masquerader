@@ -93,7 +93,7 @@ describe('bots', () => {
   })
 
   it('follows a lone accusation', () => {
-    const { world, put } = startRound('impostor', 4)
+    const { world, put } = startRound('impostor', 1)
     run(world, EMERGENCY_COOLDOWN + 1)
     put('human', spawn().x, spawn().y)
     world.act('human', { kind: 'emergency' })

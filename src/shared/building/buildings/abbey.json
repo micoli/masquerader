@@ -51,6 +51,7 @@
     {"kind":"vials","stations":[{"room":"refectory"}]},
     {"kind":"codex","stations":[{"room":"crypt"}]},
     {"kind":"robot","stations":[{"room":"brewery"}]},
+    {"kind":"levers","stations":[{"room":"kitchen"}]},
     {"kind":"delivery","stations":[{"room":"kitchen","bottom":true},{"room":"refectory","right":true,"bottom":true}]},
     {"kind":"delivery","stations":[{"room":"brewery"},{"room":"dormitory","bottom":true}]}
   ],
