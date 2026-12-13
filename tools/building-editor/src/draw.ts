@@ -1,9 +1,11 @@
 import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
-import { SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection } from './edits'
+import type { Rect } from '../../../src/shared/building/furnish'
+import { rectAt, SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection } from './edits'
 import { alphaOf } from './focus'
 import { colourOf } from './geometry'
 import type { Cell, Tool } from './tools'
+import type { Drag } from './usePointerTools'
 
 export const CELL = 24
 
@@ -13,7 +15,7 @@ interface Scene {
   selection: Selection | null
   tool: Tool
   hover: Cell | null
-  drag: { from: Cell; to: Cell } | null
+  drag: Drag | null
 }
 
 const TASK_LETTER: Record<string, string> = {
@@ -55,6 +57,21 @@ const marker = (ctx: CanvasRenderingContext2D, x: number, y: number, colour: str
   ctx.fillText(label, x * CELL, y * CELL + 1)
 }
 
+const drawHandles = (ctx: CanvasRenderingContext2D, r: Rect) => {
+  const xs = [r.x, r.x + r.width / 2, r.x + r.width]
+  const ys = [r.y, r.y + r.height / 2, r.y + r.height]
+  ctx.fillStyle = '#a78bfa'
+  ctx.strokeStyle = '#fff'
+  ctx.lineWidth = 1.5
+  xs.forEach((x, i) =>
+    ys.forEach((y, k) => {
+      if (i === 1 && k === 1) return
+      ctx.fillRect(x * CELL - 4, y * CELL - 4, 8, 8)
+      ctx.strokeRect(x * CELL - 4, y * CELL - 4, 8, 8)
+    }),
+  )
+}
+
 export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, tool, hover, drag }: Scene) => {
   const alpha = (layer: Parameters<typeof alphaOf>[1]) => alphaOf(tool, layer)
   ctx.fillStyle = '#16131f'
@@ -86,6 +103,8 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, to
     ctx.lineWidth = 3
     ctx.strokeRect(c.x * CELL, c.y * CELL, c.width * CELL, c.height * CELL)
   })
+  const grabbed = rectAt(json, selection)
+  if (grabbed && tool === 'select') drawHandles(ctx, grabbed)
 
   ctx.globalAlpha = 1
   if (built) {
@@ -159,19 +178,15 @@ export const draw = (ctx: CanvasRenderingContext2D, { json, built, selection, to
   }
   ctx.globalAlpha = 1
 
-  if (drag) {
+  if (drag?.preview) {
+    const { x, y, width, height } = drag.preview
     ctx.strokeStyle = '#a78bfa'
     ctx.lineWidth = 2
-    ctx.strokeRect(
-      Math.min(drag.from.x, drag.to.x) * CELL,
-      Math.min(drag.from.y, drag.to.y) * CELL,
-      (Math.abs(drag.from.x - drag.to.x) + 1) * CELL,
-      (Math.abs(drag.from.y - drag.to.y) + 1) * CELL,
-    )
+    ctx.strokeRect(x * CELL, y * CELL, width * CELL, height * CELL)
   }
   if (hover) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'
-    ctx.lineWidth = 1
+    ctx.strokeStyle = tool === 'erase' ? '#ff4d4d' : 'rgba(255,255,255,0.5)'
+    ctx.lineWidth = tool === 'erase' ? 2 : 1
     ctx.strokeRect(hover.x * CELL, hover.y * CELL, CELL, CELL)
   }
 }

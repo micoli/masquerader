@@ -217,3 +217,76 @@ h3 {
   gap: 0.25rem;
   margin-left: 0.5rem;
 }
+.palette section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.palette h3 {
+  margin: 0.2rem 0 0;
+}
+.palette .tools {
+  grid-template-columns: 1fr;
+}
+.tools button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+}
+.tools .icon {
+  width: 1.2rem;
+  text-align: center;
+}
+.tools kbd {
+  margin-left: auto;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.3rem;
+}
+.help {
+  margin: 0;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text);
+  background: rgba(167, 139, 250, 0.12);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+.help strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+.structure ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+.structure li {
+  display: flex;
+  gap: 0.2rem;
+}
+.structure li .pick {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+}
+.structure li.on .pick {
+  background: var(--accent);
+  color: #120d24;
+}
+.structure small {
+  opacity: 0.7;
+}
+.status {
+  color: var(--text);
+}

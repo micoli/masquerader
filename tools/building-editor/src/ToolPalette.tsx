@@ -10,17 +10,66 @@ interface Props {
   onChange: (options: ToolOptions) => void
 }
 
-const TOOLS: { tool: Tool; label: string; hint: string }[] = [
-  { tool: 'select', label: 'Select', hint: 'Pick an item and drag it; arrows nudge it, R turns furniture' },
-  { tool: 'room', label: 'Room', hint: 'Drag a rectangle' },
-  { tool: 'corridor', label: 'Corridor', hint: 'Drag a rectangle' },
-  { tool: 'furniture', label: 'Furniture', hint: 'Click to place the chosen model' },
-  { tool: 'station', label: 'Task', hint: 'Click in a room: the station goes to the nearest corner' },
-  { tool: 'vent', label: 'Vent', hint: 'Click in a room' },
-  { tool: 'sabotage', label: 'Sabotage', hint: 'Click in a room' },
-  { tool: 'spawn', label: 'Spawn', hint: 'Click in the room where players start' },
-  { tool: 'erase', label: 'Erase', hint: 'Click an item to delete it' },
+interface ToolInfo {
+  tool: Tool
+  label: string
+  icon: string
+  hint: string
+}
+
+const GROUPS: { title: string; tools: ToolInfo[] }[] = [
+  {
+    title: 'Edit',
+    tools: [
+      {
+        tool: 'select',
+        label: 'Select',
+        icon: '↖',
+        hint: 'Click an item to select it. Drag it to move it; drag the purple handles of a selected room or corridor to resize it. Arrows nudge, R turns furniture, Delete removes.',
+      },
+      {
+        tool: 'erase',
+        label: 'Erase',
+        icon: '✕',
+        hint: 'Click anything to delete it: the red square shows the cell. Undo with Ctrl/Cmd+Z.',
+      },
+    ],
+  },
+  {
+    title: 'Structure',
+    tools: [
+      { tool: 'room', label: 'Room', icon: '▭', hint: 'Drag a rectangle on the empty floor. Rooms cannot overlap.' },
+      {
+        tool: 'corridor',
+        label: 'Corridor',
+        icon: '═',
+        hint: 'Drag a rectangle to link rooms. A corridor already covered by another one is refused.',
+      },
+    ],
+  },
+  {
+    title: 'Objects',
+    tools: [
+      {
+        tool: 'furniture',
+        label: 'Furniture',
+        icon: '▣',
+        hint: 'Pick a model below and click to place it. Paintings hang on the first row or column of a room.',
+      },
+    ],
+  },
+  {
+    title: 'Gameplay',
+    tools: [
+      { tool: 'station', label: 'Task', icon: '✓', hint: 'Click in a room: the station goes to the nearest corner. One item per corner.' },
+      { tool: 'vent', label: 'Vent', icon: '◍', hint: 'Click in a room. Vents of the same passage are linked.' },
+      { tool: 'sabotage', label: 'Sabotage', icon: '⚡', hint: 'Click in a room: the point goes to the nearest corner.' },
+      { tool: 'spawn', label: 'Spawn', icon: '★', hint: 'Click in the room where players start.' },
+    ],
+  },
 ]
+
+export const TOOL_KEYS = GROUPS.flatMap((group) => group.tools.map((info) => info.tool))
 
 const KINDS: TaskKind[] = [
   'wires',
@@ -48,18 +97,28 @@ const KINDS: TaskKind[] = [
 
 export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
   const set = (changes: Partial<ToolOptions>) => onChange({ ...options, ...changes })
-  const current = TOOLS.find((t) => t.tool === options.tool)
+  const current = GROUPS.flatMap((group) => group.tools).find((info) => info.tool === options.tool)
 
   return (
     <aside className="palette">
-      <div className="tools">
-        {TOOLS.map(({ tool, label }) => (
-          <button key={tool} className={tool === options.tool ? 'on' : undefined} onClick={() => set({ tool })}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="hint">{pending ? 'Click where the tray is delivered' : current?.hint}</p>
+      {GROUPS.map(({ title, tools }) => (
+        <section key={title}>
+          <h3>{title}</h3>
+          <div className="tools">
+            {tools.map(({ tool, label, icon }) => (
+              <button key={tool} className={tool === options.tool ? 'on' : undefined} onClick={() => set({ tool })}>
+                <span className="icon">{icon}</span>
+                {label}
+                <kbd>{TOOL_KEYS.indexOf(tool) + 1}</kbd>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p className="help">
+        <strong>{current?.label}</strong>
+        {pending ? 'Now click where the tray is delivered. Esc cancels.' : current?.hint}
+      </p>
       {options.tool === 'station' && (
         <label>
           Task
