@@ -17,8 +17,10 @@ export const TitlesSection = ({ players }: { players: PlayerSummary[] }) => {
       <ul>
         {awarded.map(({ title, winners }) => (
           <li key={title} className="title-card" data-title={title}>
-            <TitleIcon title={title} />
-            <strong>{t.titles[title]}</strong>
+            <strong className="title-name">
+              <TitleIcon title={title} />
+              {t.titles[title]}
+            </strong>
             <span className="title-winners">
               {winners.map((player) => (
                 <span key={player.id} className="title-winner">
