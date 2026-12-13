@@ -22,7 +22,11 @@ export class StationMarkers {
   private readonly css: string
   private readonly labels = new Map<THREE.Object3D, Label>()
 
-  constructor(color: number) {
+  constructor(
+    color: number,
+    private readonly lift = 0,
+    private readonly scale = 1,
+  ) {
     this.material = new THREE.MeshBasicMaterial({ color })
     this.css = `#${color.toString(16).padStart(6, '0')}`
   }
@@ -34,7 +38,8 @@ export class StationMarkers {
       marker.visible = !!point
       this.label(marker, point?.label)
       if (!point) return
-      marker.position.set(point.x, HEIGHT + Math.sin(time / 300) * BOB, point.y)
+      marker.position.set(point.x, HEIGHT + this.lift + Math.sin(time / 300) * BOB, point.y)
+      marker.scale.setScalar(this.scale)
       marker.rotation.y = time / 600
     })
   }

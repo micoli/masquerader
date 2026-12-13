@@ -2633,3 +2633,8 @@ kbd {
     transition: none;
   }
 }
+@media (pointer: coarse), (max-width: 600px) {
+  .tutorial-panel {
+    bottom: 9.5rem;
+  }
+}

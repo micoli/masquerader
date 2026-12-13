@@ -37,7 +37,7 @@ export class GameRenderer {
   private buildingId = building().id
   private readonly markers = new StationMarkers(0xffd60a)
   private readonly alarms = new StationMarkers(0xff3030)
-  private readonly goal = new StationMarkers(0x34d399)
+  private readonly goal = new StationMarkers(0x34d399, 1, 1.8)
   private readonly performances = new Performances()
   private readonly doors = new ShutDoors()
   private readonly scent = new ScentTrail()
