@@ -214,10 +214,18 @@ span.recorded { font-family: Georgia, 'Times New Roman', serif; font-variant: sm
 .grid .screen:only-child { grid-column: 1 / -1; }
 
 .sabotage-alert { position: absolute; top: 6.5rem; right: calc(var(--gutter) + 0.5rem); max-width: 50%; display: flex; flex-direction: column; padding: 0.4rem 0.8rem; background: rgba(159, 18, 57, 0.9); border: 1px solid rgba(244, 63, 94, 0.6); border-radius: var(--radius); text-align: right; font-weight: 600; font-size: 0.85rem; pointer-events: none; }
-.sabotage-buttons { position: absolute; bottom: 3.5rem; left: calc(var(--gutter) + 0.5rem); display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; font-size: 0.85rem; }
-.doors-menu { display: grid; grid-template-columns: repeat(3, auto); gap: 0.3rem; max-height: 40vh; overflow: auto; }
+.sabotage-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; cursor: default; }
+.sabotage-button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 3.4rem; padding: 0.35rem 0.3rem; }
+.sabotage-button { overflow: hidden; isolation: isolate; }
+.sabotage-button i { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.22); transform: scaleY(var(--cooldown, 0)); transform-origin: top; transition: transform 1s linear; z-index: -1; pointer-events: none; }
+.sabotage-button svg { width: 1.5rem; height: 1.5rem; }
+.sabotage-button span { font-size: 0.6rem; line-height: 1; }
+.sabotage-button small { position: absolute; top: 0.1rem; right: 0.2rem; font-size: 0.65rem; font-weight: 700; color: #fde68a; }
+.doors-menu button { padding: 0.3rem 0.5rem; font-size: 0.7rem; }
+.doors-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; width: 100%; max-height: 40vh; overflow: auto; }
 .task-list.jammed { font-style: italic; opacity: 0.8; }
-@media (pointer: coarse) { .sabotage-buttons { bottom: 13rem; } }
+.task-list.practice { top: auto; bottom: 3.5rem; cursor: default; }
+@media (pointer: coarse) { .sabotage-button { min-width: 3.6rem; min-height: 3.2rem; } .task-list.practice { bottom: 13rem; } }
 
 body { user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
 input, .chat ol { user-select: text; -webkit-user-select: text; }
@@ -234,9 +242,8 @@ kbd { font: 600 0.72em ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 
   .roster { top: 3.2rem; font-size: 0.75rem; }
   .role-banner, .task-list { font-size: 0.75rem; }
   .task-list { top: 3.2rem; max-width: 55%; }
-  .actions, .sabotage-buttons { font-size: 0.8rem; }
+  .actions { font-size: 0.8rem; }
   .sabotage-alert { top: 3.2rem; }
-  .sabotage-buttons { max-width: 40%; }
   .doors-menu { grid-template-columns: repeat(2, auto); }
   .bar { flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96%; }
 }
