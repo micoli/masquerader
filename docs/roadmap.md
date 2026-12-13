@@ -4,14 +4,9 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 
 ## Recommended order
 
-1. Bots that use more special powers.
-2. Surveillance, to give the Butler and the Doorman company.
+1. Surveillance, to give the Butler and the Doorman company.
 
 ## Gameplay
-
-### Special roles, next
-
-- **Bots**: bots only use the Poisoner's and the Fortune teller's powers; the others could be taught, starting with the Bodyguard and the Butler.
 
 ### Surveillance
 

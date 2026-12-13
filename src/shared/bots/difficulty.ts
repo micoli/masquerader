@@ -1,7 +1,11 @@
 import type { BotDifficulty } from '../core/settings'
 import type { Remark } from '../core/types'
 
+// How many special powers a bot uses: none, the simple ones, or all of them.
+export type PowerReach = 'none' | 'simple' | 'all'
+
 export interface Profile {
+  powers: PowerReach
   memorySeconds: number
   reactionSeconds: number
   heeds: Remark[]
@@ -19,6 +23,7 @@ const EVERY_CLAIM: Remark[] = ['sawKill', 'sawVent', 'contradiction', 'nearBody'
 
 export const PROFILES: Record<BotDifficulty, Profile> = {
   easy: {
+    powers: 'none',
     memorySeconds: 8,
     reactionSeconds: 12,
     heeds: EVERY_CLAIM,
@@ -32,6 +37,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     selfReportChance: 0,
   },
   normal: {
+    powers: 'simple',
     memorySeconds: 15,
     reactionSeconds: 8,
     heeds: EVERY_CLAIM,
@@ -45,6 +51,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     selfReportChance: 0,
   },
   hard: {
+    powers: 'all',
     memorySeconds: 25,
     reactionSeconds: 6,
     heeds: EVERY_CLAIM,

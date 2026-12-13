@@ -231,6 +231,12 @@ The round is checked after every kill, ejection, task step and departure.
 - A crewmate bot tells the truth, naming who was with it. It contradicts an alibi belied by where it saw the speaker when the meeting was called, unless both places are linked by a corridor, and suspects back whoever accuses it. Two players naming each other at the same place cover each other, and a bot never blames its own companion without proof.
 - An impostor bot gives the true alibi when a crewmate saw it, otherwise a room where it saw nobody, then blames a crewmate already suspected or seen near the body. An impostor bot never gives another impostor away.
 - Crewmate bots do their tasks and repair sabotages; facing a shut door, they take another way or wait. Impostor bots hunt isolated crewmates, sabotage, shut the room where a crewmate stands, vent and flee.
+- A bot can hold any special role. Its powers follow its difficulty (see the table below); the Poisoner poisons in place of the kill and the Firefighter holds the boiler at any level, as passive roles need no choice.
+- A bot uses its power like this:
+  - Fortune teller and Valet: as soon as it can. Butler: a few seconds after it can. Bodyguard: on the nearest player in sight. Doorman: on a random room. Perfumer: on the nearest player in sight.
+  - Pickpocket: never under the eyes of a crewmate. Forger: only shortly before it can kill. Prompter: in the room it stands in, when a crewmate is in sight and the kill is near. Illusionist: now and then, out of sight.
+  - False witness: after its first remark, in the name of a crewmate other than the player it blames. Gambler: bets on the player it votes for.
+- A bot weighs its notebook when a body is reported: whoever the Butler's register or the Doorman's log put in the room of the body, whoever the Bodyguard saw nearest to a foiled kill, and the player the Perfumer scented when their trail passed the body, count as seen near the body.
 - Bot difficulty changes how bots think, never how fast they work:
 
 | | Naive | Shrewd | Devious |
@@ -242,3 +248,4 @@ The round is checked after every kill, ejection, task step and departure.
 | Impostor alibi | any room | unseen room | unseen room, naming its accomplice |
 | Impostor blame | one time in two | always | a false accusation when nobody can vouch for the crewmate |
 | Impostor reporting its own kill | never | never | three times in ten |
+| Special powers | none | the Fortune teller, Bodyguard, Butler, Gambler and Valet | all |

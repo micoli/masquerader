@@ -5,6 +5,7 @@ import { type GameRecord, type GameSetup, simulate } from './simulate'
 import { transcript } from './transcript'
 
 const GAMES = 30
+const SPECIAL_GAMES = 10
 
 // Odd seeds play 6 bots with 1 impostor, even seeds 8 bots with 2.
 const setupFor = (difficulty: BotDifficulty, seed: number): GameSetup => ({
@@ -82,5 +83,14 @@ describe.skipIf(SIM_SEED)('bots of every difficulty', () => {
     const counts = tally(BOT_DIFFICULTIES.flatMap((difficulty) => play(difficulty).verdicts))
     if ((counts.crewContradictions ?? 0) < MIN_CONTRADICTIONS) return
     expect(rate(counts, 'crewFalseContradictions', 'crewContradictions')).toBeLessThanOrEqual(0.25)
+  })
+})
+
+describe.skipIf(SIM_SEED).each(BOT_DIFFICULTIES)('%s bots with every special role', (difficulty) => {
+  it('always finish the round and keep the rules of conduct', () => {
+    const games = Array.from({ length: SPECIAL_GAMES }, (_, i) => simulate({ ...setupFor(difficulty, i + 1), specials: true }))
+    expect(games.filter((game) => !game.winner).map((game) => game.setup.seed)).toEqual([])
+    const faulty = games.flatMap((game) => inspect(game).violations)
+    expect(faulty).toEqual([])
   })
 })

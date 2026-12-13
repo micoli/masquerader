@@ -1,5 +1,6 @@
 import { Bot } from '../bots/bot'
 import { BotDirector, type DirectorState } from '../bots/botDirector'
+import { PROFILES } from '../bots/difficulty'
 import { Suspicion } from '../bots/suspicion'
 import { Trail } from '../bots/trail'
 import { BUILDING_IDS, building, useBuilding } from '../building/building'
@@ -134,6 +135,9 @@ export class World {
     performing: (player) => !!this.performanceOf(player),
     random: () => this.random(),
     difficulty: () => this.settings.botDifficulty,
+    notebook: (id) => this.powers.notebook(id),
+    trail: (id) => this.powers.trailOf(id),
+    reach: () => PROFILES[this.settings.botDifficulty].powers,
   })
   private readonly powers = new Powers({
     phase: () => this.phase,
