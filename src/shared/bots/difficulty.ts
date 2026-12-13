@@ -4,7 +4,11 @@ import type { Remark } from '../core/types'
 // How many special powers a bot uses: none, the simple ones, or all of them.
 export type PowerReach = 'none' | 'simple' | 'all'
 
+// How a bot picks the rooms it wanders to: at random, the longest unseen, or the longest unseen near its work.
+export type WanderStyle = 'random' | 'stale' | 'discreet'
+
 export interface Profile {
+  wander: WanderStyle
   powers: PowerReach
   memorySeconds: number
   logSeconds: number
@@ -24,6 +28,7 @@ const EVERY_CLAIM: Remark[] = ['sawKill', 'sawVent', 'contradiction', 'nearBody'
 
 export const PROFILES: Record<BotDifficulty, Profile> = {
   easy: {
+    wander: 'random',
     powers: 'none',
     memorySeconds: 8,
     logSeconds: 30,
@@ -39,6 +44,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     selfReportChance: 0,
   },
   normal: {
+    wander: 'stale',
     powers: 'simple',
     memorySeconds: 15,
     logSeconds: 90,
@@ -54,6 +60,7 @@ export const PROFILES: Record<BotDifficulty, Profile> = {
     selfReportChance: 0,
   },
   hard: {
+    wander: 'discreet',
     powers: 'all',
     memorySeconds: 25,
     logSeconds: 180,

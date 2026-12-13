@@ -40,6 +40,9 @@ export class Bot {
   scentTrail: Point[] = []
   notesRead = 0
   warnings = 0
+  // A stroll through a few rooms, started when a task is done.
+  wander: { goal: Point; rooms: number; until: number } | null = null
+  wanderDue = false
   readonly sightings = new Map<string, Sighting>()
   readonly trail = new Trail()
   private path: Point[] = []
@@ -57,6 +60,8 @@ export class Bot {
     this.pause = 0
     this.worked = 0
     this.goal = null
+    this.wander = null
+    this.wanderDue = false
     this.fleeing = false
     this.ventSeconds = 0
     this.crawled = false
@@ -147,8 +152,12 @@ export class Bot {
 
   // A free spot in a random room: furniture may stand on the room's centre.
   private pickRoom(): Point {
-    const all = Object.values(rooms())
-    const { x, y, width, height } = all[Math.floor(this.random() * all.length)]
+    const names = Object.keys(rooms())
+    return this.pointIn(names[Math.floor(this.random() * names.length)])
+  }
+
+  pointIn(room: string): Point {
+    const { x, y, width, height } = rooms()[room]
     for (;;) {
       const spot = { x: x + 0.5 + Math.floor(this.random() * width), y: y + 0.5 + Math.floor(this.random() * height) }
       if (!isBlocked(spot.x, spot.y)) return spot

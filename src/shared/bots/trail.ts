@@ -31,6 +31,18 @@ export class Trail {
     return this.visits.get(id) ?? []
   }
 
+  // When anyone but `except` was last seen in a room, or -Infinity if never.
+  lastSeenIn(room: string, except: string): number {
+    return Math.max(
+      -Infinity,
+      ...[...this.visits]
+        .filter(([id]) => id !== except)
+        .flatMap(([, visits]) => visits)
+        .filter(({ spot }) => 'room' in spot && spot.room === room)
+        .map(({ to }) => to),
+    )
+  }
+
   during(id: string, from: number, to: number): Visit[] {
     return this.of(id).filter((visit) => visit.to >= from && visit.from <= to)
   }

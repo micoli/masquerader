@@ -59,4 +59,12 @@ describe('trail', () => {
     trail.note('a', hall, 40, 30)
     expect(trail.of('a').map(({ spot }) => spot)).toEqual([library, hall])
   })
+
+  it('tells when a room was last seen occupied by someone else', () => {
+    const trail = new Trail()
+    trail.note('a', hall, 5)
+    trail.note('me', hall, 9)
+    expect(trail.lastSeenIn('hall', 'me')).toBe(5)
+    expect(trail.lastSeenIn('library', 'me')).toBe(-Infinity)
+  })
 })

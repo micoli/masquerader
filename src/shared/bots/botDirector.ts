@@ -1,7 +1,7 @@
 import { building } from '../building/building'
 import type { Shut } from '../building/doors'
 import { nearSpot, nextTo, sameSpot, spots } from '../building/locate'
-import { spawn } from '../building/map'
+import { rooms, spawn } from '../building/map'
 import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
@@ -24,6 +24,11 @@ const FLEE_VENT_RANGE = 8
 const HIDE_SECONDS = 1.5
 const SUSPICION_RANGE = 5
 const RANDOM_VOTE_CHANCE = 0.6
+const WANDER_MIN_SECONDS = 5
+const WANDER_EXTRA_SECONDS = 10
+const WANDER_MAX_ROOMS = 3
+const WANDER_REVISIT_SECONDS = 30
+const WANDER_NEAR_TASK = 12
 
 export interface Scene {
   players: () => Player[]
@@ -346,8 +351,60 @@ export class BotDirector {
       const mates = this.thinkers().filter((p) => p.alive && p.role === 'crewmate')
       return sabotage.stations[mates.indexOf(bot) % sabotage.stations.length]
     }
+    if (bot.alive) {
+      const stroll = this.strollGoal(bot)
+      if (stroll) return stroll
+    }
     const task = bot.tasks.find(stationOf)
     return task ? stationOf(task)! : null
+  }
+
+  // A few rooms to look at for a while, once a task is done.
+  private strollGoal(bot: Thinker): Point | null {
+    const { brain } = bot
+    if (!brain.wander) {
+      if (!brain.wanderDue) return null
+      brain.wanderDue = false
+      const count = 1 + Math.floor(this.scene.random() * WANDER_MAX_ROOMS)
+      const until = this.clock + WANDER_MIN_SECONDS + this.scene.random() * WANDER_EXTRA_SECONDS
+      brain.wander = { goal: this.roomToWander(bot), rooms: count, until }
+      return brain.wander.goal
+    }
+    const walk = brain.wander
+    const arrived = distance(bot, walk.goal) <= TASK_RANGE / 2
+    if (this.clock >= walk.until || (arrived && walk.rooms <= 1)) {
+      brain.wander = null
+      return null
+    }
+    if (!arrived) return walk.goal
+    walk.rooms--
+    walk.goal = this.roomToWander(bot)
+    return walk.goal
+  }
+
+  private roomToWander(bot: Thinker): Point {
+    const { brain } = bot
+    const style = this.profile().wander
+    const here = spotOf(bot)
+    const names = Object.keys(rooms()).filter((name) => !(here && 'room' in here && here.room === name))
+    if (style === 'random') return brain.pointIn(this.pick(names)!)
+    const centerOf = (name: string) => ({ x: rooms()[name].x + rooms()[name].width / 2, y: rooms()[name].y + rooms()[name].height / 2 })
+    let options = names
+    if (style === 'discreet') {
+      const left = new Set(
+        brain.trail
+          .of(bot.id)
+          .filter((visit) => this.clock - visit.to <= WANDER_REVISIT_SECONDS && 'room' in visit.spot)
+          .map((visit) => ('room' in visit.spot ? visit.spot.room : '')),
+      )
+      const task = bot.tasks.find(stationOf)
+      const station = task && stationOf(task)
+      const near = names.filter((name) => !left.has(name) && (!station || distance(centerOf(name), station) <= WANDER_NEAR_TASK))
+      if (near.length) options = near
+    }
+    const age = (name: string) => brain.trail.lastSeenIn(name, bot.id)
+    const oldest = Math.min(...options.map(age))
+    return brain.pointIn(this.pick(options.filter((name) => age(name) === oldest))!)
   }
 
   // The nearest crewmate in sight that no other crewmate is watching.
@@ -429,6 +486,8 @@ export class BotDirector {
     const task = bot.tasks.find(stationOf)
     if (!task || distance(bot, stationOf(task)!) > TASK_RANGE) return
     bot.working = task.id
-    if (bot.brain.work(dt)) this.scene.advance(bot, task.id)
+    if (!bot.brain.work(dt)) return
+    bot.brain.wanderDue = true
+    this.scene.advance(bot, task.id)
   }
 }

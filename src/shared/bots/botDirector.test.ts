@@ -6,6 +6,7 @@ import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
 import { World } from '../core/world'
+import { stationOf } from '../rules/tasks'
 import { vents } from '../rules/vents'
 
 const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647
@@ -53,6 +54,18 @@ describe('bots', () => {
     const trail = players.get('bot-2')!.brain!.trail
     expect(trail.of('human').map(({ spot }) => spot)).toEqual([{ room: name }])
     expect(trail.of('bot-2').map(({ spot }) => spot)).toEqual([{ room: name }])
+  })
+
+  it('wanders for a few seconds once a task is done, then goes back to its tasks', () => {
+    const { world, players, put } = startRound('crewmate')
+    isolate(players, ['bot-2'])
+    const bot = players.get('bot-2')!
+    const station = stationOf(bot.tasks.find(stationOf)!)!
+    put('bot-2', station.x, station.y)
+    run(world, 10, () => !!bot.brain!.wander)
+    expect(bot.brain!.wander).not.toBeNull()
+    run(world, 40, () => !bot.brain!.wander)
+    expect(bot.brain!.wander).toBeNull()
   })
 
   it('hunts a lone crewmate, then escapes through a passage', () => {
@@ -206,7 +219,7 @@ describe('bots', () => {
   })
 
   it('lies as an impostor: an alibi, then a crewmate to blame and vote against', () => {
-    const { world } = startRound('crewmate')
+    const { world } = startRound('crewmate', 6)
     run(world, 120, () => !!world.snapshotFor('human').meeting?.result)
     const meeting = world.snapshotFor('human').meeting!
     const said = meeting.chat.filter((entry) => entry.from === 'bot-1')
