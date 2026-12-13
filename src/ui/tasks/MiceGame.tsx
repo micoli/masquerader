@@ -4,15 +4,18 @@ import { TaskLayout } from './TaskLayout'
 import './MiceGame.css'
 
 const HOLES = 6
-const GOAL = 8
+const GOAL = 6
 const SPAWN_MS = 600
 const PEEK_MS = 900
+const WARN_MS = 700
 const AT_ONCE = 2
 const BONK_MS = 450
 
 interface Mouse {
   id: number
   hole: number
+  // A ghost shows where the mouse is about to come out; it cannot be hit yet.
+  ghost: boolean
 }
 
 export const MiceGame = ({ validated, onDone }: { validated: boolean; onDone: () => void }) => {
@@ -32,7 +35,7 @@ export const MiceGame = ({ validated, onDone }: { validated: boolean; onDone: ()
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  // A mouse peeks out of a free hole, never the one just used, and hides again if nobody hits it.
+  // A ghost announces a free hole, never the one just used; the mouse then peeks out and hides again if nobody hits it.
   useEffect(() => {
     if (validated || hits >= GOAL) return
     const spawn = window.setInterval(() => {
@@ -42,17 +45,20 @@ export const MiceGame = ({ validated, onDone }: { validated: boolean; onDone: ()
         (hole) => hole !== lastHole.current && !current.some((mouse) => mouse.hole === hole),
       )
       const hole = free[Math.floor(Math.random() * free.length)]
-      const mouse = { id: nextId.current++, hole }
+      const mouse = { id: nextId.current++, hole, ghost: true }
       lastHole.current = hole
       setMice([...current, mouse])
-      later(() => setMice((list) => list.filter(({ id }) => id !== mouse.id)), PEEK_MS)
+      later(() => {
+        setMice((list) => list.map((candidate) => (candidate.id === mouse.id ? { ...candidate, ghost: false } : candidate)))
+        later(() => setMice((list) => list.filter(({ id }) => id !== mouse.id)), PEEK_MS)
+      }, WARN_MS)
     }, SPAWN_MS)
     return () => clearInterval(spawn)
   }, [validated, hits])
 
   const hit = (hole: number) => {
     const mouse = mice.find((candidate) => candidate.hole === hole)
-    if (!mouse || validated) return
+    if (!mouse || mouse.ghost || validated) return
     setMice(mice.filter(({ id }) => id !== mouse.id))
     setBonked((list) => [...list, mouse])
     later(() => setBonked((list) => list.filter(({ id }) => id !== mouse.id)), BONK_MS)
@@ -78,7 +84,7 @@ export const MiceGame = ({ validated, onDone }: { validated: boolean; onDone: ()
               >
                 <span className="hole">
                   {mouse && (
-                    <span key={mouse.id} className="mouse">
+                    <span key={`${mouse.id}-${mouse.ghost}`} className={mouse.ghost ? 'mouse ghost' : 'mouse'}>
                       🐭
                     </span>
                   )}
