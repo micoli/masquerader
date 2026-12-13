@@ -6,9 +6,9 @@ import type { LessonId } from '../shared/tutorial/lesson'
 import { begin, prepare } from '../shared/tutorial/setup'
 import { lessonOf, Tutorial, type TutorialView } from '../shared/tutorial/tutorial'
 import { worldStage } from '../shared/tutorial/worldStage'
-import { LocalHub } from './localHub'
 import type { GameProtocol } from './protocol'
 import type { Session } from './session'
+import { LocalHub } from './session'
 import { WorldGame } from './worldGame'
 
 // A lesson is a world of its own, read by the tutorial before every step.

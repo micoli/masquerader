@@ -1,4 +1,4 @@
-import type { MediaChannel, VoiceRoute } from '../../net/transport'
+import type { MediaChannel, VoiceRoute } from '../../net/session'
 
 const VOLUME_KEY = 'voiceVolume'
 const SPEAKING_LEVEL = 0.02
