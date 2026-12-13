@@ -1,6 +1,6 @@
 import { PLAYER_RADIUS } from '../core/config'
 import type { Point } from '../core/types'
-import { type Building, building } from './building'
+import type { Building } from './building'
 import type { Rect, Room } from './furnish'
 
 // Cell indexes closed by shut doors.
@@ -22,7 +22,7 @@ const NEIGHBOURS = [
 const contains = (r: Rect, { x, y }: Point) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height
 
 // A door is any floor cell just outside the room: no building has to declare them.
-export const doorsOf = (room: Room, { rooms, floor, width }: Building = building()): Door[] => {
+export const doorsOf = (room: Room, { rooms, floor, width }: Building): Door[] => {
   const area = rooms[room]
   if (!area) return []
   return floor.flatMap((isFloor, index) => {
@@ -37,7 +37,7 @@ export const doorsOf = (room: Room, { rooms, floor, width }: Building = building
 // Sight tests ask for the shut cells many times a tick, and a building never changes once compiled.
 const cache = new WeakMap<Building, Map<Room, Shut>>()
 
-export const shutBy = (room: Room | null | undefined, within: Building = building()): Shut => {
+export const shutBy = (room: Room | null | undefined, within: Building): Shut => {
   if (!room) return NOTHING_SHUT
   const rooms = cache.get(within) ?? new Map<Room, Shut>()
   cache.set(within, rooms)
@@ -58,4 +58,4 @@ export const clearOf = (position: Point, doors: Door[]): Point => {
   return { x: position.x, y: position.y, [axis]: centre + side * (0.5 + PLAYER_RADIUS + 0.01) }
 }
 
-export const isShut = (shut: Shut, x: number, y: number): boolean => shut.has(Math.floor(y) * building().width + Math.floor(x))
+export const isShut = ({ width }: Building, shut: Shut, x: number, y: number): boolean => shut.has(Math.floor(y) * width + Math.floor(x))

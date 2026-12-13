@@ -1,4 +1,4 @@
-import { vents } from '../rules/vents'
+import { BUILDINGS } from '../building/building'
 import { distanceTo, type Lesson, type Moment, type Step, selfOf } from './lesson'
 
 const INFO_SECONDS = 6
@@ -33,7 +33,7 @@ const impostorSteps = (): Step[] => {
       goal: (moment) => {
         const self = selfOf(moment)
         if (!self) return null
-        return [...vents()].sort((a, b) => distanceTo(a, self) - distanceTo(b, self))[0] ?? null
+        return [...BUILDINGS[moment.view.building]!.vents].sort((a, b) => distanceTo(a, self) - distanceTo(b, self))[0] ?? null
       },
     },
     {

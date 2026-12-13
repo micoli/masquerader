@@ -1,12 +1,10 @@
-import { type Building, building } from '../building/building'
+import type { Building } from '../building/building'
 import type { Place } from '../building/places'
 import { BOILER_SECONDS, TASK_RANGE } from '../core/config'
 import type { Settings } from '../core/settings'
 import type { Point, SabotageKind, SabotageView } from '../core/types'
 
-export const sabotageStations = (kind: SabotageKind): Place[] => building().sabotage[kind]
-
-export const offeredSabotages = (settings: Settings, { sabotage }: Building = building()): SabotageKind[] =>
+export const offeredSabotages = (settings: Settings, { sabotage }: Building): SabotageKind[] =>
   settings.communicationsSabotage && sabotage.communications.length ? ['lights', 'boiler', 'communications'] : ['lights', 'boiler']
 
 export const isAt = (position: Point, station: Point): boolean => Math.hypot(position.x - station.x, position.y - station.y) <= TASK_RANGE
@@ -14,12 +12,15 @@ export const isAt = (position: Point, station: Point): boolean => Math.hypot(pos
 export class Sabotage {
   private remaining: number
 
-  constructor(readonly kind: SabotageKind) {
+  constructor(
+    readonly kind: SabotageKind,
+    private readonly building: Building,
+  ) {
     this.remaining = kind === 'boiler' ? BOILER_SECONDS : Infinity
   }
 
   get stations(): Place[] {
-    return sabotageStations(this.kind)
+    return this.building.sabotage[this.kind]
   }
 
   // The boiler needs one player on each of its stations at the same time; the others are repaired by hand.

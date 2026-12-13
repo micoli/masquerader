@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Manor } from '../../../src/game/manor'
-import { type Building, withBuilding } from '../../../src/shared/building/building'
+import type { Building } from '../../../src/shared/building/building'
 
 interface StageOptions {
   // Editing keeps the left button for the tools, so the camera uses the others.
@@ -49,7 +49,7 @@ export class ManorStage {
       this.scene.remove(this.manor.group)
       this.manor.dispose()
     }
-    this.manor = withBuilding(built, () => new Manor())
+    this.manor = new Manor(built)
     this.manor.light(null, 0)
     this.scene.add(this.manor.group)
     this.applyFurnitureAlpha()

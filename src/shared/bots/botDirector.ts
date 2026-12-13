@@ -1,7 +1,6 @@
-import { building } from '../building/building'
+import type { Building } from '../building/building'
 import type { Shut } from '../building/doors'
 import { nearSpot, nextTo, sameSpot, spots } from '../building/locate'
-import { rooms, spawn } from '../building/map'
 import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
@@ -9,7 +8,7 @@ import type { Action, Actions, Note, Point, Remark, RemarkEntry, SabotageKind, S
 import { isAccusation, type Meeting, type Said } from '../rules/meeting'
 import type { Sabotage } from '../rules/sabotage'
 import { stationOf } from '../rules/tasks'
-import { linkedTo, vents } from '../rules/vents'
+import { linkedTo } from '../rules/vents'
 import { type Bot, towards } from './bot'
 import { BotPowers } from './botPowers'
 import { type PowerReach, PROFILES, type Profile } from './difficulty'
@@ -38,6 +37,7 @@ const COVER_EXTRA_SECONDS = 10
 const CROWD_SECONDS = 20
 
 export interface Scene {
+  building: () => Building
   players: () => Player[]
   sabotage: () => Sabotage | null
   sabotages: () => SabotageKind[]
@@ -71,6 +71,10 @@ export class BotDirector {
 
   private readonly powers: BotPowers
 
+  private get building(): Building {
+    return this.scene.building()
+  }
+
   constructor(private readonly scene: Scene) {
     this.powers = new BotPowers(scene, {
       crew: () => this.crew(),
@@ -99,7 +103,7 @@ export class BotDirector {
     if (prey && !this.profile().stalks && distance(bot, prey) < CHASE_RANGE) return towards(bot, prey, dt)
     // A stalking bot keeps its distance until it is time to strike.
     if (prey && !this.mayStrike(bot) && distance(bot, prey) <= STALK_DISTANCE) return { x: 0, y: 0 }
-    return bot.brain.steer(bot, dt, prey ?? this.goalOf(bot), this.scene.shut())
+    return bot.brain.steer(this.building, bot, dt, prey ?? this.goalOf(bot), this.scene.shut())
   }
 
   act(bot: Thinker, dt: number): void {
@@ -219,8 +223,8 @@ export class BotDirector {
       return { remark: 'alibi', about: witness?.id ?? null, spot: truth }
     }
     const watched = this.crew().flatMap((p) => trail.during(p.id, since, this.calledAt).map((visit) => visit.spot))
-    const scene = this.body && spotOf(this.body)
-    const rooms = spots(building()).filter((spot) => 'room' in spot)
+    const scene = this.body && spotOf(this.building, this.body)
+    const rooms = spots(this.building).filter((spot) => 'room' in spot)
     const safe = profile.liesCarefully
       ? rooms.filter((spot) => !watched.some((seen) => nearSpot(seen, spot)) && !(scene && nearSpot(scene, spot)))
       : rooms
@@ -303,7 +307,7 @@ export class BotDirector {
   private check(bot: Thinker, speaker: string, spot: Spot, companion: string | null): void {
     const { trail, suspicion } = bot.brain
     const last = trail.during(speaker, this.calledAt - ALIBI_SECONDS, this.calledAt).at(-1)
-    if (last && !nextTo(spots(building()), last.spot, spot)) return suspicion.witness(speaker, 'contradiction', last.spot)
+    if (last && !nextTo(spots(this.building), last.spot, spot)) return suspicion.witness(speaker, 'contradiction', last.spot)
     if (companion === bot.id && !last) suspicion.know(speaker, HEARSAY.contradiction!)
   }
 
@@ -343,7 +347,7 @@ export class BotDirector {
   }
 
   private note(bot: Thinker, seen: Player): void {
-    const spot = spotOf(seen)
+    const spot = spotOf(this.building, seen)
     if (spot) bot.brain.trail.note(seen.id, spot, this.clock, this.profile().logSeconds)
   }
 
@@ -357,7 +361,7 @@ export class BotDirector {
     const cover = this.coverGoal(bot)
     if (cover) return cover
     const crew = bot.alive && bot.role === 'crewmate'
-    if (crew && this.hasProof(bot) && bot.emergencies > 0) return spawn()
+    if (crew && this.hasProof(bot) && bot.emergencies > 0) return this.building.spawn
     const sabotage = this.scene.sabotage()
     if (sabotage && crew) {
       // Bots split between the stations of a sabotage.
@@ -392,13 +396,13 @@ export class BotDirector {
     const crowd = (name: string) =>
       this.crew().filter((p) => trail.during(p.id, since, this.clock).some(({ spot }) => 'room' in spot && spot.room === name)).length
     const far = (name: string) => {
-      const { x, y, width, height } = rooms()[name]
+      const { x, y, width, height } = this.building.rooms[name]
       return !killedAt || distance({ x: x + width / 2, y: y + height / 2 }, killedAt) > SUSPICION_RANGE
     }
-    const names = Object.keys(rooms()).filter(far)
+    const names = Object.keys(this.building.rooms).filter(far)
     const most = Math.max(0, ...names.map(crowd))
     if (!most) return null
-    return bot.brain.pointIn(this.pick(names.filter((name) => crowd(name) === most))!)
+    return bot.brain.pointIn(this.building, this.pick(names.filter((name) => crowd(name) === most))!)
   }
 
   // A few rooms to look at for a while, once a task is done.
@@ -427,10 +431,13 @@ export class BotDirector {
   private roomToWander(bot: Thinker): Point {
     const { brain } = bot
     const style = this.profile().wander
-    const here = spotOf(bot)
-    const names = Object.keys(rooms()).filter((name) => !(here && 'room' in here && here.room === name))
-    if (style === 'random') return brain.pointIn(this.pick(names)!)
-    const centerOf = (name: string) => ({ x: rooms()[name].x + rooms()[name].width / 2, y: rooms()[name].y + rooms()[name].height / 2 })
+    const here = spotOf(this.building, bot)
+    const names = Object.keys(this.building.rooms).filter((name) => !(here && 'room' in here && here.room === name))
+    if (style === 'random') return brain.pointIn(this.building, this.pick(names)!)
+    const centerOf = (name: string) => ({
+      x: this.building.rooms[name].x + this.building.rooms[name].width / 2,
+      y: this.building.rooms[name].y + this.building.rooms[name].height / 2,
+    })
     let options = names
     if (style === 'discreet') {
       const left = new Set(
@@ -446,7 +453,7 @@ export class BotDirector {
     }
     const age = (name: string) => brain.trail.lastSeenIn(name, bot.id)
     const oldest = Math.min(...options.map(age))
-    return brain.pointIn(this.pick(options.filter((name) => age(name) === oldest))!)
+    return brain.pointIn(this.building, this.pick(options.filter((name) => age(name) === oldest))!)
   }
 
   // The nearest crewmate in sight that no other crewmate is watching.
@@ -484,7 +491,7 @@ export class BotDirector {
   }
 
   private escapeRoute(bot: Thinker) {
-    return vents()
+    return this.building.vents
       .filter((vent) => distance(bot, vent) <= FLEE_VENT_RANGE)
       .sort((a, b) => distance(bot, a) - distance(bot, b))[0]
   }
@@ -516,7 +523,7 @@ export class BotDirector {
     const target = this.pick(options)!
     if (target !== 'doors') return this.scene.act(bot.id, { kind: 'sabotage', target })
     const victim = this.pick(this.crew())
-    const spot = victim && spotOf(victim)
+    const spot = victim && spotOf(this.building, victim)
     if (spot && 'room' in spot) this.scene.act(bot.id, { kind: 'closeDoors', room: spot.room })
   }
 
@@ -536,7 +543,7 @@ export class BotDirector {
     if (bot.brain.ventSeconds < HIDE_SECONDS) return
     bot.brain.ventSeconds = 0
     if (!bot.brain.crawled) {
-      const exits = linkedTo(bot.vent!)
+      const exits = linkedTo(this.building.vents, bot.vent!)
       bot.brain.crawled = true
       return this.scene.act(bot.id, { kind: 'crawl', to: exits[Math.floor(this.scene.random() * exits.length)].id })
     }

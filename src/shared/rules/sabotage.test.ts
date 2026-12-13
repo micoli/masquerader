@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { spawn } from '../building/map'
+import { DEFAULT_BUILDING } from '../building/building'
 import { BOILER_SECONDS, DARK_SIGHT_RANGE, IMPOSTOR_SIGHT_RANGE, OPENING_SABOTAGE_COOLDOWN } from '../core/config'
 import { World } from '../core/world'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
-import { sabotageStations } from './sabotage'
-import { vents } from './vents'
 
 interface Internals {
   players: Map<string, { x: number; y: number }>
@@ -28,9 +26,9 @@ const startRound = () => {
 
 describe('places', () => {
   it('puts every valve, fuse box and vent within reach', () => {
-    ;[...(['lights', 'boiler'] as const).flatMap(sabotageStations), ...vents()].forEach((spot) => {
-      expect(collides(spot.x, spot.y)).toBe(false)
-      expect(findPath(spawn(), spot).length).toBeGreaterThan(0)
+    ;[...DEFAULT_BUILDING.sabotage.lights, ...DEFAULT_BUILDING.sabotage.boiler, ...DEFAULT_BUILDING.vents].forEach((spot) => {
+      expect(collides(DEFAULT_BUILDING, spot.x, spot.y)).toBe(false)
+      expect(findPath(DEFAULT_BUILDING, DEFAULT_BUILDING.spawn, spot).length).toBeGreaterThan(0)
     })
   })
 })
@@ -49,7 +47,7 @@ describe('sabotage', () => {
     expect(world.snapshotFor('a').sight).toBe(IMPOSTOR_SIGHT_RANGE)
     world.act('b', { kind: 'repair' })
     expect(world.snapshotFor('b').sabotage).not.toBeNull()
-    put('b', sabotageStations('lights')[0])
+    put('b', DEFAULT_BUILDING.sabotage.lights[0])
     world.act('b', { kind: 'repair' })
     expect(world.snapshotFor('b').sabotage).toBeNull()
     expect(world.snapshotFor('a').actions.sabotage).toBe(false)
@@ -58,7 +56,7 @@ describe('sabotage', () => {
   it('gives the impostor the win when the boiler is left alone', () => {
     const { world, put } = startRound()
     world.act('a', { kind: 'sabotage', target: 'boiler' })
-    put('b', sabotageStations('boiler')[0])
+    put('b', DEFAULT_BUILDING.sabotage.boiler[0])
     run(world, BOILER_SECONDS + 1)
     expect(world.snapshotFor('b').winner).toBe('impostor')
   })
@@ -66,8 +64,8 @@ describe('sabotage', () => {
   it('stops the boiler with one player at each valve', () => {
     const { world, put } = startRound()
     world.act('a', { kind: 'sabotage', target: 'boiler' })
-    put('b', sabotageStations('boiler')[0])
-    put('c', sabotageStations('boiler')[1])
+    put('b', DEFAULT_BUILDING.sabotage.boiler[0])
+    put('c', DEFAULT_BUILDING.sabotage.boiler[1])
     run(world, 1)
     expect(world.snapshotFor('b').sabotage).toBeNull()
   })
@@ -89,8 +87,8 @@ describe('sabotage', () => {
 describe('vents', () => {
   it('hides an impostor and carries them along a passage', () => {
     const { world, put } = startRound()
-    put('a', vents()[0])
-    put('b', { x: vents()[0].x - 2, y: vents()[0].y })
+    put('a', DEFAULT_BUILDING.vents[0])
+    put('b', { x: DEFAULT_BUILDING.vents[0].x - 2, y: DEFAULT_BUILDING.vents[0].y })
     world.act('a', { kind: 'vent' })
     expect(world.snapshotFor('b').players.map((p) => p.id)).not.toContain('a')
     const [exit] = world.snapshotFor('a').vent!.exits
@@ -101,7 +99,7 @@ describe('vents', () => {
 
   it('is closed to the crew', () => {
     const { world, put } = startRound()
-    put('b', vents()[0])
+    put('b', DEFAULT_BUILDING.vents[0])
     world.act('b', { kind: 'vent' })
     expect(world.snapshotFor('b').vent).toBeNull()
   })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { vents } from '../rules/vents'
+import { DEFAULT_BUILDING } from '../building/building'
 import { World } from './world'
 
 const lobby = () => {
@@ -25,7 +25,7 @@ describe('exploring as an impostor', () => {
   it('lets the impostor use vents and sabotage without ending anything', () => {
     const world = lobby()
     world.act('a', { kind: 'practiceRole', role: 'impostor' })
-    const [vent] = vents()
+    const [vent] = DEFAULT_BUILDING.vents
     put(world, 'a', vent)
     expect(world.snapshotFor('a').actions).toMatchObject({ vent: true, sabotage: true, kill: null })
     world.act('a', { kind: 'vent' })
@@ -40,7 +40,7 @@ describe('exploring as an impostor', () => {
 
   it('gives crewmates nothing to do with vents', () => {
     const world = lobby()
-    put(world, 'a', vents()[0])
+    put(world, 'a', DEFAULT_BUILDING.vents[0])
     expect(world.snapshotFor('a').actions.vent).toBe(false)
     expect(world.snapshotFor('a').actions.sabotage).toBe(false)
   })

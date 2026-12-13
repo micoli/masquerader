@@ -1,5 +1,4 @@
 import { sameSpot } from '../building/locate'
-import { rooms } from '../building/map'
 import { distance, type Player } from '../core/player'
 import type { Action, Point } from '../core/types'
 import type { SpecialRole } from '../roles/roles'
@@ -68,7 +67,7 @@ export class BotPowers {
     const fresh = notes.slice(bot.brain.notesRead)
     bot.brain.notesRead = notes.length
     if (!body) return
-    const scene = spotOf(body)
+    const scene = spotOf(this.scene.building(), body)
     const suspect = (id: string) => id !== bot.id && id !== body.id && bot.brain.suspicion.witness(id, 'nearBody')
     fresh.forEach((note) => {
       if (note.kind === 'register') {
@@ -116,7 +115,7 @@ export class BotPowers {
       case 'perfumer':
         return this.pickWard(bot, role)
       case 'doorman':
-        return { kind: 'power', room: this.pick(Object.keys(rooms())) }
+        return { kind: 'power', room: this.pick(Object.keys(this.scene.building().rooms)) }
       case 'pickpocket':
         return this.stealth(bot, target)
       case 'forger':
@@ -153,7 +152,7 @@ export class BotPowers {
   private darken(bot: Thinker): Action | null {
     if (bot.killCooldown > PROMPT_LEAD) return null
     if (!this.eyes.crew().some((p) => this.scene.watches(bot, p))) return null
-    const here = spotOf(bot)
+    const here = spotOf(this.scene.building(), bot)
     return here && 'room' in here ? { kind: 'power', room: here.room } : null
   }
 

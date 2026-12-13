@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_BUILDING, isWall } from '../building/building'
 import { centerOf } from '../building/furnish'
-import { isWall, rooms, spawn } from '../building/map'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { canSee } from '../space/visibility'
@@ -18,13 +18,15 @@ const run = (world: World, seconds: number) => {
 
 describe('manor', () => {
   it('connects every room to the ballroom', () => {
-    Object.values(rooms()).forEach((room) => expect(findPath(spawn(), centerOf(room)).length).toBeGreaterThan(0))
+    Object.values(DEFAULT_BUILDING.rooms).forEach((room) =>
+      expect(findPath(DEFAULT_BUILDING, DEFAULT_BUILDING.spawn, centerOf(room)).length).toBeGreaterThan(0),
+    )
   })
 
   it('blocks sight through walls', () => {
-    expect(isWall(11.5, 2.5)).toBe(true)
-    expect(canSee({ x: 9, y: 2.5 }, { x: 13.5, y: 2.5 })).toBe(false)
-    expect(canSee({ x: 9, y: 4.5 }, { x: 13.5, y: 4.5 })).toBe(true)
+    expect(isWall(DEFAULT_BUILDING, 11.5, 2.5)).toBe(true)
+    expect(canSee(DEFAULT_BUILDING, { x: 9, y: 2.5 }, { x: 13.5, y: 2.5 })).toBe(false)
+    expect(canSee(DEFAULT_BUILDING, { x: 9, y: 4.5 }, { x: 13.5, y: 4.5 })).toBe(true)
   })
 })
 
@@ -79,7 +81,7 @@ describe('world', () => {
     run(world, 10)
     const after = world.snapshotFor('bot-1').players
     expect(after).not.toEqual(before)
-    after.forEach((p) => expect(collides(p.x, p.y)).toBe(false))
+    after.forEach((p) => expect(collides(DEFAULT_BUILDING, p.x, p.y)).toBe(false))
   })
 
   it('makes late joiners watch the round and play the next one', () => {

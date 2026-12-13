@@ -1,3 +1,4 @@
+import type { Building } from '../building/building'
 import { VOICE_FULL_RANGE, VOICE_RANGE } from '../core/config'
 import type { Phase, Point } from '../core/types'
 import { canSee } from '../space/visibility'
@@ -18,20 +19,20 @@ const fade = (speaker: Point, listener: Point): number => {
 }
 
 // Ghosts are only heard by ghosts; the living hear each other through open space during a round.
-export const volume = (phase: Phase, speaker: Voice, listener: Voice): number => {
+export const volume = (building: Building, phase: Phase, speaker: Voice, listener: Voice): number => {
   if (speaker.id === listener.id) return 0
   if (phase === 'lobby' || phase === 'ended') return 1
   if (speaker.ghost) return listener.ghost ? 1 : 0
   if (phase === 'meeting') return 1
   if (speaker.vented) return 0
   if (listener.ghost) return fade(speaker, listener)
-  return canSee(listener, speaker, VOICE_RANGE) ? fade(speaker, listener) : 0
+  return canSee(building, listener, speaker, VOICE_RANGE) ? fade(speaker, listener) : 0
 }
 
-export const hearing = (phase: Phase, voices: Voice[]): Map<string, Map<string, number>> =>
+export const hearing = (building: Building, phase: Phase, voices: Voice[]): Map<string, Map<string, number>> =>
   new Map(
     voices.map((listener) => [
       listener.id,
-      new Map(voices.map((speaker) => [speaker.id, volume(phase, speaker, listener)] as const).filter(([, level]) => level > 0)),
+      new Map(voices.map((speaker) => [speaker.id, volume(building, phase, speaker, listener)] as const).filter(([, level]) => level > 0)),
     ]),
   )

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { vents } from '../rules/vents'
+import { DEFAULT_BUILDING } from '../building/building'
 import { World } from './world'
 
 const run = (world: World, seconds: number) => {
@@ -32,7 +32,7 @@ describe('world save', () => {
     const world = new World()
     world.add('host', 'Host')
     world.act('host', { kind: 'practiceRole', role: 'impostor' })
-    const [vent] = vents()
+    const [vent] = DEFAULT_BUILDING.vents
     Object.assign(playerOf(world, 'host'), { x: vent.x, y: vent.y })
     world.act('host', { kind: 'vent' })
     expect(world.snapshotFor('host').vent).not.toBeNull()

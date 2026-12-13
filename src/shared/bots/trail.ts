@@ -1,4 +1,4 @@
-import { building } from '../building/building'
+import type { Building } from '../building/building'
 import { locate, sameSpot } from '../building/locate'
 import type { Point, Spot } from '../core/types'
 
@@ -10,7 +10,7 @@ export interface Visit {
   to: number
 }
 
-export const spotOf = (point: Point): Spot | null => locate(building(), point)
+export const spotOf = (building: Building, point: Point): Spot | null => locate(building, point)
 
 export class Trail {
   private readonly visits = new Map<string, Visit[]>()

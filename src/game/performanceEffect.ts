@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Building } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
 import type { Performance, TaskKind } from '../shared/core/types'
 
@@ -87,9 +88,9 @@ const champagne: Build = (group, paint) => {
 
 const BUILDS: Partial<Record<TaskKind, Build>> = { candelabra: candles, piano: music, champagne }
 
-export const createPerformanceEffect = ({ kind, station }: Performance): PerformanceEffect => {
+export const createPerformanceEffect = ({ kind, station }: Performance, building: Building): PerformanceEffect => {
   const group = new THREE.Group()
-  const { x, y } = propOf(station)
+  const { x, y } = propOf(building, station)
   group.position.set(x, 0, y)
   const materials: THREE.Material[] = []
   const paint = (color: number, opacity = 1) => {

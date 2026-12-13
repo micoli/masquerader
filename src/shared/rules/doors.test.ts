@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUILDINGS, useBuilding, withBuilding } from '../building/building'
+import { BUILDINGS, DEFAULT_BUILDING } from '../building/building'
 import { doorsOf, shutBy } from '../building/doors'
 import { centerOf } from '../building/furnish'
 import { DOORS_SECONDS, SABOTAGE_COOLDOWN } from '../core/config'
@@ -10,7 +10,6 @@ import { findPath } from '../space/path'
 import { canSee } from '../space/visibility'
 
 const startRound = (doorsSabotage = true) => {
-  useBuilding('manor')
   const world = new World(() => 0.5)
   for (const id of ['ann', 'bob', 'cat', 'dan']) world.add(id, id)
   world.forcedRoles.set('dan', 'impostor')
@@ -25,25 +24,22 @@ const close = (world: World, room = 'library') => world.act('dan', { kind: 'clos
 
 describe('doors', () => {
   it.each(Object.values(BUILDINGS))('seal every room of the $id', (candidate) => {
-    withBuilding(candidate, () => {
-      Object.entries(candidate.rooms).forEach(([name, area]) => {
-        const shut = shutBy(name)
-        expect(doorsOf(name).length, name).toBeGreaterThan(0)
-        const outside = Object.entries(candidate.rooms).filter(([other]) => other !== name)
-        outside.forEach(([, other]) => expect(findPath(centerOf(area), centerOf(other), shut), name).toEqual([]))
-      })
+    Object.entries(candidate.rooms).forEach(([name, area]) => {
+      const shut = shutBy(name, candidate)
+      expect(doorsOf(name, candidate).length, name).toBeGreaterThan(0)
+      const outside = Object.entries(candidate.rooms).filter(([other]) => other !== name)
+      outside.forEach(([, other]) => expect(findPath(candidate, centerOf(area), centerOf(other), shut), name).toEqual([]))
     })
   })
 
   it('block passage and sight', () => {
-    useBuilding('manor')
-    const shut = shutBy('library')
+    const shut = shutBy('library', DEFAULT_BUILDING)
     const inside = { x: 9.5, y: 4.5 }
     const beyond = { x: 11.5, y: 4.5 }
-    expect(canSee(inside, beyond)).toBe(true)
-    expect(canSee(inside, beyond, undefined, shut)).toBe(false)
-    expect(collides(10.5, 4.5)).toBe(false)
-    expect(collides(10.5, 4.5, shut)).toBe(true)
+    expect(canSee(DEFAULT_BUILDING, inside, beyond)).toBe(true)
+    expect(canSee(DEFAULT_BUILDING, inside, beyond, undefined, shut)).toBe(false)
+    expect(collides(DEFAULT_BUILDING, 10.5, 4.5)).toBe(false)
+    expect(collides(DEFAULT_BUILDING, 10.5, 4.5, shut)).toBe(true)
   })
 
   it('cannot be shut unless the host turns the sabotage on', () => {
@@ -80,7 +76,7 @@ describe('doors', () => {
     Object.assign(players.get('ann')!, { x: from, y: 4.5 })
     close(world)
     expect(players.get('ann')!.x).toBeCloseTo(to)
-    expect(collides(players.get('ann')!.x, 4.5, shutBy('library'))).toBe(false)
+    expect(collides(DEFAULT_BUILDING, players.get('ann')!.x, 4.5, shutBy('library', DEFAULT_BUILDING))).toBe(false)
   })
 
   it('open again when a meeting is called', () => {

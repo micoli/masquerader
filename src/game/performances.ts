@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Building } from '../shared/building/building'
 import type { PlayerState } from '../shared/core/types'
 import { createPerformanceEffect, type PerformanceEffect } from './performanceEffect'
 
@@ -7,7 +8,7 @@ export class Performances {
   readonly group = new THREE.Group()
   private readonly effects = new Map<string, PerformanceEffect & { key: string }>()
 
-  sync(players: PlayerState[], time: number): void {
+  sync(players: PlayerState[], time: number, building: Building): void {
     const current = new Map<string, NonNullable<PlayerState['performing']>>(
       players.flatMap(({ id, performing }) =>
         performing ? [[`${id}-${performing.kind}-${performing.station.x}-${performing.station.y}`, performing]] : [],
@@ -17,7 +18,7 @@ export class Performances {
       if (!current.has(key)) this.remove(effect)
     })
     current.forEach((performance, key) => {
-      const effect = this.effects.get(key) ?? this.add(key, performance)
+      const effect = this.effects.get(key) ?? this.add(key, performance, building)
       effect.animate(time)
     })
   }
@@ -26,8 +27,8 @@ export class Performances {
     this.effects.forEach((effect) => this.remove(effect))
   }
 
-  private add(key: string, performance: NonNullable<PlayerState['performing']>) {
-    const effect = { ...createPerformanceEffect(performance), key }
+  private add(key: string, performance: NonNullable<PlayerState['performing']>, building: Building) {
+    const effect = { ...createPerformanceEffect(performance, building), key }
     this.effects.set(key, effect)
     this.group.add(effect.group)
     return effect

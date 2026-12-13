@@ -1,6 +1,6 @@
+import type { Building } from '../building/building'
 import { isBlocked } from '../building/decor'
 import { isShut, NOTHING_SHUT } from '../building/doors'
-import { mapWidth } from '../building/map'
 import type { Point } from '../core/types'
 
 const NEIGHBOURS = [
@@ -10,11 +10,11 @@ const NEIGHBOURS = [
   { x: 0, y: -1 },
 ]
 
-const indexOf = ({ x, y }: Point) => y * mapWidth() + x
 const cellOf = ({ x, y }: Point): Point => ({ x: Math.floor(x), y: Math.floor(y) })
 
 // Cell centres to walk through, in order; empty when the goal cannot be reached.
-export const findPath = (from: Point, goal: Point, shut = NOTHING_SHUT): Point[] => {
+export const findPath = (building: Building, from: Point, goal: Point, shut = NOTHING_SHUT): Point[] => {
+  const indexOf = ({ x, y }: Point) => y * building.width + x
   const start = cellOf(from)
   const end = cellOf(goal)
   const parents = new Map<number, Point | null>([[indexOf(end), null]])
@@ -22,7 +22,7 @@ export const findPath = (from: Point, goal: Point, shut = NOTHING_SHUT): Point[]
   for (const cell of queue) {
     for (const offset of NEIGHBOURS) {
       const next = { x: cell.x + offset.x, y: cell.y + offset.y }
-      if (isBlocked(next.x, next.y) || isShut(shut, next.x, next.y) || parents.has(indexOf(next))) continue
+      if (isBlocked(building, next.x, next.y) || isShut(building, shut, next.x, next.y) || parents.has(indexOf(next))) continue
       parents.set(indexOf(next), cell)
       queue.push(next)
     }

@@ -1,7 +1,6 @@
 import * as THREE from 'three'
-import { building } from '../shared/building/building'
+import { type Building, isWall } from '../shared/building/building'
 import { shutBy } from '../shared/building/doors'
-import { isWall, mapHeight, mapWidth } from '../shared/building/map'
 import type { Point } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
 import { Props } from './props'
@@ -15,13 +14,14 @@ interface Tile extends Point {
   color: THREE.Color
 }
 
-const cellsOfMap = () =>
-  Array.from({ length: mapWidth() * mapHeight() }, (_, i) => ({
-    x: i % mapWidth(),
-    y: Math.floor(i / mapWidth()),
+const cellsOf = ({ width, height }: Building) =>
+  Array.from({ length: width * height }, (_, i) => ({
+    x: i % width,
+    y: Math.floor(i / width),
   }))
 
-const bordersFloor = ({ x, y }: Point) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => !isWall(x + dx, y + dy)))
+const bordersFloor = (building: Building, { x, y }: Point) =>
+  [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => !isWall(building, x + dx, y + dy)))
 
 const buildTiles = (tiles: Tile[], height: number, material = new THREE.MeshStandardMaterial()): THREE.InstancedMesh => {
   const geometry = new THREE.BoxGeometry(1, height, 1)
@@ -40,14 +40,17 @@ export class Manor {
   readonly group = new THREE.Group()
   private readonly layers: { tiles: Tile[]; mesh: THREE.InstancedMesh }[]
   private viewKey: string | null = null
-  private readonly props = new Props(SHADOW)
+  private readonly props: Props
 
-  constructor() {
-    const cells = cellsOfMap()
-    const { wallSkin } = building()
-    const floor = cells.filter(({ x, y }) => !isWall(x, y)).map((cell) => ({ ...cell, color: FLOOR_COLORS[(cell.x + cell.y) % 2] }))
+  constructor(private readonly building: Building) {
+    this.props = new Props(SHADOW, building.props)
+    const cells = cellsOf(building)
+    const { wallSkin } = building
+    const floor = cells
+      .filter(({ x, y }) => !isWall(building, x, y))
+      .map((cell) => ({ ...cell, color: FLOOR_COLORS[(cell.x + cell.y) % 2] }))
     const walls = cells
-      .filter((cell) => isWall(cell.x, cell.y) && bordersFloor(cell))
+      .filter((cell) => isWall(building, cell.x, cell.y) && bordersFloor(building, cell))
       .map((cell) => ({ ...cell, color: wallColor(wallSkin, cell.x, cell.y) }))
     const floorMesh = buildTiles(floor, 0.1)
     floorMesh.position.y = -0.1
@@ -63,8 +66,8 @@ export class Manor {
     const key = viewer ? `${viewer.x.toFixed(1)},${viewer.y.toFixed(1)},${range},${shutRoom}` : 'all'
     if (key === this.viewKey) return
     this.viewKey = key
-    const shut = shutBy(shutRoom)
-    const isSeen = (point: Point) => !viewer || canSee(viewer, point, range, shut)
+    const shut = shutBy(shutRoom, this.building)
+    const isSeen = (point: Point) => !viewer || canSee(this.building, viewer, point, range, shut)
     this.props.light(isSeen)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {

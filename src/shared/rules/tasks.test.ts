@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { spawn } from '../building/map'
+import { DEFAULT_BUILDING } from '../building/building'
 import { SETTING_CHOICES } from '../core/settings'
 import { World } from '../core/world'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { budgetOf } from './taskDifficulty'
-import { assignTasks, pointsOf, type Task, templates } from './tasks'
+import { assignTasks, pointsOf, type Task } from './tasks'
 
 interface Internals {
   players: Map<string, { x: number; y: number; alive: boolean; tasks: Task[] }>
@@ -31,11 +31,11 @@ const doAll = (world: World, players: Internals['players'], id: string) => {
 
 describe('tasks', () => {
   it('puts every station within reach', () => {
-    templates()
+    DEFAULT_BUILDING.templates
       .flatMap((t) => t.stations)
       .forEach((station) => {
-        expect(collides(station.x, station.y)).toBe(false)
-        expect(findPath(spawn(), station).length).toBeGreaterThan(0)
+        expect(collides(DEFAULT_BUILDING, station.x, station.y)).toBe(false)
+        expect(findPath(DEFAULT_BUILDING, DEFAULT_BUILDING.spawn, station).length).toBeGreaterThan(0)
       })
   })
 
@@ -43,8 +43,8 @@ describe('tasks', () => {
     const total = (tasks: Task[]) => tasks.reduce((sum, task) => sum + pointsOf(task) * task.stations.length, 0)
     SETTING_CHOICES.taskCount.forEach((count) => {
       for (let i = 0; i < 30; i++) {
-        expect(total(assignTasks(budgetOf(count), Math.random, false))).toBe(budgetOf(count))
-        expect(total(assignTasks(budgetOf(count), Math.random, true))).toBe(budgetOf(count))
+        expect(total(assignTasks(DEFAULT_BUILDING, budgetOf(count), Math.random, false))).toBe(budgetOf(count))
+        expect(total(assignTasks(DEFAULT_BUILDING, budgetOf(count), Math.random, true))).toBe(budgetOf(count))
       }
     })
   })
@@ -92,7 +92,7 @@ describe('practice in the lobby', () => {
 
   it('offers every station and never validates them', () => {
     const { world, player } = lobby()
-    const stations = templates().flatMap((template) => template.stations)
+    const stations = DEFAULT_BUILDING.templates.flatMap((template) => template.stations)
     expect(world.snapshotFor('a').tasks.map((task) => task.station)).toEqual(stations)
     const before = world.snapshotFor('a').tasks
     stations.forEach(({ x, y }) => {

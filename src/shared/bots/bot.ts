@@ -1,6 +1,6 @@
+import type { Building } from '../building/building'
 import { isBlocked } from '../building/decor'
 import { isShut, NOTHING_SHUT } from '../building/doors'
-import { rooms } from '../building/map'
 import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from '../core/config'
 import type { Point } from '../core/types'
 import { findPath } from '../space/path'
@@ -132,10 +132,10 @@ export class Bot {
   }
 
   // Heads to the goal if there is one, otherwise wanders from room to room.
-  steer(position: Point, dt: number, goal: Point | null = null, shut = NOTHING_SHUT): Point {
+  steer(building: Building, position: Point, dt: number, goal: Point | null = null, shut = NOTHING_SHUT): Point {
     this.aim(goal)
     // A door shut across the path: look for another way, or wait for it to open.
-    if (this.path.some(({ x, y }) => isShut(shut, x, y))) this.path = []
+    if (this.path.some(({ x, y }) => isShut(building, shut, x, y))) this.path = []
     if (goal && Math.hypot(goal.x - position.x, goal.y - position.y) < TASK_RANGE / 2) return still
     if (this.pause > 0) {
       this.pause -= dt
@@ -146,7 +146,7 @@ export class Bot {
       if (!this.path.length && !goal) this.pause = this.random() * MAX_PAUSE_SECONDS
     }
     if (this.pause > 0) return still
-    if (!this.path.length) this.path = findPath(position, goal ?? this.pickRoom(), shut)
+    if (!this.path.length) this.path = findPath(building, position, goal ?? this.pickRoom(building), shut)
     if (!this.path.length && shut.size) this.pause = BLOCKED_SECONDS
     const [next] = this.path
     return next ? towards(position, next, dt) : still
@@ -163,16 +163,16 @@ export class Bot {
   }
 
   // A free spot in a random room: furniture may stand on the room's centre.
-  private pickRoom(): Point {
-    const names = Object.keys(rooms())
-    return this.pointIn(names[Math.floor(this.random() * names.length)])
+  private pickRoom(building: Building): Point {
+    const names = Object.keys(building.rooms)
+    return this.pointIn(building, names[Math.floor(this.random() * names.length)])
   }
 
-  pointIn(room: string): Point {
-    const { x, y, width, height } = rooms()[room]
+  pointIn(building: Building, room: string): Point {
+    const { x, y, width, height } = building.rooms[room]
     for (;;) {
       const spot = { x: x + 0.5 + Math.floor(this.random() * width), y: y + 0.5 + Math.floor(this.random() * height) }
-      if (!isBlocked(spot.x, spot.y)) return spot
+      if (!isBlocked(building, spot.x, spot.y)) return spot
     }
   }
 }
