@@ -18,8 +18,8 @@ export const WithDeadAndAway: Story = {
   args: {
     snapshot: {
       ...base,
-      roster: [...base.roster.slice(0, 4), player('bot-9', 'Away', COLORS[3], false), player('bot-8', 'Dead', COLORS[4], true)].map((entry) =>
-        entry.id === 'bot-9' ? { ...entry, connected: false } : entry,
+      roster: [...base.roster.slice(0, 4), player('bot-9', 'Away', COLORS[3], false), player('bot-8', 'Dead', COLORS[4], true)].map(
+        (entry) => (entry.id === 'bot-9' ? { ...entry, connected: false } : entry),
       ),
     },
   },

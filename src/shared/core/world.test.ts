@@ -1,13 +1,13 @@
-import { wearing } from './outfit.fixture'
 import { describe, expect, it } from 'vitest'
-import { MAX_PLAYERS, NAME_LENGTH, REJOIN_SECONDS } from './config'
-import { isWall, rooms, spawn } from '../building/map'
 import { centerOf } from '../building/furnish'
+import { isWall, rooms, spawn } from '../building/map'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { canSee } from '../space/visibility'
+import { MAX_PLAYERS, NAME_LENGTH, REJOIN_SECONDS } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
 import { READY_MADE_OUTFITS } from './outfit'
+import { wearing } from './outfit.fixture'
 import { World } from './world'
 
 const fill = (world: World, ids: string[]) => ids.forEach((id) => world.add(id, id))
@@ -121,14 +121,20 @@ describe('world', () => {
 
   it('refuses a late joiner in a full round without bots', () => {
     const world = new World()
-    fill(world, Array.from({ length: MAX_PLAYERS }, (_, i) => `p${i}`))
+    fill(
+      world,
+      Array.from({ length: MAX_PLAYERS }, (_, i) => `p${i}`),
+    )
     world.start()
     expect(world.add('late', 'x')).toBe(false)
   })
 
   it('keeps the bot when a departed player frees the seat of a late joiner', () => {
     const world = new World()
-    fill(world, Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => `p${i}`))
+    fill(
+      world,
+      Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => `p${i}`),
+    )
     world.addBot()
     world.start()
     expect(world.add('late', 'x')).toBe(true)

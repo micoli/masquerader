@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { TaskLayout } from './TaskLayout'
 import { Gramophone } from './Gramophone'
+import { TaskLayout } from './TaskLayout'
 import { Waveform } from './Waveform'
 import './TransferGame.css'
 
@@ -41,7 +41,9 @@ export const TransferGame = ({ validated, onDone }: { validated: boolean; onDone
             <Waveform progress={progress} time={elapsed} done={validated} />
           </>
         ) : (
-          <button className="brass-button" onClick={() => setStarted(true)}>{t.transferStart}</button>
+          <button className="brass-button" onClick={() => setStarted(true)}>
+            {t.transferStart}
+          </button>
         )}
       </div>
     </TaskLayout>

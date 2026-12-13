@@ -1,5 +1,5 @@
-import { Document, NodeIO, TextureInfo, type Material } from '@gltf-transform/core'
-import { move, weld, type Part, type Vec3 } from './mesh.ts'
+import { Document, type Material, NodeIO, TextureInfo } from '@gltf-transform/core'
+import { move, type Part, type Vec3, weld } from './mesh.ts'
 import type { Palette } from './palette.ts'
 
 const newellNormal = (points: readonly Vec3[]): Vec3 => {
@@ -64,8 +64,10 @@ export const writeGlb = async (path: string, name: string, parts: readonly Part[
   if (textures.emissive) material.setEmissiveTexture(texture('Emission', textures.emissive)).setEmissiveFactor([1, 1, 1])
   nearest(material)
 
-  const accessor = (type: 'VEC2' | 'VEC3' | 'SCALAR', array: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>) =>
-    document.createAccessor().setType(type).setArray(array).setBuffer(buffer)
+  const accessor = (
+    type: 'VEC2' | 'VEC3' | 'SCALAR',
+    array: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,
+  ) => document.createAccessor().setType(type).setArray(array).setBuffer(buffer)
   let triangles = 0
   const node = (nodeName: string, nodeParts: readonly Part[]) => {
     const created = document.createNode(nodeName)
@@ -82,12 +84,23 @@ export const writeGlb = async (path: string, name: string, parts: readonly Part[
     return created.setMesh(document.createMesh(nodeName).addPrimitive(primitive))
   }
 
-  const root = node(name, parts.filter((part) => !part.node))
-  const animated = Map.groupBy(parts.filter((part) => part.node), (part) => JSON.stringify(part.node))
+  const root = node(
+    name,
+    parts.filter((part) => !part.node),
+  )
+  const animated = Map.groupBy(
+    parts.filter((part) => part.node),
+    (part) => JSON.stringify(part.node),
+  )
   animated.forEach((group) => {
     const { name: nodeName, pivot } = group[0]!.node!
     const [x, y, z] = pivot
-    root.addChild(node(nodeName, group.map((part) => move(part, -x, -y, -z))).setTranslation(toYUp(pivot) as [number, number, number]))
+    root.addChild(
+      node(
+        nodeName,
+        group.map((part) => move(part, -x, -y, -z)),
+      ).setTranslation(toYUp(pivot) as [number, number, number]),
+    )
   })
   document.createScene('Scene').addChild(root)
   await new NodeIO().write(path, document)

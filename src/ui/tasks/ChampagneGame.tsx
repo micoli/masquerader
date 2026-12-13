@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { ChampagneFlute } from './ChampagneFlute'
 import { TaskLayout } from './TaskLayout'

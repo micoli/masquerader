@@ -1,4 +1,4 @@
-import type { Protocol, Arrival as BaseArrival } from '@micoli/p2p-game'
+import type { Arrival as BaseArrival, Protocol } from '@micoli/p2p-game'
 import type { Dress } from '../shared/core/outfit'
 import type { Action, Point, Snapshot } from '../shared/core/types'
 import type { WorldSave } from '../shared/core/world'

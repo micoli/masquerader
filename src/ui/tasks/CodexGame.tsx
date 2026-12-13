@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { CodexSymbol } from './CodexSymbol'
 import { around, cycle, matches, randomPuzzle } from './codex'

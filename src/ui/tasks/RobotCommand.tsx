@@ -7,7 +7,15 @@ const ARROWS: Record<Command, string> = {
 }
 
 export const RobotCommand = ({ command }: { command: Command }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.4}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d={ARROWS[command]} />
   </svg>
 )

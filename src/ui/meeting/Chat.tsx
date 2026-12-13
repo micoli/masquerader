@@ -1,8 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { CHAT_LENGTH } from '../../shared/core/config'
-import { isAccusation } from '../../shared/rules/meeting'
 import type { ChatLine, PlayerInfo } from '../../shared/core/types'
+import { isAccusation } from '../../shared/rules/meeting'
 import { PlayerTag } from '../hud/PlayerTag'
 import { spotName } from '../hud/spotName'
 import { REMARK_ICONS } from './remarkIcons'
@@ -18,8 +18,7 @@ interface Props {
   children?: ReactNode
 }
 
-const continues = (entry: ChatLine, previous: ChatLine | undefined) =>
-  previous?.from === entry.from && previous.ghost === entry.ghost
+const continues = (entry: ChatLine, previous: ChatLine | undefined) => previous?.from === entry.from && previous.ghost === entry.ghost
 
 export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, onNoIdea, children }: Props) => {
   const { t } = useI18n()
@@ -31,7 +30,8 @@ export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, 
     if (entry.remark === 'noIdea') return t.noIdea
     const place = entry.spot ? spotName(t, entry.spot) : '?'
     if (entry.remark === 'alibi') return t.alibi(place, find(entry.about)?.name)
-    if (entry.remark === 'contradiction') return entry.spot ? t.contradiction(find(entry.about)?.name ?? '?', place) : t.contradictionUnknown(find(entry.about)?.name ?? '?')
+    if (entry.remark === 'contradiction')
+      return entry.spot ? t.contradiction(find(entry.about)?.name ?? '?', place) : t.contradictionUnknown(find(entry.about)?.name ?? '?')
     return t[entry.remark](find(entry.about)?.name ?? '?')
   }
 
@@ -65,7 +65,14 @@ export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, 
           .map((entry, index) => (
             <li key={index} className={classesOf(entry, index)}>
               {!continues(entry, entries[index - 1]) && <PlayerTag player={find(entry.from)} />}
-              {'text' in entry ? <span>{textOf(entry)}</span> : <span className="chip">{iconOf(entry)}{textOf(entry)}</span>}
+              {'text' in entry ? (
+                <span>{textOf(entry)}</span>
+              ) : (
+                <span className="chip">
+                  {iconOf(entry)}
+                  {textOf(entry)}
+                </span>
+              )}
             </li>
           ))
           .reverse()}

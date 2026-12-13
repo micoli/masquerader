@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { toWorld } from '../../game/input'
 import type { Point } from '../../shared/core/types'
 

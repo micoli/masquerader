@@ -1,4 +1,4 @@
-import { GuestSession as PeerGuestSession, HOST_GRACE_MS } from '@micoli/p2p-game'
+import { HOST_GRACE_MS, GuestSession as PeerGuestSession } from '@micoli/p2p-game'
 import type { GameProtocol } from './protocol'
 
 export { HOST_GRACE_MS }

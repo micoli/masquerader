@@ -1,11 +1,11 @@
-import { PeerSession, type Persist as PeerPersist } from '@micoli/p2p-game'
+import { type Persist as PeerPersist, PeerSession } from '@micoli/p2p-game'
 import { measureTick } from '../monitoring/gameMetrics'
-import type { GameProtocol } from './protocol'
 import type { HostStart } from './hostSession'
+import type { GameProtocol } from './protocol'
 import type { SavedGame } from './savedGame'
 import type { HostControls, Session } from './session'
 import type { Arrival, Transport } from './transport'
-import { worldGames, type WorldGame } from './worldGame'
+import { type WorldGame, worldGames } from './worldGame'
 
 export type Persist = PeerPersist<GameProtocol>
 

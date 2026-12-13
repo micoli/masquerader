@@ -1,6 +1,18 @@
 import type { PlayerSummary, Role, ScoreLine, ScoreLines } from '../../shared/core/types'
 
-export type StatKey = 'score' | 'survival' | 'distance' | 'meetings' | 'tasks' | 'rightVotes' | 'votes' | 'kills' | 'sabotages' | 'vents' | 'falseAlibis' | 'rightContradictions'
+export type StatKey =
+  | 'score'
+  | 'survival'
+  | 'distance'
+  | 'meetings'
+  | 'tasks'
+  | 'rightVotes'
+  | 'votes'
+  | 'kills'
+  | 'sabotages'
+  | 'vents'
+  | 'falseAlibis'
+  | 'rightContradictions'
 
 export const COLUMNS: Record<Role, StatKey[]> = {
   crewmate: ['score', 'tasks', 'rightVotes', 'rightContradictions', 'meetings', 'survival', 'distance'],

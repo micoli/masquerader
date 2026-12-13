@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { building } from '../building/building'
+import { locate, nextTo, spots } from '../building/locate'
 import { rooms, spawn } from '../building/map'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
-import type { BotDifficulty } from '../core/settings'
-import { locate, nextTo, spots } from '../building/locate'
-import { building } from '../building/building'
 import { distance, type Player } from '../core/player'
-import { vents } from '../rules/vents'
+import type { BotDifficulty } from '../core/settings'
 import { World } from '../core/world'
+import { vents } from '../rules/vents'
 
 const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647
 

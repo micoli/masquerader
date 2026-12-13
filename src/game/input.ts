@@ -27,8 +27,7 @@ export const ignoreHeldKeys = () => pressed.forEach((key) => ignored.add(key))
 
 const isDown = (key: string) => pressed.has(key) && !ignored.has(key)
 
-const axis = (negative: string[], positive: string[]): number =>
-  Number(positive.some(isDown)) - Number(negative.some(isDown))
+const axis = (negative: string[], positive: string[]): number => Number(positive.some(isDown)) - Number(negative.some(isDown))
 
 // The isometric camera shows the manor rotated by 45°.
 export const toWorld = (right: number, up: number): Point => ({

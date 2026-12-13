@@ -11,7 +11,8 @@ export const rotate = (ring: Ring, steps: number): Ring => ring.map((_, slot) =>
 const sameRing = (a: Ring, b: Ring) => a.every((mark, slot) => mark === b[slot])
 
 // A ring that looks the same after some turn would make several positions equivalent.
-const isAsymmetric = (ring: Ring) => Array.from({ length: SLOTS - 1 }, (_, i) => i + 1).every((steps) => !sameRing(ring, rotate(ring, steps)))
+const isAsymmetric = (ring: Ring) =>
+  Array.from({ length: SLOTS - 1 }, (_, i) => i + 1).every((steps) => !sameRing(ring, rotate(ring, steps)))
 
 const randomRing = (random: () => number): Ring => {
   const ring: Ring = Array(SLOTS).fill(false)

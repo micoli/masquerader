@@ -1,7 +1,7 @@
+import type { Point } from '../core/types'
 import { building, propCell } from './building'
 import type { Place, Prop } from './furnish'
 import { isWall } from './map'
-import type { Point } from '../core/types'
 
 export type { Prop }
 

@@ -1,7 +1,7 @@
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { CAPACITY, isSolved, pour, randomPuzzle } from './vials'
 import { TaskLayout } from './TaskLayout'
+import { CAPACITY, isSolved, pour, randomPuzzle } from './vials'
 import './VialsGame.css'
 
 const LIQUIDS = ['#ef4444', '#3b82f6', '#4ade80']
@@ -44,7 +44,11 @@ export const VialsGame = ({ validated, onDone }: { validated: boolean; onDone: (
               onClick={() => choose(index)}
             >
               {Array.from({ length: CAPACITY }, (_, level) => (
-                <span key={level} className="layer" style={{ background: vial[level] === undefined ? 'transparent' : LIQUIDS[vial[level]!] }} />
+                <span
+                  key={level}
+                  className="layer"
+                  style={{ background: vial[level] === undefined ? 'transparent' : LIQUIDS[vial[level]!] }}
+                />
               ))}
             </button>
           ))}

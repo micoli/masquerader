@@ -34,7 +34,14 @@ export const PlayerCard = ({ player, meeting, isSelf, interactive, open, onClick
 
   return (
     <li className={classes.filter(Boolean).join(' ')}>
-      <button type="button" className="card-button" disabled={!interactive} title={meeting.voted.includes(player.id) ? t.hasVoted : undefined} aria-expanded={open} onClick={onClick}>
+      <button
+        type="button"
+        className="card-button"
+        disabled={!interactive}
+        title={meeting.voted.includes(player.id) ? t.hasVoted : undefined}
+        aria-expanded={open}
+        onClick={onClick}
+      >
         <span className="card-info">
           <span className="card-name">
             <Portrait outfit={player.outfit} color={player.color} />

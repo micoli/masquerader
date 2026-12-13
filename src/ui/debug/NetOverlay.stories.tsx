@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { NetOverlay, type PlayerLink } from '@micoli/p2p-game'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 const link = (peerId: string, playerId: string, hops: number, direct: boolean, bytesSent: number, bytesReceived: number): PlayerLink => ({
   peerId,
@@ -15,7 +15,10 @@ const session = {
   subscribe: () => () => {},
   links: async () => {
     sampled++
-    return [link('a', 'player-1', 1, true, sampled * 30_000, sampled * 4000), link('b', 'player-2', 2, false, sampled * 12_000, sampled * 2500)]
+    return [
+      link('a', 'player-1', 1, true, sampled * 30_000, sampled * 4000),
+      link('b', 'player-2', 2, false, sampled * 12_000, sampled * 2500),
+    ]
   },
 }
 

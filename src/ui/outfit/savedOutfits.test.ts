@@ -11,7 +11,12 @@ describe('saved outfits', () => {
   })
 
   it('keeps what it knows and drops what it does not', () => {
-    const shelf = readShelf([saved('Bal'), 'junk', { name: 'x' }, { name: '', dress: { outfit: { silhouette: 'dragon' }, color: '#000000' } }])
+    const shelf = readShelf([
+      saved('Bal'),
+      'junk',
+      { name: 'x' },
+      { name: '', dress: { outfit: { silhouette: 'dragon' }, color: '#000000' } },
+    ])
     expect(shelf[0]).toEqual(saved('Bal'))
     expect(shelf[1]).toBeNull()
     expect(shelf[2]).toBeNull()

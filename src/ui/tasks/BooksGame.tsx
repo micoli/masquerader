@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { BOOK_COUNT, isSorted, randomShelf, swap } from './books'
 import { TaskLayout } from './TaskLayout'
@@ -25,10 +25,10 @@ export const BooksGame = ({ validated, onDone }: { validated: boolean; onDone: (
       lefts.current.set(height, left)
       if (still || before === undefined || before === left) return
       const shift = before - left
-      element.animate(
-        [{ translate: `${shift}px 0` }, { translate: `${shift / 2}px ${LIFT}`, offset: 0.5 }, { translate: '0 0' }],
-        { duration: SWAP_MS, easing: 'ease-in-out' },
-      )
+      element.animate([{ translate: `${shift}px 0` }, { translate: `${shift / 2}px ${LIFT}`, offset: 0.5 }, { translate: '0 0' }], {
+        duration: SWAP_MS,
+        easing: 'ease-in-out',
+      })
     })
   }, [shelf])
 

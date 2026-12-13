@@ -1,4 +1,4 @@
-import type { PlayerLink, Session as LibSession, SessionState as LibSessionState } from '@micoli/p2p-game'
+import type { Session as LibSession, SessionState as LibSessionState, PlayerLink } from '@micoli/p2p-game'
 import type { Settings } from '../shared/core/settings'
 import type { GameProtocol } from './protocol'
 

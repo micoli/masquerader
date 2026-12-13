@@ -1,19 +1,19 @@
-import { towards, type Bot } from './bot'
-import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
+import { building } from '../building/building'
+import type { Shut } from '../building/doors'
+import { nearSpot, nextTo, sameSpot, spots } from '../building/locate'
 import { spawn } from '../building/map'
-import { isAccusation, type Meeting, type Said } from '../rules/meeting'
+import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
 import { distance, type Player } from '../core/player'
+import type { BotDifficulty } from '../core/settings'
+import type { Action, Actions, Point, Remark, RemarkEntry, SabotageKind, Spot } from '../core/types'
+import { isAccusation, type Meeting, type Said } from '../rules/meeting'
 import type { Sabotage } from '../rules/sabotage'
 import { stationOf } from '../rules/tasks'
-import type { Action, Actions, Point, Remark, RemarkEntry, SabotageKind, Spot } from '../core/types'
-import type { Shut } from '../building/doors'
 import { linkedTo, vents } from '../rules/vents'
-import type { BotDifficulty } from '../core/settings'
+import { type Bot, towards } from './bot'
 import { PROFILES, type Profile } from './difficulty'
-import { spotOf } from './trail'
 import { HEARSAY, PROOF } from './suspicion'
-import { nearSpot, nextTo, sameSpot, spots } from '../building/locate'
-import { building } from '../building/building'
+import { spotOf } from './trail'
 
 // Players move fast: only a sighting at the very call of the meeting can belie an alibi.
 const ALIBI_SECONDS = 1
@@ -120,7 +120,10 @@ export class BotDirector {
         const [, clue] = bot.brain.suspicion.found((id) => id === companion)[0] ?? []
         const covered = (id: string) => id === companion && !(clue && (isAccusation(clue.remark) || clue.remark === 'contradiction'))
         const others = (id: string) => id !== bot.id && this.living(id) && !covered(id)
-        meeting.vote(bot.id, bot.role === 'impostor' ? this.frame(bot, meeting) : bot.brain.suspicion.prime(others, this.profile().weighsCredibility))
+        meeting.vote(
+          bot.id,
+          bot.role === 'impostor' ? this.frame(bot, meeting) : bot.brain.suspicion.prime(others, this.profile().weighsCredibility),
+        )
       })
   }
 
@@ -152,8 +155,12 @@ export class BotDirector {
   private retort(bot: Thinker, meeting: Meeting, mine: readonly Said[]): RemarkEntry | null {
     const accuser = meeting
       .remarksSince(0)
-      .find(({ from, remark, about, dead }) => about === bot.id && (isAccusation(remark) || remark === 'contradiction') && !dead && this.living(from))?.from
-    if (!accuser || bot.brain.suspicion.trusts(accuser) || mine.some((said) => said.remark === 'suspect' && said.about === accuser)) return null
+      .find(
+        ({ from, remark, about, dead }) =>
+          about === bot.id && (isAccusation(remark) || remark === 'contradiction') && !dead && this.living(from),
+      )?.from
+    if (!accuser || bot.brain.suspicion.trusts(accuser) || mine.some((said) => said.remark === 'suspect' && said.about === accuser))
+      return null
     return { remark: 'suspect', about: accuser }
   }
 
@@ -227,9 +234,7 @@ export class BotDirector {
     const since = Math.max(last.from, this.calledAt - ALIBI_SECONDS)
     const together = (id: string) =>
       id !== bot.id && this.living(id) && trail.during(id, since, last.to).some((visit) => sameSpot(visit.spot, last.spot))
-    const vouched = meeting
-      .remarksSince(0)
-      .find((said) => said.remark === 'alibi' && said.about === bot.id && together(said.from))?.from
+    const vouched = meeting.remarksSince(0).find((said) => said.remark === 'alibi' && said.about === bot.id && together(said.from))?.from
     const companion = vouched ?? this.scene.players().find((p) => together(p.id))?.id ?? null
     return { remark: 'alibi', about: companion, spot: last.spot }
   }
@@ -341,15 +346,13 @@ export class BotDirector {
   }
 
   private isWatched(actor: Player, victim?: Player): boolean {
-    return this.scene
-      .players()
-      .some((p) => p !== victim && p.alive && !p.waiting && p.role === 'crewmate' && this.scene.watches(p, actor))
+    return this.scene.players().some((p) => p !== victim && p.alive && !p.waiting && p.role === 'crewmate' && this.scene.watches(p, actor))
   }
 
   private escapeRoute(bot: Thinker) {
-    return vents().filter((vent) => distance(bot, vent) <= FLEE_VENT_RANGE).sort(
-      (a, b) => distance(bot, a) - distance(bot, b),
-    )[0]
+    return vents()
+      .filter((vent) => distance(bot, vent) <= FLEE_VENT_RANGE)
+      .sort((a, b) => distance(bot, a) - distance(bot, b))[0]
   }
 
   private prowl(bot: Thinker, dt: number): void {

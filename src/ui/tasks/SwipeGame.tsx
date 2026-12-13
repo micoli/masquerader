@@ -48,9 +48,7 @@ export const SwipeGame = ({ validated, onDone }: { validated: boolean; onDone: (
           onPointerUp={release}
           onKeyUp={(e) => e.key === 'Enter' && release()}
         />
-        {attempt !== null && !validated && (
-          <span key={attempt} className="ghost" style={{ animationDuration: `${GHOST_MS}ms` }} />
-        )}
+        {attempt !== null && !validated && <span key={attempt} className="ghost" style={{ animationDuration: `${GHOST_MS}ms` }} />}
         {validated && <span className="sweep" />}
       </div>
     </TaskLayout>

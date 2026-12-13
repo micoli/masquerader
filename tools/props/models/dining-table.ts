@@ -1,4 +1,4 @@
-import { cyl, table, candle } from '../kit.ts'
+import { candle, cyl, table } from '../kit.ts'
 
 export const diningTable = () => [
   ...table(1.9, 0.85, 0.5, 'wood', 'red'),

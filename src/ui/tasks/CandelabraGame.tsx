@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react'
+import { type PointerEvent, useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { Candle } from './Candle'
 import { TaskLayout } from './TaskLayout'

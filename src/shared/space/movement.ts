@@ -1,7 +1,7 @@
-import { PLAYER_RADIUS } from '../core/config'
 import { isBlocked } from '../building/decor'
 import { isShut, NOTHING_SHUT, type Shut } from '../building/doors'
 import { mapHeight, mapWidth } from '../building/map'
+import { PLAYER_RADIUS } from '../core/config'
 import type { Point } from '../core/types'
 
 const OFFSETS = [-PLAYER_RADIUS, PLAYER_RADIUS]

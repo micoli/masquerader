@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { TINTS, type Outfit } from '../shared/core/outfit'
+import { type Outfit, TINTS } from '../shared/core/outfit'
 import { loadAccessory, loadCharacter } from './characters'
 import { HAIR_LIFT } from './silhouettes'
 import { tintedPalette } from './tint'

@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { DICTIONARIES, LanguageContext, loadLanguage, saveLanguage, type Language } from './language'
+import { type ReactNode, useEffect, useState } from 'react'
+import { DICTIONARIES, type Language, LanguageContext, loadLanguage, saveLanguage } from './language'
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>(loadLanguage)
@@ -15,9 +15,5 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     setLanguage(next)
   }
 
-  return (
-    <LanguageContext.Provider value={{ language, t, setLanguage: change }}>
-      {children}
-    </LanguageContext.Provider>
-  )
+  return <LanguageContext.Provider value={{ language, t, setLanguage: change }}>{children}</LanguageContext.Provider>
 }

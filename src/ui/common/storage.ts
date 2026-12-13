@@ -1,4 +1,4 @@
-import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, type Dress } from '../../shared/core/outfit'
+import { type Dress, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from '../../shared/core/outfit'
 import { readShelf, type Shelf } from '../outfit/savedOutfits'
 
 const NAME_KEY = 'playerName'

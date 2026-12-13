@@ -19,7 +19,16 @@ export const AstroIcon = ({ astro, x, y, size, className }: Props) => {
       <svg viewBox="0 0 24 24" aria-hidden="true" {...frame}>
         <circle cx={12} cy={12} r={4.5} fill="currentColor" />
         {RAYS.map((angle) => (
-          <line key={angle} x1={12 + 7.5 * Math.cos(angle)} y1={12 + 7.5 * Math.sin(angle)} x2={12 + 10.5 * Math.cos(angle)} y2={12 + 10.5 * Math.sin(angle)} stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
+          <line
+            key={angle}
+            x1={12 + 7.5 * Math.cos(angle)}
+            y1={12 + 7.5 * Math.sin(angle)}
+            x2={12 + 10.5 * Math.cos(angle)}
+            y2={12 + 10.5 * Math.sin(angle)}
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
         ))}
       </svg>
     )

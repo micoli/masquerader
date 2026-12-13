@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
+import { getBindings } from '../../game/bindingStore'
+import { commandOf } from '../../game/keybindings'
 import { useI18n } from '../../i18n/language'
 import type { PlayerInfo } from '../../shared/core/types'
 import type { VoiceChat } from '../audio/voiceChat'
 import { PlayerTag } from '../hud/PlayerTag'
+import { CommandKey } from '../keys/CommandKey'
 import { useSpeaking } from './useSpeaking'
 import type { VoiceChatState } from './useVoiceChat'
-import { getBindings } from '../../game/bindingStore'
-import { commandOf } from '../../game/keybindings'
-import { CommandKey } from '../keys/CommandKey'
 
 const isMicKey = (code: string) => commandOf(getBindings(), code) === 'mic'
 
@@ -62,13 +62,7 @@ export const VoicePanel = ({ voice, voiceChat, roster, active }: Props) => {
 
   return (
     <div className="voice-panel">
-      <button
-        className={open && speaking.self ? 'mic speaking' : 'mic'}
-        aria-pressed={open}
-        aria-label={label}
-        title={label}
-        {...holding}
-      >
+      <button className={open && speaking.self ? 'mic speaking' : 'mic'} aria-pressed={open} aria-label={label} title={label} {...holding}>
         {open ? '🎙️' : pushToTalk ? '✋' : '🔇'} <CommandKey command="mic" />
       </button>
       {unavailable && !talking && <p className="mic-error">{t.micUnavailable}</p>}

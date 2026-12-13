@@ -6,29 +6,29 @@ import type { Session, SessionState } from '../../net/session'
 import { BUILDINGS } from '../../shared/building/building'
 import { locate, spots } from '../../shared/building/locate'
 import type { Action, Point, Snapshot, TaskKind } from '../../shared/core/types'
+import { useCues } from '../audio/useCues'
+import type { VoiceChat } from '../audio/voiceChat'
+import { savePlayerName } from '../common/storage'
+import { usePreparedPortraits } from '../common/usePreparedPortraits'
+import { EndScreen } from '../end/EndScreen'
 import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
-import { EndScreen } from '../end/EndScreen'
 import { HostBar } from '../hud/HostBar'
-import { LobbyPanel } from '../lobby/LobbyPanel'
-import { MeetingPanel } from '../meeting/MeetingPanel'
 import { Notice } from '../hud/Notice'
-import { OutfitButton } from '../outfit/OutfitButton'
-import { savePlayerName } from '../common/storage'
-import { usePreparedPortraits } from '../common/usePreparedPortraits'
-import { RepairModal } from '../tasks/RepairModal'
-import { RoomBadge } from '../hud/RoomBadge'
 import { RoleBanner } from '../hud/RoleBanner'
+import { RoomBadge } from '../hud/RoomBadge'
 import { Roster } from '../hud/Roster'
 import { SabotageAlert } from '../hud/SabotageAlert'
 import { TaskList } from '../hud/TaskList'
-import { TopMenu } from '../menu/TopMenu'
-import { TaskModal } from '../tasks/TaskModal'
 import { TouchPad } from '../hud/TouchPad'
+import { LobbyPanel } from '../lobby/LobbyPanel'
+import { MeetingPanel } from '../meeting/MeetingPanel'
+import { TopMenu } from '../menu/TopMenu'
+import { OutfitButton } from '../outfit/OutfitButton'
+import { RepairModal } from '../tasks/RepairModal'
+import { TaskModal } from '../tasks/TaskModal'
 import { taskLabel } from '../tasks/taskLabel'
-import { useCues } from '../audio/useCues'
-import type { VoiceChat } from '../audio/voiceChat'
 import { useVoiceChat } from '../voice/useVoiceChat'
 import { useVoiceRoute } from '../voice/useVoiceRoute'
 import { VoicePanel } from '../voice/VoicePanel'
@@ -161,24 +161,19 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
-      <TopMenu
-        code={code}
-        rejoin={rejoin}
-        voice={voice}
-        voiceChat={voiceChat}
-        shareable={shareable}
-        name={snapshot?.roster.find((p) => p.id === snapshot.selfId)?.name}
-        onRename={rename}
-        onQuit={onQuit}
-      />
+      <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
       {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
-      {snapshot?.phase === 'lobby' && <LobbyPanel snapshot={snapshot} controls={session.controls} onAct={act} onRename={rename} />}
+      {snapshot?.phase === 'lobby' && (
+        <LobbyPanel snapshot={snapshot} controls={session.controls} code={code} shareable={shareable} onAct={act} onRename={rename} />
+      )}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
-      {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && <SabotageAlert sabotage={snapshot.sabotage} />}
+      {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && (
+        <SabotageAlert sabotage={snapshot.sabotage} />
+      )}
       {repairing && (
         <RepairModal
           kind={snapshot?.sabotage?.kind === 'communications' ? 'communications' : 'lights'}
@@ -222,15 +217,19 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
           <OutfitButton snapshot={snapshot} onAct={act} />
         </div>
       )}
-      {snapshot && voice && voiceChat.enabled && <VoicePanel voice={voice} voiceChat={voiceChat} roster={snapshot.roster} active={active} />}
+      {snapshot && voice && voiceChat.enabled && (
+        <VoicePanel voice={voice} voiceChat={voiceChat} roster={snapshot.roster} active={active} />
+      )}
       {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
-      {snapshot && !snapshot.meeting && <TouchPad
+      {snapshot && !snapshot.meeting && (
+        <TouchPad
           onChange={(stick) => {
             stickRef.current = stick
             if (!stick.x && !stick.y) stickIgnoredRef.current = false
           }}
-        />}
+        />
+      )}
     </section>
   )
 }

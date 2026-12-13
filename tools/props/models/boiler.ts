@@ -1,4 +1,4 @@
-import { animated, box, cyl, corners, marker } from '../kit.ts'
+import { animated, box, corners, cyl, marker } from '../kit.ts'
 
 export const boiler = () => [
   cyl(0, 0, 0.12, 0.55, 0.8, 'copper', 12),

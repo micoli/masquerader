@@ -60,12 +60,7 @@ const Energized = ({ path, color }: { path: string; color: string }) => (
     <path d={path} className="current" />
     {Array.from({ length: ELECTRONS }, (_, index) => (
       <circle key={index} r={3.5} className="electron">
-        <animateMotion
-          path={path}
-          dur={`${FLOW_SECONDS}s`}
-          begin={`${(-index * FLOW_SECONDS) / ELECTRONS}s`}
-          repeatCount="indefinite"
-        />
+        <animateMotion path={path} dur={`${FLOW_SECONDS}s`} begin={`${(-index * FLOW_SECONDS) / ELECTRONS}s`} repeatCount="indefinite" />
       </circle>
     ))}
   </g>

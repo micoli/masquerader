@@ -1,9 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { writeGlb } from './glb.ts'
-import { triangleCount } from './mesh.ts'
-import { palette } from './kit.ts'
 import { ACCESSORIES } from './accessories.ts'
+import { writeGlb } from './glb.ts'
+import { palette } from './kit.ts'
+import { triangleCount } from './mesh.ts'
 import { MODELS } from './models.ts'
 
 const TRIANGLE_BUDGET = 2000

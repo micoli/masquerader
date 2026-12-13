@@ -3,23 +3,40 @@ import type { HostControls } from '../../net/session'
 import { MAX_PLAYERS } from '../../shared/core/config'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { sortRoster } from '../common/sortRoster'
+import { InviteShare } from '../menu/InviteShare'
 import { RenameButton } from '../menu/RenameButton'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
 
 interface Props {
   snapshot: Snapshot
   controls?: HostControls
+  code?: string
   onAct: (action: Action) => void
   onRename: (name: string) => void
 }
 
-export const LobbyPlayersTab = ({ snapshot, controls, onAct, onRename }: Props) => {
+export const LobbyPlayersTab = ({ snapshot, controls, code, onAct, onRename }: Props) => {
   const { t } = useI18n()
   const present = sortRoster(snapshot.roster).filter((player) => player.connected)
   const bots = snapshot.roster.filter((player) => player.bot).length
 
   return (
     <>
+      {code && <InviteShare code={code} />}
+      {controls && (
+        <div className="row">
+          <span>{t.bots}</span>
+          <div className="stepper">
+            <button aria-label={t.removeBot} disabled={!bots} onClick={controls.removeBot}>
+              −
+            </button>
+            <strong>{bots}</strong>
+            <button aria-label={t.addBot} disabled={snapshot.roster.length >= MAX_PLAYERS} onClick={controls.addBot}>
+              +
+            </button>
+          </div>
+        </div>
+      )}
       <ul className="players">
         {present.map(({ id, name, color, bot }) => {
           const entry = (
@@ -45,21 +62,6 @@ export const LobbyPlayersTab = ({ snapshot, controls, onAct, onRename }: Props) 
           )
         })}
       </ul>
-
-      {controls && (
-        <div className="row">
-          <span>{t.bots}</span>
-          <div className="stepper">
-            <button aria-label={t.removeBot} disabled={!bots} onClick={controls.removeBot}>
-              −
-            </button>
-            <strong>{bots}</strong>
-            <button aria-label={t.addBot} disabled={snapshot.roster.length >= MAX_PLAYERS} onClick={controls.addBot}>
-              +
-            </button>
-          </div>
-        </div>
-      )}
 
       <PracticeRoleToggle snapshot={snapshot} onAct={onAct} />
     </>

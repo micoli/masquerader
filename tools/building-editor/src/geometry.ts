@@ -1,4 +1,4 @@
-import { compile, fromJson, type Building } from '../../../src/shared/building/building'
+import { type Building, compile, fromJson } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 
 export const MODEL_SIZES: Record<string, [number, number]> = {
@@ -12,7 +12,16 @@ export const MODEL_SIZES: Record<string, [number, number]> = {
 }
 
 const AUTOMATIC = new Set([
-  'wire-box', 'card-reader', 'safe', 'butterflies', 'gramophone', 'tray-table', 'fuse-box', 'valve', 'vent', 'bell',
+  'wire-box',
+  'card-reader',
+  'safe',
+  'butterflies',
+  'gramophone',
+  'tray-table',
+  'fuse-box',
+  'valve',
+  'vent',
+  'bell',
 ])
 
 export const isOrnament = (model: string) => model.startsWith('rug-') || model.startsWith('painting-')

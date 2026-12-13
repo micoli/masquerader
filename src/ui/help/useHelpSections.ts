@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 
 const MARGIN = 24
 const USER_SCROLLS = ['wheel', 'touchstart', 'keydown'] as const
@@ -16,7 +16,10 @@ export const useHelpSections = (article: RefObject<HTMLElement | null>, page: un
     setActive(0)
     root.scrollTop = 0
     const follow = () => {
-      const reached = Math.max(0, headings.findLastIndex((heading) => heading.offsetTop <= root.scrollTop + MARGIN))
+      const reached = Math.max(
+        0,
+        headings.findLastIndex((heading) => heading.offsetTop <= root.scrollTop + MARGIN),
+      )
       const bottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 1
       const chosen = target.current
       if (chosen !== undefined) {

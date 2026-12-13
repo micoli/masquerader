@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { cycle, INDICATORS, matches, randomPuzzle, trace, valueLabel, type Indicator, type Signal } from './oscilloscope'
+import { cycle, INDICATORS, type Indicator, matches, randomPuzzle, type Signal, trace, valueLabel } from './oscilloscope'
 import { TaskLayout } from './TaskLayout'
 import './OscilloscopeGame.css'
 
@@ -11,7 +11,10 @@ const SWEEP_PER_SECOND = 0.25
 
 const path = (signal: Signal, offset: number) =>
   trace(signal, SAMPLES, offset)
-    .map((height, index) => `${index === 0 ? 'M' : 'L'}${((index / (SAMPLES - 1)) * WIDTH).toFixed(1)} ${(HEIGHT / 2 - height * (HEIGHT / 2 - 8)).toFixed(1)}`)
+    .map(
+      (height, index) =>
+        `${index === 0 ? 'M' : 'L'}${((index / (SAMPLES - 1)) * WIDTH).toFixed(1)} ${(HEIGHT / 2 - height * (HEIGHT / 2 - 8)).toFixed(1)}`,
+    )
     .join('')
 
 export const OscilloscopeGame = ({ validated, onDone }: { validated: boolean; onDone: () => void }) => {
@@ -48,7 +51,11 @@ export const OscilloscopeGame = ({ validated, onDone }: { validated: boolean; on
         </svg>
         <div className="knobs">
           {INDICATORS.map((indicator) => (
-            <button key={indicator} className={signal[indicator] === target[indicator] ? 'knob matched' : 'knob'} onClick={() => turn(indicator)}>
+            <button
+              key={indicator}
+              className={signal[indicator] === target[indicator] ? 'knob matched' : 'knob'}
+              onClick={() => turn(indicator)}
+            >
               <small>{labels[indicator]}</small>
               <output>{valueLabel(indicator, signal)}</output>
             </button>

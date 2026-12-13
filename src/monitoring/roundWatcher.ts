@@ -1,5 +1,5 @@
 import type { Snapshot } from '../shared/core/types'
-import { endAttributes, roundAttributes, type Attributes } from './gameAttributes'
+import { type Attributes, endAttributes, roundAttributes } from './gameAttributes'
 
 export type UsageEvent = 'round.started' | 'round.ended' | 'round.abandoned'
 export type UsageReport = (event: UsageEvent, attributes: Attributes) => void

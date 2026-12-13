@@ -1,5 +1,5 @@
-import { wearing } from '../core/outfit.fixture'
 import { describe, expect, it } from 'vitest'
+import { wearing } from '../core/outfit.fixture'
 import { RoundRecord } from './roundRecord'
 
 const entrant = (id: string, role: 'crewmate' | 'impostor' = 'crewmate', steps = 4) => ({

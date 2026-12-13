@@ -26,7 +26,11 @@ export const SummaryRow = ({ player, killer, self, order }: Props) => {
         {killer && <small>{t.killedBy(killer.name)}</small>}
       </span>
       {COLUMNS[player.role].map((stat) => (
-        <span key={stat} className="summary-stat" title={stat === 'score' ? scoreBreakdown(player.scoreLines, t.scoreLines) : t.roundStats[stat]}>
+        <span
+          key={stat}
+          className="summary-stat"
+          title={stat === 'score' ? scoreBreakdown(player.scoreLines, t.scoreLines) : t.roundStats[stat]}
+        >
           <StatIcon stat={stat} />
           {statValue(stat, player)}
         </span>

@@ -1,5 +1,5 @@
-import { READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, type Dress } from '../../shared/core/outfit'
 import { BOT_NAMES } from '../../shared/core/identity'
+import { type Dress, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from '../../shared/core/outfit'
 
 export const SAVED_SLOTS = 5
 export const NAME_LENGTH = 24

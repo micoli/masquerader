@@ -34,7 +34,11 @@ export const AccessoryPicker = ({ title, kind, options, names, value, colour, ti
               title={name}
               onClick={() => onChange(option)}
             >
-              {option === null ? <span className="thumbnail-name">{name}</span> : <AccessoryThumbnail accessory={`${kind}-${option}`} colour={colour} tint={tint} name={name} />}
+              {option === null ? (
+                <span className="thumbnail-name">{name}</span>
+              ) : (
+                <AccessoryThumbnail accessory={`${kind}-${option}`} colour={colour} tint={tint} name={name} />
+              )}
             </button>
           )
         })}

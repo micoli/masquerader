@@ -18,8 +18,7 @@ const materials = new Map<number, THREE.MeshBasicMaterial>()
 // A soft dark disc lying on the floor, shared between everything casting one.
 export const createBlobShadow = (radius: number, opacity: number): THREE.Mesh => {
   const geometry = geometries.get(radius) ?? new THREE.PlaneGeometry(radius * 2, radius * 2).rotateX(-Math.PI / 2)
-  const material =
-    materials.get(opacity) ?? new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity, depthWrite: false })
+  const material = materials.get(opacity) ?? new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity, depthWrite: false })
   geometries.set(radius, geometry)
   materials.set(opacity, material)
   const mesh = new THREE.Mesh(geometry, material)

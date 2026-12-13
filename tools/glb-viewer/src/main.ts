@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { fetchCatalog, type CatalogModel } from './modelCatalog'
+import { type CatalogModel, fetchCatalog } from './modelCatalog'
 import { ViewerScene } from './viewerScene'
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -54,23 +54,27 @@ const saveSelection = () => history.replaceState(null, '', `#${[...selected].map
 
 function renderList() {
   const query = filter.value.trim().toLowerCase()
-  list.replaceChildren(...catalog.filter(({ key }) => key.toLowerCase().includes(query)).map(({ key }) => {
-    const item = document.createElement('li')
-    const label = document.createElement('label')
-    const box = document.createElement('input')
-    box.type = 'checkbox'
-    box.checked = selected.has(key)
-    box.addEventListener('change', () => {
-      if (box.checked) selected.add(key)
-      else selected.delete(key)
-      saveSelection()
-      refitOnNextShow = true
-      void showSelection()
-    })
-    label.append(box, key)
-    item.append(label)
-    return item
-  }))
+  list.replaceChildren(
+    ...catalog
+      .filter(({ key }) => key.toLowerCase().includes(query))
+      .map(({ key }) => {
+        const item = document.createElement('li')
+        const label = document.createElement('label')
+        const box = document.createElement('input')
+        box.type = 'checkbox'
+        box.checked = selected.has(key)
+        box.addEventListener('change', () => {
+          if (box.checked) selected.add(key)
+          else selected.delete(key)
+          saveSelection()
+          refitOnNextShow = true
+          void showSelection()
+        })
+        label.append(box, key)
+        item.append(label)
+        return item
+      }),
+  )
 }
 
 const trisOf = (object: THREE.Object3D) => {
@@ -117,10 +121,12 @@ async function showSelection() {
   viewer.show(items)
   if (refitOnNextShow) viewer.frame()
   refitOnNextShow = false
-  info.textContent = items.map(({ label, object }) => {
-    const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
-    return `${label}: ${trisOf(object)} tris, ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)}`
-  }).join('\n')
+  info.textContent = items
+    .map(({ label, object }) => {
+      const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
+      return `${label}: ${trisOf(object)} tris, ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)}`
+    })
+    .join('\n')
 }
 
 async function refreshCatalog() {

@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { type KeyboardEvent, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { GRID, randomPuzzle, reaches, trace } from './laser'
 import { TaskLayout } from './TaskLayout'
@@ -24,7 +24,13 @@ export const LaserGame = ({ validated, onDone }: { validated: boolean; onDone: (
     if (validated) return
     const next = turns.map((count, i) => (i === index ? count + 1 : count))
     setTurns(next)
-    if (reaches(puzzle, next.map((count) => count % 2 === 0))) onDone()
+    if (
+      reaches(
+        puzzle,
+        next.map((count) => count % 2 === 0),
+      )
+    )
+      onDone()
   }
 
   const onKey = (event: KeyboardEvent, index: number) => {
@@ -38,7 +44,10 @@ export const LaserGame = ({ validated, onDone }: { validated: boolean; onDone: (
       <div className={validated ? 'laser manor-panel locked' : 'laser manor-panel'}>
         <svg viewBox={`-70 -50 ${SIZE + 110} ${SIZE + 100}`} role="group" aria-label={t.laserBoard}>
           <rect className="board" x={0} y={0} width={SIZE} height={SIZE} rx={4} />
-          <path className="cells" d={Array.from({ length: GRID - 1 }, (_, i) => `M${(i + 1) * CELL} 0V${SIZE}M0 ${(i + 1) * CELL}H${SIZE}`).join('')} />
+          <path
+            className="cells"
+            d={Array.from({ length: GRID - 1 }, (_, i) => `M${(i + 1) * CELL} 0V${SIZE}M0 ${(i + 1) * CELL}H${SIZE}`).join('')}
+          />
           <rect className="emitter" x={-52} y={center(puzzle.row) - 10} width={22} height={20} rx={3} />
           <g key={beam}>
             <polyline className="beam" pathLength={1} points={beam} />

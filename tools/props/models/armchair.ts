@@ -1,4 +1,4 @@
-import { box, corners, type Color } from '../kit.ts'
+import { box, type Color, corners } from '../kit.ts'
 
 export const armchair = (width = 0.7, color: Color = 'green') => [
   box(0, 0, 0.06, width, 0.62, 0.22, color),

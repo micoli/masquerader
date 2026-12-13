@@ -1,4 +1,4 @@
-import { box, cyl, corners, table, type Color } from '../kit.ts'
+import { box, type Color, corners, cyl, table } from '../kit.ts'
 
 const butterfly = (x: number, y: number, z: number, color: Color) => [
   box(x - 0.045, y, z, 0.07, 0.015, 0.06, color),

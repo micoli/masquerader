@@ -1,4 +1,4 @@
-import { SLOTS, type Command } from '../../game/keybindings'
+import { type Command, SLOTS } from '../../game/keybindings'
 import { useI18n } from '../../i18n/language'
 import { KeyName } from './KeyName'
 

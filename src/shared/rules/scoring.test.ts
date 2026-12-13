@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { scoreLines, taskValue, totalOf, type Tally } from './scoring'
+import { scoreLines, type Tally, taskValue, totalOf } from './scoring'
 
-const crewmate: Tally = { role: 'crewmate', taskPoints: 0, taskBudget: 8, rightVotes: 0, reports: 0, rightContradictions: 0, kills: 0, sabotages: 0, vents: 0, crewmates: 3, won: false }
+const crewmate: Tally = {
+  role: 'crewmate',
+  taskPoints: 0,
+  taskBudget: 8,
+  rightVotes: 0,
+  reports: 0,
+  rightContradictions: 0,
+  kills: 0,
+  sabotages: 0,
+  vents: 0,
+  crewmates: 3,
+  won: false,
+}
 const impostor: Tally = { ...crewmate, role: 'impostor' }
 
 describe('scoring', () => {

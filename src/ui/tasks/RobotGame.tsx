@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { GRID, MAX_COMMANDS, randomPuzzle, run, type Command } from './robot'
 import { RobotCommand } from './RobotCommand'
+import { type Command, GRID, MAX_COMMANDS, randomPuzzle, run } from './robot'
 import { TaskLayout } from './TaskLayout'
 import './RobotGame.css'
 

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { BOT_DIFFICULTIES, type BotDifficulty } from '../core/settings'
-import { inspect, rate, tally, type Counts, type Verdict } from './coherence'
-import { simulate, type GameRecord, type GameSetup } from './simulate'
+import { type Counts, inspect, rate, tally, type Verdict } from './coherence'
+import { type GameRecord, type GameSetup, simulate } from './simulate'
 import { transcript } from './transcript'
 
 const GAMES = 30
@@ -58,7 +58,9 @@ describe.skipIf(SIM_SEED).each(BOT_DIFFICULTIES)('%s bots', (difficulty) => {
   })
 
   it('never break a rule of conduct', () => {
-    const faulty = games.flatMap((game, i) => (verdicts[i]!.violations.length ? [`${transcript(game)}\n${verdicts[i]!.violations.join('\n')}`] : []))
+    const faulty = games.flatMap((game, i) =>
+      verdicts[i]!.violations.length ? [`${transcript(game)}\n${verdicts[i]!.violations.join('\n')}`] : [],
+    )
     expect(faulty.join('\n\n')).toBe('')
   })
 

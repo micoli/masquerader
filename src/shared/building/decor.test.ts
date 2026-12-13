@@ -17,7 +17,10 @@ describe.each(Object.values(sources))('building $id', (json) => {
 describe('manor dining room', () => {
   it('leaves two free rows between the dining table and the fireplace', () => {
     useBuilding('manor')
-    const lane = [19, 20, 21, 22, 23, 24].flatMap((x) => [{ x, y: 23 }, { x, y: 24 }])
+    const lane = [19, 20, 21, 22, 23, 24].flatMap((x) => [
+      { x, y: 23 },
+      { x, y: 24 },
+    ])
     expect(lane.filter(({ x, y }) => isBlocked(x, y))).toEqual([])
   })
 })

@@ -1,4 +1,4 @@
-import { MetricWindow, type MetricAttributes } from './metricWindow'
+import { type MetricAttributes, MetricWindow } from './metricWindow'
 
 const FLUSH_INTERVAL_MS = 60_000
 // Longer gaps are a hidden tab or a sleeping device, not a slow frame.

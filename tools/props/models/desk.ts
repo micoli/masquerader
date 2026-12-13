@@ -1,4 +1,4 @@
-import { box, cyl, candle } from '../kit.ts'
+import { box, candle, cyl } from '../kit.ts'
 
 export const desk = () => [
   box(0, 0, 0.5, 0.95, 0.6, 0.07, 'wood'),

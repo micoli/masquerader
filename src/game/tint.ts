@@ -1,5 +1,5 @@
-import * as THREE from 'three'
-import { TINTS, type Outfit } from '../shared/core/outfit'
+import type * as THREE from 'three'
+import { type Outfit, TINTS } from '../shared/core/outfit'
 import { CLOTHES, PALETTE_COLUMNS, PALETTE_ROWS } from './silhouettes'
 
 const cache = new Map<string, THREE.Texture>()

@@ -10,7 +10,10 @@ describe('laser', () => {
   })
 
   it('crosses an empty row', () => {
-    expect(trace({ row: 1, mirrors: [] }, [])).toEqual([{ x: -1, y: 1 }, { x: GRID, y: 1 }])
+    expect(trace({ row: 1, mirrors: [] }, [])).toEqual([
+      { x: -1, y: 1 },
+      { x: GRID, y: 1 },
+    ])
   })
 
   it('always has four mirrors and a solution that reaches the receiver', () => {

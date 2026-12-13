@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { traceAsset } from '../monitoring/assets'
-import { props, type Prop } from '../shared/building/decor'
-import { createBlobShadow } from './blobShadow'
-import { motionsOf, type Motion } from './propMotion'
+import { type Prop, props } from '../shared/building/decor'
 import type { Point } from '../shared/core/types'
+import { createBlobShadow } from './blobShadow'
+import { type Motion, motionsOf } from './propMotion'
 
 interface Part {
   mesh: THREE.Mesh

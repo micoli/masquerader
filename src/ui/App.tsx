@@ -1,21 +1,21 @@
+import { NetOverlay, useNetDebug } from '@micoli/p2p-game'
 import { useEffect, useState } from 'react'
+import { useI18n } from '../i18n/language'
+import { watchSession } from '../monitoring/watchSession'
 import { GameSession } from '../net/gameSession'
+import { loadSavedGame, type SavedGame, savedGames } from '../net/savedGame'
 import type { Session } from '../net/session'
 import type { Replica, Transport } from '../net/transport'
-import { loadSavedGame, savedGames, type SavedGame } from '../net/savedGame'
 import { createTrysteroTransport } from '../net/trysteroTransport'
+import type { Snapshot } from '../shared/core/types'
 import { VoiceChat } from './audio/voiceChat'
+import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
+import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
 import { DebugGrid } from './debug/DebugGrid'
+import { debugParams } from './debug/debugParams'
 import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
 import { ResumePrompt } from './screens/ResumePrompt'
-import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
-import { debugParams } from './debug/debugParams'
-import { NetOverlay, useNetDebug } from '@micoli/p2p-game'
-import type { Snapshot } from '../shared/core/types'
-import { useI18n } from '../i18n/language'
-import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
-import { watchSession } from '../monitoring/watchSession'
 
 const debugPlayers = Number(debugParams.get('debug'))
 
@@ -87,12 +87,7 @@ export const App = () => {
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
   if (!game) {
-    return (
-      <Home
-        onCreate={(name, code) => setGame(hostGame(code, name))}
-        onJoin={(name, code) => setGame(joinGame(code, name))}
-      />
-    )
+    return <Home onCreate={(name, code) => setGame(hostGame(code, name))} onJoin={(name, code) => setGame(joinGame(code, name))} />
   }
 
   const close = () => {
@@ -119,19 +114,9 @@ export const App = () => {
 
   return (
     <main className="fullscreen">
-      <GameScreen
-        session={game.session}
-        voice={game.voice}
-        code={game.code}
-        rejoin={game.rejoin}
-        active
-        shareable
-        onQuit={quit}
-      />
+      <GameScreen session={game.session} voice={game.voice} code={game.code} rejoin={game.rejoin} active shareable onQuit={quit} />
       {netDebug && <NetOverlay session={game.session} namesOf={namesOf} labels={netLabels} />}
-      {resumable && !game.hosting && (
-        <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />
-      )}
+      {resumable && !game.hosting && <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />}
     </main>
   )
 }

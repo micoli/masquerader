@@ -1,9 +1,20 @@
-import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { useState } from 'react'
 import type { HostControls } from '../../net/session'
 import { BOT_NAMES, COLORS } from '../../shared/core/identity'
+import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
 import { DEFAULT_SETTINGS } from '../../shared/core/settings'
-import type { Action, BuildingVoteView, Fate, PlayerInfo, PlayerSummary, Role, RoundSummary, Snapshot, Title, VictoryCause } from '../../shared/core/types'
+import type {
+  Action,
+  BuildingVoteView,
+  Fate,
+  PlayerInfo,
+  PlayerSummary,
+  Role,
+  RoundSummary,
+  Snapshot,
+  Title,
+  VictoryCause,
+} from '../../shared/core/types'
 import { EndScreen } from '../end/EndScreen'
 import { SELF } from './players'
 
@@ -74,7 +85,14 @@ const playedBy = (outcome: Outcome): Outcome => ({
   ),
 })
 
-const TITLES_OF: Title[][] = [['worker', 'detective'], ['witness'], ['reporter', 'survivor'], [], ['serialKiller'], ['saboteur', 'marathon']]
+const TITLES_OF: Title[][] = [
+  ['worker', 'detective'],
+  ['witness'],
+  ['reporter', 'survivor'],
+  [],
+  ['serialKiller'],
+  ['saboteur', 'marathon'],
+]
 
 const playerSummary = (id: string, index: number, outcome: Outcome, impostors: string[]): PlayerSummary => {
   const [fate, survival, killer] = outcome.fates[id] ?? ['survived', outcome.duration]
@@ -138,14 +156,37 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   settings: DEFAULT_SETTINGS,
   roster: summary.players
     .filter((player) => player.fate !== 'deserted')
-    .map(({ id, name, color, outfit, bot, fate }): PlayerInfo => ({ id, name, color, outfit, bot, connected: true, waiting: false, dead: fate !== 'survived' })),
+    .map(
+      ({ id, name, color, outfit, bot, fate }): PlayerInfo => ({
+        id,
+        name,
+        color,
+        outfit,
+        bot,
+        connected: true,
+        waiting: false,
+        dead: fate !== 'survived',
+      }),
+    ),
   players: [],
   bodies: [],
   role: summary.players.find((player) => player.id === SELF)!.role,
   alive: true,
   spectating: false,
   partners: [],
-  actions: { kill: null, killCooldown: 0, report: false, emergency: false, use: null, repair: false, vent: false, sabotage: false, sabotageCooldown: 0, doors: false, doorsCooldown: 0 },
+  actions: {
+    kill: null,
+    killCooldown: 0,
+    report: false,
+    emergency: false,
+    use: null,
+    repair: false,
+    vent: false,
+    sabotage: false,
+    sabotageCooldown: 0,
+    doors: false,
+    doorsCooldown: 0,
+  },
   tasks: [],
   progress: summary.progress,
   sight: 0,
@@ -165,11 +206,19 @@ export const EndScenario = ({ scenario, host }: { scenario: Scenario; host: bool
   const { winner, summary } = summaryFor(scenario)
 
   const act = (action: Action) => {
-    if (action.kind === 'proposeBuilding') setBuildingVote({ building: action.id, proposer: SELF, seconds: 15, agree: 1, against: 0, ownVote: true })
+    if (action.kind === 'proposeBuilding')
+      setBuildingVote({ building: action.id, proposer: SELF, seconds: 15, agree: 1, against: 0, ownVote: true })
     if (action.kind === 'voteBuilding') setBuildingVote(null)
   }
 
   return (
-    <EndScreen key={scenario} snapshot={snapshotFor(summary, winner, buildingVote)} winner={winner} summary={summary} controls={host ? IDLE_CONTROLS : undefined} onAct={act} />
+    <EndScreen
+      key={scenario}
+      snapshot={snapshotFor(summary, winner, buildingVote)}
+      winner={winner}
+      summary={summary}
+      controls={host ? IDLE_CONTROLS : undefined}
+      onAct={act}
+    />
   )
 }

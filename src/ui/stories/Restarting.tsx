@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 
 // Mounts its content again once it asks for it, so that a story never ends.
 export const Restarting = ({ children }: { children: (restart: () => void) => ReactNode }) => {

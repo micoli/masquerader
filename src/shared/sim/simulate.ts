@@ -71,9 +71,7 @@ export const simulate = (setup: GameSetup): GameRecord => {
     step()
     const meeting = insight.meeting
     if (world.phase !== 'meeting' || !meeting) continue
-    const truth = Object.fromEntries(
-      [...insight.players.values()].filter((p) => p.alive).map((p) => [p.id, locate(building(), p)]),
-    )
+    const truth = Object.fromEntries([...insight.players.values()].filter((p) => p.alive).map((p) => [p.id, locate(building(), p)]))
     const called = time
     while (world.phase === 'meeting') step()
     meetings.push({

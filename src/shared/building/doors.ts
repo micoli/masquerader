@@ -1,7 +1,7 @@
-import { building, type Building } from './building'
-import type { Rect, Room } from './furnish'
 import { PLAYER_RADIUS } from '../core/config'
 import type { Point } from '../core/types'
+import { type Building, building } from './building'
+import type { Rect, Room } from './furnish'
 
 // Cell indexes closed by shut doors.
 export type Shut = ReadonlySet<number>

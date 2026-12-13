@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { World } from '../shared/core/world'
 import { wearing } from '../shared/core/outfit.fixture'
+import { World } from '../shared/core/world'
 import { GameSession, type Persist } from './gameSession'
 import { GuestSession, HOST_GRACE_MS } from './guestSession'
 import { HostSession } from './hostSession'
 import { LocalHub } from './localHub'
-import type { SessionState } from './session'
 import { loadSavedGame, SAVED_GAME_LIFETIME_MS, type SavedGame, type SavedGameStore } from './savedGame'
+import type { SessionState } from './session'
 import type { Transport, VoiceRoute } from './transport'
 
 // A bit over one tick of the host, so the send rate lets an update through at each one.
@@ -60,8 +60,16 @@ describe('sessions', () => {
 
   it('dresses a guest as they asked when joining', () => {
     const hub = new LocalHub()
-    new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token', dress: { outfit: wearing('character-male-a'), color: '#2b9348' } })
-    const guest = new GuestSession(hub.connect('g1'), { name: 'Guest', token: 't1', dress: { outfit: wearing('character-female-e'), color: '#7b2cbf' } })
+    new HostSession(hub.connect('host'), {
+      name: 'Host',
+      token: 'host-token',
+      dress: { outfit: wearing('character-male-a'), color: '#2b9348' },
+    })
+    const guest = new GuestSession(hub.connect('g1'), {
+      name: 'Guest',
+      token: 't1',
+      dress: { outfit: wearing('character-female-e'), color: '#7b2cbf' },
+    })
     const state: { current: SessionState } = { current: { snapshot: null, error: null } }
     guest.subscribe((next) => (state.current = next))
     flush()
@@ -345,7 +353,10 @@ describe('saved game', () => {
   it('slows the updates of a guest whose snapshots stay undelivered', async () => {
     const hub = new LocalHub()
     const transport = hub.connect('h')
-    const stuck: Transport = { ...transport, send: (message, target) => (message.type === 'snapshot' ? new Promise<void>(() => {}) : transport.send(message, target)) }
+    const stuck: Transport = {
+      ...transport,
+      send: (message, target) => (message.type === 'snapshot' ? new Promise<void>(() => {}) : transport.send(message, target)),
+    }
     const host = play(stuck, 'h', 'Host', 'host')
     play(hub.connect('a'), 'a', 'Ann')
     await settle()

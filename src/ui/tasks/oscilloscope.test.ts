@@ -31,7 +31,10 @@ describe('oscilloscope', () => {
   it('draws the amplitude and the phase', () => {
     const peak = Math.max(...trace({ frequency: 0, amplitude: 3, phase: 0 }, 401))
     expect(peak).toBeCloseTo(1, 2)
-    expect(trace({ frequency: 0, amplitude: 3, phase: 2 }, 401)[100]).toBeCloseTo(-trace({ frequency: 0, amplitude: 3, phase: 0 }, 401)[100]!, 5)
+    expect(trace({ frequency: 0, amplitude: 3, phase: 2 }, 401)[100]).toBeCloseTo(
+      -trace({ frequency: 0, amplitude: 3, phase: 0 }, 401)[100]!,
+      5,
+    )
     expect(Math.max(...trace({ frequency: 3, amplitude: 0, phase: 0 }, 401))).toBeCloseTo(0.25, 2)
   })
 

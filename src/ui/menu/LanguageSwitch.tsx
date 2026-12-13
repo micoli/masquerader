@@ -1,4 +1,4 @@
-import { DICTIONARIES, useI18n, type Language } from '../../i18n/language'
+import { DICTIONARIES, type Language, useI18n } from '../../i18n/language'
 
 export const LanguageSwitch = () => {
   const { language, t, setLanguage } = useI18n()

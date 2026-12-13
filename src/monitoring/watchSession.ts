@@ -1,8 +1,8 @@
 import * as Sentry from '@sentry/react'
 import type { GameSession } from '../net/gameSession'
 import type { SessionState } from '../net/session'
-import { describeMetrics, recordLatency, recordSendRate } from './gameMetrics'
 import { device, gameAttributes } from './gameAttributes'
+import { describeMetrics, recordLatency, recordSendRate } from './gameMetrics'
 import { RoundWatcher } from './roundWatcher'
 
 const LATENCY_EVERY_MS = 10_000

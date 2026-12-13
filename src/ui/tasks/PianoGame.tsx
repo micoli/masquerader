@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { playNote } from '../audio/sound'
 import { TaskLayout } from './TaskLayout'
@@ -115,8 +115,7 @@ export const PianoGame = ({ validated, onDone }: { validated: boolean; onDone: (
               style={{ '--i': note } as CSSProperties}
               aria-label={t.pianoNotes[note]}
               onPointerDown={() => press(note)}
-            >
-            </button>
+            ></button>
           ))}
           {SHARPS_AFTER.map((note) => (
             <span key={note} className="sharp" style={{ '--at': note + 1 } as CSSProperties} />

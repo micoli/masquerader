@@ -1,5 +1,6 @@
 import type { HostGame, HostGameFactory } from '@micoli/p2p-game'
 import { World } from '../shared/core/world'
+import { loadHostSettings, saveHostSettings } from './hostSettings'
 import type { GameProtocol } from './protocol'
 import type { HostControls } from './session'
 
@@ -10,7 +11,10 @@ export class WorldGame implements HostGame<GameProtocol> {
     backToLobby: () => this.world.backToLobby(),
     addBot: () => this.world.addBot(),
     removeBot: () => this.world.removeBot(),
-    configure: (changes) => this.world.configure(changes),
+    configure: (changes) => {
+      this.world.configure(changes)
+      saveHostSettings(this.world.settings)
+    },
   }
 
   constructor(readonly world: World = new World()) {}
@@ -36,6 +40,10 @@ export class WorldGame implements HostGame<GameProtocol> {
 }
 
 export const worldGames: HostGameFactory<GameProtocol, WorldGame> = {
-  create: () => new WorldGame(),
+  create: () => {
+    const game = new WorldGame()
+    game.world.configure(loadHostSettings())
+    return game
+  },
   restore: (save) => new WorldGame(World.restore(save)),
 }

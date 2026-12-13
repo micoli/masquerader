@@ -1,6 +1,6 @@
-import { BOILER_SECONDS, TASK_RANGE } from '../core/config'
-import { building, type Building } from '../building/building'
+import { type Building, building } from '../building/building'
 import type { Place } from '../building/places'
+import { BOILER_SECONDS, TASK_RANGE } from '../core/config'
 import type { Settings } from '../core/settings'
 import type { Point, SabotageKind, SabotageView } from '../core/types'
 
@@ -9,8 +9,7 @@ export const sabotageStations = (kind: SabotageKind): Place[] => building().sabo
 export const offeredSabotages = (settings: Settings, { sabotage }: Building = building()): SabotageKind[] =>
   settings.communicationsSabotage && sabotage.communications.length ? ['lights', 'boiler', 'communications'] : ['lights', 'boiler']
 
-export const isAt = (position: Point, station: Point): boolean =>
-  Math.hypot(position.x - station.x, position.y - station.y) <= TASK_RANGE
+export const isAt = (position: Point, station: Point): boolean => Math.hypot(position.x - station.x, position.y - station.y) <= TASK_RANGE
 
 export class Sabotage {
   private remaining: number

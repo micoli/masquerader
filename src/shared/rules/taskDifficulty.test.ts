@@ -1,10 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { budgetOf, canReach, DIFFICULTY, pickBudget } from './taskDifficulty'
 import type { TaskKind } from '../core/types'
+import { budgetOf, canReach, DIFFICULTY, pickBudget } from './taskDifficulty'
 
 describe('task difficulty', () => {
   it('rates every kind of task', () => {
-    const kinds: TaskKind[] = ['wires', 'swipe', 'keypad', 'targets', 'transfer', 'delivery', 'mice', 'cups', 'piano', 'champagne', 'masks', 'candelabra', 'oscilloscope', 'books', 'laser', 'rings', 'morse', 'vials', 'codex', 'robot', 'levers']
+    const kinds: TaskKind[] = [
+      'wires',
+      'swipe',
+      'keypad',
+      'targets',
+      'transfer',
+      'delivery',
+      'mice',
+      'cups',
+      'piano',
+      'champagne',
+      'masks',
+      'candelabra',
+      'oscilloscope',
+      'books',
+      'laser',
+      'rings',
+      'morse',
+      'vials',
+      'codex',
+      'robot',
+      'levers',
+    ]
     expect(Object.keys(DIFFICULTY).sort()).toEqual([...kinds].sort())
   })
 
