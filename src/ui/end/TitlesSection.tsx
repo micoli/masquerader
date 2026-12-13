@@ -21,14 +21,14 @@ export const TitlesSection = ({ players }: { players: PlayerSummary[] }) => {
               <TitleIcon title={title} />
               {t.titles[title]}
             </strong>
-            <span className="title-winners">
+            <ul className="title-winners">
               {winners.map((player) => (
-                <span key={player.id} className="title-winner">
+                <li key={player.id} className="title-winner">
                   <Portrait outfit={player.outfit} color={player.color} />
                   {player.name}
-                </span>
+                </li>
               ))}
-            </span>
+            </ul>
           </li>
         ))}
       </ul>
