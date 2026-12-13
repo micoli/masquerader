@@ -210,6 +210,7 @@ The round is checked after every kill, ejection, task step and departure.
 - **Impostor lesson**: use a vent, sabotage the lights, kill a bot, make a cover walk, then a last meeting where the bots only skip, to show the alibi and the quick remarks without any risk. Bots never call the emergency button during a lesson.
 - The panel names the key the player actually bound, or the touch button on a phone. A lesson can be left at any time; finished lessons are kept on the device, and each is offered again from the home screen and the help.
 - The home screen offers the tutorial once, on a first visit, and never imposes it.
+- Once both lessons are done, confetti falls and a window explains what to do on the home screen (create a game, join one, get ready); its only button goes back to the home screen.
 
 ## Joining and leaving
 

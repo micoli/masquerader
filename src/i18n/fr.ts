@@ -82,13 +82,25 @@ export const fr = {
         text: () => 'Un invité a trouvé le corps. Défendez-vous avec une remarque rapide : ici, les bots ne voteront pas contre vous.',
       },
     } as Record<string, { title: string; text: (control: (command: string) => string) => string }>,
+    finale: {
+      title: 'Bravo, vous êtes prêt !',
+      text: "Vous avez joué les deux leçons. Voici quoi faire sur l'accueil :",
+      steps: [
+        {
+          title: 'Créer une partie.',
+          text: "Cliquez sur « Créer », puis partagez le lien ou le code avec vos amis : ils vous rejoignent depuis l'accueil.",
+        },
+        { title: 'Rejoindre une partie.', text: 'Saisissez le code reçu et cliquez sur « Rejoindre ».' },
+        { title: 'Vous préparer.', text: 'Choisissez votre pseudo et votre tenue ; le bouton « ? » rappelle les règles à tout moment.' },
+      ],
+      home: "Retour à l'accueil",
+    },
     complete: {
       title: 'Leçon terminée',
       text: 'Bravo : vous avez vu les gestes de base.',
       next: 'Leçon suivante',
       replay: 'Rejouer la leçon',
       home: "Retour à l'accueil",
-      all: 'Le tutoriel est terminé. Bon bal !',
     },
   },
   invite: 'Inviter',

@@ -73,13 +73,25 @@ export const en: Messages = {
         text: () => 'A guest found the body. Defend yourself with a quick remark: here, the bots will not vote against you.',
       },
     } as Record<string, { title: string; text: (control: (command: string) => string) => string }>,
+    finale: {
+      title: 'Well done, you are ready!',
+      text: 'You have played both lessons. Here is what to do on the home screen:',
+      steps: [
+        {
+          title: 'Create a game.',
+          text: 'Click “Create”, then share the link or the code with your friends: they join from the home screen.',
+        },
+        { title: 'Join a game.', text: 'Type the code you were given and click “Join”.' },
+        { title: 'Get ready.', text: 'Pick your nickname and your outfit; the “?” button recalls the rules at any time.' },
+      ],
+      home: 'Back to the home screen',
+    },
     complete: {
       title: 'Lesson complete',
       text: 'Well done: you have seen the basic moves.',
       next: 'Next lesson',
       replay: 'Replay the lesson',
       home: 'Back to the home screen',
-      all: 'The tutorial is over. Enjoy the ball!',
     },
   },
   invite: 'Invite',
