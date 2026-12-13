@@ -30,3 +30,6 @@ export const randomPuzzle = (random: () => number = Math.random): { rings: Ring[
   const start = target.map((steps) => (steps + 1 + Math.floor(random() * (SLOTS - 1))) % SLOTS)
   return { rings, target, start }
 }
+
+// The ring each button turns, in the order of the buttons: never the ring at the same rank.
+export const buttonOrder = (random: () => number = Math.random): number[] => (random() < 0.5 ? [1, 2, 0] : [2, 0, 1])

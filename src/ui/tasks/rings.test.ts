@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MARKS, matches, randomPuzzle, RING_COUNT, rotate, SLOTS } from './rings'
+import { buttonOrder, MARKS, matches, randomPuzzle, RING_COUNT, rotate, SLOTS } from './rings'
 
 describe('rings', () => {
   it('moves each mark to the next slot clockwise', () => {
@@ -21,6 +21,14 @@ describe('rings', () => {
       expect(matches(rings, start, target)).toBe(false)
       expect(matches(rings, target, target)).toBe(true)
       rings.forEach((_, index) => expect(matches(rings, start.map((s, j) => (j === index ? target[j]! : s)), target)).toBe(false))
+    }
+  })
+
+  it('orders the buttons differently from the rings', () => {
+    for (const roll of [0, 0.49, 0.5, 0.99]) {
+      const order = buttonOrder(() => roll)
+      expect([...order].sort()).toEqual([0, 1, 2])
+      order.forEach((ring, rank) => expect(ring).not.toBe(rank))
     }
   })
 

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { useI18n } from '../../i18n/language'
 import { AstroIcon, type Astro } from './AstroIcon'
-import { matches, randomPuzzle, rotate, SLOTS } from './rings'
+import { buttonOrder, matches, randomPuzzle, rotate, SLOTS } from './rings'
 import { TaskLayout } from './TaskLayout'
 import './RingsGame.css'
 
@@ -13,6 +13,7 @@ const ASTROS: { astro: Astro; tone: string }[] = [
   { astro: 'jupiter', tone: '#fb7185' },
 ]
 const BAND = 26
+const ICON = 18
 const EXTENT = RADII.at(-1)! + BAND / 2 + 6
 
 const slotPosition = (radius: number, slot: number) => {
@@ -25,6 +26,7 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
   const [{ rings, target, start }] = useState(randomPuzzle)
   // Every press of an astro turns its ring one slot clockwise; the count only grows so the ring never spins back.
   const [turns, setTurns] = useState<number[]>(start)
+  const [order] = useState(buttonOrder)
 
   const labels: Record<Astro, string> = { sun: t.ringsSun, moon: t.ringsMoon, jupiter: t.ringsJupiter }
 
@@ -46,7 +48,12 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
             rotate(ring, target[index]!).map((marked, slot) => {
               if (!marked) return null
               const { x, y } = slotPosition(RADII[index]!, slot)
-              return <circle key={`${index}-${slot}`} className="goal" cx={x} cy={y} r={10} style={{ stroke: ASTROS[index]!.tone }} />
+              return (
+                <g key={`${index}-${slot}`} className="goal" transform={`translate(${x} ${y})`} style={{ color: ASTROS[index]!.tone }}>
+                  <circle r={11} />
+                  <AstroIcon astro={ASTROS[index]!.astro} x={-ICON / 2} y={-ICON / 2} size={ICON} />
+                </g>
+              )
             }),
           )}
           {rings.map((ring, index) => (
@@ -55,17 +62,28 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
               {ring.map((marked, slot) => {
                 if (!marked) return null
                 const { x, y } = slotPosition(RADII[index]!, slot)
-                return <circle key={slot} className="gem" cx={x} cy={y} r={7} style={{ fill: ASTROS[index]!.tone }} />
+                // The icon turns back as fast as its ring, so it always stands upright like its ghost.
+                return (
+                  <g key={slot} transform={`translate(${x} ${y})`} style={{ color: ASTROS[index]!.tone }}>
+                    <g className="gem" style={{ transform: `rotate(${-turns[index]! * (360 / SLOTS)}deg)` }}>
+                      <circle className="bounds" r={11} />
+                      <AstroIcon astro={ASTROS[index]!.astro} x={-ICON / 2} y={-ICON / 2} size={ICON} />
+                    </g>
+                  </g>
+                )
               })}
             </g>
           ))}
         </svg>
         <div className="astros">
-          {ASTROS.map(({ astro, tone }, index) => (
-            <button key={astro} style={{ '--tone': tone } as CSSProperties} aria-label={labels[astro]} onClick={() => turn(index)}>
-              <AstroIcon astro={astro} />
-            </button>
-          ))}
+          {order.map((index) => {
+            const { astro, tone } = ASTROS[index]!
+            return (
+              <button key={astro} style={{ '--tone': tone } as CSSProperties} aria-label={labels[astro]} onClick={() => turn(index)}>
+                <AstroIcon astro={astro} />
+              </button>
+            )
+          })}
         </div>
       </div>
     </TaskLayout>
