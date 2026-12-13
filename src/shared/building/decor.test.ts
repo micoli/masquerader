@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BUILDING } from './building'
+import { BUILDINGS, DEFAULT_BUILDING } from './building'
 import { checkBuilding } from './buildingCheck'
 import type { BuildingJson } from './buildingSchema'
-import { isBlocked } from './decor'
+import { freeNear, isBlocked } from './decor'
 
 const sources = import.meta.glob<BuildingJson>('./buildings/*.json', { eager: true, import: 'default' })
 
@@ -19,5 +19,20 @@ describe('manor dining room', () => {
       { x, y: 24 },
     ])
     expect(lane.filter(({ x, y }) => isBlocked(DEFAULT_BUILDING, x, y))).toEqual([])
+  })
+})
+
+describe('freeNear', () => {
+  it.each(Object.values(BUILDINGS))('finds a free spot next to a blocked one in $id', (building) => {
+    const [cell] = [...building.solid]
+    const blocked = { x: (cell % building.width) + 0.5, y: Math.floor(cell / building.width) + 0.5 }
+    const spot = freeNear(building, blocked)
+    expect(isBlocked(building, spot.x, spot.y)).toBe(false)
+    expect(Math.hypot(spot.x - blocked.x, spot.y - blocked.y)).toBeLessThanOrEqual(2)
+  })
+
+  it('keeps a free point as it is', () => {
+    const point = { x: DEFAULT_BUILDING.spawn.x, y: DEFAULT_BUILDING.spawn.y }
+    expect(freeNear(DEFAULT_BUILDING, point)).toEqual(point)
   })
 })

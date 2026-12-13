@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BUILDING, isWall } from '../building/building'
+import { BUILDINGS, type Building, DEFAULT_BUILDING, isWall } from '../building/building'
+import { isBlocked } from '../building/decor'
 import { centerOf } from '../building/furnish'
 import { collides } from '../space/movement'
 import { findPath } from '../space/path'
@@ -15,6 +16,17 @@ const fill = (world: World, ids: string[]) => ids.forEach((id) => world.add(id, 
 const run = (world: World, seconds: number) => {
   for (let i = 0; i < seconds * 30; i++) world.step(1 / 30)
 }
+
+describe.each(Object.values(BUILDINGS))('spawn in $id', (building) => {
+  it('never puts a player inside a wall or furniture', () => {
+    const world = new World(() => 0.5)
+    ;(world as unknown as { current: Building }).current = building
+    for (let i = 0; i < MAX_PLAYERS; i++) world.addBot()
+    world.start()
+    const stuck = world.snapshotFor('bot-1').players.filter(({ x, y }) => isBlocked(building, x, y))
+    expect(stuck).toEqual([])
+  })
+})
 
 describe('manor', () => {
   it('connects every room to the ballroom', () => {

@@ -4,6 +4,7 @@ import { PROFILES } from '../bots/difficulty'
 import { Suspicion } from '../bots/suspicion'
 import { Trail } from '../bots/trail'
 import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../building/building'
+import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
 import { drawRoles } from '../roles/draw'
@@ -1062,8 +1063,9 @@ export class World {
   private spawn(player: Player, index: number): void {
     const bearing = (index / MAX_PLAYERS) * Math.PI * 2
     const { x, y } = this.current.spawn
-    player.x = x + Math.cos(bearing) * SPAWN_RADIUS
-    player.y = y + Math.sin(bearing) * SPAWN_RADIUS
+    const spot = freeNear(this.current, { x: x + Math.cos(bearing) * SPAWN_RADIUS, y: y + Math.sin(bearing) * SPAWN_RADIUS })
+    player.x = spot.x
+    player.y = spot.y
     player.angle = bearing + Math.PI
     player.input = { x: 0, y: 0 }
     player.moving = false

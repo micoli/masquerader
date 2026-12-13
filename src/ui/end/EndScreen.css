@@ -171,6 +171,9 @@
   border-radius: 50%;
   border: 1px solid #fff8;
 }
+.end .portrait {
+  border: 0;
+}
 .summary-fate {
   display: flex;
   flex-direction: column;
@@ -233,38 +236,43 @@
   font-size: 1rem;
   color: var(--accent);
 }
-.titles ul {
+.titles > ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
   gap: 0.5rem;
 }
 .title-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.1rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
   padding: 0.5rem 0.7rem;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   animation: end-rise 0.4s ease-out both;
 }
-.title-icon {
-  grid-row: span 2;
-  width: 1.8rem;
-  height: 1.8rem;
-  color: var(--accent);
-}
-.title-card strong {
+.title-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.9rem;
+}
+.title-icon {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--accent);
 }
 .title-winners {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.7rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.8rem;
   color: var(--muted);
 }
