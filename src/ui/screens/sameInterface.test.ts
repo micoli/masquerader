@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { spawn } from '../../shared/building/map'
+import { DEFAULT_BUILDING } from '../../shared/building/building'
 import { SELF } from '../stories/players'
 import { snapshotOf } from '../stories/snapshot'
 import { sameInterface, sameSessionState } from './sameInterface'
 
 describe('sameInterface', () => {
-  const { x, y } = spawn()
+  const { x, y } = DEFAULT_BUILDING.spawn
   const state = { id: SELF, x, y, angle: 0, moving: false, ghost: false, vented: false }
   const base = snapshotOf({ phase: 'playing', players: [state] })
   const self = base.players.find((player) => player.id === base.selfId)!

@@ -215,6 +215,10 @@ _Avoid_: Mission, objective
 A task that others can see a crewmate working on, which proves that player is not an impostor.
 _Avoid_: Public task, proof task
 
+**Decorative task**:
+A visual task that only exists to be seen, so it is left out when the host turns visual tasks off.
+_Avoid_: Fake task, prop task
+
 **Crew progress**:
 The share of all the crewmates' task steps already done; the crew wins when it is complete.
 _Avoid_: Task bar

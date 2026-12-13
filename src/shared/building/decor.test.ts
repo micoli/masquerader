@@ -1,12 +1,10 @@
-import { afterAll, describe, expect, it } from 'vitest'
-import { useBuilding } from './building'
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_BUILDING } from './building'
 import { checkBuilding } from './buildingCheck'
 import type { BuildingJson } from './buildingSchema'
 import { isBlocked } from './decor'
 
 const sources = import.meta.glob<BuildingJson>('./buildings/*.json', { eager: true, import: 'default' })
-
-afterAll(() => useBuilding('manor'))
 
 describe.each(Object.values(sources))('building $id', (json) => {
   it('is playable', () => {
@@ -16,11 +14,10 @@ describe.each(Object.values(sources))('building $id', (json) => {
 
 describe('manor dining room', () => {
   it('leaves two free rows between the dining table and the fireplace', () => {
-    useBuilding('manor')
     const lane = [19, 20, 21, 22, 23, 24].flatMap((x) => [
       { x, y: 23 },
       { x, y: 24 },
     ])
-    expect(lane.filter(({ x, y }) => isBlocked(x, y))).toEqual([])
+    expect(lane.filter(({ x, y }) => isBlocked(DEFAULT_BUILDING, x, y))).toEqual([])
   })
 })

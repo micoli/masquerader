@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import { recordFrame } from '../monitoring/gameMetrics'
-import { building, useBuilding } from '../shared/building/building'
+import { BUILDINGS, type Building, DEFAULT_BUILDING } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
-import { spawn } from '../shared/building/map'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { Manor } from './manor'
 import { Performances } from './performances'
@@ -33,8 +32,8 @@ export class GameRenderer {
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
   private readonly sun: THREE.DirectionalLight
-  private manor = new Manor()
-  private buildingId = building().id
+  private building: Building = DEFAULT_BUILDING
+  private manor = new Manor(this.building)
   private readonly markers = new StationMarkers(0xffd60a)
   private readonly alarms = new StationMarkers(0xff3030)
   private readonly goal = new StationMarkers(0x34d399, 1, 1.8)
@@ -42,7 +41,7 @@ export class GameRenderer {
   private readonly doors = new ShutDoors()
   private readonly scent = new ScentTrail()
   private readonly meshes = new Map<string, PlayerMesh>()
-  private readonly focus = new THREE.Vector3(spawn().x, 0, spawn().y)
+  private readonly focus = new THREE.Vector3(DEFAULT_BUILDING.spawn.x, 0, DEFAULT_BUILDING.spawn.y)
   private readonly timer = new THREE.Timer()
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
@@ -102,12 +101,12 @@ export class GameRenderer {
 
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
-    if (snapshot.building !== this.buildingId) this.rebuild(snapshot.building)
+    if (snapshot.building !== this.building.id) this.rebuild(snapshot.building)
     this.derived = {
       states: new Map(snapshot.players.map((state) => [state.id, state])),
       infos: new Map(snapshot.roster.map((info) => [info.id, info])),
       performers: snapshot.players.filter((state) => state.performing),
-      alarms: this.markedOf(snapshot)?.sabotage?.stations.map(propOf) ?? [],
+      alarms: this.markedOf(snapshot)?.sabotage?.stations.map((station) => propOf(this.building, station)) ?? [],
       self: snapshot.players.find((state) => state.id === snapshot.selfId),
     }
     this.stations = this.stationsOf(snapshot)
@@ -121,7 +120,9 @@ export class GameRenderer {
   private stationsOf(snapshot: Snapshot): Marked[] {
     const marked = this.markedOf(snapshot)
     if (!marked || marked.sabotage?.kind === 'communications') return []
-    return marked.tasks.flatMap(({ kind, step, station }) => (station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : []))
+    return marked.tasks.flatMap(({ kind, step, station }) =>
+      station ? [{ ...propOf(this.building, station), label: this.taskLabel(kind, step) }] : [],
+    )
   }
 
   dispose(): void {
@@ -141,11 +142,13 @@ export class GameRenderer {
   }
 
   private rebuild(id: string): void {
-    if (!useBuilding(id)) return
-    this.buildingId = id
+    const next = BUILDINGS[id]
+    if (!next) return
+    this.building = next
+    this.focus.set(next.spawn.x, 0, next.spawn.y)
     this.scene.remove(this.manor.group)
     this.manor.dispose()
-    this.manor = new Manor()
+    this.manor = new Manor(next)
     this.scene.add(this.manor.group)
   }
 
@@ -214,14 +217,14 @@ export class GameRenderer {
     if (snapshot && derived) this.syncMeshes(snapshot, derived, dt)
     const playing = snapshot?.phase === 'playing' ? snapshot : null
     this.markers.sync(this.stations, time)
-    this.performances.sync(derived?.performers ?? [], time / 1000)
+    this.performances.sync(derived?.performers ?? [], time / 1000, this.building)
     this.scent.sync(snapshot?.trail ?? [])
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)
     const self = derived?.self
     this.manor.animate(time / 1000)
     const room = snapshot?.doors?.room ?? null
-    this.doors.sync(this.buildingId, room)
+    this.doors.sync(this.building, room)
     this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room)
     if (self) this.focus.lerp(this.target.set(self.x, 0, self.y), Math.min(1, dt * 10))
     this.sun.target.position.copy(this.focus)

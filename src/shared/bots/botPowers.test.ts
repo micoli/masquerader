@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { rooms } from '../building/map'
+import { DEFAULT_BUILDING } from '../building/building'
 import type { Player } from '../core/player'
 import type { Action, Note } from '../core/types'
 import { World } from '../core/world'
@@ -11,8 +11,8 @@ import type { PowerReach } from './difficulty'
 
 type Thinker = Player & { brain: Bot }
 
-const roomName = Object.keys(rooms())[0]!
-const room = rooms()[roomName]!
+const roomName = Object.keys(DEFAULT_BUILDING.rooms)[0]!
+const room = DEFAULT_BUILDING.rooms[roomName]!
 const inside = { x: room.x + room.width / 2, y: room.y + room.height / 2 }
 
 const player = (id: string, extra: Partial<Player> = {}): Thinker =>
@@ -47,6 +47,7 @@ const setup = ({ trail = [], ready = true, reach = 'all', notes = [], target = n
     act: (id: string, action: Action) => acts.push({ id, action }),
     watches: () => true,
     random: () => 0.5,
+    building: () => DEFAULT_BUILDING,
     notebook: () => notes,
     trail: () => trail,
     reach: () => reach,

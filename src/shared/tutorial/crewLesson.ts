@@ -1,4 +1,4 @@
-import { isWall } from '../building/map'
+import { BUILDINGS, isWall } from '../building/building'
 import { distanceTo, type Lesson, type Moment, type Step, selfOf } from './lesson'
 
 const WALKED = 4
@@ -55,7 +55,7 @@ const crewSteps = (): Step[] => {
     {
       id: 'body',
       direct: (moment) => {
-        const { truth, stage, elapsed } = moment
+        const { view, truth, stage, elapsed } = moment
         const self = selfOf(moment)
         const murderer = killer(moment)
         if (!self || !murderer) return
@@ -74,7 +74,9 @@ const crewSteps = (): Step[] => {
         if (!target?.alive) return
         victim = { id: target.id, x: target.x, y: target.y }
         // Tries each side in turn, so that a wall on one of them cannot keep the kill from happening.
-        const sides = BESIDE.map((side) => ({ x: target.x + side.x, y: target.y + side.y })).filter((spot) => !isWall(spot.x, spot.y))
+        const sides = BESIDE.map((side) => ({ x: target.x + side.x, y: target.y + side.y })).filter(
+          (spot) => !isWall(BUILDINGS[view.building]!, spot.x, spot.y),
+        )
         const spot = sides[Math.floor(elapsed * 2) % Math.max(sides.length, 1)]
         if (!spot) return
         stage.place(murderer.id, spot)

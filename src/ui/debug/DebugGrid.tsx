@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { GuestSession } from '../../net/guestSession'
 import { HostSession } from '../../net/hostSession'
-import { LocalHub } from '../../net/localHub'
 import type { Session } from '../../net/session'
+import { GuestSession, LocalHub } from '../../net/session'
 import { GameScreen } from '../screens/GameScreen'
 import { ForcedRole } from './ForcedRole'
 

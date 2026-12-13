@@ -1,9 +1,9 @@
-import { building } from '../building/building'
+import type { Building } from '../building/building'
 import { locate } from '../building/locate'
 import { distance, type Player } from '../core/player'
 import type { Body, Note, Phase, Point, PowerView, SabotageKind } from '../core/types'
 import type { Meeting } from '../rules/meeting'
-import { isAt, sabotageStations } from '../rules/sabotage'
+import { isAt } from '../rules/sabotage'
 import {
   DARK_ROOM_SECONDS,
   DISGUISE_SECONDS,
@@ -27,6 +27,7 @@ export interface Corpse extends Body {
 
 // What the powers need of the game around them.
 export interface PowerHost {
+  building: () => Building
   phase: () => Phase
   players: () => Player[]
   random: () => number
@@ -108,8 +109,8 @@ export interface PowerUse {
   room?: string
 }
 
-const roomOf = (point: Point): string | null => {
-  const spot = locate(building(), point)
+const roomOf = (building: Building, point: Point): string | null => {
+  const spot = locate(building, point)
   return spot && 'room' in spot ? spot.room : null
 }
 
@@ -360,7 +361,7 @@ export class Powers {
         this.state.scents.push({ by: player.id, target: named.id, seconds: SCENT_SECONDS, trail: [] })
         return true
       case 'doorman':
-        if (!action.room || !(action.room in building().rooms)) return false
+        if (!action.room || !(action.room in this.host.building().rooms)) return false
         this.state.watching.set(player.id, action.room)
         return true
       case 'fortuneTeller':
@@ -379,7 +380,7 @@ export class Powers {
         return true
       }
       case 'prompter':
-        if (!action.room || !(action.room in building().rooms)) return false
+        if (!action.room || !(action.room in this.host.building().rooms)) return false
         this.state.dark = { room: action.room, seconds: DARK_ROOM_SECONDS }
         return true
       case 'illusionist':
@@ -459,7 +460,7 @@ export class Powers {
     players.forEach((player) => {
       if (!player.alive || player.waiting) return void places.delete(player.id)
       if (player.vent) return
-      const room = roomOf(player)
+      const room = roomOf(this.host.building(), player)
       const before = places.get(player.id)
       places.set(player.id, room)
       if (before === undefined || before === room) return
@@ -508,7 +509,7 @@ export class Powers {
   // A firefighter standing still at a station of the boiler repairs it alone.
   private hold(dt: number, players: Player[]): void {
     const { holds } = this.state
-    const stations = this.host.sabotageKind() === 'boiler' ? sabotageStations('boiler') : []
+    const stations = this.host.sabotageKind() === 'boiler' ? this.host.building().sabotage.boiler : []
     players
       .filter((p) => p.special === 'firefighter')
       .forEach((player) => {

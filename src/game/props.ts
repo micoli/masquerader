@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { traceAsset } from '../monitoring/assets'
-import { type Prop, props } from '../shared/building/decor'
+import type { Prop } from '../shared/building/decor'
 import type { Point } from '../shared/core/types'
 import { createBlobShadow } from './blobShadow'
 import { type Motion, motionsOf } from './propMotion'
@@ -46,8 +46,11 @@ export class Props {
   private readonly motions: Motion[] = []
   private readonly materials: THREE.Material[] = []
 
-  constructor(private readonly shadow: number) {
-    this.items = props().map((spot) => ({ spot, seen: true, parts: [], steam: [] }))
+  constructor(
+    private readonly shadow: number,
+    props: Prop[],
+  ) {
+    this.items = props.map((spot) => ({ spot, seen: true, parts: [], steam: [] }))
     this.items.forEach((item) => void this.place(item))
   }
 

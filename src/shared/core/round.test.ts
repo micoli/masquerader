@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { building } from '../building/building'
+import { DEFAULT_BUILDING } from '../building/building'
 import { spots } from '../building/locate'
 import { tally } from '../rules/meeting'
 import { BOILER_SECONDS, OPENING_KILL_COOLDOWN, OPENING_SABOTAGE_COOLDOWN, REJOIN_SECONDS, RESULT_SECONDS } from './config'
@@ -136,7 +136,7 @@ describe('round', () => {
     const world = startRound()
     killB(world)
     world.act('a', { kind: 'report' })
-    const [library, kitchen] = spots(building())
+    const [library, kitchen] = spots(DEFAULT_BUILDING)
     world.act('c', { kind: 'remark', remark: 'alibi', about: 'd', spot: library })
     world.act('d', { kind: 'remark', remark: 'alibi', about: 'd', spot: library })
     world.act('e', { kind: 'remark', remark: 'alibi', about: null, spot: { room: 'nowhere' } })

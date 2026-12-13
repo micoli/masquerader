@@ -2,12 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { wearing } from '../shared/core/outfit.fixture'
 import { World } from '../shared/core/world'
 import { GameSession, type Persist } from './gameSession'
-import { GuestSession, HOST_GRACE_MS } from './guestSession'
 import { HostSession } from './hostSession'
-import { LocalHub } from './localHub'
-import { loadSavedGame, SAVED_GAME_LIFETIME_MS, type SavedGame, type SavedGameStore } from './savedGame'
-import type { SessionState } from './session'
-import type { Transport, VoiceRoute } from './transport'
+import type { SessionState, Transport, VoiceRoute } from './session'
+import {
+  GuestSession,
+  HOST_GRACE_MS,
+  LocalHub,
+  loadSavedGame,
+  SAVED_GAME_LIFETIME_MS,
+  type SavedGame,
+  type SavedGameStore,
+} from './session'
 
 // A bit over one tick of the host, so the send rate lets an update through at each one.
 const TICK_MS = 34

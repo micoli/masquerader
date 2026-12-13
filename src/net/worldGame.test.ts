@@ -1,7 +1,7 @@
 import { packReplica, unpackReplica } from '@micoli/p2p-game'
 import { describe, expect, it } from 'vitest'
 import { World } from '../shared/core/world'
-import type { Replica } from './transport'
+import type { Replica } from './session'
 import { WorldGame, worldGames } from './worldGame'
 
 const tenPlayers = () => {

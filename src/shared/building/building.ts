@@ -137,24 +137,10 @@ export const BUILDINGS: Record<string, Building> = Object.fromEntries(
 
 export const BUILDING_IDS = Object.keys(BUILDINGS)
 
-let active = BUILDINGS.manor
+export const DEFAULT_BUILDING = BUILDINGS.manor
 
-export const building = (): Building => active
-
-// Runs something against a building without changing the one in use.
-export const withBuilding = <T>(candidate: Building, run: () => T): T => {
-  const previous = active
-  active = candidate
-  try {
-    return run()
-  } finally {
-    active = previous
-  }
-}
-
-export const useBuilding = (id: string): boolean => {
-  const next = BUILDINGS[id]
-  if (!next) return false
-  active = next
-  return true
+export const isWall = ({ floor, width }: Building, x: number, y: number): boolean => {
+  const cellX = Math.floor(x)
+  if (cellX < 0 || cellX >= width) return true
+  return !floor[Math.floor(y) * width + cellX]
 }

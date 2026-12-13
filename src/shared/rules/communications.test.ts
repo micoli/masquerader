@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { useBuilding } from '../building/building'
+import { DEFAULT_BUILDING } from '../building/building'
 import type { Player } from '../core/player'
 import { World } from '../core/world'
-import { sabotageStations } from './sabotage'
-import { templates } from './tasks'
 
 const startRound = (communicationsSabotage = true) => {
   const world = new World(() => 0.5)
@@ -27,7 +25,7 @@ describe('communications sabotage', () => {
 
   it('stops visual tasks from showing', () => {
     const { world, players } = startRound()
-    const template = templates().find((t) => t.kind === 'piano')!
+    const template = DEFAULT_BUILDING.templates.find((t) => t.kind === 'piano')!
     const ann = players.get('ann')!
     ann.tasks = [{ id: 'seen', ...template, step: 0 }]
     Object.assign(ann, { x: template.stations[0]!.x, y: template.stations[0]!.y })
@@ -50,14 +48,13 @@ describe('communications sabotage', () => {
     world.step(0.1)
     expect(world.snapshotFor('ann').building).toBe('abbey')
     expect(world.snapshotFor('ann').sabotage).toBeNull()
-    useBuilding('manor')
   })
 
   it('is repaired by hand at its station', () => {
     const { world, players } = startRound()
     jam(world)
     expect(world.snapshotFor('ann').actions.repair).toBe(false)
-    const [station] = sabotageStations('communications')
+    const [station] = DEFAULT_BUILDING.sabotage.communications
     Object.assign(players.get('ann')!, { x: station!.x, y: station!.y })
     expect(world.snapshotFor('ann').actions.repair).toBe(true)
     world.act('ann', { kind: 'repair' })

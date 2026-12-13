@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { spawn } from '../building/map'
+import { DEFAULT_BUILDING } from '../building/building'
 import { OPENING_KILL_COOLDOWN } from '../core/config'
 import type { Player } from '../core/player'
 import { World } from '../core/world'
@@ -118,7 +118,7 @@ describe('special roles', () => {
   it('ends the round when the jester is ejected', () => {
     const world = round({ b: 'jester' })
     run(world, 16)
-    put(world, 'c', spawn().x, spawn().y)
+    put(world, 'c', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
     world.act('c', { kind: 'emergency' })
     expect(world.phase).toBe('meeting')
     IDS.forEach((id) => world.act(id, { kind: 'vote', target: id === 'b' ? null : 'b' }))

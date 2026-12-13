@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Suspicion } from '../bots/suspicion'
+import { DEFAULT_BUILDING } from '../building/building'
 import type { Task } from '../rules/tasks'
-import { assignTasks, templates } from '../rules/tasks'
+import { assignTasks } from '../rules/tasks'
 import type { Player } from './player'
 import type { TaskKind } from './types'
 import { World } from './world'
@@ -18,7 +19,7 @@ const startRound = (visualTasks = true) => {
 
 // Hands the player a task of that kind and stands them at its station.
 const atStation = (player: Player, kind: TaskKind): Task => {
-  const template = templates().find((t) => t.kind === kind)!
+  const template = DEFAULT_BUILDING.templates.find((t) => t.kind === kind)!
   const task = { id: 'seen', ...template, step: 0 }
   player.tasks = [task]
   Object.assign(player, { x: task.stations[0]!.x, y: task.stations[0]!.y })
@@ -61,7 +62,9 @@ describe('visual tasks', () => {
     atStation(players.get('ann')!, 'piano')
     world.act('ann', { kind: 'work', id: 'seen' })
     expect(performanceSeen(world, players, 'ann')).toBeUndefined()
-    expect(assignTasks(templates().length, Math.random, false).map((t) => t.kind)).not.toContain('candelabra')
+    expect(assignTasks(DEFAULT_BUILDING, DEFAULT_BUILDING.templates.length, Math.random, false).map((t) => t.kind)).not.toContain(
+      'candelabra',
+    )
   })
 
   it('never lets a bot suspect a player it saw working', () => {

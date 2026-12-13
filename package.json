@@ -15,7 +15,6 @@
     "lint": "biome ci .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "sim": "vitest run --config vitest.sim.config.ts",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

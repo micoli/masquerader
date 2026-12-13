@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { TaskKind } from '../core/types'
-import { budgetOf, canReach, DIFFICULTY, pickBudget } from './taskDifficulty'
+import { budgetOf, canReach, pickBudget } from './taskDifficulty'
+import { TASK_KINDS } from './taskKinds'
 
 describe('task difficulty', () => {
   it('rates every kind of task', () => {
@@ -27,7 +28,7 @@ describe('task difficulty', () => {
       'robot',
       'levers',
     ]
-    expect(Object.keys(DIFFICULTY).sort()).toEqual([...kinds].sort())
+    expect(Object.keys(TASK_KINDS).sort()).toEqual([...kinds].sort())
   })
 
   it('doubles the task count into points', () => {

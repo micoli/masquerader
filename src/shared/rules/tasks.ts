@@ -1,7 +1,8 @@
-import { building } from '../building/building'
+import type { Building } from '../building/building'
 import type { Place } from '../building/places'
 import type { TaskKind, TaskView } from '../core/types'
-import { DIFFICULTY, pickBudget, worth } from './taskDifficulty'
+import { pickBudget, worth } from './taskDifficulty'
+import { difficultyOf, isDecorative } from './taskKinds'
 
 export interface Task {
   id: string
@@ -10,17 +11,10 @@ export interface Task {
   step: number
 }
 
-export const templates = () => building().templates
-
-const VISUAL_KINDS: TaskKind[] = ['candelabra', 'piano', 'champagne']
-
-export const isVisual = (kind: TaskKind): boolean => VISUAL_KINDS.includes(kind)
-
 // In the lobby every station can be tried, one entry per station, but nothing counts.
 const practices = new Map<string, Task[]>()
 
-export const practice = (): Task[] => {
-  const { id, templates } = building()
+export const practice = ({ id, templates }: Building): Task[] => {
   const cached = practices.get(id)
   if (cached) return cached
   const entries = templates.flatMap(({ kind, stations }, index) =>
@@ -30,12 +24,11 @@ export const practice = (): Task[] => {
   return entries
 }
 
-// The candelabra only exists to be seen, so it goes away with the visual tasks.
 // Every player gets tasks worth the same total of points, whatever the tasks drawn.
-export const assignTasks = (budget: number, random: () => number, visualTasks = true): Task[] => {
-  const candidates = templates()
+export const assignTasks = ({ templates }: Building, budget: number, random: () => number, visualTasks = true): Task[] => {
+  const candidates = templates
     .map((template, index) => ({ template, index }))
-    .filter(({ template }) => visualTasks || template.kind !== 'candelabra')
+    .filter(({ template }) => visualTasks || !isDecorative(template.kind))
   return pickBudget(
     candidates.map(({ template }) => worth(template)),
     budget,
@@ -46,7 +39,7 @@ export const assignTasks = (budget: number, random: () => number, visualTasks = 
   })
 }
 
-export const pointsOf = (task: Task): number => DIFFICULTY[task.kind]
+export const pointsOf = (task: Task): number => difficultyOf(task.kind)
 
 export const stationOf = (task: Task): Place | undefined => task.stations[task.step]
 

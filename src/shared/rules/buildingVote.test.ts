@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { BUILDINGS, building, useBuilding } from '../building/building'
+import { describe, expect, it } from 'vitest'
+import { BUILDINGS } from '../building/building'
 import { BUILDING_VOTE_SECONDS } from '../core/config'
 import { World } from '../core/world'
 
@@ -13,8 +13,6 @@ const run = (world: World, seconds: number) => {
   for (let i = 0; i < seconds * 30; i++) world.step(1 / 30)
 }
 
-afterEach(() => useBuilding('manor'))
-
 describe('building vote', () => {
   it('switches once everyone agrees', () => {
     const world = lobby(['a', 'b', 'c'])
@@ -23,7 +21,7 @@ describe('building vote', () => {
     world.act('c', { kind: 'voteBuilding', agree: true })
     world.step(1 / 30)
     expect(world.snapshotFor('a').building).toBe('abbey')
-    expect(building().id).toBe('abbey')
+    expect(world.building.id).toBe('abbey')
     expect(world.snapshotFor('a').buildingVote).toBeNull()
   })
 

@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { building } from '../building/building'
+import { DEFAULT_BUILDING } from '../building/building'
 import { locate, nextTo, spots } from '../building/locate'
-import { rooms, spawn } from '../building/map'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
 import { World } from '../core/world'
 import { stationOf } from '../rules/tasks'
-import { vents } from '../rules/vents'
 
 const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647
 
@@ -37,15 +35,15 @@ const isolate = (players: Map<string, Player>, ids: string[]) =>
   })
 
 const roomsAwayFromSpawn = () => {
-  const place = locate(building(), spawn())
-  return Object.entries(rooms()).filter(([name]) => !(place && 'room' in place && place.room === name))
+  const place = locate(DEFAULT_BUILDING, DEFAULT_BUILDING.spawn)
+  return Object.entries(DEFAULT_BUILDING.rooms).filter(([name]) => !(place && 'room' in place && place.room === name))
 }
 
 describe('bots', () => {
   it('remembers the rooms where it saw a player', () => {
     const { world, players, put } = startRound('crewmate')
     isolate(players, ['bot-2', 'human'])
-    const [name, room] = Object.entries(rooms())[0]
+    const [name, room] = Object.entries(DEFAULT_BUILDING.rooms)[0]
     const center = { x: room.x + room.width / 2, y: room.y + room.height / 2 }
     put('bot-2', center.x - 1, center.y)
     put('human', center.x + 1, center.y)
@@ -72,7 +70,7 @@ describe('bots', () => {
     const { world, players, put } = startRound('crewmate')
     isolate(players, ['bot-1', 'human'])
     run(world, OPENING_KILL_COOLDOWN + 1)
-    const [vent] = vents()
+    const [vent] = DEFAULT_BUILDING.vents
     put('bot-1', vent.x - 3, vent.y - 2)
     put('human', vent.x - 4, vent.y - 4)
     run(world, 5, () => !players.get('human')!.alive)
@@ -91,7 +89,7 @@ describe('bots', () => {
     it(strikesAtOnce ? 'strikes at once' : 'holds back a moment before striking', () => {
       const { world, players, put } = startRound('crewmate', 7, difficulty)
       isolate(players, ['bot-1', 'human'])
-      const [vent] = vents()
+      const [vent] = DEFAULT_BUILDING.vents
       put('bot-1', vent.x - 3, vent.y - 2)
       put('human', vent.x - 3.5, vent.y - 2.5)
       players.get('bot-1')!.killCooldown = 0
@@ -106,18 +104,18 @@ describe('bots', () => {
     const { world, players } = startRound('crewmate', 1, 'normal')
     isolate(players, ['bot-1'])
     const impostor = players.get('bot-1')!
-    const [name] = Object.entries(rooms()).find(
-      ([, { x, y, width, height }]) => distance({ x: x + width / 2, y: y + height / 2 }, spawn()) > 8,
+    const [name] = Object.entries(DEFAULT_BUILDING.rooms).find(
+      ([, { x, y, width, height }]) => distance({ x: x + width / 2, y: y + height / 2 }, DEFAULT_BUILDING.spawn) > 8,
     )!
     const { brain } = impostor
     brain!.trail.note('bot-2', { room: name }, 0)
     Object.assign(impostor, { killCooldown: 100 })
-    Object.assign(brain!, { coverUntil: 1000, killedAt: spawn() })
+    Object.assign(brain!, { coverUntil: 1000, killedAt: DEFAULT_BUILDING.spawn })
     run(world, 25, () => {
-      const place = locate(building(), impostor)
+      const place = locate(DEFAULT_BUILDING, impostor)
       return !!place && 'room' in place && place.room === name
     })
-    expect(locate(building(), impostor)).toEqual({ room: name })
+    expect(locate(DEFAULT_BUILDING, impostor)).toEqual({ room: name })
   })
 
   it('reports what it saw and gets the others to follow', () => {
@@ -145,7 +143,7 @@ describe('bots', () => {
   it('follows a lone accusation', () => {
     const { world, put } = startRound('impostor', 1)
     run(world, EMERGENCY_COOLDOWN + 1)
-    put('human', spawn().x, spawn().y)
+    put('human', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
     world.act('human', { kind: 'emergency' })
     world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-2' })
     run(world, 30, () => world.snapshotFor('human').meeting?.stage === 'voting')
@@ -164,7 +162,7 @@ describe('bots', () => {
     world.start()
     const players = (world as unknown as { players: Map<string, Player> }).players
     run(world, EMERGENCY_COOLDOWN + 1)
-    Object.assign(players.get('human')!, spawn())
+    Object.assign(players.get('human')!, DEFAULT_BUILDING.spawn)
     world.act('human', { kind: 'emergency' })
     world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-1' })
     world.act('other', { kind: 'remark', remark: 'sawVent', about: 'bot-2' })
@@ -182,15 +180,15 @@ describe('bots', () => {
       const { world, players, put } = startRound('impostor', 7, difficulty)
       isolate(players, ['bot-2', 'human'])
       const [[seenName, seen], ...others] = roomsAwayFromSpawn()
-      const [, claimed] = others.find(([name]) => !nextTo(spots(building()), { room: seenName }, { room: name }))!
+      const [, claimed] = others.find(([name]) => !nextTo(spots(DEFAULT_BUILDING), { room: seenName }, { room: name }))!
       const center = { x: seen.x + seen.width / 2, y: seen.y + seen.height / 2 }
       put('bot-2', center.x - 1, center.y)
       put('human', center.x + 1, center.y)
       players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
       run(world, EMERGENCY_COOLDOWN + 1)
-      put('human', spawn().x, spawn().y)
+      put('human', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
       world.act('human', { kind: 'emergency' })
-      const claim = locate(building(), { x: claimed.x + claimed.width / 2, y: claimed.y + claimed.height / 2 })!
+      const claim = locate(DEFAULT_BUILDING, { x: claimed.x + claimed.width / 2, y: claimed.y + claimed.height / 2 })!
       world.act('human', { kind: 'remark', remark: 'alibi', about: null, spot: claim })
       run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
       return world.snapshotFor('human').meeting!
@@ -214,7 +212,7 @@ describe('bots', () => {
   it('retorts against whoever falsely accuses it', () => {
     const { world, put } = startRound('impostor')
     run(world, EMERGENCY_COOLDOWN + 1)
-    put('human', spawn().x, spawn().y)
+    put('human', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
     world.act('human', { kind: 'emergency' })
     world.act('human', { kind: 'remark', remark: 'sawKill', about: 'bot-2' })
     run(world, 50, () => !!world.snapshotFor('human').meeting?.result)
@@ -232,7 +230,7 @@ describe('bots', () => {
     put('human', center.x + 1, center.y)
     players.get('bot-2')!.brain!.steer = () => ({ x: 0, y: 0 })
     run(world, EMERGENCY_COOLDOWN + 1)
-    put('human', spawn().x, spawn().y)
+    put('human', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
     world.act('human', { kind: 'emergency' })
     run(world, 15)
     const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
@@ -248,7 +246,7 @@ describe('bots', () => {
     suspicion.witness('bot-3', 'nearBody')
     suspicion.witness('bot-4', 'nearBody')
     suspicion.witness('human', 'contradiction', { room: 'library' })
-    put('human', spawn().x, spawn().y)
+    put('human', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
     world.act('human', { kind: 'emergency' })
     run(world, 40)
     const said = world.snapshotFor('human').meeting!.chat.filter((entry) => entry.from === 'bot-2')
@@ -276,14 +274,14 @@ describe('bots', () => {
     world.start()
     const players = (world as unknown as { players: Map<string, Player> }).players
     isolate(players, ['bot-1', 'bot-2', 'human'])
-    const far = (room: { x: number; y: number }) => Math.min(distance(room, spawn()), distance(room, { x: 33, y: 25 }))
+    const far = (room: { x: number; y: number }) => Math.min(distance(room, DEFAULT_BUILDING.spawn), distance(room, { x: 33, y: 25 }))
     const [[, hideout]] = roomsAwayFromSpawn().sort(([, a], [, b]) => far(b) - far(a))
     ;['bot-1', 'bot-2'].forEach((id, i) => {
       Object.assign(players.get(id)!, { x: hideout.x + 1 + i, y: hideout.y + 1, killCooldown: 999 })
       players.get(id)!.brain!.steer = () => ({ x: 0, y: 0 })
     })
     run(world, EMERGENCY_COOLDOWN + 1)
-    Object.assign(players.get('human')!, spawn())
+    Object.assign(players.get('human')!, DEFAULT_BUILDING.spawn)
     world.act('human', { kind: 'emergency' })
     run(world, 15)
     const alibis = world
