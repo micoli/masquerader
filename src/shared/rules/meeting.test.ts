@@ -70,3 +70,39 @@ describe('meeting accusations', () => {
     expect(m.accusations()).toEqual(['c', 'd'])
   })
 })
+
+describe('meeting discussion skip', () => {
+  const settings = { ...DEFAULT_SETTINGS, discussionSeconds: 60, votingSeconds: 30 }
+  const voters = [
+    { id: 'a', alive: true, connected: true },
+    { id: 'b', alive: true, connected: true },
+    { id: 'bot', alive: true, connected: true, bot: true },
+  ]
+  const roleOf = () => 'crewmate' as const
+
+  it('moves to the vote once every present human asked for it', () => {
+    const m = new Meeting('a', null, settings)
+    m.step(0.1, voters, roleOf)
+    m.skipDiscussion('a')
+    m.step(0.1, voters, roleOf)
+    expect(m.stage).toBe('discussion')
+    expect(m.viewFor('a', false).skip).toEqual({ count: 1, total: 2, own: true })
+    m.skipDiscussion('b')
+    m.step(0.1, voters, roleOf)
+    expect(m.stage).toBe('voting')
+  })
+
+  it('lets a player withdraw the wish', () => {
+    const m = new Meeting('a', null, settings)
+    m.step(0.1, voters, roleOf)
+    m.skipDiscussion('a')
+    m.skipDiscussion('a')
+    expect(m.viewFor('a', false).skip.count).toBe(0)
+  })
+
+  it('does not skip when no human is present', () => {
+    const m = new Meeting('a', null, settings)
+    m.step(0.1, [{ id: 'bot', alive: true, connected: true, bot: true }], roleOf)
+    expect(m.stage).toBe('discussion')
+  })
+})

@@ -16,6 +16,7 @@ export interface Voter {
   id: string
   alive: boolean
   connected: boolean
+  bot?: boolean
 }
 
 export const tally = (votes: Map<string, string | null>): string | null => {
@@ -31,6 +32,8 @@ export class Meeting {
   result: VoteResult | null = null
   private remaining: number
   private readonly votes = new Map<string, string | null>()
+  private readonly skips = new Set<string>()
+  private skippers: string[] = []
   private readonly chat: (ChatEntry & { dead: boolean })[] = []
   // Unlike the chat, never trimmed: limits and counts last the whole meeting.
   private readonly remarks: Said[] = []
@@ -59,6 +62,12 @@ export class Meeting {
 
   remarksSince(index: number): readonly Said[] {
     return this.remarks.slice(index)
+  }
+
+  // Toggles the wish to end the discussion early.
+  skipDiscussion(id: string): void {
+    if (this.stage !== 'discussion') return
+    if (!this.skips.delete(id)) this.skips.add(id)
   }
 
   vote(voter: string, target: string | null): void {
@@ -108,6 +117,9 @@ export class Meeting {
   ): boolean {
     this.remaining -= dt
     const expected = voters.filter((v) => v.alive && v.connected)
+    this.skippers = expected.filter((v) => !v.bot).map((v) => v.id)
+    const everyoneSkipped = this.stage === 'discussion' && this.skippers.length > 0 && this.skippers.every((id) => this.skips.has(id))
+    if (everyoneSkipped) this.remaining = 0
     const everyoneVoted = this.stage === 'voting' && expected.every((v) => this.votes.has(v.id))
     if (this.remaining > 0 && !everyoneVoted) return false
     if (this.stage === 'result') return true
@@ -139,6 +151,11 @@ export class Meeting {
       body: this.body,
       stage: this.stage,
       seconds: Math.max(0, Math.ceil(this.remaining)),
+      skip: {
+        count: this.skippers.filter((skipper) => this.skips.has(skipper)).length,
+        total: this.skippers.length,
+        own: this.skips.has(id),
+      },
       voted: [...this.votes.keys()],
       ownVote: this.votes.get(id),
       chat: this.chat.filter((entry) => dead || !entry.dead).map(({ dead: ghost, ...entry }) => (ghost ? { ...entry, ghost } : entry)),

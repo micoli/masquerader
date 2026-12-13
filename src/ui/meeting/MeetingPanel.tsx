@@ -9,6 +9,7 @@ import { BetForm } from './BetForm'
 import { Chat } from './Chat'
 import { ForgeForm } from './ForgeForm'
 import { MeetingTimer } from './MeetingTimer'
+import { SkipButton } from './SkipButton'
 import { VoteResultView } from './VoteResultView'
 import './MeetingPanel.css'
 
@@ -40,6 +41,7 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
   const saidNoIdea = meeting.said.some((entry) => entry.remark === 'noIdea')
   const canGiveAlibi = alive && !meeting.result && !meeting.said.some((entry) => entry.remark === 'alibi')
   const canBet = special === 'gambler' && alive && meeting.stage === 'voting' && meeting.ownVote === undefined
+  const canSkip = alive && meeting.stage === 'discussion' && meeting.skip.total > 0
   const companions = roster.filter((player) => player.id !== selfId && !player.dead && !player.waiting)
 
   useEffect(() => {
@@ -55,7 +57,9 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
           <span>
             {t.by} <PlayerTag player={roster.find((p) => p.id === meeting.caller)} />
           </span>
-          <MeetingTimer stage={meeting.stage} seconds={meeting.seconds} />
+          <MeetingTimer stage={meeting.stage} seconds={meeting.seconds}>
+            {canSkip && <SkipButton skip={meeting.skip} onSkip={() => onAct({ kind: 'skipDiscussion' })} />}
+          </MeetingTimer>
         </header>
         <nav className="meeting-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'vote'} onClick={() => setTab('vote')}>

@@ -38,14 +38,47 @@
   font-weight: 800;
   letter-spacing: -0.02em;
 }
+.meeting .discussion-skip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+}
+.meeting .discussion-skip-button {
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.meeting .discussion-skip-button[aria-pressed="false"] {
+  background: rgba(244, 63, 94, 0.35);
+  color: #fecdd3;
+}
+.meeting .discussion-skip small {
+  color: var(--muted);
+  font-size: 0.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
 .meeting .timer {
   --timer-color: var(--accent);
   margin-left: auto;
   align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   position: relative;
   overflow: hidden;
-  width: 11rem;
-  padding: 0.25rem 0.8rem;
+  width: fit-content;
+  padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   background: var(--surface-hi);
   border: 1px solid var(--border);
@@ -63,10 +96,11 @@
 }
 .meeting .timer-head {
   position: relative;
+  flex: 1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.4rem;
 }
 .meeting .timer-label {
   color: var(--muted);
@@ -91,6 +125,7 @@
 .meeting .timer-bar {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 .meeting .timer-bar i {
   display: block;

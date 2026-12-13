@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { MeetingView } from '../../shared/core/types'
 
@@ -7,6 +7,7 @@ const URGENT_SECONDS = 5
 interface Props {
   stage: MeetingView['stage']
   seconds: number
+  children?: ReactNode
 }
 
 const useStageDuration = (stage: MeetingView['stage'], seconds: number) => {
@@ -20,7 +21,7 @@ const useStageDuration = (stage: MeetingView['stage'], seconds: number) => {
   return Math.max(known, seconds, 1)
 }
 
-export const MeetingTimer = ({ stage, seconds }: Props) => {
+export const MeetingTimer = ({ stage, seconds, children }: Props) => {
   const { t } = useI18n()
   const total = useStageDuration(stage, seconds)
   const label = {
@@ -38,6 +39,7 @@ export const MeetingTimer = ({ stage, seconds }: Props) => {
           <small>s</small>
         </strong>
       </div>
+      {children}
       <div className="timer-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={seconds} aria-label={label}>
         <i style={{ width: `${(seconds / total) * 100}%` }} />
       </div>
