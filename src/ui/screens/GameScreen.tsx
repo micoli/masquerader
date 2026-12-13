@@ -3,9 +3,9 @@ import { ignoreHeldKeys, readKeyboard } from '../../game/input'
 import { GameRenderer } from '../../game/renderer'
 import { useI18n } from '../../i18n/language'
 import type { Session, SessionState } from '../../net/session'
-import { BUILDINGS } from '../../shared/building/building'
+import { BUILDINGS, type Building } from '../../shared/building/building'
 import { locate, spots } from '../../shared/building/locate'
-import type { Action, Point, Snapshot, TaskKind } from '../../shared/core/types'
+import type { Action, Point, Snapshot, Spot, TaskKind } from '../../shared/core/types'
 import { useCues } from '../audio/useCues'
 import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
@@ -35,6 +35,7 @@ import { taskLabel } from '../tasks/taskLabel'
 import { useVoiceChat } from '../voice/useVoiceChat'
 import { useVoiceRoute } from '../voice/useVoiceRoute'
 import { VoicePanel } from '../voice/VoicePanel'
+import { sameSessionState } from './sameInterface'
 
 const INPUT_MS = 50
 const REPAIR = 'repair'
@@ -51,9 +52,16 @@ interface Props {
   onFocus?: () => void
 }
 
+const spotsCache = new WeakMap<Building, Spot[]>()
+
 const spotsOf = (snapshot: Snapshot) => {
   const building = BUILDINGS[snapshot.building]
-  return building ? spots(building) : []
+  if (!building) return []
+  const known = spotsCache.get(building)
+  if (known) return known
+  const found = spots(building)
+  spotsCache.set(building, found)
+  return found
 }
 
 const hereOf = (snapshot: Snapshot) => {
@@ -143,7 +151,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, on
     rendererRef.current = renderer
     const unsubscribe = session.subscribe((next) => {
       if (next.snapshot) renderer.update(next.snapshot)
-      setState(next)
+      setState((current) => (sameSessionState(current, next) ? current : next))
     })
     const direction = (): Point => {
       const stick = stickRef.current

@@ -16,6 +16,7 @@ const GHOST_OPACITY = 0.4
 const BLOB_RADIUS = 0.5
 const BLOB_OPACITY = 0.45
 
+const scratch = new THREE.Vector3()
 const discGeometry = new THREE.RingGeometry(0.32, 0.42, 24).rotateX(-Math.PI / 2)
 
 export class PlayerMesh {
@@ -51,7 +52,7 @@ export class PlayerMesh {
   }
 
   apply(state: PlayerState, dt: number): void {
-    const target = new THREE.Vector3(state.x, 0, state.y)
+    const target = scratch.set(state.x, 0, state.y)
     // A player coming into view must not slide from where they were last seen.
     if (!this.group.visible) this.group.position.copy(target)
     target.y = state.ghost ? GHOST_LIFT : 0
