@@ -4,6 +4,7 @@
     "includes": ["src/**", "tools/**", "*.ts", "!**/node_modules", "!public/models"]
   },
   "formatter": {
+    "includes": ["**", "!src/shared/building/buildings"],
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 140
