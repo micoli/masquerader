@@ -162,7 +162,7 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
             <>
               <NumberField label="x" value={furnishing.x} onChange={(x) => onChange(updateFurnishing(json, selection.index, { x }))} />
               <NumberField label="y" value={furnishing.y} onChange={(y) => onChange(updateFurnishing(json, selection.index, { y }))} />
-              <TurnDial turn={furnishing.turn ?? 0} onChange={(turn) => onChange(turned(json, selection.index, turn))} />
+              <TurnDial turn={furnishing.turn ?? 0} withLabel onChange={(turn) => onChange(turned(json, selection.index, turn))} />
             </>
           )}
           {furnishing.kind === 'furniture' && (
@@ -194,7 +194,7 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
           <NumberField label="x" value={place.x} onChange={(x) => onChange(replacePlace(json, selection, { ...place, x: snapHalf(x) }))} />
           <NumberField label="y" value={place.y} onChange={(y) => onChange(replacePlace(json, selection, { ...place, y: snapHalf(y) }))} />
           {selection.type !== 'vent' && (
-            <TurnDial turn={place.turn ?? 0} onChange={(turn) => onChange(replacePlace(json, selection, { ...place, turn }))} />
+            <TurnDial turn={place.turn ?? 0} withLabel onChange={(turn) => onChange(replacePlace(json, selection, { ...place, turn }))} />
           )}
           <p className="hint">Players use a station from the cell in front of its prop.</p>
         </>
