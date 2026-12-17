@@ -79,7 +79,6 @@ export const ChampagneGame = ({ validated, onDone }: { validated: boolean; onDon
 
   return (
     <TaskLayout
-      hint={t.champagneHint}
       status={
         (validated && <span className="recorded">✓ {t.champagneDone}</span>) || (miss && <span className="swipe-failed">{missText}</span>)
       }

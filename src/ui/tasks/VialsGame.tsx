@@ -31,7 +31,7 @@ export const VialsGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <TaskLayout hint={t.vialsHint} status={validated && <span className="recorded">✓ {t.vialsDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.vialsDone}</span>}>
       <div className={validated ? 'vials manor-panel cheering' : 'vials manor-panel'}>
         <div className="rack" role="group" aria-label={t.vialsBoard}>
           {vials.map((vial, index) => (

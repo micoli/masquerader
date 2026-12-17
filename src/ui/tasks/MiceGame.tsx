@@ -68,7 +68,7 @@ export const MiceGame = ({ validated, onDone }: { validated: boolean; onDone: ()
   }
 
   return (
-    <TaskLayout hint={t.miceHint} status={validated && <span className="recorded">✓ {t.miceDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.miceDone}</span>}>
       <div className={validated ? 'mice manor-panel won' : 'mice manor-panel'}>
         <div className="mouse-holes">
           {Array.from({ length: HOLES }, (_, hole) => {

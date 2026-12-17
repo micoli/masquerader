@@ -1,5 +1,4 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
-import { useI18n } from '../../i18n/language'
 import { TaskLayout } from './TaskLayout'
 import './TargetsGame.css'
 
@@ -36,7 +35,6 @@ const lift = (index: number) => ({
 })
 
 export const TargetsGame = ({ validated, onDone }: { validated: boolean; onDone: () => void }) => {
-  const { t } = useI18n()
   const [butterflies, setButterflies] = useState(() => Array.from({ length: COUNT }, (_, id) => ({ id, caught: false, release: lift(id) })))
   const [sparkles] = useState(() => Array.from({ length: DUST }, dust))
   const flights = useRef<Flight[]>(
@@ -88,7 +86,7 @@ export const TargetsGame = ({ validated, onDone }: { validated: boolean; onDone:
     ({ left: `${flights.current[id].x}%`, top: `${flights.current[id].y}%`, '--hue': `${id * HUE_STEP}deg` }) as CSSProperties
 
   return (
-    <TaskLayout hint={t.targetsHint}>
+    <TaskLayout>
       <div className="targets manor-panel">
         {butterflies.map(({ id, caught, release }) =>
           validated ? (

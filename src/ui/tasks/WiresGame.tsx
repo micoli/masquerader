@@ -1,5 +1,4 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
-import { useI18n } from '../../i18n/language'
 import { shuffle } from './shuffle'
 import { TaskLayout } from './TaskLayout'
 import { type Picked, type Side, type Terminals, WireCables } from './WireCables'
@@ -8,7 +7,6 @@ import './WiresGame.css'
 const WIRES = ['#c1122f', '#2453c4', '#e8a917', '#1f8a55']
 
 export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: () => void }) => {
-  const { t } = useI18n()
   const [targets] = useState(() => shuffle(WIRES))
   const [picked, setPicked] = useState<Picked | null>(null)
   const [joined, setJoined] = useState<string[]>([])
@@ -58,7 +56,7 @@ export const WiresGame = ({ validated, onDone }: { validated: boolean; onDone: (
   )
 
   return (
-    <TaskLayout hint={t.wiresHint}>
+    <TaskLayout>
       <div className="wires manor-panel" ref={board}>
         {layout && <WireCables {...layout} targets={targets} joined={joined} picked={picked} energized={validated} />}
         <div>{WIRES.map((color) => wire(color, 'left'))}</div>

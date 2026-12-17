@@ -40,7 +40,7 @@ export const RingsGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <TaskLayout hint={t.ringsHint} status={validated && <span className="recorded">✓ {t.ringsDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.ringsDone}</span>}>
       <div className={validated ? 'rings manor-panel locked' : 'rings manor-panel'}>
         <svg viewBox={`0 0 ${EXTENT * 2} ${EXTENT * 2}`} role="group" aria-label={t.ringsBoard}>
           {rings.map((_ring, index) => (

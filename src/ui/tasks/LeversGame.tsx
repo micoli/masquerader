@@ -22,7 +22,6 @@ export const LeversGame = ({ validated, onDone }: { validated: boolean; onDone: 
 
   return (
     <TaskLayout
-      hint={t.leversHint}
       status={validated ? <span className="recorded">✓ {t.leversDone}</span> : over && <span className="levers-over">{t.leversOver}</span>}
     >
       <div className={classes}>

@@ -87,7 +87,6 @@ export const CupsGame = ({ validated, onDone }: { validated: boolean; onDone: ()
 
   return (
     <TaskLayout
-      hint={t.cupsHint}
       status={
         (validated && <span className="recorded">✓ {t.cupsFound}</span>) || (missed && <span className="swipe-failed">{t.cupsMissed}</span>)
       }

@@ -34,7 +34,6 @@ export const SwipeGame = ({ validated, onDone }: { validated: boolean; onDone: (
 
   return (
     <TaskLayout
-      hint={t.swipeHint}
       status={
         (validated && <strong className="access">✓ {t.accessGranted}</strong>) ||
         (failed && <span className="swipe-failed">{t.swipeFailed}</span>)

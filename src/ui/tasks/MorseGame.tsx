@@ -34,7 +34,7 @@ export const MorseGame = ({ validated, onDone }: { validated: boolean; onDone: (
   const classes = ['morse', 'manor-panel', validated && 'locked', wrong && 'wrong'].filter(Boolean).join(' ')
 
   return (
-    <TaskLayout hint={t.morseHint} status={validated && <span className="recorded">✓ {t.morseDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.morseDone}</span>}>
       <div className={classes}>
         <div className="board">
           <div className="message" role="img" aria-label={t.morseMessage}>

@@ -40,7 +40,7 @@ export const LaserGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <TaskLayout hint={t.laserHint} status={validated && <span className="recorded">✓ {t.laserDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.laserDone}</span>}>
       <div className={validated ? 'laser manor-panel locked' : 'laser manor-panel'}>
         <svg viewBox={`-70 -50 ${SIZE + 110} ${SIZE + 100}`} role="group" aria-label={t.laserBoard}>
           <rect className="board" x={0} y={0} width={SIZE} height={SIZE} rx={4} />

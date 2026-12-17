@@ -75,3 +75,21 @@ const SHELF_KEY = 'savedOutfits'
 export const loadShelf = (): Shelf => readShelf(readJson(SHELF_KEY))
 
 export const saveShelf = (shelf: Shelf) => localStorage.setItem(SHELF_KEY, JSON.stringify(shelf))
+
+const taskHelpKey = (kind: string) => `taskHelpSeen:${kind}`
+
+export const loadTaskHelpSeen = (kind: string): boolean => {
+  try {
+    return localStorage.getItem(taskHelpKey(kind)) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export const saveTaskHelpSeen = (kind: string) => {
+  try {
+    localStorage.setItem(taskHelpKey(kind), 'true')
+  } catch {
+    // The help then shows again next time.
+  }
+}
