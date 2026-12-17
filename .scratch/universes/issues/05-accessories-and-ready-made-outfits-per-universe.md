@@ -1,6 +1,6 @@
 # 05: Accessories and ready-made outfits of the new universes
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 04
 

@@ -1,6 +1,6 @@
 # 04: One outfit per universe, sent to the host and worn by building
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01
 

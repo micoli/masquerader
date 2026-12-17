@@ -1,6 +1,6 @@
 # 03: Wall skins and floor textures of the new universes
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01
 

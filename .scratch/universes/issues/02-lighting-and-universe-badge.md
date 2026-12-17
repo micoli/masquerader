@@ -1,6 +1,6 @@
 # 02: Lighting profile per universe and universe badge in the building vote
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01
 

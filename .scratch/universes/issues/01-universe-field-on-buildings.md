@@ -1,6 +1,6 @@
 # 01: A universe field on every building
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** none
 

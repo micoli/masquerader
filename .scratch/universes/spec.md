@@ -1,6 +1,6 @@
 # Universes
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Buildings belong to a universe (historical, science fiction, horror) that changes their look and the outfits worn in them, never the rules. See `GLOSSARY.md` (Universe, Station, Sunken temple, Mask, Outfit).
 
