@@ -76,7 +76,7 @@ export const loadDress = (): Dress => {
 // The shelf of the historical universe keeps the key it had before universes existed.
 const shelfKey = (universe: Universe) => (universe === 'historical' ? 'savedOutfits' : `savedOutfits:${universe}`)
 
-export const loadShelf = (universe: Universe): Shelf => readShelf(readJson(shelfKey(universe)))
+export const loadShelf = (universe: Universe): Shelf => readShelf(readJson(shelfKey(universe)), universe)
 
 export const saveShelf = (universe: Universe, shelf: Shelf) => localStorage.setItem(shelfKey(universe), JSON.stringify(shelf))
 

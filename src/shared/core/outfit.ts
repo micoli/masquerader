@@ -18,10 +18,39 @@ export const TINTS: Record<string, string> = {
 
 export const TINT_IDS = Object.keys(TINTS)
 
-export const MASKS = ['domino', 'venetian', 'feathered', 'cat']
-export const HATS = ['tricorn', 'top-hat', 'bicorne', 'jester', 'cavalier']
-export const GLOVES = ['short', 'gauntlet', 'opera']
-export const CAPES = ['short', 'long', 'collared']
+export interface Catalog {
+  masks: string[]
+  hats: string[]
+  gloves: string[]
+  capes: string[]
+}
+
+// The accessories each universe offers; a model exists for each as `<kind>-<id>`.
+export const CATALOGS: Record<Universe, Catalog> = {
+  historical: {
+    masks: ['domino', 'venetian', 'feathered', 'cat'],
+    hats: ['tricorn', 'top-hat', 'bicorne', 'jester', 'cavalier'],
+    gloves: ['short', 'gauntlet', 'opera'],
+    capes: ['short', 'long', 'collared'],
+  },
+  'science-fiction': {
+    masks: ['visor', 'helmet', 'goggles', 'respirator'],
+    hats: ['headset', 'antenna', 'crew-cap'],
+    gloves: ['tech', 'power'],
+    capes: ['jetpack', 'mantle'],
+  },
+  horror: {
+    masks: ['hood', 'gas-mask', 'skull', 'tentacles'],
+    hats: ['horns', 'sou-wester', 'crown'],
+    gloves: ['claws', 'wraps'],
+    capes: ['robe', 'sea-cloak'],
+  },
+}
+
+export const MASKS = CATALOGS.historical.masks
+export const HATS = CATALOGS.historical.hats
+export const GLOVES = CATALOGS.historical.gloves
+export const CAPES = CATALOGS.historical.capes
 
 export interface Tints {
   main: string
@@ -56,7 +85,7 @@ type ReadyMade = [
   second: string,
 ]
 
-const READY_MADE: ReadyMade[] = [
+const READY_MADE_HISTORICAL: ReadyMade[] = [
   ['character-male-a', 'cat', 'jester', null, null, 'scarlet', 'emerald'],
   ['character-female-a', 'domino', null, 'opera', null, 'ivory', 'royal'],
   ['character-male-b', 'venetian', 'top-hat', 'short', null, 'ivory', 'ivory'],
@@ -69,11 +98,50 @@ const READY_MADE: ReadyMade[] = [
   ['character-female-d', 'feathered', null, 'opera', 'long', 'amber', 'navy'],
 ]
 
+const READY_MADE_SCIENCE_FICTION: ReadyMade[] = [
+  ['character-male-a', 'visor', 'crew-cap', 'tech', 'mantle', 'navy', 'gold'],
+  ['character-female-a', 'helmet', null, 'power', 'jetpack', 'ivory', 'royal'],
+  ['character-male-b', 'goggles', 'headset', 'tech', null, 'teal', 'ivory'],
+  ['character-male-c', 'respirator', null, 'power', 'jetpack', 'charcoal', 'amber'],
+  ['character-male-d', 'visor', 'antenna', null, 'mantle', 'scarlet', 'ivory'],
+  ['character-female-b', 'goggles', 'crew-cap', 'tech', null, 'emerald', 'ivory'],
+  ['character-male-e', 'helmet', null, 'tech', 'mantle', 'olive', 'charcoal'],
+  ['character-female-c', 'visor', 'headset', null, 'jetpack', 'plum', 'gold'],
+  ['character-male-f', 'respirator', 'antenna', 'power', null, 'amber', 'navy'],
+  ['character-female-d', 'goggles', null, 'tech', 'mantle', 'royal', 'ivory'],
+]
+
+const READY_MADE_HORROR: ReadyMade[] = [
+  ['character-male-a', 'hood', null, 'claws', 'robe', 'charcoal', 'scarlet'],
+  ['character-female-a', 'skull', 'crown', null, 'robe', 'plum', 'gold'],
+  ['character-male-b', 'gas-mask', null, 'wraps', 'sea-cloak', 'olive', 'ivory'],
+  ['character-male-c', 'tentacles', 'sou-wester', 'wraps', null, 'teal', 'charcoal'],
+  ['character-male-d', 'hood', 'horns', 'claws', null, 'burgundy', 'ivory'],
+  ['character-female-b', 'skull', null, 'wraps', 'robe', 'ivory', 'burgundy'],
+  ['character-male-e', 'gas-mask', 'sou-wester', null, 'sea-cloak', 'navy', 'amber'],
+  ['character-female-c', 'tentacles', 'crown', 'claws', null, 'emerald', 'gold'],
+  ['character-male-f', 'hood', null, 'wraps', 'robe', 'charcoal', 'ivory'],
+  ['character-female-d', 'skull', 'horns', null, 'sea-cloak', 'scarlet', 'charcoal'],
+]
+
+const outfitOf = ([silhouette, mask, hat, gloves, cape, main, second]: ReadyMade): Outfit => ({
+  silhouette,
+  mask,
+  hat,
+  gloves,
+  cape,
+  tints: { main, second },
+})
+
+// In the order of the bot names: each bot wears the outfit of its rank in every universe.
+export const READY_MADE: Record<Universe, Outfit[]> = {
+  historical: READY_MADE_HISTORICAL.map(outfitOf),
+  'science-fiction': READY_MADE_SCIENCE_FICTION.map(outfitOf),
+  horror: READY_MADE_HORROR.map(outfitOf),
+}
+
 export const READY_MADE_OUTFITS: Record<string, Outfit> = Object.fromEntries(
-  BOT_NAMES.map((name, index) => {
-    const [silhouette, mask, hat, gloves, cape, main, second] = READY_MADE[index]
-    return [name, { silhouette, mask, hat, gloves, cape, tints: { main, second } }]
-  }),
+  BOT_NAMES.map((name, index) => [name, READY_MADE.historical[index]]),
 )
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
@@ -86,15 +154,16 @@ const pickOptional = (raw: unknown, options: string[], fallback: string | null):
   return options.includes(raw as string) ? (raw as string) : fallback
 }
 
-export const sanitizeOutfit = (raw: unknown, fallback: Outfit): Outfit => {
+export const sanitizeOutfit = (raw: unknown, fallback: Outfit, universe: Universe = 'historical'): Outfit => {
   if (!isRecord(raw)) return fallback
   const tints = isRecord(raw.tints) ? raw.tints : {}
+  const catalog = CATALOGS[universe]
   return {
     silhouette: pick(raw.silhouette, SILHOUETTES, fallback.silhouette),
-    mask: pick(raw.mask, MASKS, fallback.mask),
-    hat: pickOptional(raw.hat, HATS, fallback.hat),
-    gloves: pickOptional(raw.gloves, GLOVES, fallback.gloves),
-    cape: pickOptional(raw.cape, CAPES, fallback.cape),
+    mask: pick(raw.mask, catalog.masks, fallback.mask),
+    hat: pickOptional(raw.hat, catalog.hats, fallback.hat),
+    gloves: pickOptional(raw.gloves, catalog.gloves, fallback.gloves),
+    cape: pickOptional(raw.cape, catalog.capes, fallback.cape),
     tints: {
       main: pick(tints.main, TINT_IDS, fallback.tints.main),
       second: pick(tints.second, TINT_IDS, fallback.tints.second),
@@ -115,10 +184,16 @@ const everywhere = <T>(make: (universe: Universe) => T): Record<Universe, T> =>
 export const wardrobeOf = (outfit: Outfit): Wardrobe => everywhere(() => outfit)
 
 // The historical outfit is kept; the other universes start on a ready-made outfit drawn at random.
-export const startingWardrobe = (historical: Outfit, random: () => number = Math.random): Wardrobe => {
-  const readyMade = Object.values(READY_MADE_OUTFITS)
-  return everywhere((universe) => (universe === 'historical' ? historical : readyMade[Math.floor(random() * readyMade.length)]))
+export const startingWardrobe = (historical: Outfit, random: () => number = Math.random): Wardrobe =>
+  everywhere((universe) =>
+    universe === 'historical' ? historical : READY_MADE[universe][Math.floor(random() * READY_MADE[universe].length)],
+  )
+
+// A bot wears, in each universe, the ready-made outfit of its rank among the bot names.
+export const botWardrobe = (name: string): Wardrobe | null => {
+  const rank = BOT_NAMES.indexOf(name)
+  return rank < 0 ? null : everywhere((universe) => READY_MADE[universe][rank])
 }
 
 export const sanitizeWardrobe = (raw: unknown, fallback: Wardrobe): Wardrobe =>
-  everywhere((universe) => sanitizeOutfit(isRecord(raw) ? raw[universe] : null, fallback[universe]))
+  everywhere((universe) => sanitizeOutfit(isRecord(raw) ? raw[universe] : null, fallback[universe], universe))

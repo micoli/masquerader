@@ -47,19 +47,18 @@ import {
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
 import {
+  botWardrobe,
   CAPES,
   type Dress,
   GLOVES,
   HATS,
   MASKS,
   type Outfit,
-  READY_MADE_OUTFITS,
   sanitizeColor,
   sanitizeWardrobe,
   startingWardrobe,
   TINT_IDS,
   type Wardrobe,
-  wardrobeOf,
 } from './outfit'
 import { distance, type Player } from './player'
 import { DEFAULT_SETTINGS, type Settings, sanitize } from './settings'
@@ -1128,8 +1127,8 @@ export class World {
   }
 
   private wardrobeFor(name: string, bot: boolean, dress?: Dress): Wardrobe {
-    const readyMade = READY_MADE_OUTFITS[name]
-    if (bot && readyMade) return wardrobeOf(readyMade)
+    const ofBot = bot ? botWardrobe(name) : null
+    if (ofBot) return ofBot
     return sanitizeWardrobe(dress?.wardrobe, startingWardrobe(this.randomOutfit()))
   }
 

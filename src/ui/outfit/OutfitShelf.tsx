@@ -2,12 +2,10 @@ import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { Universe } from '../../shared/building/buildingSchema'
 import { BOT_NAMES } from '../../shared/core/identity'
-import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
+import { READY_MADE } from '../../shared/core/outfit'
 import { loadShelf, saveShelf } from '../common/storage'
 import { SavedSlot } from './SavedSlot'
 import { keep, type Look, type SavedOutfit } from './savedOutfits'
-
-const READY_MADE_NAMES = [...BOT_NAMES].sort((a, b) => a.localeCompare(b))
 
 interface Props {
   universe: Universe
@@ -17,6 +15,10 @@ interface Props {
 
 export const OutfitShelf = ({ universe, look, onPick }: Props) => {
   const { t } = useI18n()
+  const readyMade = BOT_NAMES.map((bot, rank) => ({
+    name: universe === 'historical' ? bot : (t.readyMadeNames[universe]?.[rank] ?? bot),
+    outfit: READY_MADE[universe][rank],
+  })).sort((a, b) => a.name.localeCompare(b.name))
   const [shelf, setShelf] = useState(() => loadShelf(universe))
   // Only the first empty slot is offered, to keep the list short.
   const firstEmpty = shelf.indexOf(null)
@@ -31,8 +33,8 @@ export const OutfitShelf = ({ universe, look, onPick }: Props) => {
     <section className="outfit-shelf">
       <h4>{t.readyMade}</h4>
       <div className="choices">
-        {READY_MADE_NAMES.map((name) => (
-          <button key={name} onClick={() => onPick({ ...look, outfit: READY_MADE_OUTFITS[name] })}>
+        {readyMade.map(({ name, outfit }) => (
+          <button key={name} onClick={() => onPick({ ...look, outfit })}>
             {name}
           </button>
         ))}

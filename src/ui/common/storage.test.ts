@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { UNIVERSES } from '../../shared/building/buildingSchema'
-import { READY_MADE_OUTFITS } from '../../shared/core/outfit'
+import { READY_MADE } from '../../shared/core/outfit'
 import { wearing } from '../../shared/core/outfit.fixture'
 import { loadDress, loadShelf, saveShelf } from './storage'
 
@@ -28,7 +28,7 @@ describe('the dress kept on the device', () => {
     memory.set('dress', JSON.stringify({ outfit: wearing('character-male-c'), color: null }))
     const { wardrobe } = loadDress()
     UNIVERSES.filter((universe) => universe !== 'historical').forEach((universe) =>
-      expect(Object.values(READY_MADE_OUTFITS)).toContainEqual(wardrobe[universe]),
+      expect(READY_MADE[universe]).toContainEqual(wardrobe[universe]),
     )
   })
 

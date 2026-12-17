@@ -8,7 +8,7 @@ import { reachableFrom } from '../space/path'
 import { canSee } from '../space/visibility'
 import { MAX_PLAYERS, NAME_LENGTH, REJOIN_SECONDS } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { READY_MADE_OUTFITS, type Wardrobe, wardrobeOf } from './outfit'
+import { READY_MADE, READY_MADE_OUTFITS, type Wardrobe, wardrobeOf } from './outfit'
 import { wearing } from './outfit.fixture'
 import { World } from './world'
 
@@ -231,7 +231,7 @@ describe('outfits', () => {
 
   describe('in each universe', () => {
     const horror = { ...BUILDINGS.abbey, universe: 'horror' as const }
-    const [historical, other] = [wearing(SILHOUETTES[1]), wearing(SILHOUETTES[2])]
+    const [historical, other] = [wearing(SILHOUETTES[1]), { ...wearing(SILHOUETTES[2]), mask: 'hood' }]
     const worlds = () => {
       BUILDINGS.abbey = horror
       const world = new World()
@@ -263,19 +263,31 @@ describe('outfits', () => {
       expect(info(copy, 'a').outfit).toEqual(other)
     })
 
+    it('dresses a bot in the ready-made outfit of its rank in the universe of the building', () => {
+      const world = worlds()
+      world.addBot()
+      vote(world)
+      const bot = world.snapshotFor('a').roster.find((player) => player.bot)!
+      expect(bot.outfit).toEqual(READY_MADE.horror[0])
+    })
+
     it('edits one universe without touching the others', () => {
       const world = worlds()
-      world.act('a', { kind: 'dress', wardrobe: { ...wardrobeOf(historical), horror: wearing(SILHOUETTES[3]) }, color: null })
+      world.act('a', {
+        kind: 'dress',
+        wardrobe: { ...wardrobeOf(historical), horror: { ...wearing(SILHOUETTES[3]), mask: 'hood' } },
+        color: null,
+      })
       expect(info(world, 'a').outfit).toEqual(historical)
       vote(world)
-      expect(info(world, 'a').outfit).toEqual(wearing(SILHOUETTES[3]))
+      expect(info(world, 'a').outfit).toEqual({ ...wearing(SILHOUETTES[3]), mask: 'hood' })
     })
 
     it('starts the other universes on a ready-made outfit', () => {
       const world = new World()
       world.add('a', 'a')
       const { wardrobe } = (world as unknown as { players: Map<string, { wardrobe: Wardrobe }> }).players.get('a')!
-      expect(Object.values(READY_MADE_OUTFITS)).toContainEqual(wardrobe.horror)
+      expect(READY_MADE.horror).toContainEqual(wardrobe.horror)
     })
   })
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { Universe } from '../../shared/building/buildingSchema'
 import { UNIVERSES } from '../../shared/building/buildingSchema'
-import { CAPES, type Dress, GLOVES, HATS, MASKS, type Outfit, TINTS } from '../../shared/core/outfit'
+import { CATALOGS, type Dress, type Outfit, TINTS } from '../../shared/core/outfit'
 import { loadDress } from '../common/storage'
 import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
@@ -37,6 +37,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
   const [universe, setUniverse] = useState(first)
 
   const outfit = dress.wardrobe[universe]
+  const catalog = CATALOGS[universe]
   const colour = dress.color ?? current ?? NO_COLOUR
   const tint = TINTS[outfit.tints.second]
   const accessory = { colour, tint }
@@ -53,7 +54,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
         <OutfitPreview outfit={outfit} color={colour} />
         <SilhouettePicker silhouette={outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
       </div>
-      <nav className="outfit-tabs" role="tablist" aria-label={t.universe}>
+      <nav className="outfit-tabs outfit-universes" role="tablist" aria-label={t.universe}>
         {UNIVERSES.map((id) => (
           <button
             key={id}
@@ -81,7 +82,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
               title={t.mask}
               kind="mask"
               {...accessory}
-              options={MASKS}
+              options={catalog.masks}
               names={t.masks}
               value={outfit.mask}
               onChange={(mask) => mask && restyle({ mask })}
@@ -90,7 +91,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
               title={t.hat}
               kind="hat"
               {...accessory}
-              options={HATS}
+              options={catalog.hats}
               names={t.hats}
               value={outfit.hat}
               optional
@@ -100,7 +101,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
               title={t.gloves}
               kind="gloves"
               {...accessory}
-              options={GLOVES}
+              options={catalog.gloves}
               names={t.glovesKinds}
               value={outfit.gloves}
               optional
@@ -110,7 +111,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
               title={t.cape}
               kind="cape"
               {...accessory}
-              options={CAPES}
+              options={catalog.capes}
               names={t.capes}
               value={outfit.cape}
               optional
