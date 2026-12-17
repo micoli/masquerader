@@ -1,6 +1,7 @@
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import { SABOTAGE_KINDS } from './edits'
 import { isPlaceable } from './geometry'
+import { TurnDial } from './TurnDial'
 import type { Tool, ToolOptions } from './tools'
 
 interface Props {
@@ -25,7 +26,7 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
         tool: 'select',
         label: 'Select',
         icon: '↖',
-        hint: 'Click an item to select it. Drag it to move it; drag the purple handles of a selected room or corridor to resize it. Arrows nudge, R turns furniture, Delete removes.',
+        hint: 'Click an item to select it, drag it to move it. A room or corridor never moves as a whole: drag its purple handles to resize it, or press P to edit its walls vertex by vertex (drag a vertex, drag the dot on a side to add one, shift-click a vertex to remove it). Click a vertex, a door end or a resize handle to select it, then arrows move it. Placing or dropping something near a cell edge picks the neighbouring cell where it fits. Arrows nudge by a cell (half a cell with Shift; blocked cells are skipped), R turns by a quarter, Delete removes, right-click to duplicate or delete.',
       },
       {
         tool: 'erase',
@@ -38,7 +39,18 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
   {
     title: 'Structure',
     tools: [
-      { tool: 'room', label: 'Room', icon: '▭', hint: 'Drag a rectangle on the empty floor. Rooms cannot overlap.' },
+      {
+        tool: 'room',
+        label: 'Room',
+        icon: '▭',
+        hint: 'Drag a rectangle on the empty floor. Rooms cannot overlap. Then select it: drag a vertex or the dot on a side to reshape it.',
+      },
+      {
+        tool: 'door',
+        label: 'Door',
+        icon: '⌂',
+        hint: 'Click next to a side of a room, where it meets a corridor or another room: a one cell door is added. Select a door to delete it.',
+      },
       {
         tool: 'corridor',
         label: 'Corridor',
@@ -54,16 +66,21 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
         tool: 'furniture',
         label: 'Furniture',
         icon: '▣',
-        hint: 'Pick a model below and click to place it. Paintings hang on the first row or column of a room.',
+        hint: 'Pick a model below and click to place it, on a cell or half a cell. Paintings hang on the first row or column of a room.',
       },
     ],
   },
   {
     title: 'Gameplay',
     tools: [
-      { tool: 'station', label: 'Task', icon: '✓', hint: 'Click in a room: the station goes to the nearest corner. One item per corner.' },
-      { tool: 'vent', label: 'Vent', icon: '◍', hint: 'Click in a room. Vents of the same passage are linked.' },
-      { tool: 'sabotage', label: 'Sabotage', icon: '⚡', hint: 'Click in a room: the point goes to the nearest corner.' },
+      {
+        tool: 'station',
+        label: 'Task',
+        icon: '✓',
+        hint: 'Click the cell of the prop. It faces the chosen direction (R turns it) and players use it from the cell in front, which must be in a room.',
+      },
+      { tool: 'vent', label: 'Vent', icon: '◍', hint: 'Click a cell inside a room. Vents of the same passage are linked.' },
+      { tool: 'sabotage', label: 'Sabotage', icon: '⚡', hint: 'Click the cell of the prop. It faces the chosen direction (R turns it).' },
       { tool: 'spawn', label: 'Spawn', icon: '★', hint: 'Click in the room where players start.' },
     ],
   },
@@ -100,7 +117,7 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
   const current = GROUPS.flatMap((group) => group.tools).find((info) => info.tool === options.tool)
 
   return (
-    <aside className="palette">
+    <div className="tool-palette">
       {GROUPS.map(({ title, tools }) => (
         <section key={title}>
           <h3>{title}</h3>
@@ -109,7 +126,7 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
               <button key={tool} className={tool === options.tool ? 'on' : undefined} onClick={() => set({ tool })}>
                 <span className="icon">{icon}</span>
                 {label}
-                <kbd>{TOOL_KEYS.indexOf(tool) + 1}</kbd>
+                <kbd>{'1234567890'[TOOL_KEYS.indexOf(tool)]}</kbd>
               </button>
             ))}
           </div>
@@ -145,29 +162,20 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
           <input type="number" min={0} value={options.passage} onChange={(e) => set({ passage: Math.max(0, Number(e.target.value)) })} />
         </label>
       )}
-      {options.tool === 'furniture' && (
-        <>
-          <label>
-            Turn
-            <select value={options.turn} onChange={(e) => set({ turn: Number(e.target.value) })}>
-              {['south', 'east', 'north', 'west'].map((name, turn) => (
-                <option key={name} value={turn}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <ul className="models">
-            {models.filter(isPlaceable).map((model) => (
-              <li key={model}>
-                <button className={model === options.model ? 'on' : undefined} onClick={() => set({ model })}>
-                  {model}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
+      {(options.tool === 'furniture' || options.tool === 'station' || options.tool === 'sabotage') && (
+        <TurnDial turn={options.turn} onChange={(turn) => set({ turn })} />
       )}
-    </aside>
+      {options.tool === 'furniture' && (
+        <ul className="models">
+          {models.filter(isPlaceable).map((model) => (
+            <li key={model}>
+              <button className={model === options.model ? 'on' : undefined} onClick={() => set({ model })}>
+                {model}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

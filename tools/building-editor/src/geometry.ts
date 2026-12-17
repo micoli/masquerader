@@ -1,5 +1,6 @@
-import { type Building, compile, fromJson } from '../../../src/shared/building/building'
+import { type Building, compile, fromJson, isWall } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
+import { isHangable } from '../../../src/shared/building/hangings'
 
 export const MODEL_SIZES: Record<string, [number, number]> = {
   'dining-table': [2, 1],
@@ -24,13 +25,17 @@ const AUTOMATIC = new Set([
   'bell',
 ])
 
-export const isOrnament = (model: string) => model.startsWith('rug-') || model.startsWith('painting-')
+// Whether a unit square, possibly half a cell off the grid, lies entirely on the floor.
+export const onFloor = (built: Building, { x, y }: { x: number; y: number }): boolean =>
+  [0.25, 0.75].every((dx) => [0.25, 0.75].every((dy) => !isWall(built, x + dx, y + dy)))
+
+export const isOrnament = (model: string) => model.startsWith('rug-') || isHangable(model)
 export const isPlaceable = (model: string) => !AUTOMATIC.has(model)
 
 // The compiled building, or null while the file points at rooms that do not exist.
 export const compiled = (json: BuildingJson): Building | null => {
   try {
-    return compile(fromJson(json))
+    return compile(fromJson(json, false))
   } catch {
     return null
   }

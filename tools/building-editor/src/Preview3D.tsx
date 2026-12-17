@@ -4,7 +4,13 @@ import { ManorStage } from './manorStage'
 
 const REBUILD_DELAY_MS = 250
 
-export const Preview3D = ({ built }: { built: Building | null }) => {
+interface Props {
+  built: Building | null
+  height: number
+  shutRoom: string | null
+}
+
+export const Preview3D = ({ built, height, shutRoom }: Props) => {
   const container = useRef<HTMLDivElement>(null)
   const stage = useRef<ManorStage | null>(null)
 
@@ -19,5 +25,7 @@ export const Preview3D = ({ built }: { built: Building | null }) => {
     return () => clearTimeout(timer)
   }, [built])
 
-  return <div className="preview" ref={container} />
+  useEffect(() => stage.current?.shut(shutRoom), [shutRoom])
+
+  return <div className="preview" style={{ height }} ref={container} />
 }

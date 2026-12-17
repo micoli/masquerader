@@ -17,6 +17,7 @@ const ENTRIES: { label: string; mark: string; colour: string; className?: string
   { label: 'Lights sabotage', mark: 'L', colour: '#ff4d4d', className: 'dot' },
   { label: 'Boiler sabotage', mark: 'B', colour: '#ff4d4d', className: 'dot' },
   { label: 'Communications sabotage', mark: 'C', colour: '#ff4d4d', className: 'dot' },
+  { label: 'Door', mark: '', colour: '#ff9f43' },
   { label: 'Spawn', mark: '★', colour: '#34d399', className: 'dot' },
   { label: 'Selected', mark: '', colour: 'transparent', className: 'ring' },
   { label: 'Floor', mark: '', colour: '#7a4e33' },
@@ -27,7 +28,7 @@ export const Legend = ({ json }: { json: BuildingJson }) => {
   const models = [...new Set(json.furnishings.map((item) => item.model))].sort()
 
   return (
-    <footer className="legend">
+    <div className="legend">
       <section>
         <h3>Legend</h3>
         <ul>
@@ -52,6 +53,6 @@ export const Legend = ({ json }: { json: BuildingJson }) => {
           ))}
         </ul>
       </section>
-    </footer>
+    </div>
   )
 }

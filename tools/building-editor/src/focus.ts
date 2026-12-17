@@ -7,6 +7,7 @@ const FADED = 0.22
 const FOCUS: Partial<Record<Tool, Layer>> = {
   room: 'rooms',
   corridor: 'rooms',
+  door: 'rooms',
   furniture: 'furniture',
   station: 'stations',
   vent: 'vents',
