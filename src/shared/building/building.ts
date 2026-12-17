@@ -112,7 +112,7 @@ export const compile = (def: BuildingDef): Building => {
   const spawn = middleOf(def.rooms[def.spawnRoom]!)
   const vents = def.passages.flatMap((places, passage) => places.map((vent) => ({ ...vent, passage }))).map((vent, id) => ({ ...vent, id }))
   const stations = [
-    ...def.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: TASK_MODELS[kind] }))),
+    ...def.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: taskModel(kind, def.universe) }))),
     ...(Object.keys(def.sabotage) as SabotageKind[]).flatMap((kind) =>
       def.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] })),
     ),
@@ -179,6 +179,26 @@ export const TASK_MODELS: Record<TaskKind, string> = {
   robot: 'robot',
   levers: 'levers',
 }
+
+// Fixtures that fit a universe better than the default one of their task kind.
+const TASK_MODELS_OF: Record<Universe, Partial<Record<TaskKind, string>>> = {
+  historical: {},
+  'science-fiction': {
+    keypad: 'airlock-panel',
+    transfer: 'data-terminal',
+    targets: 'hologram',
+    cups: 'sample-table',
+    piano: 'synth',
+    champagne: 'coolant-tank',
+    masks: 'helmet-rack',
+    candelabra: 'beacon',
+    books: 'data-shelf',
+    morse: 'comms-console',
+  },
+  horror: { keypad: 'reliquary', piano: 'organ', champagne: 'cauldron' },
+}
+
+export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MODELS_OF[universe][kind] ?? TASK_MODELS[kind]
 
 export const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 

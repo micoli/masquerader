@@ -46,7 +46,9 @@ import { shipWheel } from './models/ship-wheel.ts'
 import { spotlight } from './models/spotlight.ts'
 import { stageCurtain } from './models/stage-curtain.ts'
 import { stageFlat } from './models/stage-flat.ts'
+import * as station from './models/station.ts'
 import { stove } from './models/stove.ts'
+import * as temple from './models/sunken-temple.ts'
 import { candleTable } from './models/table.ts'
 import { telegraph } from './models/telegraph.ts'
 import { trayTable } from './models/tray-table.ts'
@@ -115,4 +117,25 @@ export const MODELS: Record<string, () => Part[]> = {
   fountain,
   bench,
   'lamp-post': lampPost,
+  'airlock-panel': station.airlockPanel,
+  'data-terminal': station.dataTerminal,
+  hologram: station.hologram,
+  synth: station.synth,
+  'coolant-tank': station.coolantTank,
+  'helmet-rack': station.helmetRack,
+  beacon: station.beacon,
+  'data-shelf': station.dataShelf,
+  'comms-console': station.commsConsole,
+  'sample-table': station.sampleTable,
+  console: station.console_,
+  'cryo-pod': station.cryoPod,
+  reactor: station.reactor,
+  reliquary: temple.reliquary,
+  organ: temple.organ,
+  cauldron: temple.cauldron,
+  idol: temple.idol,
+  basin: temple.basin,
+  'ritual-circle': temple.ritualCircle,
+  tentacle: temple.tentacle,
+  obelisk: temple.obelisk,
 }
