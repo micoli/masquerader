@@ -66,6 +66,29 @@ const metal: Pattern = (ctx) => {
   ;[10, SIZE - 16].forEach((x) => [10, SIZE - 16].forEach((y) => fill(ctx, '#4a5056', x, y, 6, 6)))
 }
 
+const grating: Pattern = (ctx) => {
+  fill(ctx, '#1d2227')
+  const step = SIZE / 8
+  for (let i = 0; i < 8; i++) {
+    fill(ctx, '#6b747c', i * step, 0, 3, SIZE)
+    fill(ctx, '#6b747c', 0, i * step, SIZE, 3)
+  }
+}
+
+const ritual: Pattern = (ctx) => {
+  fill(ctx, '#2a2230')
+  const half = SIZE / 2
+  ctx.strokeStyle = '#8a3040'
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  ctx.arc(half, half, half - 14, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.arc(half, half, 14, 0, Math.PI * 2)
+  ctx.stroke()
+  ;[0, 1, 2, 3].forEach((i) => fill(ctx, '#8a3040', i % 2 ? 0 : half - 2, i % 2 ? half - 2 : 0, i % 2 ? 22 : 4, i % 2 ? 4 : 22))
+}
+
 const PATTERNS: Record<FloorTexture, Pattern> = {
   parquet,
   tiles: (ctx) => quarters(ctx, '#8d8578', ['#d8d0c0', '#cfc6b4'], 2),
@@ -74,6 +97,8 @@ const PATTERNS: Record<FloorTexture, Pattern> = {
   carpet,
   grass,
   metal,
+  grating,
+  ritual,
 }
 
 const textures = new Map<FloorTexture, THREE.Texture>()

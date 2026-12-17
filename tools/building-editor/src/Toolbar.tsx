@@ -1,4 +1,4 @@
-import { UNIVERSES, type Universe, WALL_SKINS, type WallSkin } from '../../../src/shared/building/buildingSchema'
+import { SKINS_OF_UNIVERSE, UNIVERSES, type Universe, type WallSkin } from '../../../src/shared/building/buildingSchema'
 
 interface Props {
   ids: string[]
@@ -61,8 +61,12 @@ export const Toolbar = (props: Props) => {
       <label>
         Walls
         <select value={wallSkin} onChange={(e) => onWallSkin(e.target.value as WallSkin)}>
-          {WALL_SKINS.map((skin) => (
-            <option key={skin}>{skin}</option>
+          {UNIVERSES.map((name) => (
+            <optgroup key={name} label={name}>
+              {SKINS_OF_UNIVERSE[name].walls.map((skin) => (
+                <option key={skin}>{skin}</option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </label>

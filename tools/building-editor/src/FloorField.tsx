@@ -1,4 +1,4 @@
-import { FLOOR_TEXTURES, type FloorTexture } from '../../../src/shared/building/buildingSchema'
+import { type FloorTexture, SKINS_OF_UNIVERSE, UNIVERSES } from '../../../src/shared/building/buildingSchema'
 
 interface Props {
   floor: FloorTexture | undefined
@@ -10,8 +10,12 @@ export const FloorField = ({ floor, onChange }: Props) => (
     floor
     <select value={floor ?? ''} onChange={(e) => onChange((e.target.value || undefined) as FloorTexture | undefined)}>
       <option value="">default (wall skin)</option>
-      {FLOOR_TEXTURES.map((texture) => (
-        <option key={texture}>{texture}</option>
+      {UNIVERSES.map((universe) => (
+        <optgroup key={universe} label={universe}>
+          {SKINS_OF_UNIVERSE[universe].floors.map((texture) => (
+            <option key={texture}>{texture}</option>
+          ))}
+        </optgroup>
       ))}
     </select>
   </label>

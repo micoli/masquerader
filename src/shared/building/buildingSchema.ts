@@ -5,13 +5,23 @@ export const UNIVERSES = ['historical', 'science-fiction', 'horror'] as const
 
 export type Universe = (typeof UNIVERSES)[number]
 
-export const WALL_SKINS = ['plaster', 'stone', 'brick', 'hedge', 'wood', 'hull'] as const
+export const WALL_SKINS = ['plaster', 'stone', 'brick', 'hedge', 'wood', 'hull', 'panel', 'obsidian'] as const
 
 export type WallSkin = (typeof WALL_SKINS)[number]
 
-export const FLOOR_TEXTURES = ['parquet', 'tiles', 'checker', 'stone', 'carpet', 'grass', 'metal'] as const
+export const FLOOR_TEXTURES = ['parquet', 'tiles', 'checker', 'stone', 'carpet', 'grass', 'metal', 'grating', 'ritual'] as const
 
 export type FloorTexture = (typeof FLOOR_TEXTURES)[number]
+
+// What each universe offers the building editor; a skin or a texture may serve several universes.
+export const SKINS_OF_UNIVERSE: Record<Universe, { walls: WallSkin[]; floors: FloorTexture[] }> = {
+  historical: {
+    walls: ['plaster', 'stone', 'brick', 'hedge', 'wood', 'hull'],
+    floors: ['parquet', 'tiles', 'checker', 'stone', 'carpet', 'grass', 'metal'],
+  },
+  'science-fiction': { walls: ['panel', 'hull'], floors: ['grating', 'metal'] },
+  horror: { walls: ['obsidian', 'stone'], floors: ['ritual', 'stone'] },
+}
 
 // Without a floor texture, the floor takes the colours of the building's wall skin; without walls, the walls take that skin.
 export interface Skins {
