@@ -1,4 +1,5 @@
-import { type Dress, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from '../../shared/core/outfit'
+import type { Universe } from '../../shared/building/buildingSchema'
+import { type Dress, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, sanitizeWardrobe, startingWardrobe } from '../../shared/core/outfit'
 import { generatePlayerName } from '../../shared/core/playerName'
 import { readShelf, type Shelf } from '../outfit/savedOutfits'
 
@@ -62,19 +63,22 @@ const readJson = (key: string): unknown => {
 
 // A first visit gets a ready-made outfit at random, kept from then on.
 export const loadDress = (): Dress => {
-  const saved = readJson(DRESS_KEY) as Partial<Dress> | null
+  const saved = readJson(DRESS_KEY) as (Partial<Dress> & { outfit?: unknown }) | null
   const readyMade = Object.values(READY_MADE_OUTFITS)
   const fallback = readyMade[Math.floor(Math.random() * readyMade.length)]
-  const dress = { outfit: sanitizeOutfit(saved?.outfit, fallback), color: sanitizeColor(saved?.color) }
-  if (!saved) saveDress(dress)
+  const historical = sanitizeOutfit(saved?.outfit, fallback)
+  const wardrobe = sanitizeWardrobe(saved?.wardrobe, startingWardrobe(historical))
+  const dress = { wardrobe: saved?.wardrobe ? wardrobe : { ...wardrobe, historical }, color: sanitizeColor(saved?.color) }
+  if (!saved?.wardrobe) saveDress(dress)
   return dress
 }
 
-const SHELF_KEY = 'savedOutfits'
+// The shelf of the historical universe keeps the key it had before universes existed.
+const shelfKey = (universe: Universe) => (universe === 'historical' ? 'savedOutfits' : `savedOutfits:${universe}`)
 
-export const loadShelf = (): Shelf => readShelf(readJson(SHELF_KEY))
+export const loadShelf = (universe: Universe): Shelf => readShelf(readJson(shelfKey(universe)))
 
-export const saveShelf = (shelf: Shelf) => localStorage.setItem(SHELF_KEY, JSON.stringify(shelf))
+export const saveShelf = (universe: Universe, shelf: Shelf) => localStorage.setItem(shelfKey(universe), JSON.stringify(shelf))
 
 const taskHelpKey = (kind: string) => `taskHelpSeen:${kind}`
 

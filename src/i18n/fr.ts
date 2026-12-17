@@ -287,6 +287,7 @@ export const fr = {
     theatre: 'Le théâtre',
     liner: 'Le paquebot',
   } as Record<string, string>,
+  universe: 'Univers',
   universes: {
     historical: 'Historique',
     'science-fiction': 'Science-fiction',

@@ -1,3 +1,4 @@
+import { UNIVERSES, type Universe } from '../building/buildingSchema'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
 
 export const TINTS: Record<string, string> = {
@@ -36,9 +37,12 @@ export interface Outfit {
   tints: Tints
 }
 
+// A player's outfit in each universe; the one of the building's universe is worn.
+export type Wardrobe = Record<Universe, Outfit>
+
 // What a player asks to look like; the colour is only a preference, granted when free.
 export interface Dress {
-  outfit: Outfit
+  wardrobe: Wardrobe
   color: string | null
 }
 
@@ -104,3 +108,17 @@ export const outfitKey = ({ silhouette, mask, hat, gloves, cape, tints }: Outfit
   [silhouette, mask, hat, gloves, cape, tints.main, tints.second].join('|')
 
 export const sameOutfit = (a: Outfit, b: Outfit) => outfitKey(a) === outfitKey(b)
+
+const everywhere = <T>(make: (universe: Universe) => T): Record<Universe, T> =>
+  Object.fromEntries(UNIVERSES.map((universe) => [universe, make(universe)])) as Record<Universe, T>
+
+export const wardrobeOf = (outfit: Outfit): Wardrobe => everywhere(() => outfit)
+
+// The historical outfit is kept; the other universes start on a ready-made outfit drawn at random.
+export const startingWardrobe = (historical: Outfit, random: () => number = Math.random): Wardrobe => {
+  const readyMade = Object.values(READY_MADE_OUTFITS)
+  return everywhere((universe) => (universe === 'historical' ? historical : readyMade[Math.floor(random() * readyMade.length)]))
+}
+
+export const sanitizeWardrobe = (raw: unknown, fallback: Wardrobe): Wardrobe =>
+  everywhere((universe) => sanitizeOutfit(isRecord(raw) ? raw[universe] : null, fallback[universe]))

@@ -1,3 +1,4 @@
+import { BUILDINGS } from '../../shared/building/building'
 import type { Dress } from '../../shared/core/outfit'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { saveDress } from '../common/storage'
@@ -19,7 +20,7 @@ export const LobbyOutfitTab = ({ snapshot, onAct }: Props) => {
 
   return (
     <div className="outfit-inline">
-      <OutfitEditor taken={taken} current={self?.color} confirm={{ onChange: wear }} />
+      <OutfitEditor universe={BUILDINGS[snapshot.building]?.universe} taken={taken} current={self?.color} confirm={{ onChange: wear }} />
     </div>
   )
 }

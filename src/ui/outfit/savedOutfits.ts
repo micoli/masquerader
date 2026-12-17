@@ -1,12 +1,18 @@
 import { BOT_NAMES } from '../../shared/core/identity'
-import { type Dress, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from '../../shared/core/outfit'
+import { type Outfit, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit } from '../../shared/core/outfit'
 
 export const SAVED_SLOTS = 5
 export const NAME_LENGTH = 24
 
+// What a saved slot keeps: the outfit of one universe and the colour asked for.
+export interface Look {
+  outfit: Outfit
+  color: string | null
+}
+
 export interface SavedOutfit {
   name: string
-  dress: Dress
+  dress: Look
 }
 
 export type Shelf = (SavedOutfit | null)[]

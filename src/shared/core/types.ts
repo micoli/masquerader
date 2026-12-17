@@ -1,6 +1,6 @@
 import type { Place } from '../building/places'
 import type { Aim, SpecialRole } from '../roles/roles'
-import type { Outfit } from './outfit'
+import type { Outfit, Wardrobe } from './outfit'
 import type { Settings } from './settings'
 
 export type Point = { x: number; y: number }
@@ -37,7 +37,7 @@ export type Action =
   | { kind: 'power'; target?: string | null; about?: string | null; room?: string }
   | { kind: 'bet'; target: string | null }
   | { kind: 'voice'; enabled: boolean }
-  | { kind: 'dress'; outfit: Outfit; color: string | null }
+  | { kind: 'dress'; wardrobe: Wardrobe; color: string | null }
   | { kind: 'rename'; name: string }
 
 export type TaskKind =

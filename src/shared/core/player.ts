@@ -2,6 +2,7 @@ import type { Bot } from '../bots/bot'
 import type { SpecialRole } from '../roles/roles'
 import type { Task } from '../rules/tasks'
 import type { Vent } from '../rules/vents'
+import type { Wardrobe } from './outfit'
 import type { PlayerInfo, PlayerState, Point, Role } from './types'
 
 export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise'> {
@@ -27,6 +28,7 @@ export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'gho
   vent: Vent | null
   voice: boolean
   preferredColor: string | null
+  wardrobe: Wardrobe
 }
 
 export interface PowerState {

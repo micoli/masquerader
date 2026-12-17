@@ -278,6 +278,7 @@ export const en: Messages = {
     theatre: 'The theatre',
     liner: 'The ocean liner',
   },
+  universe: 'Universe',
   universes: {
     historical: 'Historical',
     'science-fiction': 'Science fiction',

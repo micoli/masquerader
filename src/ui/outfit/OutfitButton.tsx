@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { BUILDINGS } from '../../shared/building/building'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { OutfitDialog } from './OutfitDialog'
 
@@ -21,6 +22,7 @@ export const OutfitButton = ({ snapshot, onAct }: Props) => {
       </button>
       {open && (
         <OutfitDialog
+          universe={BUILDINGS[snapshot.building]?.universe}
           taken={taken}
           current={self?.color}
           onDress={(dress) => onAct({ kind: 'dress', ...dress })}
