@@ -32,7 +32,7 @@ export const TransferGame = ({ validated, onDone }: { validated: boolean; onDone
   const progress = Math.min(1, elapsed / DURATION_MS)
 
   return (
-    <TaskLayout hint={t.stayStill} status={validated && <span className="recorded">✓ {t.recorded}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.recorded}</span>}>
       <div className="phonograph manor-panel">
         <Gramophone progress={progress} spinning={started && !validated} armDown={started && !validated} />
         {started ? (

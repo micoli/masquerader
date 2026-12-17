@@ -42,7 +42,7 @@ export const OscilloscopeGame = ({ validated, onDone }: { validated: boolean; on
   }
 
   return (
-    <TaskLayout hint={t.oscilloscopeHint} status={validated && <span className="recorded">✓ {t.oscilloscopeDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.oscilloscopeDone}</span>}>
       <div className={validated ? 'oscilloscope manor-panel locked' : 'oscilloscope manor-panel'}>
         <svg className="scope" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={t.oscilloscopeScreen}>
           <path className="grid" d={`M0 ${HEIGHT / 2}H${WIDTH}M${WIDTH / 2} 0V${HEIGHT}`} />

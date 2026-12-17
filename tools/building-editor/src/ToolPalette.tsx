@@ -1,6 +1,8 @@
+import { Fragment } from 'react'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import { SABOTAGE_KINDS } from './edits'
 import { isPlaceable } from './geometry'
+import { ModelPicker } from './ModelPicker'
 import { TurnDial } from './TurnDial'
 import type { Tool, ToolOptions } from './tools'
 
@@ -66,7 +68,7 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
         tool: 'furniture',
         label: 'Furniture',
         icon: '▣',
-        hint: 'Pick a model below and click to place it, on a cell or half a cell. Paintings hang on the first row or column of a room.',
+        hint: 'Pick a model and click to place it, on a cell or half a cell. Paintings hang on the first row or column of a room.',
       },
     ],
   },
@@ -79,9 +81,24 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
         icon: '✓',
         hint: 'Click the cell of the prop. It faces the chosen direction (R turns it) and players use it from the cell in front, which must be in a room.',
       },
-      { tool: 'vent', label: 'Vent', icon: '◍', hint: 'Click a cell inside a room. Vents of the same passage are linked.' },
-      { tool: 'sabotage', label: 'Sabotage', icon: '⚡', hint: 'Click the cell of the prop. It faces the chosen direction (R turns it).' },
-      { tool: 'spawn', label: 'Spawn', icon: '★', hint: 'Click in the room where players start.' },
+      {
+        tool: 'vent',
+        label: 'Vent',
+        icon: '◍',
+        hint: 'Click a cell inside a room. Vents of the same passage are linked.',
+      },
+      {
+        tool: 'sabotage',
+        label: 'Sabotage',
+        icon: '⚡',
+        hint: 'Click the cell of the prop. It faces the chosen direction (R turns it).',
+      },
+      {
+        tool: 'spawn',
+        label: 'Spawn',
+        icon: '★',
+        hint: 'Click in the room where players start.',
+      },
     ],
   },
 ]
@@ -114,28 +131,8 @@ const KINDS: TaskKind[] = [
 
 export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
   const set = (changes: Partial<ToolOptions>) => onChange({ ...options, ...changes })
-  const current = GROUPS.flatMap((group) => group.tools).find((info) => info.tool === options.tool)
-
-  return (
-    <div className="tool-palette">
-      {GROUPS.map(({ title, tools }) => (
-        <section key={title}>
-          <h3>{title}</h3>
-          <div className="tools">
-            {tools.map(({ tool, label, icon }) => (
-              <button key={tool} className={tool === options.tool ? 'on' : undefined} onClick={() => set({ tool })}>
-                <span className="icon">{icon}</span>
-                {label}
-                <kbd>{'1234567890'[TOOL_KEYS.indexOf(tool)]}</kbd>
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-      <p className="help">
-        <strong>{current?.label}</strong>
-        {pending ? 'Now click where the tray is delivered. Esc cancels.' : current?.hint}
-      </p>
+  const toolFields = () => (
+    <div className="tool-fields">
       {options.tool === 'station' && (
         <label>
           Task
@@ -163,19 +160,38 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
         </label>
       )}
       {(options.tool === 'furniture' || options.tool === 'station' || options.tool === 'sabotage') && (
-        <TurnDial turn={options.turn} onChange={(turn) => set({ turn })} />
+        <TurnDial turn={options.turn} withLabel={false} onChange={(turn) => set({ turn })} />
       )}
       {options.tool === 'furniture' && (
-        <ul className="models">
-          {models.filter(isPlaceable).map((model) => (
-            <li key={model}>
-              <button className={model === options.model ? 'on' : undefined} onClick={() => set({ model })}>
-                {model}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ModelPicker value={options.model} models={models.filter(isPlaceable)} onChange={(model) => set({ model })} />
       )}
+    </div>
+  )
+  const current = GROUPS.flatMap((group) => group.tools).find((info) => info.tool === options.tool)
+
+  return (
+    <div className="tool-palette">
+      {GROUPS.map(({ title, tools }) => (
+        <section key={title}>
+          <h3>{title}</h3>
+          <div className="tools">
+            {tools.map(({ tool, label, icon }) => (
+              <Fragment key={tool}>
+                <button className={tool === options.tool ? 'on' : undefined} onClick={() => set({ tool })}>
+                  <span className="icon">{icon}</span>
+                  {label}
+                  <kbd>{'1234567890'[TOOL_KEYS.indexOf(tool)]}</kbd>
+                </button>
+                {tool === options.tool && toolFields()}
+              </Fragment>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p className="help">
+        <strong>{current?.label}</strong>
+        {pending ? 'Now click where the tray is delivered. Esc cancels.' : current?.hint}
+      </p>
     </div>
   )
 }

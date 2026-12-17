@@ -1,11 +1,11 @@
-import type { Building } from '../../../src/shared/building/building'
+import { type Building, SABOTAGE_MODELS, TASK_MODELS } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { type Area, angleOf, type Rect } from '../../../src/shared/building/furnish'
 import { isPolygonJson } from '../../../src/shared/building/geometry'
 import { type DoorEnd, endsOf } from './doorEdits'
 import { corridorsOf, type Handle, rectAt, roomsOf, SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection, sameSelection, shapeAt } from './edits'
 import { alphaOf } from './focus'
-import { colourOf } from './geometry'
+import { colourOf, fixtureFootprint } from './geometry'
 import type { Cell, Tool } from './tools'
 import type { Drag } from './usePointerTools'
 import type { Size, View } from './view'
@@ -252,18 +252,35 @@ export const draw = (
       drawFacing(ctx, prop)
     })
     ctx.globalAlpha = alpha('stations')
-    ;[...built.templates.flatMap(({ stations }) => stations), ...SABOTAGE_KINDS.flatMap((kind) => built.sabotage[kind])].forEach(
-      (station) => {
-        if (!station.prop) return
-        ctx.strokeStyle = 'rgba(255, 214, 10, 0.8)'
-        ctx.lineWidth = 1.5
-        ctx.strokeRect((station.prop.x - 0.5) * CELL + 2, (station.prop.y - 0.5) * CELL + 2, CELL - 4, CELL - 4)
+    const stations = [
+      ...built.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: TASK_MODELS[kind] }))),
+      ...SABOTAGE_KINDS.flatMap((kind) => built.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] }))),
+    ]
+    stations.forEach(({ station, model }) => {
+      if (!station.prop) return
+      const { x, y, width, height } = fixtureFootprint(model, station.prop, station.turn)
+      ctx.strokeStyle = 'rgba(255, 214, 10, 0.8)'
+      ctx.fillStyle = 'rgba(255, 214, 10, 0.18)'
+      ctx.lineWidth = 1.5
+      ctx.fillRect(x * CELL + 2, y * CELL + 2, width * CELL - 4, height * CELL - 4)
+      ctx.strokeRect(x * CELL + 2, y * CELL + 2, width * CELL - 4, height * CELL - 4)
+      for (let i = 1; i < width; i++) {
         ctx.beginPath()
-        ctx.moveTo(station.prop.x * CELL, station.prop.y * CELL)
-        ctx.lineTo(station.x * CELL, station.y * CELL)
+        ctx.moveTo((x + i) * CELL, y * CELL + 2)
+        ctx.lineTo((x + i) * CELL, (y + height) * CELL - 2)
         ctx.stroke()
-      },
-    )
+      }
+      for (let j = 1; j < height; j++) {
+        ctx.beginPath()
+        ctx.moveTo(x * CELL + 2, (y + j) * CELL)
+        ctx.lineTo((x + width) * CELL - 2, (y + j) * CELL)
+        ctx.stroke()
+      }
+      ctx.beginPath()
+      ctx.moveTo(station.prop.x * CELL, station.prop.y * CELL)
+      ctx.lineTo(station.x * CELL, station.y * CELL)
+      ctx.stroke()
+    })
     built.templates.forEach(({ kind, stations }, template) =>
       stations.forEach((s, step) => marker(ctx, s.x, s.y, '#ffd60a', TASK_LETTER[kind] ?? '?', glow({ type: 'station', template, step }))),
     )

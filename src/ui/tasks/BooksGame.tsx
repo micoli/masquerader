@@ -43,7 +43,7 @@ export const BooksGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <TaskLayout hint={t.booksHint} status={validated && <span className="recorded">✓ {t.booksDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.booksDone}</span>}>
       <div className="bookshelf manor-panel">
         <div className={validated ? 'books cheering' : 'books'}>
           {shelf.map((height, index) => (

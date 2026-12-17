@@ -4,7 +4,9 @@ import { getBindings } from './bindingStore'
 const pressed = new Set<string>()
 const ignored = new Set<string>()
 
-const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement && target.type === 'text'
+const TEXT_INPUTS = new Set(['text', 'search'])
+
+const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement && TEXT_INPUTS.has(target.type)
 
 const isSliderArrow = ({ target, code }: KeyboardEvent) =>
   target instanceof HTMLInputElement && target.type === 'range' && code.startsWith('Arrow')

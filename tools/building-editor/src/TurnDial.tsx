@@ -2,6 +2,7 @@ import { angleOf, TURN_STEPS, wrapTurn } from '../../../src/shared/building/furn
 
 interface Props {
   turn: number
+  withLabel: boolean
   onChange: (turn: number) => void
 }
 
@@ -18,13 +19,13 @@ const at = (turn: number, radius: number) => ({
   y: Math.cos(angleOf(turn)) * radius,
 })
 
-export const TurnDial = ({ turn, onChange }: Props) => {
+export const TurnDial = ({ turn, onChange, withLabel }: Props) => {
   const current = wrapTurn(turn)
   const hand = at(current, RADIUS)
 
   return (
     <div className="turn-dial">
-      <span>turn</span>
+      {withLabel && <span>turn</span>}
       <div className="turn-control">
         <svg viewBox="-72 -72 144 144" role="radiogroup" aria-label="turn">
           <circle className="ring" r={RADIUS} />

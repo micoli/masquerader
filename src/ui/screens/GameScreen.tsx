@@ -245,7 +245,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       )}
       {death.count > 0 && snapshot?.phase === 'playing' && !snapshot.alive && <DeathFlash key={death.count} ghost={death.ghost} />}
       {snapshot && session.controls && <HostBar controls={session.controls} snapshot={snapshot} />}
-      {snapshot && !snapshot.meeting && (
+      {snapshot && !snapshot.meeting && !windowOpen && (
         <TouchPad
           onChange={(stick) => {
             stickRef.current = stick

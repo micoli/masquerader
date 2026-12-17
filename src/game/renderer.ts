@@ -3,6 +3,7 @@ import { recordFrame } from '../monitoring/gameMetrics'
 import { BUILDINGS, type Building, DEFAULT_BUILDING } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
+import { CAMERA_OFFSET, viewSizeAt } from './gameView'
 import { Manor } from './manor'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
@@ -11,12 +12,8 @@ import { ShutDoors } from './shutDoors'
 import type { Marked } from './stationMarkers'
 import { StationMarkers } from './stationMarkers'
 
-const VIEW_SIZE = 12
-// A portrait phone keeps at least this much of the manor from side to side.
-const VIEW_WIDTH = 9
 const SHADOW_RANGE = 14
 const SUN_OFFSET = new THREE.Vector3(6, 8, -2)
-const CAMERA_OFFSET = new THREE.Vector3(14, 14, 14)
 
 // What a frame reads of a snapshot, worked out once when the snapshot arrives rather than on every frame.
 interface Derived {
@@ -154,7 +151,7 @@ export class GameRenderer {
     const { clientWidth, clientHeight } = this.container
     if (!clientWidth || !clientHeight) return
     const aspect = clientWidth / clientHeight
-    const size = Math.max(VIEW_SIZE, VIEW_WIDTH / aspect)
+    const size = viewSizeAt(aspect)
     this.renderer.setSize(clientWidth, clientHeight)
     Object.assign(this.camera, {
       left: (-size * aspect) / 2,

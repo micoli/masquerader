@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { TaskView } from '../../shared/core/types'
+import { loadTaskHelpSeen, saveTaskHelpSeen } from '../common/storage'
+import { useIsTouch } from '../common/useIsTouch'
 import { BooksGame } from './BooksGame'
 import { CandelabraGame } from './CandelabraGame'
 import { ChampagneGame } from './ChampagneGame'
@@ -20,6 +22,7 @@ import { RobotGame } from './RobotGame'
 import { SwipeGame } from './SwipeGame'
 import { TargetsGame } from './TargetsGame'
 import { TransferGame } from './TransferGame'
+import { taskHint } from './taskHint'
 import { taskLabel } from './taskLabel'
 import { VialsGame } from './VialsGame'
 import { WiresGame } from './WiresGame'
@@ -61,6 +64,9 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
   const [round, setRound] = useState(0)
   const [succeeded, setSucceeded] = useState(false)
   const [validated, setValidated] = useState(false)
+  const touch = useIsTouch()
+  const hint = taskHint(t, task.kind)
+  const [helping, setHelping] = useState(() => touch && Boolean(hint) && !loadTaskHelpSeen(task.kind))
   // The parent passes a new callback on every snapshot.
   const finish = useRef(practice ? () => setSucceeded(true) : onDone)
   finish.current = practice ? () => setSucceeded(true) : onDone
@@ -76,6 +82,11 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
     setValidated(false)
     setSucceeded(false)
     setRound(round + 1)
+  }
+
+  const understood = () => {
+    saveTaskHelpSeen(task.kind)
+    setHelping(false)
   }
 
   const game = () => {
@@ -97,13 +108,29 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
   return (
     <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={taskLabel(t, task.kind, task.step)}>
       <header>
+        {touch && hint && !helping && (
+          <button className="task-help" aria-label={t.help} onClick={() => setHelping(true)}>
+            ?
+          </button>
+        )}
         <button aria-label={t.close} onClick={onClose}>
           ✕
         </button>
         <h3>{taskLabel(t, task.kind, task.step)}</h3>
       </header>
       {practice && <small>{t.practice}</small>}
-      <div className={validated ? 'validated' : undefined}>{game()}</div>
+      <div className={validated ? 'validated' : undefined}>
+        {helping && (
+          <>
+            <p className="manor-hint">{hint}</p>
+            <button className="brass-button" onClick={understood}>
+              {t.roleGotIt}
+            </button>
+          </>
+        )}
+        {!touch && hint && !succeeded && <p className="manor-hint">{hint}</p>}
+        <div hidden={helping}>{game()}</div>
+      </div>
     </div>
   )
 }

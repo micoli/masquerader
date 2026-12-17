@@ -1172,6 +1172,12 @@ li.dead {
     0 2px 5px #000a,
     inset 0 1px 0 #fff8;
 }
+.task-modal header button.task-help {
+  grid-column: 1;
+  justify-self: start;
+  font-size: 1rem;
+  font-weight: 700;
+}
 .task-modal header button:hover:not(:disabled) {
   background: radial-gradient(circle at 35% 30%, #fbe7a1, #d4a23f 50%, #7a5512);
   border-color: #5a3c0c;

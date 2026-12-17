@@ -39,7 +39,7 @@ export const MasksGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <TaskLayout hint={t.masksHint} status={validated && <span className="recorded">✓ {t.masksDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.masksDone}</span>}>
       <div className={validated ? 'masks manor-panel won' : 'masks manor-panel'}>
         {cards.map((look, index) => {
           const shown = open.includes(index) || found.includes(look)

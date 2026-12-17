@@ -21,6 +21,7 @@ import {
 } from './edits'
 import { FloorField } from './FloorField'
 import { movedVertex, resizedRect } from './follow'
+import { ModelPicker } from './ModelPicker'
 import { NumberField } from './NumberField'
 import { RectFields } from './RectFields'
 import { TurnDial } from './TurnDial'
@@ -120,14 +121,14 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
       {rect && selection && <RectFields rect={rect} onChange={(next) => onChange(resizedRect(json, selection, next, weld))} />}
       {furnishing && selection?.type === 'furnishing' && (
         <>
-          <label>
-            model
-            <select value={furnishing.model} onChange={(e) => onChange(updateFurnishing(json, selection.index, { model: e.target.value }))}>
-              {models.map((model) => (
-                <option key={model}>{model}</option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span>model</span>
+            <ModelPicker
+              value={furnishing.model}
+              models={models}
+              onChange={(model) => onChange(updateFurnishing(json, selection.index, { model }))}
+            />
+          </div>
           {furnishing.kind === 'hanging' ? (
             <>
               <p className="hint">hangs in {furnishing.room}</p>
@@ -161,7 +162,7 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
             <>
               <NumberField label="x" value={furnishing.x} onChange={(x) => onChange(updateFurnishing(json, selection.index, { x }))} />
               <NumberField label="y" value={furnishing.y} onChange={(y) => onChange(updateFurnishing(json, selection.index, { y }))} />
-              <TurnDial turn={furnishing.turn ?? 0} onChange={(turn) => onChange(turned(json, selection.index, turn))} />
+              <TurnDial turn={furnishing.turn ?? 0} withLabel onChange={(turn) => onChange(turned(json, selection.index, turn))} />
             </>
           )}
           {furnishing.kind === 'furniture' && (
@@ -193,7 +194,7 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
           <NumberField label="x" value={place.x} onChange={(x) => onChange(replacePlace(json, selection, { ...place, x: snapHalf(x) }))} />
           <NumberField label="y" value={place.y} onChange={(y) => onChange(replacePlace(json, selection, { ...place, y: snapHalf(y) }))} />
           {selection.type !== 'vent' && (
-            <TurnDial turn={place.turn ?? 0} onChange={(turn) => onChange(replacePlace(json, selection, { ...place, turn }))} />
+            <TurnDial turn={place.turn ?? 0} withLabel onChange={(turn) => onChange(replacePlace(json, selection, { ...place, turn }))} />
           )}
           <p className="hint">Players use a station from the cell in front of its prop.</p>
         </>

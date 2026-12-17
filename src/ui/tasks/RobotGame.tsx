@@ -82,7 +82,7 @@ export const RobotGame = ({ validated, onDone }: { validated: boolean; onDone: (
   const cells = Array.from({ length: GRID * GRID }, (_, index) => ({ x: index % GRID, y: Math.floor(index / GRID) }))
 
   return (
-    <TaskLayout hint={t.robotHint} status={status}>
+    <TaskLayout status={status}>
       <div className={validated ? 'robot-game manor-panel won' : 'robot-game manor-panel'}>
         <div className="floor" role="img" aria-label={t.robotBoard}>
           {cells.map(({ x, y }) => {

@@ -86,7 +86,6 @@ export const PianoGame = ({ validated, onDone }: { validated: boolean; onDone: (
 
   return (
     <TaskLayout
-      hint={t.pianoHint}
       status={
         (validated && <span className="recorded">✓ {t.pianoDone}</span>) ||
         (phase === 'wrong' && <span className="swipe-failed">{t.pianoWrong}</span>)

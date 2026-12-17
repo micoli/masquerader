@@ -92,7 +92,7 @@
   "passages": [
     [{"x":15,"y":12},{"x":3,"y":22},{"x":21,"y":17}],
     [{"x":52.5,"y":23},{"x":47,"y":8},{"x":43,"y":8.5}],
-    [{"x":3,"y":8},{"x":60,"y":13}]
+    [{"x":3,"y":8},{"x":60.5,"y":12.5}]
   ],
   "sabotage": {
     "lights": [{"x":35,"y":23,"turn":12}],
@@ -131,13 +131,11 @@
     {"kind":"furniture","model":"clock","x":51,"y":2},
     {"kind":"furniture","model":"bust","x":49,"y":4.5},
     {"kind":"furniture","model":"barrel","x":9.5,"y":12.5},
-    {"kind":"furniture","model":"chair","x":11,"y":12.5,"turn":18},
-    {"kind":"furniture","model":"chair","x":13.5,"y":13,"turn":18},
-    {"kind":"furniture","model":"table","x":26,"y":13},
-    {"kind":"furniture","model":"chair","x":28,"y":13,"turn":18},
-    {"kind":"furniture","model":"barrel","x":54,"y":11.5},
-    {"kind":"furniture","model":"barrel","x":54,"y":13.5},
-    {"kind":"furniture","model":"chair","x":48.5,"y":12.5,"turn":6},
+    {"kind":"furniture","model":"chair","x":15.5,"y":18.5,"turn":18},
+    {"kind":"furniture","model":"chair","x":18.5,"y":22.5,"turn":18},
+    {"kind":"furniture","model":"table","x":20.5,"y":5},
+    {"kind":"furniture","model":"ship-wheel","x":55.5,"y":11.5},
+    {"kind":"furniture","model":"ship-wheel","x":55.5,"y":13.5},
     {"kind":"furniture","model":"barrel","x":4.5,"y":18},
     {"kind":"furniture","model":"barrel","x":6.5,"y":18},
     {"kind":"furniture","model":"barrel","x":8.5,"y":18},
@@ -146,8 +144,8 @@
     {"kind":"furniture","model":"barrel","x":9.5,"y":20},
     {"kind":"furniture","model":"barrel","x":4.5,"y":22},
     {"kind":"furniture","model":"barrel","x":3.5,"y":20},
-    {"kind":"furniture","model":"counter","x":19.5,"y":18.5},
-    {"kind":"furniture","model":"counter","x":19.5,"y":19.5},
+    {"kind":"furniture","model":"counter","x":19.5,"y":16.5},
+    {"kind":"furniture","model":"counter","x":18.5,"y":16.5},
     {"kind":"furniture","model":"table","x":17,"y":20},
     {"kind":"furniture","model":"chair","x":17,"y":21,"turn":12},
     {"kind":"ornament","model":"rug-red","x":31,"y":20.5},
@@ -227,6 +225,23 @@
     {"kind":"furniture","model":"chair","x":35,"y":19,"turn":18},
     {"kind":"furniture","model":"chair","x":28.5,"y":19,"turn":18},
     {"kind":"furniture","model":"chair","x":28.5,"y":21,"turn":18},
-    {"kind":"furniture","model":"chair","x":35,"y":21,"turn":18}
+    {"kind":"furniture","model":"chair","x":35,"y":21,"turn":18},
+    {"kind":"furniture","model":"engine","x":6,"y":7},
+    {"kind":"furniture","model":"engine","x":8,"y":7},
+    {"kind":"furniture","model":"ship-wheel","x":53,"y":4},
+    {"kind":"furniture","model":"ship-wheel","x":55,"y":4},
+    {"kind":"ornament","model":"porthole","x":40,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":43,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":48,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":15,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":20,"y":1.54,"lift":0.25},
+    {"kind":"furniture","model":"lifeboat","x":34.5,"y":11.5,"turn":6,"width":1,"height":1},
+    {"kind":"furniture","model":"lifeboat","x":24,"y":13.5,"turn":6,"width":1,"height":1},
+    {"kind":"furniture","model":"lifeboat","x":24,"y":11.5,"turn":6,"width":1,"height":1},
+    {"kind":"furniture","model":"lifeboat","x":34.5,"y":14,"turn":6,"width":1,"height":1},
+    {"kind":"furniture","model":"plant","x":52.5,"y":11},
+    {"kind":"furniture","model":"plant","x":59,"y":11},
+    {"kind":"furniture","model":"plant","x":52.5,"y":14},
+    {"kind":"furniture","model":"plant","x":59,"y":14}
   ]
 }

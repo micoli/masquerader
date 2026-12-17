@@ -52,7 +52,6 @@ export const CandelabraGame = ({ validated, onDone }: { validated: boolean; onDo
 
   return (
     <TaskLayout
-      hint={t.candelabraHint}
       status={
         (validated && <span className="recorded">✓ {t.candelabraDone}</span>) ||
         (draught && <span className="swipe-failed">{t.candelabraDraught}</span>)

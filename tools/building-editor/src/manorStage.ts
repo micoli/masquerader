@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { CAMERA_OFFSET, viewSizeAt } from '../../../src/game/gameView'
 import { Manor } from '../../../src/game/manor'
 import { ShutDoors } from '../../../src/game/shutDoors'
 import type { Building } from '../../../src/shared/building/building'
+import { PreviewAvatar } from './previewAvatar'
 
 // From the side of the default view, so that the shadows fall where they can be seen.
 const SUN_OFFSET = new THREE.Vector3(-7, 9, 4).normalize()
@@ -15,9 +17,15 @@ interface StageOptions {
 // A lit 3D scene showing a building the way the game draws it, with an orbiting camera.
 export class ManorStage {
   readonly scene = new THREE.Scene()
-  readonly camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300)
+  private readonly freeCamera = new THREE.PerspectiveCamera(40, 1, 0.1, 300)
+  private readonly gameCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
   readonly renderer = new THREE.WebGLRenderer({ antialias: true })
-  readonly controls: OrbitControls
+  private readonly freeControls: OrbitControls
+  private inGame = false
+  private avatar: PreviewAvatar | null = null
+  private readonly focus = new THREE.Vector3()
+  private lastTime = 0
+  private entryPending = false
   private manor: Manor | null = null
   private framed = ''
   private built: Building | null = null
@@ -42,24 +50,40 @@ export class ManorStage {
     this.sun.shadow.bias = -0.0004
     this.sun.shadow.normalBias = 0.03
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1), this.sun, this.sun.target)
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
-    this.controls.maxPolarAngle = Math.PI / 2.1
-    this.controls.zoomToCursor = true
-    this.controls.zoomSpeed = 3
-    this.controls.minDistance = 1
+    this.freeControls = new OrbitControls(this.freeCamera, this.renderer.domElement)
+    this.freeControls.maxPolarAngle = Math.PI / 2.1
+    this.freeControls.zoomToCursor = true
+    this.freeControls.zoomSpeed = 3
+    this.freeControls.minDistance = 1
     // Panning along the ground: a target lifted off the floor would stop the zoom short of it.
-    this.controls.screenSpacePanning = false
+    this.freeControls.screenSpacePanning = false
     if (options.editing) {
-      this.controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
+      this.freeControls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
     }
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(element)
     this.resize()
     this.renderer.setAnimationLoop((time) => {
-      this.controls.update()
+      const dt = Math.min(0.05, (time - this.lastTime) / 1000)
+      this.lastTime = time
+      if (this.inGame) this.followAvatar(dt)
+      else this.freeControls.update()
       this.manor?.animate(time / 1000)
       this.renderer.render(this.scene, this.camera)
     })
+  }
+
+  get camera(): THREE.Camera {
+    return this.inGame ? this.gameCamera : this.freeCamera
+  }
+
+  // The game's isometric view following a keyboard-driven avatar, or the free orbiting camera.
+  setInGame(inGame: boolean): void {
+    if (inGame === this.inGame) return
+    this.inGame = inGame
+    this.freeControls.enabled = !inGame
+    if (inGame) this.enterGame()
+    else this.leaveGame()
   }
 
   show(built: Building): void {
@@ -73,11 +97,13 @@ export class ManorStage {
     this.applyFurnitureAlpha()
     this.built = built
     this.coverWithShadows(built)
+    if (this.avatar?.isStuckIn(built)) this.avatar.respawn(built)
     this.doors.sync(built, this.shutRoom)
     const key = `${built.id}:${built.width}x${built.height}`
     if (key === this.framed) return
     this.framed = key
     this.frame(built)
+    if (this.inGame && this.entryPending) this.enterGame()
   }
 
   setFurnitureAlpha(alpha: number): void {
@@ -104,7 +130,8 @@ export class ManorStage {
   dispose(): void {
     this.observer.disconnect()
     this.renderer.setAnimationLoop(null)
-    this.controls.dispose()
+    this.freeControls.dispose()
+    this.avatar?.dispose()
     this.faded.forEach((material) => material.dispose())
     this.manor?.dispose()
     this.doors.dispose()
@@ -147,19 +174,68 @@ export class ManorStage {
     this.sun.shadow.camera.updateProjectionMatrix()
   }
 
-  private frame({ width, height }: Building): void {
+  private frame(built: Building): void {
+    const { width, height } = built
     const centre = new THREE.Vector3(width / 2, 0, height / 2)
     const distance = Math.max(width, height) * (this.options.editing ? 0.95 : 1.1)
     const lift = this.options.editing ? 1 : 0.8
-    this.camera.position.set(centre.x + distance * 0.35, distance * lift, centre.z + distance * 0.55)
-    this.controls.target.copy(centre)
+    this.freeCamera.position.set(centre.x + distance * 0.35, distance * lift, centre.z + distance * 0.55)
+    this.freeControls.target.copy(centre)
+    this.avatar?.respawn(built)
+  }
+
+  // Both views show the same ground point at the same scale, so switching does not move the picture.
+  private enterGame(): void {
+    if (!this.built) {
+      this.avatar ??= new PreviewAvatar()
+      this.scene.add(this.avatar.group)
+      this.entryPending = true
+      return
+    }
+    this.entryPending = false
+    const target = this.freeControls.target
+    const fresh = !this.avatar
+    this.avatar ??= new PreviewAvatar()
+    this.scene.add(this.avatar.group)
+    if (fresh) this.avatar.respawn(this.built)
+    if (!this.avatar.isStuckAt(this.built, target.x, target.z)) this.avatar.placeAt(target.x, target.z)
+    this.focus.set(this.avatar.position.x, 0, this.avatar.position.y)
+    const visibleHeight = 2 * this.freeCamera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(this.freeCamera.fov / 2))
+    this.gameCamera.zoom = this.gameViewHeight() / visibleHeight
+    this.gameCamera.updateProjectionMatrix()
+  }
+
+  private leaveGame(): void {
+    if (!this.avatar) return
+    this.scene.remove(this.avatar.group)
+    const distance = this.gameViewHeight() / this.gameCamera.zoom / (2 * Math.tan(THREE.MathUtils.degToRad(this.freeCamera.fov / 2)))
+    this.freeControls.target.copy(this.focus)
+    this.freeCamera.position.copy(this.focus).add(CAMERA_OFFSET.clone().setLength(distance))
+    this.freeControls.update()
+  }
+
+  private gameViewHeight(): number {
+    return this.gameCamera.top - this.gameCamera.bottom
+  }
+
+  private followAvatar(dt: number): void {
+    if (!this.avatar || !this.built) return
+    this.avatar.update(dt, this.built, this.shutRoom)
+    const { x, y } = this.avatar.position
+    this.focus.lerp(new THREE.Vector3(x, 0, y), Math.min(1, dt * 10))
+    this.gameCamera.position.copy(this.focus).add(CAMERA_OFFSET)
+    this.gameCamera.lookAt(this.focus)
   }
 
   private resize(): void {
     const { clientWidth, clientHeight } = this.element
     if (!clientWidth || !clientHeight) return
     this.renderer.setSize(clientWidth, clientHeight)
-    this.camera.aspect = clientWidth / clientHeight
-    this.camera.updateProjectionMatrix()
+    const aspect = clientWidth / clientHeight
+    this.freeCamera.aspect = aspect
+    this.freeCamera.updateProjectionMatrix()
+    const size = viewSizeAt(aspect)
+    Object.assign(this.gameCamera, { left: (-size * aspect) / 2, right: (size * aspect) / 2, top: size / 2, bottom: -size / 2 })
+    this.gameCamera.updateProjectionMatrix()
   }
 }

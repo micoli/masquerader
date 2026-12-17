@@ -18,7 +18,7 @@ export const CodexGame = ({ validated, onDone }: { validated: boolean; onDone: (
   }
 
   return (
-    <TaskLayout hint={t.codexHint} status={validated && <span className="recorded">✓ {t.codexDone}</span>}>
+    <TaskLayout status={validated && <span className="recorded">✓ {t.codexDone}</span>}>
       <div className={validated ? 'codex manor-panel cheering' : 'codex manor-panel'}>
         <div className="goal" role="img" aria-label={t.codexTarget}>
           {target.map((symbol, index) => (
