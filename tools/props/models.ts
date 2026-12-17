@@ -4,6 +4,7 @@ import { armchair } from './models/armchair.ts'
 import { barrel } from './models/barrel.ts'
 import { bed } from './models/bed.ts'
 import { bell } from './models/bell.ts'
+import { bench } from './models/bench.ts'
 import { boiler } from './models/boiler.ts'
 import { bookshelf } from './models/bookshelf.ts'
 import { bust } from './models/bust.ts'
@@ -18,11 +19,16 @@ import { codex } from './models/codex.ts'
 import { counter } from './models/counter.ts'
 import { desk } from './models/desk.ts'
 import { diningTable } from './models/dining-table.ts'
+import { engine } from './models/engine.ts'
 import { fireplace } from './models/fireplace.ts'
+import { fountain } from './models/fountain.ts'
 import { fuseBox } from './models/fuse-box.ts'
 import { gramophone } from './models/gramophone.ts'
+import { lampPost } from './models/lamp-post.ts'
 import { laser } from './models/laser.ts'
 import { levers } from './models/levers.ts'
+import { lifeboat } from './models/lifeboat.ts'
+import { makeupMirror } from './models/makeup-mirror.ts'
 import { maskStand } from './models/mask-stand.ts'
 import { mouseHole } from './models/mouse-hole.ts'
 import { oscilloscope } from './models/oscilloscope.ts'
@@ -30,11 +36,16 @@ import { painting } from './models/painting.ts'
 import { pew } from './models/pew.ts'
 import { piano } from './models/piano.ts'
 import { plant } from './models/plant.ts'
+import { porthole } from './models/porthole.ts'
 import { radio } from './models/radio.ts'
 import { ringDial } from './models/ring-dial.ts'
 import { robot } from './models/robot.ts'
 import { rug } from './models/rug.ts'
 import { safe } from './models/safe.ts'
+import { shipWheel } from './models/ship-wheel.ts'
+import { spotlight } from './models/spotlight.ts'
+import { stageCurtain } from './models/stage-curtain.ts'
+import { stageFlat } from './models/stage-flat.ts'
 import { stove } from './models/stove.ts'
 import { candleTable } from './models/table.ts'
 import { telegraph } from './models/telegraph.ts'
@@ -93,4 +104,15 @@ export const MODELS: Record<string, () => Part[]> = {
   altar,
   bust,
   clock,
+  engine,
+  'ship-wheel': shipWheel,
+  porthole,
+  lifeboat,
+  'stage-curtain': stageCurtain,
+  spotlight,
+  'stage-flat': stageFlat,
+  'makeup-mirror': makeupMirror,
+  fountain,
+  bench,
+  'lamp-post': lampPost,
 }

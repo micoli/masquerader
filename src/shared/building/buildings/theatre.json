@@ -213,6 +213,20 @@
     {"kind":"furniture","model":"chair","x":46,"y":33,"turn":18},
     {"kind":"furniture","model":"table","x":49,"y":33},
     {"kind":"furniture","model":"chair","x":48,"y":33,"turn":6},
-    {"kind":"furniture","model":"barrel","x":51,"y":32}
+    {"kind":"furniture","model":"barrel","x":51,"y":32},
+    {"kind":"furniture","model":"spotlight","x":15,"y":2},
+    {"kind":"furniture","model":"spotlight","x":39,"y":2},
+    {"kind":"furniture","model":"spotlight","x":15,"y":11},
+    {"kind":"furniture","model":"spotlight","x":39,"y":11},
+    {"kind":"furniture","model":"stage-flat","x":22,"y":2,"width":2},
+    {"kind":"furniture","model":"stage-flat","x":30,"y":2,"width":2},
+    {"kind":"ornament","model":"stage-curtain","x":19,"y":1.54,"lift":0.3},
+    {"kind":"ornament","model":"stage-curtain","x":21,"y":1.54,"lift":0.3},
+    {"kind":"ornament","model":"stage-curtain","x":33,"y":1.54,"lift":0.3},
+    {"kind":"ornament","model":"stage-curtain","x":35,"y":1.54,"lift":0.3},
+    {"kind":"furniture","model":"makeup-mirror","x":43,"y":2},
+    {"kind":"furniture","model":"makeup-mirror","x":45,"y":2},
+    {"kind":"furniture","model":"makeup-mirror","x":46,"y":2},
+    {"kind":"furniture","model":"makeup-mirror","x":44,"y":2}
   ]
 }

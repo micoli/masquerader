@@ -227,6 +227,19 @@
     {"kind":"furniture","model":"chair","x":35,"y":19,"turn":18},
     {"kind":"furniture","model":"chair","x":28.5,"y":19,"turn":18},
     {"kind":"furniture","model":"chair","x":28.5,"y":21,"turn":18},
-    {"kind":"furniture","model":"chair","x":35,"y":21,"turn":18}
+    {"kind":"furniture","model":"chair","x":35,"y":21,"turn":18},
+    {"kind":"furniture","model":"engine","x":6,"y":7},
+    {"kind":"furniture","model":"engine","x":8,"y":7},
+    {"kind":"furniture","model":"ship-wheel","x":53,"y":4},
+    {"kind":"furniture","model":"ship-wheel","x":55,"y":4},
+    {"kind":"ornament","model":"porthole","x":40,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":43,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":48,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":15,"y":1.54,"lift":0.25},
+    {"kind":"ornament","model":"porthole","x":20,"y":1.54,"lift":0.25},
+    {"kind":"furniture","model":"lifeboat","x":10,"y":13},
+    {"kind":"furniture","model":"lifeboat","x":13,"y":13},
+    {"kind":"furniture","model":"lifeboat","x":24,"y":12},
+    {"kind":"furniture","model":"lifeboat","x":36,"y":12}
   ]
 }

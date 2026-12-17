@@ -143,6 +143,17 @@
     {"kind":"ornament","model":"rug-green","x":49,"y":33},
     {"kind":"furniture","model":"bust","x":51,"y":35},
     {"kind":"furniture","model":"bust","x":50,"y":35},
-    {"kind":"furniture","model":"plant","x":38,"y":12.5}
+    {"kind":"furniture","model":"plant","x":38,"y":12.5},
+    {"kind":"furniture","model":"fountain","x":4,"y":18,"width":2,"height":2},
+    {"kind":"furniture","model":"bench","x":3,"y":15},
+    {"kind":"furniture","model":"bench","x":3,"y":22},
+    {"kind":"furniture","model":"bench","x":22,"y":24},
+    {"kind":"furniture","model":"bench","x":32,"y":24},
+    {"kind":"furniture","model":"lamp-post","x":2,"y":19},
+    {"kind":"furniture","model":"lamp-post","x":7,"y":19},
+    {"kind":"furniture","model":"lamp-post","x":22,"y":30},
+    {"kind":"furniture","model":"lamp-post","x":31,"y":30},
+    {"kind":"furniture","model":"lamp-post","x":19,"y":18},
+    {"kind":"furniture","model":"lamp-post","x":35,"y":19}
   ]
 }
