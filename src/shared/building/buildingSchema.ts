@@ -1,6 +1,10 @@
 import type { SabotageKind, TaskKind } from '../core/types'
 import type { Rect } from './furnish'
 
+export const UNIVERSES = ['historical', 'science-fiction', 'horror'] as const
+
+export type Universe = (typeof UNIVERSES)[number]
+
 export const WALL_SKINS = ['plaster', 'stone', 'brick', 'hedge', 'wood', 'hull'] as const
 
 export type WallSkin = (typeof WALL_SKINS)[number]
@@ -59,6 +63,7 @@ export interface BuildingJson {
   corridors: ShapeJson[]
   doors: DoorJson[]
   spawnRoom: string
+  universe: Universe
   wallSkin: WallSkin
   icon: string
   templates: { kind: TaskKind; stations: PlaceJson[] }[]

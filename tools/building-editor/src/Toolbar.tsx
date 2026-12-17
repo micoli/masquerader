@@ -1,4 +1,4 @@
-import { WALL_SKINS, type WallSkin } from '../../../src/shared/building/buildingSchema'
+import { UNIVERSES, type Universe, WALL_SKINS, type WallSkin } from '../../../src/shared/building/buildingSchema'
 
 interface Props {
   ids: string[]
@@ -7,6 +7,8 @@ interface Props {
   canUndo: boolean
   status: string
   view: 'plan' | '3d'
+  universe: Universe
+  onUniverse: (universe: Universe) => void
   wallSkin: WallSkin
   onWallSkin: (skin: WallSkin) => void
   onView: (view: 'plan' | '3d') => void
@@ -17,7 +19,23 @@ interface Props {
 }
 
 export const Toolbar = (props: Props) => {
-  const { ids, current, dirty, canUndo, status, view, wallSkin, onWallSkin, onView, onOpen, onCreate, onSave, onUndo } = props
+  const {
+    ids,
+    current,
+    dirty,
+    canUndo,
+    status,
+    view,
+    universe,
+    onUniverse,
+    wallSkin,
+    onWallSkin,
+    onView,
+    onOpen,
+    onCreate,
+    onSave,
+    onUndo,
+  } = props
   return (
     <header className="toolbar">
       <select value={current} onChange={(e) => onOpen(e.target.value)}>
@@ -32,6 +50,14 @@ export const Toolbar = (props: Props) => {
       <button className="primary" onClick={onSave} disabled={!dirty}>
         Save{dirty ? ' *' : ''}
       </button>
+      <label>
+        Universe
+        <select value={universe} onChange={(e) => onUniverse(e.target.value as Universe)}>
+          {UNIVERSES.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
       <label>
         Walls
         <select value={wallSkin} onChange={(e) => onWallSkin(e.target.value as WallSkin)}>

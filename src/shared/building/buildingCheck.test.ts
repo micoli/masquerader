@@ -18,6 +18,11 @@ describe('checkBuilding', () => {
     expect(checkBuilding(half).join('\n')).not.toMatch(/outside every room|overlap/)
   })
 
+  it('reports an unknown universe', () => {
+    const broken = { ...base, universe: 'western' } as unknown as BuildingJson
+    expect(checkBuilding(broken).join('\n')).toContain('Unknown universe "western"')
+  })
+
   it('reports tasks that cannot add up to the workload', () => {
     const broken: BuildingJson = { ...base, templates: base.templates.slice(0, 1) }
     expect(checkBuilding(broken).join('\n')).toContain('points')

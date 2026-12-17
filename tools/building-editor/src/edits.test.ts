@@ -110,6 +110,7 @@ describe('doors', () => {
     width: 20,
     height: 20,
     spawnRoom: 'hall',
+    universe: 'historical',
     wallSkin: 'plaster',
     icon: '',
     rooms: { hall: { x: 2, y: 2, width: 6, height: 5 } },
@@ -261,6 +262,7 @@ describe('doorFor between two rooms', () => {
       width: 30,
       height: 20,
       spawnRoom: 'hall',
+      universe: 'historical',
       wallSkin: 'plaster',
       icon: '',
       rooms: {

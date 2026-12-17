@@ -6,7 +6,7 @@ import { isDecorative } from '../rules/taskKinds'
 import { collides } from '../space/movement'
 import { reachableFrom } from '../space/path'
 import { type Building, compile, fromJson, isWall } from './building'
-import { type BuildingJson, FLOOR_TEXTURES, type PlaceJson, WALL_SKINS } from './buildingSchema'
+import { type BuildingJson, FLOOR_TEXTURES, type PlaceJson, UNIVERSES, WALL_SKINS } from './buildingSchema'
 import { isCellBlocked, isCovered } from './decor'
 import { doorsOf, shutBy } from './doors'
 import { frontOf } from './furnish'
@@ -37,6 +37,7 @@ const structure = (json: BuildingJson): string[] => {
   const issues: string[] = []
   if (!json.rooms[json.spawnRoom]) issues.push(`Unknown spawn room "${json.spawnRoom}"`)
   if (!json.icon?.startsWith(ICON_PREFIX)) issues.push('The icon must be an embedded SVG data URI')
+  if (!UNIVERSES.includes(json.universe)) issues.push(`Unknown universe "${json.universe}"`)
   if (!WALL_SKINS.includes(json.wallSkin)) issues.push(`Unknown wall skin "${json.wallSkin}"`)
   const rooms = Object.values(json.rooms).map(areaOf)
   const outside = standing(json)

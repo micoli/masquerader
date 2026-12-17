@@ -1,5 +1,5 @@
 import type { Point, SabotageKind, TaskKind } from '../core/types'
-import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
+import type { BuildingJson, FurnishingJson, PlaceJson, Universe, WallSkin } from './buildingSchema'
 import { type Area, frontOf, furniture, ornament, type Place, type Prop, type Room } from './furnish'
 import { areaOf, cellIn, contains, middleOf } from './geometry'
 import { HANGING_LIFT, hangingProp } from './hangings'
@@ -14,6 +14,7 @@ export interface BuildingDef {
   corridors: Area[]
   doors: DoorDef[]
   spawnRoom: Room
+  universe: Universe
   wallSkin: WallSkin
   icon: string
   templates: { kind: TaskKind; stations: Place[] }[]
@@ -80,6 +81,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
     corridors: json.corridors.map(areaOf),
     doors: (json.doors ?? []).map(({ room, from, to }) => ({ room, from: { x: from[0], y: from[1] }, to: { x: to[0], y: to[1] } })),
     spawnRoom: json.spawnRoom,
+    universe: json.universe,
     wallSkin: json.wallSkin,
     icon: json.icon,
     templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(station) })),

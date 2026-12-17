@@ -8,6 +8,7 @@ const building = (extra: Partial<BuildingJson> = {}): BuildingJson =>
     width: 30,
     height: 30,
     spawnRoom: 'hall',
+    universe: 'historical',
     wallSkin: 'plaster',
     icon: '',
     rooms: { hall: { x: 2, y: 2, width: 8, height: 6 } },
