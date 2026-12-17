@@ -1,21 +1,27 @@
 import type { Point } from '../core/types'
-import { type Building, isWall, propCell } from './building'
+import { type Building, isWall } from './building'
 import type { Place, Prop } from './furnish'
 
 export type { Prop }
 
 // Centre of the prop that stands at a station.
-export const propOf = ({ rooms }: Building, station: Place): Point => {
-  const { x, y } = propCell(rooms, station)
-  return { x: x + 0.5, y: y + 0.5 }
-}
+export const propOf = (station: Place): Point => station.prop ?? station
+
+const squaresAt = ({ solidIndex, width }: Building, x: number, y: number): Point[] =>
+  solidIndex.get(Math.floor(y) * width + Math.floor(x)) ?? []
 
 // Furniture stops the living but, unlike a wall, can be seen over.
-export const isBlocked = (building: Building, x: number, y: number): boolean => {
-  if (isWall(building, x, y)) return true
-  const { solid, width } = building
-  return solid.has(Math.floor(y) * width + Math.floor(x))
-}
+export const isBlocked = (building: Building, x: number, y: number): boolean =>
+  isWall(building, x, y) ||
+  squaresAt(building, x, y).some((square) => x >= square.x && x <= square.x + 1 && y >= square.y && y <= square.y + 1)
+
+// Whether furniture covers the point, not merely touching it with an edge.
+export const isCovered = (building: Building, x: number, y: number): boolean =>
+  squaresAt(building, x, y).some((square) => x > square.x && x < square.x + 1 && y > square.y && y < square.y + 1)
+
+// Whether anything stands on any part of the cell.
+export const isCellBlocked = (building: Building, x: number, y: number): boolean =>
+  isWall(building, x, y) || squaresAt(building, x, y).length > 0
 
 const SEARCH_RADIUS = 6
 

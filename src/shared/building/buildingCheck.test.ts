@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkBuilding } from './buildingCheck'
 import type { BuildingJson } from './buildingSchema'
 import manor from './buildings/manor.json'
+import { frontOf } from './furnish'
 
 const base = manor as unknown as BuildingJson
 
@@ -10,24 +11,50 @@ describe('checkBuilding', () => {
     expect(checkBuilding(base)).toEqual([])
   })
 
+  it('accepts a rectangle whose sides lie on half cells', () => {
+    const library = base.rooms.library as { x: number; y: number; width: number; height: number }
+    const half: BuildingJson = { ...base, rooms: { ...base.rooms, library: { ...library, width: library.width - 0.5 } } }
+    expect(() => checkBuilding(half)).not.toThrow()
+    expect(checkBuilding(half).join('\n')).not.toMatch(/outside every room|overlap/)
+  })
+
   it('reports tasks that cannot add up to the workload', () => {
     const broken: BuildingJson = { ...base, templates: base.templates.slice(0, 1) }
     expect(checkBuilding(broken).join('\n')).toContain('points')
   })
 
-  it('reports a station that points at an unknown room', () => {
-    const broken = { ...base, passages: [[{ room: 'attic' }]] }
-    expect(checkBuilding(broken)[0]).toContain('attic')
+  it('reports a vent that stands outside every room', () => {
+    const broken = { ...base, passages: [[{ x: 0, y: 0 }]] }
+    expect(checkBuilding(broken)[0]).toContain('outside every room')
   })
 
   it('reports furniture that blocks a station', () => {
     const [station] = base.templates[0]!.stations
-    const { x, y } = { x: base.rooms[station!.room]!.x + 1, y: base.rooms[station!.room]!.y + 1 }
+    const front = frontOf((station as { turn?: number }).turn)
+    const { x, y } = { x: station!.x + front.x, y: station!.y + front.y }
     const broken: BuildingJson = {
       ...base,
       furnishings: [...base.furnishings, { kind: 'furniture', model: 'barrel', x, y }],
     }
     expect(checkBuilding(broken).join('\n')).toMatch(/blocked/i)
+  })
+
+  it('reports a polygon that crosses itself', () => {
+    const bow = {
+      points: [
+        [8, 6],
+        [20, 14],
+        [20, 6],
+        [8, 14],
+      ] as [number, number][],
+    }
+    const broken: BuildingJson = { ...base, rooms: { ...base.rooms, hall: bow } }
+    expect(checkBuilding(broken).join('\n')).toContain('crosses itself')
+  })
+
+  it('reports rooms that overlap', () => {
+    const broken: BuildingJson = { ...base, rooms: { ...base.rooms, extra: { ...(base.rooms.library as object), x: 2 } as never } }
+    expect(checkBuilding(broken).join('\n')).toContain('overlap')
   })
 
   it('reports a room walled off from the spawn', () => {

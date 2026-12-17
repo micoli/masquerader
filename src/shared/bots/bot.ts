@@ -1,8 +1,9 @@
 import type { Building } from '../building/building'
-import { isBlocked } from '../building/decor'
 import { isShut, NOTHING_SHUT } from '../building/doors'
+import { cellIn, cellsOf, middleOf } from '../building/geometry'
 import { BOT_TASK_SECONDS, PLAYER_SPEED, TASK_RANGE } from '../core/config'
 import type { Point } from '../core/types'
+import { collides } from '../space/movement'
 import { findPath } from '../space/path'
 import { Suspicion } from './suspicion'
 import { Trail } from './trail'
@@ -27,6 +28,8 @@ export const towards = (from: Point, to: Point, dt: number): Point => {
   const length = Math.max(Math.hypot(to.x - from.x, to.y - from.y), PLAYER_SPEED * dt)
   return { x: (to.x - from.x) / length, y: (to.y - from.y) / length }
 }
+
+const SPOT_ATTEMPTS = 50
 
 export class Bot {
   readonly suspicion = new Suspicion()
@@ -147,7 +150,7 @@ export class Bot {
     }
     if (this.pause > 0) return still
     if (!this.path.length) this.path = findPath(building, position, goal ?? this.pickRoom(building), shut)
-    if (!this.path.length && shut.size) this.pause = BLOCKED_SECONDS
+    if (!this.path.length) this.pause = BLOCKED_SECONDS
     const [next] = this.path
     return next ? towards(position, next, dt) : still
   }
@@ -169,10 +172,15 @@ export class Bot {
   }
 
   pointIn(building: Building, room: string): Point {
-    const { x, y, width, height } = building.rooms[room]
-    for (;;) {
+    const area = building.rooms[room]!
+    const { x, y, width, height } = area
+    for (let attempt = 0; attempt < SPOT_ATTEMPTS; attempt++) {
       const spot = { x: x + 0.5 + Math.floor(this.random() * width), y: y + 0.5 + Math.floor(this.random() * height) }
-      if (!isBlocked(building, spot.x, spot.y)) return spot
+      if (cellIn(area, Math.floor(spot.x), Math.floor(spot.y)) && !collides(building, spot.x, spot.y)) return spot
     }
+    const free = cellsOf(area)
+      .map((cell) => ({ x: cell.x + 0.5, y: cell.y + 0.5 }))
+      .filter((spot) => !collides(building, spot.x, spot.y))
+    return free[Math.floor(this.random() * free.length)] ?? middleOf(area)
   }
 }

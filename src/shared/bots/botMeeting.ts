@@ -1,4 +1,4 @@
-import { nearSpot, nextTo, sameSpot, spots } from '../building/locate'
+import { doorLinks, nearSpot, nextTo, sameSpot, spots } from '../building/locate'
 import { distance } from '../core/player'
 import type { Point, RemarkEntry, Spot } from '../core/types'
 import { isAccusation, type Meeting, type Said } from '../rules/meeting'
@@ -189,7 +189,8 @@ export class BotMeeting {
   private check(bot: Thinker, speaker: string, spot: Spot, companion: string | null): void {
     const { trail, suspicion } = bot.brain
     const last = trail.during(speaker, this.calledAt - ALIBI_SECONDS, this.calledAt).at(-1)
-    if (last && !nextTo(spots(this.eyes.building), last.spot, spot)) return suspicion.witness(speaker, 'contradiction', last.spot)
+    if (last && !nextTo(spots(this.eyes.building), last.spot, spot, doorLinks(this.eyes.building)))
+      return suspicion.witness(speaker, 'contradiction', last.spot)
     if (companion === bot.id && !last) suspicion.know(speaker, HEARSAY.contradiction!)
   }
 

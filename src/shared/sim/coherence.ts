@@ -55,7 +55,7 @@ export const inspect = (game: GameRecord): Verdict => {
 // Every voter has its say first, and nobody talks endlessly.
 const checkSpeech = (meeting: MeetingRecord, flag: (problem: string) => void) => {
   const spoken = (id: string) => meeting.remarks.filter((remark) => remark.from === id).length
-  Object.keys(meeting.votes).forEach((voter) => !spoken(voter) && flag(`${voter} voted without a word`))
+  Object.keys(meeting.votes).forEach((voter) => !spoken(voter) && !meeting.muted?.includes(voter) && flag(`${voter} voted without a word`))
   Object.keys(meeting.truth).forEach((id) => spoken(id) > MAX_REMARKS && flag(`${id} made ${spoken(id)} remarks`))
 }
 

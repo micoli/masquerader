@@ -12,19 +12,21 @@ describe.each(Object.values(sources))('building $id', (json) => {
   })
 })
 
-describe('manor dining room', () => {
-  it('leaves two free rows between the dining table and the fireplace', () => {
-    const lane = [19, 20, 21, 22, 23, 24].flatMap((x) => [
-      { x, y: 23 },
-      { x, y: 24 },
-    ])
-    expect(lane.filter(({ x, y }) => isBlocked(DEFAULT_BUILDING, x, y))).toEqual([])
+describe.each(Object.values(BUILDINGS))('dining table of $id', (building) => {
+  const cellsOfModel = (model: string) => building.props.filter((prop) => prop.model === model).flatMap(({ cells }) => cells)
+
+  it('leaves two free cells before any fireplace', () => {
+    const fireplace = cellsOfModel('fireplace')
+    const gaps = cellsOfModel('dining-table').flatMap((table) =>
+      fireplace.map(({ x, y }) => Math.max(Math.abs(x - table.x), Math.abs(y - table.y)) - 1),
+    )
+    expect(gaps.filter((gap) => gap < 2)).toEqual([])
   })
 })
 
 describe('freeNear', () => {
   it.each(Object.values(BUILDINGS))('finds a free spot next to a blocked one in $id', (building) => {
-    const [cell] = [...building.solid]
+    const [cell] = [...building.solidIndex.keys()]
     const blocked = { x: (cell % building.width) + 0.5, y: Math.floor(cell / building.width) + 0.5 }
     const spot = freeNear(building, blocked)
     expect(isBlocked(building, spot.x, spot.y)).toBe(false)

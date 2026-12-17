@@ -21,7 +21,7 @@ import { isVisual } from '../rules/taskKinds'
 import { assignTasks, pointsOf, practice, progressOf, stationOf, type Task, viewOf } from '../rules/tasks'
 import { linkedTo, type Vent, ventNear } from '../rules/vents'
 import { hearing } from '../rules/voice'
-import { caughtIn, float, move } from '../space/movement'
+import { caughtIn, collides, float, move } from '../space/movement'
 import { canSee } from '../space/visibility'
 import { decode, encode } from './codec'
 import {
@@ -794,7 +794,12 @@ export class World {
     const shut = this.shut()
     this.all()
       .filter((p) => p.alive && !p.waiting && !p.vent && caughtIn(this.current, p, shut))
-      .forEach((p) => Object.assign(p, clearOf(p, doors)))
+      .forEach((p) =>
+        Object.assign(
+          p,
+          clearOf(p, doors, ({ x, y }) => !collides(this.current, x, y, shut)),
+        ),
+      )
     if (this.phase === 'playing') this.record?.sabotage(player.id)
   }
 

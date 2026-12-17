@@ -5,22 +5,59 @@ export const WALL_SKINS = ['plaster', 'stone', 'brick', 'hedge', 'wood', 'hull']
 
 export type WallSkin = (typeof WALL_SKINS)[number]
 
-export interface PlaceJson {
+export const FLOOR_TEXTURES = ['parquet', 'tiles', 'checker', 'stone', 'carpet', 'grass', 'metal'] as const
+
+export type FloorTexture = (typeof FLOOR_TEXTURES)[number]
+
+// Without a floor texture, the floor takes the colours of the building's wall skin; without walls, the walls take that skin.
+export interface Skins {
+  floor?: FloorTexture
+  walls?: WallSkin
+}
+
+export interface PolygonJson extends Skins {
+  points: [number, number][]
+}
+
+export type ShapeJson = (Rect & Skins) | PolygonJson
+
+export interface DoorJson {
   room: string
-  right?: boolean
-  bottom?: boolean
+  from: [number, number]
+  to: [number, number]
+}
+
+// The cell of a prop, in steps of half a cell, and the way it faces (24ths of a turn, south by default); a player uses it from the cell in front.
+// A vent has no direction and stands on its own cell.
+export interface PlaceJson {
+  x: number
+  y: number
+  turn?: number
+}
+
+// A decoration hung on the outline of a room, like a door: `at` is a point of that outline and `side` the face of the wall it shows on,
+// `in` towards the room, `out` away from it.
+export interface HangingJson {
+  kind: 'hanging'
+  model: string
+  room: string
+  at: [number, number]
+  side: 'in' | 'out'
+  lift?: number
 }
 
 export type FurnishingJson =
   | { kind: 'furniture'; model: string; x: number; y: number; turn?: number; width?: number; height?: number }
   | { kind: 'ornament'; model: string; x: number; y: number; turn?: number; lift?: number }
+  | HangingJson
 
 export interface BuildingJson {
   id: string
   width: number
   height: number
-  rooms: Record<string, Rect>
-  corridors: Rect[]
+  rooms: Record<string, ShapeJson>
+  corridors: ShapeJson[]
+  doors: DoorJson[]
   spawnRoom: string
   wallSkin: WallSkin
   icon: string

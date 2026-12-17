@@ -31,6 +31,8 @@ export interface MeetingRecord {
   body: string | null
   // Where every living player stood when the meeting was called.
   truth: Record<string, Spot | null>
+  // Players a power kept from speaking.
+  muted?: string[]
   remarks: SpokenRemark[]
   votes: Record<string, string | null>
   ejected: string | null
@@ -85,6 +87,7 @@ export const simulate = (setup: GameSetup): GameRecord => {
       caller: meeting.caller,
       body: meeting.body,
       truth,
+      muted: [...meeting.muted],
       remarks: meeting
         .remarksSince(0)
         .filter((said) => !said.dead)
