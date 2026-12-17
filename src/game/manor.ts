@@ -1,14 +1,34 @@
 import * as THREE from 'three'
 import { type Building, isWall } from '../shared/building/building'
+import type { FloorTexture, WallSkin } from '../shared/building/buildingSchema'
 import { shutBy } from '../shared/building/doors'
+import { cellIn } from '../shared/building/geometry'
 import type { Point } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
+import { floorTexture } from './floorSkins'
+import { ObliqueWalls } from './obliqueWalls'
 import { Props } from './props'
-import { floorColor, wallColor, wallMaterial } from './wallSkins'
+import { VoidCaps } from './voidCaps'
+import { wallSkinAt } from './wallSkinAt'
+import { capColor, floorColor, wallColor, wallMaterial } from './wallSkins'
 
 const WALL_HEIGHT = 0.9
 const SHADOW = 0.18
+const LID_HEIGHT = 0.004
+const WHITE = new THREE.Color(0xffffff)
+// Sides before corners.
+const NEIGHBOURS = [
+  [0, -1],
+  [-1, 0],
+  [1, 0],
+  [0, 1],
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+].map(([x, y]) => ({ x: x!, y: y! }))
 
+// A cell: its centre is (x + 0.5, y + 0.5).
 interface Tile extends Point {
   color: THREE.Color
 }
@@ -29,7 +49,8 @@ const buildTiles = (tiles: Tile[], height: number, material = new THREE.MeshStan
   mesh.castShadow = height > 0.5
   const matrix = new THREE.Matrix4()
   tiles.forEach(({ x, y, color }, i) => {
-    mesh.setMatrixAt(i, matrix.makeTranslation(x + 0.5, height / 2, y + 0.5))
+    matrix.makeTranslation(x + 0.5, height / 2, y + 0.5)
+    mesh.setMatrixAt(i, matrix)
     mesh.setColorAt(i, color)
   })
   return mesh
@@ -40,24 +61,44 @@ export class Manor {
   private readonly layers: { tiles: Tile[]; mesh: THREE.InstancedMesh }[]
   private viewKey: string | null = null
   private readonly props: Props
+  private readonly oblique: ObliqueWalls
+  private readonly caps: VoidCaps
 
   constructor(private readonly building: Building) {
     this.props = new Props(SHADOW, building.props)
     const cells = cellsOf(building)
     const { wallSkin } = building
-    const floor = cells
+    const floors = new Map<FloorTexture | undefined, Tile[]>()
+    cells
       .filter(({ x, y }) => !isWall(building, x, y))
-      .map((cell) => ({ ...cell, color: floorColor(wallSkin, cell.x, cell.y) }))
+      .forEach((cell) => {
+        const texture = building.areas.find((area) => cellIn(area, cell.x, cell.y))?.floor
+        const color = texture ? WHITE : floorColor(wallSkin, cell.x, cell.y)
+        floors.set(texture, [...(floors.get(texture) ?? []), { ...cell, color }])
+      })
+    this.oblique = new ObliqueWalls(building, WALL_HEIGHT)
+    this.caps = new VoidCaps(building, WALL_HEIGHT)
     const walls = cells
       .filter((cell) => isWall(building, cell.x, cell.y) && bordersFloor(building, cell))
-      .map((cell) => ({ ...cell, color: wallColor(wallSkin, cell.x, cell.y) }))
-    const floorMesh = buildTiles(floor, 0.1)
-    floorMesh.position.y = -0.1
-    this.layers = [
-      { tiles: floor, mesh: floorMesh },
-      { tiles: walls, mesh: buildTiles(walls, WALL_HEIGHT, wallMaterial(wallSkin)) },
-    ]
-    this.group.add(this.props.group, ...this.layers.map((layer) => layer.mesh))
+      .filter((cell) => !this.oblique.covers({ x: cell.x + 0.5, y: cell.y + 0.5 }))
+      .filter((cell) => !this.caps.covers({ x: cell.x + 0.5, y: cell.y + 0.5 }))
+    const wallTiles = new Map<WallSkin, Tile[]>()
+    walls.forEach((cell) => {
+      const beside = NEIGHBOURS.map((step) => ({ x: cell.x + step.x, y: cell.y + step.y })).find(({ x, y }) => !isWall(building, x, y))!
+      const skin = wallSkinAt(building, { x: beside.x + 0.5, y: beside.y + 0.5 })
+      wallTiles.set(skin, [...(wallTiles.get(skin) ?? []), { ...cell, color: wallColor(skin, cell.x, cell.y) }])
+    })
+    const wallLayers = [...wallTiles].map(([skin, tiles]) => ({ tiles, mesh: buildTiles(tiles, WALL_HEIGHT, wallMaterial(skin)) }))
+    const floorLayers = [...floors].map(([texture, tiles]) => {
+      const mesh = buildTiles(tiles, 0.1, new THREE.MeshStandardMaterial({ map: texture ? floorTexture(texture) : null }))
+      mesh.position.y = -0.1
+      return { tiles, mesh }
+    })
+    const lids = walls.map((cell) => ({ ...cell, color: capColor(wallSkin) }))
+    const lidMesh = buildTiles(lids, LID_HEIGHT)
+    lidMesh.position.y = WALL_HEIGHT - LID_HEIGHT / 2
+    this.layers = [...floorLayers, ...wallLayers, { tiles: lids, mesh: lidMesh }]
+    this.group.add(this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
   }
 
   // Without a viewer, the whole manor is lit.
@@ -68,8 +109,11 @@ export class Manor {
     const shut = shutBy(shutRoom, this.building)
     const isSeen = (point: Point) => !viewer || canSee(this.building, viewer, point, range, shut)
     this.props.light(isSeen)
+    this.oblique.light(isSeen, SHADOW)
+    this.caps.light(isSeen, SHADOW)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {
+      if (!tiles.length) return
       tiles.forEach((tile, i) => {
         const seen = isSeen({ x: tile.x + 0.5, y: tile.y + 0.5 })
         mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : SHADOW))
@@ -84,6 +128,8 @@ export class Manor {
 
   dispose(): void {
     this.props.dispose()
+    this.oblique.dispose()
+    this.caps.dispose()
     this.layers.forEach(({ mesh }) => {
       mesh.geometry.dispose()
       ;(mesh.material as THREE.Material).dispose()

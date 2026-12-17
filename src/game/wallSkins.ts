@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { WallSkin } from '../shared/building/buildingSchema'
+import { canvasTexture } from './canvasTexture'
 
 const SIZE = 128
 const MORTAR = '#7d7d7d'
@@ -79,11 +80,8 @@ const textureOf = (skin: WallSkin): THREE.Texture | null => {
   if (!pattern) return null
   const cached = textures.get(skin)
   if (cached) return cached
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = SIZE
-  pattern(canvas.getContext('2d')!)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
+  const texture = canvasTexture(SIZE, pattern)
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   textures.set(skin, texture)
   return texture
 }
@@ -95,5 +93,8 @@ export const wallColor = (skin: WallSkin, x: number, y: number) => {
 }
 
 export const wallMaterial = (skin: WallSkin) => new THREE.MeshStandardMaterial({ map: textureOf(skin) })
+
+// The tops of the walls are plain, in the colour of the building's walls.
+export const capColor = (skin: WallSkin) => SKINS[skin].colors[0]!
 
 export const floorColor = (skin: WallSkin, x: number, y: number) => (SKINS[skin].floor ?? FLOOR_COLORS)[(x + y) % 2]

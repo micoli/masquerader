@@ -106,7 +106,7 @@ export class GameRenderer {
       states: new Map(snapshot.players.map((state) => [state.id, state])),
       infos: new Map(snapshot.roster.map((info) => [info.id, info])),
       performers: snapshot.players.filter((state) => state.performing),
-      alarms: this.markedOf(snapshot)?.sabotage?.stations.map((station) => propOf(this.building, station)) ?? [],
+      alarms: this.markedOf(snapshot)?.sabotage?.stations.map((station) => propOf(station)) ?? [],
       self: snapshot.players.find((state) => state.id === snapshot.selfId),
     }
     this.stations = this.stationsOf(snapshot)
@@ -120,9 +120,7 @@ export class GameRenderer {
   private stationsOf(snapshot: Snapshot): Marked[] {
     const marked = this.markedOf(snapshot)
     if (!marked || marked.sabotage?.kind === 'communications') return []
-    return marked.tasks.flatMap(({ kind, step, station }) =>
-      station ? [{ ...propOf(this.building, station), label: this.taskLabel(kind, step) }] : [],
-    )
+    return marked.tasks.flatMap(({ kind, step, station }) => (station ? [{ ...propOf(station), label: this.taskLabel(kind, step) }] : []))
   }
 
   dispose(): void {
@@ -217,7 +215,7 @@ export class GameRenderer {
     if (snapshot && derived) this.syncMeshes(snapshot, derived, dt)
     const playing = snapshot?.phase === 'playing' ? snapshot : null
     this.markers.sync(this.stations, time)
-    this.performances.sync(derived?.performers ?? [], time / 1000, this.building)
+    this.performances.sync(derived?.performers ?? [], time / 1000)
     this.scent.sync(snapshot?.trail ?? [])
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)

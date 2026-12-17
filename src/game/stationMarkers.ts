@@ -3,6 +3,8 @@ import type { Point } from '../shared/core/types'
 import { createNameTag, disposeNameTag } from './nameTag'
 
 const geometry = new THREE.OctahedronGeometry(0.25)
+const edges = new THREE.EdgesGeometry(geometry)
+const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x1f1400 })
 const HEIGHT = 1.4
 const BOB = 0.12
 const LABEL_HEIGHT = 0.5
@@ -32,7 +34,7 @@ export class StationMarkers {
   }
 
   sync(points: Marked[], time: number): void {
-    while (this.group.children.length < points.length) this.group.add(new THREE.Mesh(geometry, this.material))
+    while (this.group.children.length < points.length) this.group.add(this.createMarker())
     this.group.children.forEach((marker, i) => {
       const point = points[i]
       marker.visible = !!point
@@ -48,6 +50,12 @@ export class StationMarkers {
     this.material.dispose()
     this.labels.forEach(({ tag }) => disposeNameTag(tag))
     this.labels.clear()
+  }
+
+  private createMarker(): THREE.Mesh {
+    const marker = new THREE.Mesh(geometry, this.material)
+    marker.add(new THREE.LineSegments(edges, edgeMaterial))
+    return marker
   }
 
   private label(marker: THREE.Object3D, text?: string): void {

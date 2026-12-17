@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { traceAsset } from '../monitoring/assets'
 import type { Prop } from '../shared/building/decor'
+import { angleOf } from '../shared/building/furnish'
 import type { Point } from '../shared/core/types'
 import { createBlobShadow } from './blobShadow'
 import { type Motion, motionsOf } from './propMotion'
@@ -73,7 +74,7 @@ export class Props {
     const { model, x, y, turn, lift } = item.spot
     const object = (await load(model)).clone()
     object.position.set(x, lift, y)
-    object.rotation.y = (turn * Math.PI) / 2
+    object.rotation.y = angleOf(turn)
     object.traverse((child) => {
       if (child.name.startsWith('steam')) item.steam.push(child)
       if (!(child instanceof THREE.Mesh)) return

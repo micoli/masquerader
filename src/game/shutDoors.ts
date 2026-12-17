@@ -7,13 +7,18 @@ const HEIGHT = 0.85
 export class ShutDoors {
   readonly group = new THREE.Group()
   private readonly geometry = new THREE.BoxGeometry(0.96, HEIGHT, 0.96)
-  private readonly material = new THREE.MeshStandardMaterial({ color: 0x4a2c1a, roughness: 0.7 })
-  private key = ''
+  private readonly material: THREE.MeshStandardMaterial
+  private built: Building | null = null
+  private room: string | null = null
+
+  constructor(color = 0x4a2c1a) {
+    this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.7 })
+  }
 
   sync(building: Building, room: string | null): void {
-    const key = `${building.id}|${room ?? ''}`
-    if (key === this.key) return
-    this.key = key
+    if (building === this.built && room === this.room) return
+    this.built = building
+    this.room = room
     this.group.clear()
     if (!room) return
     doorsOf(room, building).forEach(({ x, y }) => {
