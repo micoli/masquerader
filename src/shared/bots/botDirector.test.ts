@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BUILDING } from '../building/building'
+import { DEFAULT_BUILDING, type Vent } from '../building/building'
+import { middleOf } from '../building/geometry'
 import { locate, nextTo, spots } from '../building/locate'
 import { EMERGENCY_COOLDOWN, OPENING_KILL_COOLDOWN } from '../core/config'
 import { distance, type Player } from '../core/player'
@@ -33,6 +34,13 @@ const isolate = (players: Map<string, Player>, ids: string[]) =>
     if (ids.includes(player.id)) return
     Object.assign(player, { x: 33, y: 25, brain: null, input: { x: 0, y: 0 } })
   })
+
+// A point of the floor around a vent: towards the middle of its room.
+const fromVent = (vent: Vent, reach: number) => {
+  const middle = middleOf(DEFAULT_BUILDING.rooms[vent.room]!)
+  const length = Math.hypot(middle.x - vent.x, middle.y - vent.y)
+  return { x: vent.x + ((middle.x - vent.x) * reach) / length, y: vent.y + ((middle.y - vent.y) * reach) / length }
+}
 
 const roomsAwayFromSpawn = () => {
   const place = locate(DEFAULT_BUILDING, DEFAULT_BUILDING.spawn)
@@ -71,8 +79,10 @@ describe('bots', () => {
     isolate(players, ['bot-1', 'human'])
     run(world, OPENING_KILL_COOLDOWN + 1)
     const [vent] = DEFAULT_BUILDING.vents
-    put('bot-1', vent.x - 3, vent.y - 2)
-    put('human', vent.x - 4, vent.y - 4)
+    const hunter = fromVent(vent, 2)
+    const prey = fromVent(vent, 3.5)
+    put('bot-1', hunter.x, hunter.y)
+    put('human', prey.x, prey.y)
     run(world, 5, () => !players.get('human')!.alive)
     expect(players.get('human')!.alive).toBe(false)
     run(world, 5, () => !!players.get('bot-1')!.vent)

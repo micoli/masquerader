@@ -19,12 +19,13 @@ const setupFor = (difficulty: BotDifficulty, seed: number): GameSetup => ({
 })
 
 const { SIM_SEED, SIM_DIFFICULTY } = import.meta.env
+const REPLAY_SEED = SIM_SEED ?? '1'
 
-describe.runIf(SIM_SEED)('replay', () => {
-  it(`prints seed ${SIM_SEED}`, () => {
+describe('replay', () => {
+  it(`prints seed ${REPLAY_SEED}`, () => {
     const difficulties = SIM_DIFFICULTY ? [SIM_DIFFICULTY as BotDifficulty] : BOT_DIFFICULTIES
     difficulties.forEach((difficulty) => {
-      const game = simulate(setupFor(difficulty, Number(SIM_SEED)))
+      const game = simulate(setupFor(difficulty, Number(REPLAY_SEED)))
       console.log(`${transcript(game)}\n${inspect(game).violations.join('\n')}`)
     })
   })

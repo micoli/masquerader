@@ -1,3 +1,4 @@
+import { centerOf } from '../building/furnish'
 import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { Actions, Point, Remark } from '../core/types'
@@ -172,8 +173,7 @@ export class BotDirector {
       this.eyes.crew().filter((p) => trail.during(p.id, since, this.eyes.clock).some(({ spot }) => 'room' in spot && spot.room === name))
         .length
     const far = (name: string) => {
-      const { x, y, width, height } = this.eyes.building.rooms[name]
-      return !killedAt || distance({ x: x + width / 2, y: y + height / 2 }, killedAt) > SUSPICION_RANGE
+      return !killedAt || distance(centerOf(this.eyes.building.rooms[name]!), killedAt) > SUSPICION_RANGE
     }
     const names = Object.keys(this.eyes.building.rooms).filter(far)
     const most = Math.max(0, ...names.map(crowd))
@@ -210,10 +210,6 @@ export class BotDirector {
     const here = spotOf(this.eyes.building, bot)
     const names = Object.keys(this.eyes.building.rooms).filter((name) => !(here && 'room' in here && here.room === name))
     if (style === 'random') return brain.pointIn(this.eyes.building, this.eyes.pick(names)!)
-    const centerOf = (name: string) => ({
-      x: this.eyes.building.rooms[name].x + this.eyes.building.rooms[name].width / 2,
-      y: this.eyes.building.rooms[name].y + this.eyes.building.rooms[name].height / 2,
-    })
     let options = names
     if (style === 'discreet') {
       const left = new Set(
@@ -224,7 +220,9 @@ export class BotDirector {
       )
       const task = bot.tasks.find(stationOf)
       const station = task && stationOf(task)
-      const near = names.filter((name) => !left.has(name) && (!station || distance(centerOf(name), station) <= WANDER_NEAR_TASK))
+      const near = names.filter(
+        (name) => !left.has(name) && (!station || distance(centerOf(this.eyes.building.rooms[name]!), station) <= WANDER_NEAR_TASK),
+      )
       if (near.length) options = near
     }
     const age = (name: string) => brain.trail.lastSeenIn(name, bot.id)

@@ -136,7 +136,21 @@ _Avoid_: Ship
 The second building, whose rooms fit a monastic setting.
 
 **Room**:
-A named area of a building.
+A named area of a building, of any shape, bounded by its room outline.
+
+**Corridor**:
+An unnamed area of a building that links the rooms it touches.
+
+**Floor**:
+Everything a player can stand on in a building: its rooms and corridors together.
+
+**Wall**:
+What bounds the floor of a building and stops players and sight; furniture and shut doors stop players in the same way.
+_Avoid_: Barrier, partition
+
+**Room outline**:
+The line that bounds a room, along which its doors sit.
+_Avoid_: Perimeter, border
 
 **Corridor**:
 A walkable link between rooms, named after the rooms it links.
@@ -249,7 +263,7 @@ The sabotage that shuts every door of one room for a short while.
 _Avoid_: Lockdown
 
 **Door**:
-The closable entrance between a room and a corridor, which blocks both passage and sight while shut.
+A closable stretch of a room outline where it meets a corridor, which blocks both passage and sight while shut.
 _Avoid_: Doorway, gate
 
 **Vent**:

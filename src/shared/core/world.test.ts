@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { BUILDINGS, type Building, DEFAULT_BUILDING, isWall } from '../building/building'
+import { FIXTURE } from '../building/building.fixture'
 import { isBlocked } from '../building/decor'
-import { centerOf } from '../building/furnish'
+import { cellsOf } from '../building/geometry'
 import { collides } from '../space/movement'
-import { findPath } from '../space/path'
+import { reachableFrom } from '../space/path'
 import { canSee } from '../space/visibility'
 import { MAX_PLAYERS, NAME_LENGTH, REJOIN_SECONDS } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
@@ -28,17 +29,21 @@ describe.each(Object.values(BUILDINGS))('spawn in $id', (building) => {
   })
 })
 
-describe('manor', () => {
-  it('connects every room to the ballroom', () => {
-    Object.values(DEFAULT_BUILDING.rooms).forEach((room) =>
-      expect(findPath(DEFAULT_BUILDING, DEFAULT_BUILDING.spawn, centerOf(room)).length).toBeGreaterThan(0),
+describe.each(Object.values(BUILDINGS))('rooms of $id', (building) => {
+  it('can all be walked to from the spawn', () => {
+    const reachable = reachableFrom(building, building.spawn)
+    const cutOff = Object.entries(building.rooms).filter(
+      ([, room]) => !cellsOf(room).some(({ x, y }) => !collides(building, x + 0.5, y + 0.5) && reachable({ x: x + 0.5, y: y + 0.5 })),
     )
+    expect(cutOff.map(([name]) => name)).toEqual([])
   })
+})
 
-  it('blocks sight through walls', () => {
-    expect(isWall(DEFAULT_BUILDING, 11.5, 2.5)).toBe(true)
-    expect(canSee(DEFAULT_BUILDING, { x: 9, y: 2.5 }, { x: 13.5, y: 2.5 })).toBe(false)
-    expect(canSee(DEFAULT_BUILDING, { x: 9, y: 4.5 }, { x: 13.5, y: 4.5 })).toBe(true)
+describe('walls', () => {
+  it('block sight', () => {
+    expect(isWall(FIXTURE, 12, 2.5)).toBe(true)
+    expect(canSee(FIXTURE, { x: 9, y: 2.5 }, { x: 15, y: 2.5 })).toBe(false)
+    expect(canSee(FIXTURE, { x: 9, y: 4.5 }, { x: 15, y: 4.5 })).toBe(true)
   })
 })
 

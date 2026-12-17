@@ -1,4 +1,4 @@
-import type { Prop } from './furnish'
+import { angleOf, type Prop } from './furnish'
 
 // Sizes and thickness of the rug models built by tools/props/models/rug.ts.
 const RUGS: Record<string, { width: number; depth: number }> = {
@@ -11,8 +11,9 @@ const isRug = ({ model }: Prop) => model in RUGS
 
 const covers = (rug: Prop, { x, y }: Prop) => {
   const { width, depth } = RUGS[rug.model]!
-  const [across, along] = rug.turn % 2 === 0 ? [width, depth] : [depth, width]
-  return Math.abs(x - rug.x) < across / 2 && Math.abs(y - rug.y) < along / 2
+  const [cos, sin] = [Math.cos(angleOf(rug.turn)), Math.sin(angleOf(rug.turn))]
+  const [dx, dy] = [x - rug.x, y - rug.y]
+  return Math.abs(dx * cos - dy * sin) < width / 2 && Math.abs(dx * sin + dy * cos) < depth / 2
 }
 
 // Props standing on a rug are raised onto it instead of sinking into it; hung or lifted props keep their height.

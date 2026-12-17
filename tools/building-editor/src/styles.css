@@ -41,7 +41,11 @@ button.primary {
 }
 .editor {
   display: grid;
-  grid-template: "bar bar bar" auto "palette stage side" 1fr "legend legend legend" auto / 13rem 1fr 22rem;
+  grid-template-areas:
+    "bar bar bar bar bar"
+    "palette split-l stage split-r side"
+    "split-b split-b split-b split-b split-b"
+    "legend legend legend legend legend";
   height: 100vh;
 }
 .toolbar {
@@ -56,21 +60,81 @@ button.primary {
   color: var(--muted);
   margin-left: 0.5rem;
 }
-.palette,
+.tool-palette,
 .side {
-  overflow: auto;
-  padding: 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
-.palette {
-  grid-area: palette;
-  border-right: 1px solid var(--border);
-}
 .side {
   grid-area: side;
-  border-left: 1px solid var(--border);
+  overflow: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-bottom: 1px solid var(--border);
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.pane-body {
+  padding: 0.75rem;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.palette {
+  grid-area: palette;
+  min-width: 0;
+  overflow: hidden;
+}
+.palette.collapsed .pane-head {
+  flex-direction: column;
+  height: 100%;
+  padding: 0.5rem 0.2rem;
+}
+.palette.collapsed .pane-title {
+  writing-mode: vertical-rl;
+}
+.legend-pane {
+  grid-area: legend;
+  overflow: hidden;
+}
+.legend-pane .pane-body {
+  padding: 0;
+}
+.splitter {
+  background: var(--border);
+  touch-action: none;
+  user-select: none;
+}
+.splitter.x {
+  cursor: col-resize;
+}
+.splitter.y {
+  height: 6px;
+  cursor: row-resize;
+}
+.splitter:hover {
+  background: var(--accent);
+}
+.pane-tabs .pane-tab.bad {
+  color: #ff7a7a;
 }
 .stage {
   grid-area: stage;
@@ -121,14 +185,19 @@ h3 {
   letter-spacing: 0.06em;
   color: var(--muted);
 }
-.issues ul {
+.issues .coordinate {
+  cursor: crosshair;
+  text-decoration: underline dotted;
+}
+.issues .coordinate:hover {
+  color: #fff;
+}
+.issues {
   margin: 0;
   padding-left: 1.1rem;
   font-size: 0.8rem;
 }
-.issues.bad h3 {
-  color: #ff7a7a;
-}
+
 .inspector {
   display: flex;
   flex-direction: column;
@@ -138,16 +207,12 @@ h3 {
   padding: 2rem;
 }
 .legend {
-  grid-area: legend;
-  border-top: 1px solid var(--border);
   padding: 0.5rem 0.75rem;
   font-size: 0.75rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 2rem;
   align-items: flex-start;
-  max-height: 9rem;
-  overflow: auto;
 }
 .legend section {
   display: flex;
@@ -191,7 +256,6 @@ h3 {
   border: 2px solid #fff;
 }
 .preview {
-  height: 16rem;
   flex: none;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -200,9 +264,33 @@ h3 {
 .preview canvas {
   display: block;
 }
-.stage.full {
+.stage.full,
+.stage.map {
   padding: 0;
   overflow: hidden;
+}
+.map2d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.zoom {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: 6px;
+  background: rgba(22, 19, 31, 0.85);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.zoom span {
+  min-width: 3rem;
+  text-align: center;
+  color: var(--muted);
 }
 .view3d {
   width: 100%;
@@ -267,8 +355,6 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  max-height: 12rem;
-  overflow: auto;
 }
 .structure li {
   display: flex;
@@ -289,4 +375,147 @@ h3 {
 }
 .status {
   color: var(--text);
+}
+.side .pane {
+  flex: none;
+}
+.map-corner {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  right: 12rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.map-corner > * {
+  pointer-events: auto;
+}
+.snap-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(22, 19, 31, 0.85);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.snap-options label {
+  font-size: inherit;
+}
+.snap-options input {
+  width: auto;
+}
+.cell-coordinates {
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(22, 19, 31, 0.85);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.turn-dial {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.turn-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.turn-dial svg {
+  width: 144px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.turn-dial .ring {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.3;
+}
+
+.turn-dial .hand {
+  stroke: #a78bfa;
+  stroke-width: 2;
+}
+
+.turn-dial [role="radio"] {
+  cursor: pointer;
+}
+
+.turn-dial .position {
+  fill: #8c8678;
+}
+
+.turn-dial .position.on {
+  fill: #facc15;
+}
+
+.turn-dial .target {
+  fill: transparent;
+}
+
+.turn-dial text {
+  fill: currentColor;
+  font-size: 10px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.turn-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.turn-steps output {
+  min-width: 4ch;
+  text-align: center;
+}
+.pane-tabs {
+  gap: 0;
+  padding: 0;
+}
+.pane-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.pane-tabs .pane-tab[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.context-menu {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 9rem;
+  padding: 0.25rem;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+.context-menu button {
+  text-align: left;
 }

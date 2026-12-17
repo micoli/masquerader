@@ -4,34 +4,81 @@ import type { Point } from '../core/types'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
 import { isDecorative } from '../rules/taskKinds'
 import { collides } from '../space/movement'
-import { findPath } from '../space/path'
-import { compile, fromJson, isWall } from './building'
-import { type BuildingJson, type PlaceJson, WALL_SKINS } from './buildingSchema'
-import { isBlocked } from './decor'
+import { reachableFrom } from '../space/path'
+import { type Building, compile, fromJson, isWall } from './building'
+import { type BuildingJson, FLOOR_TEXTURES, type PlaceJson, WALL_SKINS } from './buildingSchema'
+import { isCellBlocked, isCovered } from './decor'
+import { doorsOf, shutBy } from './doors'
+import { frontOf } from './furnish'
+import { areaOf, cellIn, cellsOf, contains, isPolygonJson, polygonProblems } from './geometry'
+import { closestOnSegment, distanceToSegment, edgesOf, THICK_HALF } from './walls'
 
 const ICON_PREFIX = 'data:image/svg+xml'
 
 const SPAWN_CLEARANCE = 2 + PLAYER_RADIUS
 
-const references = (json: BuildingJson): PlaceJson[] => [
-  ...json.templates.flatMap((template) => template.stations),
-  ...json.passages.flat(),
-  ...json.sabotage.lights,
-  ...json.sabotage.boiler,
-  ...(json.sabotage.communications ?? []),
-]
+// Where a player stands to use each station, vent and sabotage point, with the cell of the fixture itself.
+const standing = (json: BuildingJson): { at: Point; cell: Point }[] => {
+  const station = ({ x, y, turn }: PlaceJson) => {
+    const front = frontOf(turn)
+    return { at: { x: x + 0.5 + front.x, y: y + 0.5 + front.y }, cell: { x, y } }
+  }
+  return [
+    ...json.templates.flatMap((template) => template.stations.map(station)),
+    ...json.passages.flat().map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
+    ...[...json.sabotage.lights, ...json.sabotage.boiler, ...(json.sabotage.communications ?? [])].map(station),
+  ]
+}
+
+// Doors set on a slanted side are rounded to a hundredth.
+const DOOR_TOLERANCE = 0.01
 
 const structure = (json: BuildingJson): string[] => {
   const issues: string[] = []
   if (!json.rooms[json.spawnRoom]) issues.push(`Unknown spawn room "${json.spawnRoom}"`)
   if (!json.icon?.startsWith(ICON_PREFIX)) issues.push('The icon must be an embedded SVG data URI')
   if (!WALL_SKINS.includes(json.wallSkin)) issues.push(`Unknown wall skin "${json.wallSkin}"`)
-  const unknown = new Set(
-    references(json)
-      .filter(({ room }) => !json.rooms[room])
-      .map(({ room }) => room),
+  const rooms = Object.values(json.rooms).map(areaOf)
+  const outside = standing(json)
+    .filter(({ at }) => !rooms.some((area) => contains(area, at.x, at.y)))
+    .map(({ cell }) => cell)
+  if (outside.length)
+    issues.push(`Stations, vents or sabotage points outside every room: ${outside.map(({ x, y }) => `(${x},${y})`).join(' ')}`)
+  const shapes = [
+    ...Object.entries(json.rooms).map(([name, shape]) => ({ label: `Room "${name}"`, shape })),
+    ...json.corridors.map((shape, index) => ({ label: `Corridor ${index + 1}`, shape })),
+  ]
+  shapes.forEach(({ label, shape }) => {
+    if (shape.floor && !FLOOR_TEXTURES.includes(shape.floor)) issues.push(`${label} has an unknown floor texture "${shape.floor}"`)
+    if (shape.walls && !WALL_SKINS.includes(shape.walls)) issues.push(`${label} has an unknown wall skin "${shape.walls}"`)
+    if (!isPolygonJson(shape)) return
+    const problems = polygonProblems(shape.points.map(([x, y]) => ({ x, y })))
+    problems.forEach((problem) => issues.push(`${label} ${problem}`))
+  })
+  const roomCells = Object.entries(json.rooms).map(([name, shape]) => ({
+    name,
+    cells: new Set(cellsOf(areaOf(shape)).map(({ x, y }) => `${x},${y}`)),
+  }))
+  roomCells.forEach((room, i) =>
+    roomCells.slice(i + 1).forEach((other) => {
+      if ([...room.cells].some((cell) => other.cells.has(cell))) issues.push(`Rooms "${room.name}" and "${other.name}" overlap`)
+    }),
   )
-  unknown.forEach((room) => issues.push(`A station or vent points at the unknown room "${room}"`))
+  const doored = new Set((json.doors ?? []).map(({ room }) => room))
+  if (Object.keys(json.rooms).length > 1)
+    Object.keys(json.rooms)
+      .filter((name) => !doored.has(name))
+      .forEach((name) => issues.push(`Room "${name}" has no door`))
+  ;(json.doors ?? []).forEach(({ room, from, to }) => {
+    const shape = json.rooms[room]
+    if (!shape) return void issues.push(`A door points at the unknown room "${room}"`)
+    const [a, b] = [from, to].map(([x, y]) => ({ x, y }))
+    if (Math.hypot(a!.x - b!.x, a!.y - b!.y) < 1) return void issues.push(`A door of "${room}" is shorter than a cell`)
+    const onOutline = edgesOf(areaOf(shape)).some(
+      (edge) => distanceToSegment(edge, a!) <= DOOR_TOLERANCE && distanceToSegment(edge, b!) <= DOOR_TOLERANCE,
+    )
+    if (!onOutline) issues.push(`A door of "${room}" must lie along one side of the room`)
+  })
   const worths = json.templates.filter(({ kind }) => !isDecorative(kind)).map(worth)
   SETTING_CHOICES.taskCount
     .filter((count) => !canReach(worths, budgetOf(count)))
@@ -52,20 +99,38 @@ const list = (label: string, points: Point[]): string[] =>
       ]
     : []
 
+const inWall = ({ walls }: Building, p: Point) =>
+  walls.some((wall) => {
+    const nearest = closestOnSegment(wall, p)
+    return Math.hypot(p.x - nearest.x, p.y - nearest.y) <= (wall.thick ? THICK_HALF : 0)
+  })
+
+// Rooms whose shut doors still let a player walk into another room.
+const unsealed = (building: Building, floor: Point[]): string[] => {
+  const free = floor.map(({ x, y }) => ({ x: x + 0.5, y: y + 0.5 })).filter(({ x, y }) => !collides(building, x, y))
+  const rooms = Object.entries(building.rooms)
+  return rooms
+    .filter(([name, area]) => {
+      const inside = free.find(({ x, y }) => contains(area, x, y))
+      if (!inside) return false
+      const reachable = reachableFrom(building, inside, shutBy(name, building))
+      return free.some((spot) => rooms.some(([other, room]) => other !== name && contains(room, spot.x, spot.y)) && reachable(spot))
+    })
+    .map(([name]) => name)
+}
+
 // What makes a building playable: everything reachable, every spot free, a wall all around.
 export const checkBuilding = (json: BuildingJson): string[] => {
   const broken = structure(json)
   if (broken.length) return broken
   const building = compile(fromJson(json))
   const floor = cells(building.width, building.height).filter(({ x, y }) => !isWall(building, x, y))
-  const inRoom = ({ x, y }: Point) =>
-    Object.values(building.rooms).some((r) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height)
+  const inRoom = ({ x, y }: Point) => Object.values(building.rooms).some((area) => cellIn(area, x, y))
   const stations = building.templates.flatMap((template) => template.stations)
   const destinations = [...stations, ...Object.values(building.sabotage).flat(), ...building.vents]
-  const fronts = stations.map(({ x, y, room }) => ({
-    x,
-    y: y > building.rooms[room]!.y + building.rooms[room]!.height / 2 ? y - 1 : y + 1,
-  }))
+  const fronts = stations.map(({ x, y, turn }) => ({ x: x + frontOf(turn).x, y: y + frontOf(turn).y }))
+  const props = stations.map(({ x, y, prop }) => prop ?? { x, y })
+  const lonelyDoors = building.doors.filter((door) => !doorsOf(door.room, { ...building, doors: [door] }).length)
   const doorways = floor
     .filter((cell) => !inRoom(cell))
     .flatMap(({ x, y }) => [
@@ -75,6 +140,7 @@ export const checkBuilding = (json: BuildingJson): string[] => {
       { x, y: y - 1 },
     ])
     .filter(({ x, y }) => !isWall(building, x, y))
+  const reachable = reachableFrom(building, building.spawn)
   return [
     ...list(
       'Walls missing around the floor',
@@ -82,25 +148,32 @@ export const checkBuilding = (json: BuildingJson): string[] => {
     ),
     ...list(
       'Free cells that cannot be reached from the spawn',
-      floor.filter(({ x, y }) => !isBlocked(building, x, y)).filter((cell) => !findPath(building, building.spawn, cell).length),
+      floor.filter(({ x, y }) => !collides(building, x + 0.5, y + 0.5) && !reachable({ x: x + 0.5, y: y + 0.5 })),
     ),
     ...list(
       'Stations, sabotage points or vents on a blocked cell',
       destinations.filter(({ x, y }) => collides(building, x, y)),
     ),
     ...list(
+      'Station props outside the floor',
+      props.filter(({ x, y }) => isWall(building, x, y)),
+    ),
+    ...list(
       'Blocked cell in front of a station',
-      fronts.filter(({ x, y }) => isBlocked(building, x, y)),
+      fronts.filter(({ x, y }) => isWall(building, x, y) || isCovered(building, x, y)),
     ),
     ...list(
       'Blocked cell around the spawn',
       floor.filter(
-        ({ x, y }) => Math.hypot(x + 0.5 - building.spawn.x, y + 0.5 - building.spawn.y) <= SPAWN_CLEARANCE && isBlocked(building, x, y),
+        ({ x, y }) =>
+          Math.hypot(x + 0.5 - building.spawn.x, y + 0.5 - building.spawn.y) <= SPAWN_CLEARANCE && isCellBlocked(building, x, y),
       ),
     ),
+    ...lonelyDoors.map(({ room }) => `A door of "${room}" opens on no floor`),
+    ...unsealed(building, floor).map((room) => `The doors of "${room}" do not seal it`),
     ...list(
       'Blocked doorway',
-      doorways.filter(({ x, y }) => isBlocked(building, x, y)),
+      doorways.filter(({ x, y }) => isCovered(building, x + 0.5, y + 0.5) && !inWall(building, { x: x + 0.5, y: y + 0.5 })),
     ),
   ]
 }

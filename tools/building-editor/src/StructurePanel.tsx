@@ -1,5 +1,5 @@
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
-import { remove, type Selection, sameSelection } from './edits'
+import { corridorsOf, remove, roomsOf, type Selection, sameSelection } from './edits'
 
 interface Props {
   json: BuildingJson
@@ -16,13 +16,13 @@ interface Entry {
 }
 
 const entriesOf = (json: BuildingJson): Entry[] => [
-  ...Object.entries(json.rooms).map(([name, r]) => ({
+  ...Object.entries(roomsOf(json)).map(([name, r]) => ({
     key: `room-${name}`,
     label: name + (json.spawnRoom === name ? ' ★' : ''),
     detail: `${r.width}×${r.height}`,
     selection: { type: 'room', name } as Selection,
   })),
-  ...json.corridors.map((c, index) => ({
+  ...corridorsOf(json).map((c, index) => ({
     key: `corridor-${index}`,
     label: `corridor ${index + 1}`,
     detail: `${c.width}×${c.height}`,
@@ -31,8 +31,7 @@ const entriesOf = (json: BuildingJson): Entry[] => [
 ]
 
 export const StructurePanel = ({ json, selection, onChange, onSelect }: Props) => (
-  <section className="structure">
-    <h3>Rooms and corridors</h3>
+  <div className="structure">
     <ul>
       {entriesOf(json).map(({ key, label, detail, selection: target }) => (
         <li key={key} className={sameSelection(selection, target) ? 'on' : undefined}>
@@ -53,5 +52,5 @@ export const StructurePanel = ({ json, selection, onChange, onSelect }: Props) =
         </li>
       ))}
     </ul>
-  </section>
+  </div>
 )

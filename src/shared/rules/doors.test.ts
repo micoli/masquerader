@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { BUILDINGS, DEFAULT_BUILDING } from '../building/building'
+import { BUILDINGS, type Building, compile, fromJson } from '../building/building'
+import { FIXTURE } from '../building/building.fixture'
+import type { BuildingJson } from '../building/buildingSchema'
+import manor from '../building/buildings/manor.json'
 import { doorsOf, shutBy } from '../building/doors'
 import { centerOf } from '../building/furnish'
 import { DOORS_SECONDS, SABOTAGE_COOLDOWN } from '../core/config'
@@ -11,6 +14,7 @@ import { canSee } from '../space/visibility'
 
 const startRound = (doorsSabotage = true) => {
   const world = new World(() => 0.5)
+  ;(world as unknown as { current: Building }).current = FIXTURE
   for (const id of ['ann', 'bob', 'cat', 'dan']) world.add(id, id)
   world.forcedRoles.set('dan', 'impostor')
   world.configure({ doorsSabotage })
@@ -32,14 +36,42 @@ describe('doors', () => {
     })
   })
 
+  it('close when set in the middle of a cell', () => {
+    const rect = (x: number, y: number, width: number, height: number) => ({
+      points: [
+        [x, y],
+        [x + width, y],
+        [x + width, y + height],
+        [x, y + height],
+      ] as [number, number][],
+    })
+    const building = compile(
+      fromJson({
+        ...(manor as unknown as BuildingJson),
+        spawnRoom: 'north',
+        rooms: { north: rect(2, 2, 6, 4.5), south: rect(2, 9, 6, 4) },
+        corridors: [rect(4, 6.5, 2, 2.5)],
+        doors: [{ room: 'north', from: [4, 6.5], to: [6, 6.5] }],
+        templates: [],
+        passages: [],
+        sabotage: { lights: [], boiler: [], communications: [] },
+        furnishings: [],
+      }),
+    )
+    const south = { x: 5, y: 11 }
+    expect(findPath(building, building.spawn, south).length).toBeGreaterThan(0)
+    expect(doorsOf('north', building)).toHaveLength(2)
+    expect(findPath(building, building.spawn, south, shutBy('north', building))).toEqual([])
+  })
+
   it('block passage and sight', () => {
-    const shut = shutBy('library', DEFAULT_BUILDING)
+    const shut = shutBy('library', FIXTURE)
     const inside = { x: 9.5, y: 4.5 }
     const beyond = { x: 11.5, y: 4.5 }
-    expect(canSee(DEFAULT_BUILDING, inside, beyond)).toBe(true)
-    expect(canSee(DEFAULT_BUILDING, inside, beyond, undefined, shut)).toBe(false)
-    expect(collides(DEFAULT_BUILDING, 10.5, 4.5)).toBe(false)
-    expect(collides(DEFAULT_BUILDING, 10.5, 4.5, shut)).toBe(true)
+    expect(canSee(FIXTURE, inside, beyond)).toBe(true)
+    expect(canSee(FIXTURE, inside, beyond, undefined, shut)).toBe(false)
+    expect(collides(FIXTURE, 10.5, 4.5)).toBe(false)
+    expect(collides(FIXTURE, 10.5, 4.5, shut)).toBe(true)
   })
 
   it('cannot be shut unless the host turns the sabotage on', () => {
@@ -76,7 +108,7 @@ describe('doors', () => {
     Object.assign(players.get('ann')!, { x: from, y: 4.5 })
     close(world)
     expect(players.get('ann')!.x).toBeCloseTo(to)
-    expect(collides(DEFAULT_BUILDING, players.get('ann')!.x, 4.5, shutBy('library', DEFAULT_BUILDING))).toBe(false)
+    expect(collides(FIXTURE, players.get('ann')!.x, 4.5, shutBy('library', FIXTURE))).toBe(false)
   })
 
   it('open again when a meeting is called', () => {

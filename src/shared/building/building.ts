@@ -1,14 +1,18 @@
 import type { Point, SabotageKind, TaskKind } from '../core/types'
 import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
-import { centerOf, furniture, NORTH, ornament, type Place, type Prop, placer, type Rect, type Room, SOUTH } from './furnish'
+import { type Area, frontOf, furniture, ornament, type Place, type Prop, type Room } from './furnish'
+import { areaOf, cellIn, contains, middleOf } from './geometry'
+import { HANGING_LIFT, hangingProp } from './hangings'
 import { standOnRugs } from './rugs'
+import { type Block, blocksOf, indexAreas, indexBlocks, type Segment, type Wall, wallsOf } from './walls'
 
 export interface BuildingDef {
   id: string
   width: number
   height: number
-  rooms: Record<Room, Rect>
-  corridors: Rect[]
+  rooms: Record<Room, Area>
+  corridors: Area[]
+  doors: DoorDef[]
   spawnRoom: Room
   wallSkin: WallSkin
   icon: string
@@ -16,6 +20,13 @@ export interface BuildingDef {
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
   furnishings: Prop[]
+}
+
+// A closable stretch of a room outline, where the room meets a corridor.
+export interface DoorDef {
+  room: Room
+  from: Point
+  to: Point
 }
 
 export interface Vent extends Place {
@@ -28,47 +39,75 @@ export interface Building extends BuildingDef {
   vents: Vent[]
   props: Prop[]
   floor: boolean[]
-  solid: Set<number>
+  solidIndex: Map<number, Point[]>
+  areas: Area[]
+  walls: Wall[]
+  sightWalls: Segment[]
+  wallIndex: Map<number, Block[]>
+  areaIndex: Map<number, Area[]>
 }
 
-const isSouthern = (rooms: Record<Room, Rect>, { room, y }: Place) => y > rooms[room].y + rooms[room].height / 2
-
-// A station prop stands between its station and the nearest of the north and south walls.
-export const propCell = (rooms: Record<Room, Rect>, station: Place): Point => ({
-  x: Math.floor(station.x),
-  y: Math.floor(station.y) + (isSouthern(rooms, station) ? 1 : -1),
-})
-
-const propOfJson = (item: FurnishingJson): Prop => {
+const propOfJson = (item: FurnishingJson, rooms: BuildingJson['rooms'], strict: boolean): Prop => {
+  if (item.kind === 'hanging') {
+    const shape = rooms[item.room]
+    if (shape) return hangingProp(item, shape)
+    if (strict) throw new Error(`A ${item.model} hangs in ${item.room}, which does not exist`)
+    return ornament(item.model, item.at[0], item.at[1], 0, item.lift ?? HANGING_LIFT)
+  }
   if (item.kind === 'furniture') return furniture(item.model, item.x, item.y, item.turn, item.width, item.height)
   return ornament(item.model, item.x, item.y, item.turn, item.lift)
 }
 
-export const fromJson = (json: BuildingJson): BuildingDef => {
-  const place = placer(json.rooms)
-  const at = ({ room, right, bottom }: PlaceJson) => place(room, right, bottom)
+// With `strict` off, a point outside every room gets no room instead of an error, so that an editor can still show it.
+export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
+  const rooms = Object.fromEntries(Object.entries(json.rooms).map(([name, shape]) => [name, areaOf(shape)]))
+  const roomAt = (x: number, y: number) => {
+    const found = Object.entries(rooms).find(([, area]) => contains(area, x, y))
+    if (!found && strict) throw new Error(`Nothing can stand at (${x}, ${y}): it is outside every room`)
+    return found?.[0] ?? ''
+  }
+  const station = ({ x, y, turn = 0 }: PlaceJson): Place => {
+    const front = frontOf(turn)
+    const stand = { x: x + 0.5 + front.x, y: y + 0.5 + front.y }
+    return { room: roomAt(stand.x, stand.y), ...stand, prop: { x: x + 0.5, y: y + 0.5 }, turn }
+  }
+  const vent = ({ x, y }: PlaceJson): Place => ({ room: roomAt(x + 0.5, y + 0.5), x: x + 0.5, y: y + 0.5 })
   return {
     id: json.id,
     width: json.width,
     height: json.height,
-    rooms: json.rooms,
-    corridors: json.corridors,
+    rooms,
+    corridors: json.corridors.map(areaOf),
+    doors: (json.doors ?? []).map(({ room, from, to }) => ({ room, from: { x: from[0], y: from[1] }, to: { x: to[0], y: to[1] } })),
     spawnRoom: json.spawnRoom,
     wallSkin: json.wallSkin,
     icon: json.icon,
-    templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(at) })),
-    passages: json.passages.map((places) => places.map(at)),
+    templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(station) })),
+    passages: json.passages.map((places) => places.map(vent)),
     sabotage: {
-      lights: json.sabotage.lights.map(at),
-      boiler: json.sabotage.boiler.map(at),
-      communications: (json.sabotage.communications ?? []).map(at),
+      lights: json.sabotage.lights.map(station),
+      boiler: json.sabotage.boiler.map(station),
+      communications: (json.sabotage.communications ?? []).map(station),
     },
-    furnishings: json.furnishings.map(propOfJson),
+    furnishings: json.furnishings.map((item) => propOfJson(item, json.rooms, strict)),
   }
 }
 
+// The unit squares of furniture, listed under every cell they overlap: they may stand half a cell off the grid.
+const indexSolids = (squares: Point[], width: number): Map<number, Point[]> => {
+  const index = new Map<number, Point[]>()
+  squares.forEach((square) => {
+    for (let y = Math.floor(square.y); y < square.y + 1; y++) {
+      for (let x = Math.floor(square.x); x < square.x + 1; x++) {
+        index.set(y * width + x, [...(index.get(y * width + x) ?? []), square])
+      }
+    }
+  })
+  return index
+}
+
 export const compile = (def: BuildingDef): Building => {
-  const spawn = centerOf(def.rooms[def.spawnRoom])
+  const spawn = middleOf(def.rooms[def.spawnRoom]!)
   const vents = def.passages.flatMap((places, passage) => places.map((vent) => ({ ...vent, passage }))).map((vent, id) => ({ ...vent, id }))
   const stations = [
     ...def.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: TASK_MODELS[kind] }))),
@@ -77,11 +116,10 @@ export const compile = (def: BuildingDef): Building => {
     ),
   ]
   const stationProps = stations.map(({ station, model }) => {
-    const { x, y } = propCell(def.rooms, station)
-    const south = isSouthern(def.rooms, station)
+    const prop = station.prop ?? station
     return {
-      ...ornament(model, x + 0.5, y + 0.5, south ? NORTH : SOUTH),
-      cells: [{ x, y }],
+      ...ornament(model, prop.x, prop.y, station.turn),
+      cells: [{ x: prop.x - 0.5, y: prop.y - 0.5 }],
     }
   })
   const props = standOnRugs([
@@ -94,10 +132,26 @@ export const compile = (def: BuildingDef): Building => {
   const floor = Array.from({ length: def.width * def.height }, (_, i) => {
     const x = i % def.width
     const y = Math.floor(i / def.width)
-    return areas.some((a) => x >= a.x && x < a.x + a.width && y >= a.y && y < a.y + a.height)
+    return areas.some((area) => cellIn(area, x, y))
   })
-  const solid = new Set(props.flatMap(({ cells }) => cells.map(({ x, y }) => y * def.width + x)))
-  return { ...def, spawn, vents, props, floor, solid }
+  const solidIndex = indexSolids(
+    props.flatMap(({ cells }) => cells),
+    def.width,
+  )
+  const walls = wallsOf(areas, { rooms: Object.values(def.rooms), gaps: def.doors.map(({ from, to }) => ({ a: from, b: to })) })
+  return {
+    ...def,
+    spawn,
+    vents,
+    props,
+    floor,
+    solidIndex,
+    areas,
+    walls,
+    sightWalls: walls.filter(({ thick }) => thick),
+    wallIndex: indexBlocks(blocksOf(walls), def.width),
+    areaIndex: indexAreas(areas, def.width),
+  }
 }
 
 const TASK_MODELS: Record<TaskKind, string> = {
