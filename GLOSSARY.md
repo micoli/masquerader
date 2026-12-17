@@ -100,18 +100,18 @@ A worn item chosen by a player: a mask, a hat, gloves or a cape. Only the mask i
 _Avoid_: Item, cosmetic
 
 **Mask**:
-The compulsory accessory, whose shape the player chooses and whose colour is always theirs.
+The compulsory accessory covering the face, whose shape the player chooses among those of the universe and whose colour is always theirs.
 
 **Tint**:
 One of the fixed shades a player picks for their clothes, a main one and a second one worn by the accessories.
 _Avoid_: Clothing colour, dye
 
 **Outfit**:
-A player's whole look: silhouette, accessories and tints. It cannot change during a round.
+A player's whole look: silhouette, accessories and tints. A player has one per universe, and the one of the building's universe is worn. It cannot change during a round.
 _Avoid_: Skin, costume, loadout
 
 **Ready-made outfit**:
-An outfit offered by the game, named after a commedia dell'arte figure; each bot wears the one of its name.
+An outfit offered by the game, named after a commedia dell'arte figure in the historical universe and after its own set of names in the others; each bot wears the one of its name in the building's universe.
 _Avoid_: Preset, template
 
 **Portrait**:
@@ -119,7 +119,7 @@ A still head-and-shoulders picture of a player's outfit, ringed with their colou
 _Avoid_: Avatar, thumbnail
 
 **Saved outfit**:
-An outfit a player keeps in one of their slots on their own device to wear again.
+An outfit a player keeps in one of their slots, for a universe, on their own device to wear again.
 _Avoid_: Preset, favourite
 
 ### Setting
@@ -134,6 +134,16 @@ _Avoid_: Ship
 
 **Abbey**:
 The second building, whose rooms fit a monastic setting.
+
+**Universe**:
+The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting but never the rules of a round.
+_Avoid_: Theme, genre, world
+
+**Station**:
+The science-fiction building, a space station.
+
+**Sunken temple**:
+The horror building, a flooded temple of a cosmic cult.
 
 **Room**:
 A named area of a building, of any shape, bounded by its room outline.
