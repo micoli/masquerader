@@ -42,6 +42,7 @@ const LAYOUT = {
   side: 352,
   legend: 144,
   preview: 256,
+  inGame: false,
   sideTab: 'selection',
   statusTab: 'issues',
   collapsed: {} as Record<string, boolean>,
@@ -186,7 +187,7 @@ export const App = () => {
         draft.change(remove(json, selection))
         return setSelection(null)
       }
-      const step = ARROWS[event.key]
+      const step = layout.inGame ? undefined : ARROWS[event.key]
       if (step && selection && handle) {
         event.preventDefault()
         return draft.change(nudgedHandle(json, selection, handle, step, event.shiftKey, snap.halfOnly, snap.weld))
@@ -214,7 +215,7 @@ export const App = () => {
     }
     window.addEventListener('keydown', press)
     return () => window.removeEventListener('keydown', press)
-  }, [draft.undo, draft.change, json, selection, vertex, doorEnd, handle, snap.halfOnly, snap.weld])
+  }, [draft.undo, draft.change, json, selection, vertex, doorEnd, handle, snap.halfOnly, snap.weld, layout.inGame])
 
   const selectedRoom =
     selection?.type === 'door' ? json?.doors[selection.index]?.room : selection?.type === 'room' ? selection.name : undefined
@@ -312,7 +313,13 @@ export const App = () => {
       <div className="side">
         {view === 'plan' && (
           <Pane title="3D preview" collapsed={!!collapsed.preview} onToggle={() => toggle('preview')}>
-            <Preview3D built={built} height={layout.preview} shutRoom={shutRoom} />
+            <Preview3D
+              built={built}
+              height={layout.preview}
+              shutRoom={shutRoom}
+              inGame={layout.inGame}
+              onInGame={(inGame) => patchLayout({ inGame })}
+            />
             <Splitter axis="y" value={layout.preview} min={96} max={720} onChange={(preview) => patchLayout({ preview })} />
           </Pane>
         )}

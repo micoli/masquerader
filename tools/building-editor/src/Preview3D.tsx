@@ -8,9 +8,11 @@ interface Props {
   built: Building | null
   height: number
   shutRoom: string | null
+  inGame: boolean
+  onInGame: (inGame: boolean) => void
 }
 
-export const Preview3D = ({ built, height, shutRoom }: Props) => {
+export const Preview3D = ({ built, height, shutRoom, inGame, onInGame }: Props) => {
   const container = useRef<HTMLDivElement>(null)
   const stage = useRef<ManorStage | null>(null)
 
@@ -27,5 +29,15 @@ export const Preview3D = ({ built, height, shutRoom }: Props) => {
 
   useEffect(() => stage.current?.shut(shutRoom), [shutRoom])
 
-  return <div className="preview" style={{ height }} ref={container} />
+  useEffect(() => stage.current?.setInGame(inGame), [inGame])
+
+  return (
+    <>
+      <label className="preview-mode">
+        <input type="checkbox" checked={inGame} onChange={(e) => onInGame(e.target.checked)} />
+        In-game view
+      </label>
+      <div className="preview" style={{ height }} ref={container} />
+    </>
+  )
 }
