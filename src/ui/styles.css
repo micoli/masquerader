@@ -1754,6 +1754,13 @@ kbd {
   width: 2.2rem;
   height: 2.2rem;
 }
+.lobby-panel .building-choices .universe {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
 .lobby-panel .building-choices button.chosen {
   background: rgba(167, 139, 250, 0.22);
   border-color: var(--accent);

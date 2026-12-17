@@ -287,6 +287,11 @@ export const fr = {
     theatre: 'Le théâtre',
     liner: 'Le paquebot',
   } as Record<string, string>,
+  universes: {
+    historical: 'Historique',
+    'science-fiction': 'Science-fiction',
+    horror: 'Horreur cosmique',
+  },
   practiceImpostor: 'Explorer en imposteur',
   practiceCrewmate: 'Explorer en invité',
   building: 'Bâtiment',

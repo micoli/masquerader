@@ -4,6 +4,7 @@ import { BUILDING_IDS, BUILDINGS } from '../../shared/building/building'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { BuildingVotePanel } from './BuildingVotePanel'
 import { LobbySettings } from './LobbySettings'
+import { UniverseBadge } from './UniverseBadge'
 
 interface Props {
   snapshot: Snapshot
@@ -29,6 +30,7 @@ export const LobbyGameTab = ({ snapshot, controls, onAct }: Props) => {
             >
               <img src={BUILDINGS[id]!.icon} alt="" />
               <span>{t.buildings[id] ?? id}</span>
+              <UniverseBadge universe={BUILDINGS[id]!.universe} />
             </button>
           ))}
         </div>
