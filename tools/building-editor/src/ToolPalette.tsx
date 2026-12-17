@@ -1,6 +1,7 @@
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import { SABOTAGE_KINDS } from './edits'
 import { isPlaceable } from './geometry'
+import { ModelPicker } from './ModelPicker'
 import { TurnDial } from './TurnDial'
 import type { Tool, ToolOptions } from './tools'
 
@@ -66,7 +67,7 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
         tool: 'furniture',
         label: 'Furniture',
         icon: '▣',
-        hint: 'Pick a model below and click to place it, on a cell or half a cell. Paintings hang on the first row or column of a room.',
+        hint: 'Pick a model and click to place it, on a cell or half a cell. Paintings hang on the first row or column of a room.',
       },
     ],
   },
@@ -166,15 +167,7 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
         <TurnDial turn={options.turn} onChange={(turn) => set({ turn })} />
       )}
       {options.tool === 'furniture' && (
-        <ul className="models">
-          {models.filter(isPlaceable).map((model) => (
-            <li key={model}>
-              <button className={model === options.model ? 'on' : undefined} onClick={() => set({ model })}>
-                {model}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ModelPicker value={options.model} models={models.filter(isPlaceable)} onChange={(model) => set({ model })} />
       )}
     </div>
   )

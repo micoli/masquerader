@@ -166,18 +166,6 @@ label input,
 label select {
   width: 7rem;
 }
-.models {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.models button {
-  font-size: 0.75rem;
-  padding: 0.15rem 0.4rem;
-}
 h3 {
   margin: 0.4rem 0 0.2rem;
   font-size: 0.8rem;
@@ -525,4 +513,74 @@ h3 {
 }
 .context-menu button {
   text-align: left;
+}
+.model-picker {
+  position: relative;
+}
+.model-picker .model-current,
+.model-picker li button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+}
+.model-picker .model-current {
+  width: 11rem;
+}
+.model-popup {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+  width: 14rem;
+  padding: 0.4rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.model-popup input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 0.3rem;
+}
+.model-popup ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+.model-popup li button.on {
+  outline: 1px solid currentColor;
+}
+.model-popup .empty {
+  padding: 0.4rem;
+  opacity: 0.6;
+  font-size: 0.8rem;
+}
+.thumb {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+.field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.tool-palette .model-picker .model-current {
+  width: 100%;
+}
+.tool-palette .model-popup {
+  top: auto;
+  bottom: 100%;
+  left: 0;
+  right: auto;
+  width: 100%;
+  min-width: 12rem;
 }

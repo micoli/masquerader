@@ -21,6 +21,7 @@ import {
 } from './edits'
 import { FloorField } from './FloorField'
 import { movedVertex, resizedRect } from './follow'
+import { ModelPicker } from './ModelPicker'
 import { NumberField } from './NumberField'
 import { RectFields } from './RectFields'
 import { TurnDial } from './TurnDial'
@@ -120,14 +121,14 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
       {rect && selection && <RectFields rect={rect} onChange={(next) => onChange(resizedRect(json, selection, next, weld))} />}
       {furnishing && selection?.type === 'furnishing' && (
         <>
-          <label>
-            model
-            <select value={furnishing.model} onChange={(e) => onChange(updateFurnishing(json, selection.index, { model: e.target.value }))}>
-              {models.map((model) => (
-                <option key={model}>{model}</option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span>model</span>
+            <ModelPicker
+              value={furnishing.model}
+              models={models}
+              onChange={(model) => onChange(updateFurnishing(json, selection.index, { model }))}
+            />
+          </div>
           {furnishing.kind === 'hanging' ? (
             <>
               <p className="hint">hangs in {furnishing.room}</p>
