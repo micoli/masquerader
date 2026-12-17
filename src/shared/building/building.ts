@@ -154,7 +154,7 @@ export const compile = (def: BuildingDef): Building => {
   }
 }
 
-const TASK_MODELS: Record<TaskKind, string> = {
+export const TASK_MODELS: Record<TaskKind, string> = {
   wires: 'wire-box',
   swipe: 'card-reader',
   keypad: 'safe',
@@ -178,7 +178,7 @@ const TASK_MODELS: Record<TaskKind, string> = {
   levers: 'levers',
 }
 
-const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
+export const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 
 const sources = import.meta.glob<BuildingJson>('./buildings/*.json', { eager: true, import: 'default' })
 

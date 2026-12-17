@@ -1,5 +1,6 @@
 import { type Building, compile, fromJson, isWall } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
+import { isSideways, type Rect } from '../../../src/shared/building/furnish'
 import { isHangable } from '../../../src/shared/building/hangings'
 
 export const MODEL_SIZES: Record<string, [number, number]> = {
@@ -8,8 +9,20 @@ export const MODEL_SIZES: Record<string, [number, number]> = {
   bed: [2, 1],
   piano: [2, 2],
   fireplace: [2, 1],
-  altar: [1, 2],
-  pew: [1, 2],
+  altar: [2, 1],
+  pew: [2, 1],
+}
+
+// The size of a model on the floor, once turned.
+export const sizeOf = (model: string, turn = 0): [number, number] => {
+  const [width, height] = MODEL_SIZES[model] ?? [1, 1]
+  return isSideways(turn) ? [height, width] : [width, height]
+}
+
+// Where a station fixture stands: the game centres the model on the centre of the prop cell.
+export const fixtureFootprint = (model: string, prop: { x: number; y: number }, turn = 0): Rect => {
+  const [width, height] = sizeOf(model, turn)
+  return { x: prop.x - width / 2, y: prop.y - height / 2, width, height }
 }
 
 const AUTOMATIC = new Set([
