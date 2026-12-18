@@ -14,7 +14,7 @@ export const formatBuilding = (b: BuildingJson): string => {
   "spawnRoom": ${line(b.spawnRoom)},
   "universe": ${line(b.universe)},
   "wallSkin": ${line(b.wallSkin)},
-  "icon": ${line(b.icon)},${b.enabled === false ? '\n  "enabled": false,' : ''}
+  "icon": ${line(b.icon)},${b.players ? `\n  "players": ${line(b.players)},` : ''}${b.enabled === false ? '\n  "enabled": false,' : ''}
   "rooms": {\n${rooms.map((room) => `    ${room}`).join(',\n')}\n  },
   "corridors": ${block(b.corridors.map(line))},
   "doors": ${block(b.doors.map(line))},

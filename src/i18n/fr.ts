@@ -318,6 +318,8 @@ export const fr = {
   buildingProposal: (name: string, building: string) => `${name} propose : ${building}`,
   buildingAgree: "D'accord",
   buildingRefuse: "Pas d'accord",
+  buildingRecommended: 'Recommandé',
+  buildingNotRecommended: (count: number) => `Ce bâtiment n’est pas recommandé pour ${count} joueurs`,
   buildingTally: (agree: number, against: number) => `${agree} pour · ${against} contre`,
   wiresHint: 'Reliez chaque couleur à la même couleur.',
   miceHint: 'Tapez les souris dès qu’elles sortent de leur trou.',

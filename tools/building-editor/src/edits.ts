@@ -1,4 +1,12 @@
-import type { BuildingJson, DoorJson, FurnishingJson, PlaceJson, ShapeJson, Skins } from '../../../src/shared/building/buildingSchema'
+import type {
+  BuildingJson,
+  DoorJson,
+  FurnishingJson,
+  PlaceJson,
+  PlayerRange,
+  ShapeJson,
+  Skins,
+} from '../../../src/shared/building/buildingSchema'
 import { type Area, frontOf, isSideways, QUARTER_TURN, type Rect, wrapTurn } from '../../../src/shared/building/furnish'
 import { contains as areaContains, areaOf, isPolygonJson } from '../../../src/shared/building/geometry'
 import { distanceToSegment, edgesOf } from '../../../src/shared/building/walls'
@@ -168,6 +176,9 @@ const replaceShape = (b: BuildingJson, s: Selection, shape: ShapeJson): Building
 
 export const withEnabled = ({ enabled: _, ...rest }: BuildingJson, enabled: boolean): BuildingJson =>
   enabled ? rest : { ...rest, enabled }
+
+export const withPlayers = ({ players: _, ...rest }: BuildingJson, players: PlayerRange | undefined): BuildingJson =>
+  players ? { ...rest, players } : rest
 
 // A reshaped room or corridor keeps its floor and walls.
 export const withShape = (b: BuildingJson, s: Selection, shape: ShapeJson): BuildingJson =>

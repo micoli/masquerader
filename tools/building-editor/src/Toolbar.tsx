@@ -1,4 +1,4 @@
-import { SKINS_OF_UNIVERSE, UNIVERSES, type Universe, type WallSkin } from '../../../src/shared/building/buildingSchema'
+import { type PlayerRange, SKINS_OF_UNIVERSE, UNIVERSES, type Universe, type WallSkin } from '../../../src/shared/building/buildingSchema'
 
 interface Props {
   ids: string[]
@@ -11,6 +11,8 @@ interface Props {
   onUniverse: (universe: Universe) => void
   wallSkin: WallSkin
   onWallSkin: (skin: WallSkin) => void
+  players?: PlayerRange
+  onPlayers: (players: PlayerRange | undefined) => void
   enabled: boolean
   onEnabled: (enabled: boolean) => void
   onView: (view: 'plan' | '3d') => void
@@ -32,6 +34,8 @@ export const Toolbar = (props: Props) => {
     onUniverse,
     wallSkin,
     onWallSkin,
+    players,
+    onPlayers,
     enabled,
     onEnabled,
     onView,
@@ -61,6 +65,25 @@ export const Toolbar = (props: Props) => {
             <option key={name}>{name}</option>
           ))}
         </select>
+      </label>
+      <label>
+        Players
+        <input
+          type="number"
+          min={1}
+          value={players?.min ?? ''}
+          onChange={(e) =>
+            onPlayers(e.target.value ? { min: Number(e.target.value), max: players?.max ?? Number(e.target.value) } : undefined)
+          }
+        />
+        –
+        <input
+          type="number"
+          min={1}
+          value={players?.max ?? ''}
+          disabled={!players}
+          onChange={(e) => players && onPlayers({ min: players.min, max: Number(e.target.value) })}
+        />
       </label>
       <label>
         Walls

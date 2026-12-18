@@ -6,6 +6,7 @@
   "universe": "horror",
   "wallSkin": "stone",
   "icon": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='3,12 16,4 29,12' fill='%232f4a44'/%3E%3Crect x='6' y='12' width='3' height='13' fill='%23496b62'/%3E%3Crect x='14.5' y='12' width='3' height='13' fill='%23496b62'/%3E%3Crect x='23' y='12' width='3' height='13' fill='%23496b62'/%3E%3Crect x='3' y='25' width='26' height='3' fill='%231f2f2b'/%3E%3Cpath d='M2 29c4-3 6 3 10 0s6 3 10 0 6 3 8 0' fill='none' stroke='%237fc4b0' stroke-width='1.6'/%3E%3C/svg%3E",
+  "players": {"min":4,"max":8},
   "enabled": false,
   "rooms": {
     "narthex": {"points":[[1.5,1.5],[14.5,1.5],[14.5,10.5],[1.5,10.5]],"floor":"stone"},

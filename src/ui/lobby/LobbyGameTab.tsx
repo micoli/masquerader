@@ -1,6 +1,7 @@
 import { useI18n } from '../../i18n/language'
 import type { HostControls } from '../../net/session'
 import { BUILDING_IDS, BUILDINGS } from '../../shared/building/building'
+import { recommendedBuildings } from '../../shared/building/recommend'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { BuildingVotePanel } from './BuildingVotePanel'
 import { LobbySettings } from './LobbySettings'
@@ -14,6 +15,9 @@ interface Props {
 
 export const LobbyGameTab = ({ snapshot, controls, onAct }: Props) => {
   const { t } = useI18n()
+  const count = snapshot.roster.filter((player) => !player.waiting).length
+  const recommended = recommendedBuildings(BUILDINGS, count)
+  const warn = recommended.size > 0 && !recommended.has(snapshot.building)
 
   return (
     <>
@@ -31,9 +35,11 @@ export const LobbyGameTab = ({ snapshot, controls, onAct }: Props) => {
               <img src={BUILDINGS[id]!.icon} alt="" />
               <span>{t.buildings[id] ?? id}</span>
               <UniverseBadge universe={BUILDINGS[id]!.universe} />
+              {recommended.has(id) && <small className="recommended">{t.buildingRecommended}</small>}
             </button>
           ))}
         </div>
+        {warn && <small className="building-warning">{t.buildingNotRecommended(count)}</small>}
         {snapshot.buildingVote && <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={onAct} />}
       </section>
       <LobbySettings settings={snapshot.settings} onChange={controls?.configure} />

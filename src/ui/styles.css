@@ -1889,6 +1889,17 @@ kbd {
   font-size: 0.65rem;
   opacity: 0.8;
 }
+.lobby-panel .building-choices .recommended {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, 0.2);
+  font-size: 0.65rem;
+}
+.lobby-panel .building-warning {
+  display: block;
+  margin-top: 0.4rem;
+  opacity: 0.75;
+}
 .lobby-panel .building-choices button.chosen {
   background: rgba(167, 139, 250, 0.22);
   border-color: var(--accent);

@@ -39,6 +39,16 @@ const structure = (json: BuildingJson): string[] => {
   if (!json.icon?.startsWith(ICON_PREFIX)) issues.push('The icon must be an embedded SVG data URI')
   if (!UNIVERSES.includes(json.universe)) issues.push(`Unknown universe "${json.universe}"`)
   if (!WALL_SKINS.includes(json.wallSkin)) issues.push(`Unknown wall skin "${json.wallSkin}"`)
+  if (
+    json.players &&
+    !(
+      Number.isInteger(json.players.min) &&
+      Number.isInteger(json.players.max) &&
+      json.players.min >= 1 &&
+      json.players.min <= json.players.max
+    )
+  )
+    issues.push('The recommended players must be whole numbers with 1 <= min <= max')
   const rooms = Object.values(json.rooms).map(areaOf)
   const outside = standing(json)
     .filter(({ at }) => !rooms.some((area) => contains(area, at.x, at.y)))

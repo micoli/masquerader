@@ -309,6 +309,8 @@ export const en: Messages = {
   buildingProposal: (name, building) => `${name} proposes: ${building}`,
   buildingAgree: 'Agree',
   buildingRefuse: 'Disagree',
+  buildingRecommended: 'Recommended',
+  buildingNotRecommended: (count: number) => `This building is not recommended for ${count} players`,
   buildingTally: (agree, against) => `${agree} for · ${against} against`,
   wiresHint: 'Connect each colour to the same colour.',
   miceHint: 'Whack the mice as soon as they peek out.',

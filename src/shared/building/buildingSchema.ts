@@ -65,6 +65,11 @@ export type FurnishingJson =
   | { kind: 'ornament'; model: string; x: number; y: number; turn?: number; lift?: number }
   | HangingJson
 
+export interface PlayerRange {
+  min: number
+  max: number
+}
+
 export interface BuildingJson {
   id: string
   width: number
@@ -76,6 +81,8 @@ export interface BuildingJson {
   universe: Universe
   wallSkin: WallSkin
   icon: string
+  // The head counts the building is recommended for; absent means any.
+  players?: PlayerRange
   // A disabled building is only offered in development; absent means enabled.
   enabled?: boolean
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
