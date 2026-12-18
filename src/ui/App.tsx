@@ -50,6 +50,7 @@ const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame): Ga
 
 const hostGame = (code: string, name: string): Game => {
   void savedGames.clear(code)
+  rememberCode(code)
   return play(code, name, 'host')
 }
 
@@ -130,6 +131,7 @@ export const App = () => {
 
   const resume = (saved: SavedGame) => {
     close()
+    rememberCode(game.code)
     setGame(play(game.code, loadPlayerName(), saved))
   }
 
