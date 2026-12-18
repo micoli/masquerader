@@ -188,7 +188,9 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
       <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} outfit={outfitIn(snapshot, act)} onQuit={onQuit} />
-      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
+      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && (
+        <Roster snapshot={snapshot} outfit={outfitIn(snapshot, act)} onRename={rename} />
+      )}
       {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
       {snapshot && <Notebook snapshot={snapshot} />}

@@ -2,13 +2,15 @@ import { useI18n } from '../../i18n/language'
 import type { Snapshot } from '../../shared/core/types'
 import { sortRoster } from '../common/sortRoster'
 import { RenameButton } from '../menu/RenameButton'
+import type { OutfitAccess } from '../outfit/OutfitButton'
 
 interface Props {
   snapshot: Snapshot
+  outfit?: OutfitAccess
   onRename: (name: string) => void
 }
 
-export const Roster = ({ snapshot, onRename }: Props) => {
+export const Roster = ({ snapshot, outfit, onRename }: Props) => {
   const { t } = useI18n()
 
   return (
@@ -33,7 +35,7 @@ export const Roster = ({ snapshot, onRename }: Props) => {
         return (
           <li key={id} className={dead ? 'dead' : undefined}>
             {id === snapshot.selfId ? (
-              <RenameButton name={name} onRename={onRename}>
+              <RenameButton name={name} outfit={outfit} onRename={onRename}>
                 {entry}
               </RenameButton>
             ) : (

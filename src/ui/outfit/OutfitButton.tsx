@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { BUILDINGS } from '../../shared/building/building'
 import type { Action, Snapshot } from '../../shared/core/types'
-import { OutfitDialog } from './OutfitDialog'
+import { OutfitAccessDialog } from './OutfitAccessDialog'
 
 export interface OutfitAccess {
   snapshot: Snapshot
@@ -14,27 +13,16 @@ export const outfitIn = (snapshot: Snapshot | null | undefined, onAct: (action: 
   return { snapshot, onAct }
 }
 
-export const OutfitButton = ({ snapshot, onAct }: OutfitAccess) => {
+export const OutfitButton = (access: OutfitAccess) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
-  const taken = snapshot.roster.filter((player) => player !== self).map((player) => player.color)
 
   return (
     <>
       <button className="outfit-button" onClick={() => setOpen(true)}>
         🎭 {t.myOutfit}
       </button>
-      {open && (
-        <OutfitDialog
-          universe={BUILDINGS[snapshot.building]?.universe}
-          taken={taken}
-          current={self?.color}
-          colourLocked={!self?.waiting}
-          onDress={(dress) => onAct({ kind: 'dress', ...dress })}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      {open && <OutfitAccessDialog {...access} onClose={() => setOpen(false)} />}
     </>
   )
 }

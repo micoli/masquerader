@@ -523,6 +523,17 @@ dialog {
   align-items: center;
   gap: 0.6rem;
 }
+.invite-dialog .inline-field {
+  flex-direction: row;
+  width: 13rem;
+}
+.invite-dialog .inline-field input {
+  padding-right: 2.6rem;
+}
+.invite-dialog .dialog-actions {
+  flex-direction: row;
+  justify-content: center;
+}
 .keybindings-dialog {
   width: min(32rem, 94vw);
   max-height: 90dvh;
