@@ -1,4 +1,4 @@
-import { type Building, SABOTAGE_MODELS, TASK_MODELS } from '../../../src/shared/building/building'
+import { type Building, SABOTAGE_MODELS, taskModel } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { type Area, angleOf, type Rect } from '../../../src/shared/building/furnish'
 import { isPolygonJson } from '../../../src/shared/building/geometry'
@@ -253,7 +253,7 @@ export const draw = (
     })
     ctx.globalAlpha = alpha('stations')
     const stations = [
-      ...built.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: TASK_MODELS[kind] }))),
+      ...built.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: taskModel(kind, built.universe) }))),
       ...SABOTAGE_KINDS.flatMap((kind) => built.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] }))),
     ]
     stations.forEach(({ station, model }) => {

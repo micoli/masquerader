@@ -1,5 +1,5 @@
 import type { Point, SabotageKind, TaskKind } from '../core/types'
-import type { BuildingJson, FurnishingJson, PlaceJson, WallSkin } from './buildingSchema'
+import type { BuildingJson, FurnishingJson, PlaceJson, Universe, WallSkin } from './buildingSchema'
 import { type Area, frontOf, furniture, ornament, type Place, type Prop, type Room } from './furnish'
 import { areaOf, cellIn, contains, middleOf } from './geometry'
 import { HANGING_LIFT, hangingProp } from './hangings'
@@ -14,6 +14,7 @@ export interface BuildingDef {
   corridors: Area[]
   doors: DoorDef[]
   spawnRoom: Room
+  universe: Universe
   wallSkin: WallSkin
   icon: string
   templates: { kind: TaskKind; stations: Place[] }[]
@@ -80,6 +81,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
     corridors: json.corridors.map(areaOf),
     doors: (json.doors ?? []).map(({ room, from, to }) => ({ room, from: { x: from[0], y: from[1] }, to: { x: to[0], y: to[1] } })),
     spawnRoom: json.spawnRoom,
+    universe: json.universe,
     wallSkin: json.wallSkin,
     icon: json.icon,
     templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(station) })),
@@ -110,7 +112,7 @@ export const compile = (def: BuildingDef): Building => {
   const spawn = middleOf(def.rooms[def.spawnRoom]!)
   const vents = def.passages.flatMap((places, passage) => places.map((vent) => ({ ...vent, passage }))).map((vent, id) => ({ ...vent, id }))
   const stations = [
-    ...def.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: TASK_MODELS[kind] }))),
+    ...def.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: taskModel(kind, def.universe) }))),
     ...(Object.keys(def.sabotage) as SabotageKind[]).flatMap((kind) =>
       def.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] })),
     ),
@@ -177,6 +179,26 @@ export const TASK_MODELS: Record<TaskKind, string> = {
   robot: 'robot',
   levers: 'levers',
 }
+
+// Fixtures that fit a universe better than the default one of their task kind.
+const TASK_MODELS_OF: Record<Universe, Partial<Record<TaskKind, string>>> = {
+  historical: {},
+  'science-fiction': {
+    keypad: 'airlock-panel',
+    transfer: 'data-terminal',
+    targets: 'hologram',
+    cups: 'sample-table',
+    piano: 'synth',
+    champagne: 'coolant-tank',
+    masks: 'helmet-rack',
+    candelabra: 'beacon',
+    books: 'data-shelf',
+    morse: 'comms-console',
+  },
+  horror: { keypad: 'reliquary', piano: 'organ', champagne: 'cauldron' },
+}
+
+export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MODELS_OF[universe][kind] ?? TASK_MODELS[kind]
 
 export const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 

@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { CAPES, type Dress, GLOVES, HATS, MASKS, type Outfit, TINTS } from '../../shared/core/outfit'
+import type { Universe } from '../../shared/building/buildingSchema'
+import { UNIVERSES } from '../../shared/building/buildingSchema'
+import { CATALOGS, type Dress, type Outfit, TINTS } from '../../shared/core/outfit'
 import { loadDress } from '../common/storage'
 import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
 import { OutfitPreview } from './OutfitPreview'
 import { OutfitShelf } from './OutfitShelf'
 import { SilhouettePicker } from './SilhouettePicker'
+import type { Look } from './savedOutfits'
 import { TintPicker } from './TintPicker'
 
 const NO_COLOUR = '#9a8fb0'
@@ -16,6 +19,8 @@ const TABS = ['presets', 'accessories', 'tints', 'colour'] as const
 type Tab = (typeof TABS)[number]
 
 interface Props {
+  // The universe whose outfit is edited first; the others are one tap away.
+  universe?: Universe
   // Colours worn by the other players, which cannot be chosen.
   taken: string[]
   // The colour the game gave this player, shown while they have no preference.
@@ -25,26 +30,43 @@ interface Props {
 }
 
 // Renders its parts side by side so that the caller lays them out (a grid in the dialog, a column in the lobby).
-export const OutfitEditor = ({ taken, current, confirm }: Props) => {
+export const OutfitEditor = ({ universe: first = 'historical', taken, current, confirm }: Props) => {
   const { t } = useI18n()
   const [dress, setDraft] = useState(loadDress)
   const [tab, setTab] = useState<Tab>('presets')
+  const [universe, setUniverse] = useState(first)
 
+  const outfit = dress.wardrobe[universe]
+  const catalog = CATALOGS[universe]
   const colour = dress.color ?? current ?? NO_COLOUR
-  const tint = TINTS[dress.outfit.tints.second]
+  const tint = TINTS[outfit.tints.second]
   const accessory = { colour, tint }
   const setDress = (next: Dress) => {
     setDraft(next)
     if ('onChange' in confirm) confirm.onChange(next)
   }
-  const restyle = (changes: Partial<Outfit>) => setDress({ ...dress, outfit: { ...dress.outfit, ...changes } })
+  const wear = ({ outfit: worn, color }: Look) => setDress({ wardrobe: { ...dress.wardrobe, [universe]: worn }, color })
+  const restyle = (changes: Partial<Outfit>) => wear({ outfit: { ...outfit, ...changes }, color: dress.color })
 
   return (
     <>
       <div className="outfit-stage">
-        <OutfitPreview outfit={dress.outfit} color={colour} />
-        <SilhouettePicker silhouette={dress.outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
+        <OutfitPreview outfit={outfit} color={colour} />
+        <SilhouettePicker silhouette={outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
       </div>
+      <nav className="outfit-tabs outfit-universes" role="tablist" aria-label={t.universe}>
+        {UNIVERSES.map((id) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={universe === id}
+            className={universe === id ? 'chosen' : undefined}
+            onClick={() => setUniverse(id)}
+          >
+            {t.universes[id]}
+          </button>
+        ))}
+      </nav>
       <nav className="outfit-tabs" role="tablist">
         {TABS.map((id) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'chosen' : undefined} onClick={() => setTab(id)}>
@@ -53,25 +75,25 @@ export const OutfitEditor = ({ taken, current, confirm }: Props) => {
         ))}
       </nav>
       <div className="outfit-panel" role="tabpanel">
-        {tab === 'presets' && <OutfitShelf dress={dress} onPick={setDress} />}
+        {tab === 'presets' && <OutfitShelf key={universe} universe={universe} look={{ outfit, color: dress.color }} onPick={wear} />}
         {tab === 'accessories' && (
           <>
             <AccessoryPicker
               title={t.mask}
               kind="mask"
               {...accessory}
-              options={MASKS}
+              options={catalog.masks}
               names={t.masks}
-              value={dress.outfit.mask}
+              value={outfit.mask}
               onChange={(mask) => mask && restyle({ mask })}
             />
             <AccessoryPicker
               title={t.hat}
               kind="hat"
               {...accessory}
-              options={HATS}
+              options={catalog.hats}
               names={t.hats}
-              value={dress.outfit.hat}
+              value={outfit.hat}
               optional
               onChange={(hat) => restyle({ hat })}
             />
@@ -79,9 +101,9 @@ export const OutfitEditor = ({ taken, current, confirm }: Props) => {
               title={t.gloves}
               kind="gloves"
               {...accessory}
-              options={GLOVES}
+              options={catalog.gloves}
               names={t.glovesKinds}
-              value={dress.outfit.gloves}
+              value={outfit.gloves}
               optional
               onChange={(gloves) => restyle({ gloves })}
             />
@@ -89,15 +111,15 @@ export const OutfitEditor = ({ taken, current, confirm }: Props) => {
               title={t.cape}
               kind="cape"
               {...accessory}
-              options={CAPES}
+              options={catalog.capes}
               names={t.capes}
-              value={dress.outfit.cape}
+              value={outfit.cape}
               optional
               onChange={(cape) => restyle({ cape })}
             />
           </>
         )}
-        {tab === 'tints' && <TintPicker tints={dress.outfit.tints} onChange={(tints) => restyle({ tints })} />}
+        {tab === 'tints' && <TintPicker tints={outfit.tints} onChange={(tints) => restyle({ tints })} />}
         {tab === 'colour' && <ColourPicker color={dress.color} taken={taken} onChange={(color) => setDress({ ...dress, color })} />}
       </div>
       {'onWear' in confirm && (

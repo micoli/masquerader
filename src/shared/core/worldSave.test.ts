@@ -16,6 +16,15 @@ const playerOf = (world: World, id: string) => (world as unknown as { players: M
 const throughTheWire = (world: World) => World.restore(JSON.parse(JSON.stringify(world.save())))
 
 describe('world save', () => {
+  it('gives a player saved before universes the same outfit everywhere', () => {
+    const world = new World()
+    world.add('a', 'a')
+    const player = playerOf(world, 'a')
+    delete player.wardrobe
+    const copy = World.restore(JSON.parse(JSON.stringify(world.save())))
+    expect(playerOf(copy, 'a').wardrobe).toMatchObject({ historical: player.outfit })
+  })
+
   it('resumes a round with bots exactly where it stood', () => {
     const world = new World(seeded(7))
     world.add('host', 'Host')

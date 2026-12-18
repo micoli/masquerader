@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { Universe } from '../../shared/building/buildingSchema'
 import type { Dress } from '../../shared/core/outfit'
 import { saveDress } from '../common/storage'
 import { OutfitEditor } from './OutfitEditor'
 
 interface Props {
+  universe?: Universe
   taken: string[]
   current?: string
   onDress?: (dress: Dress) => void
   onClose: () => void
 }
 
-export const OutfitDialog = ({ taken, current, onDress, onClose }: Props) => {
+export const OutfitDialog = ({ universe, taken, current, onDress, onClose }: Props) => {
   const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -28,7 +30,7 @@ export const OutfitDialog = ({ taken, current, onDress, onClose }: Props) => {
   return (
     <dialog ref={ref} className="outfit-dialog" aria-label={t.outfit} onClose={onClose}>
       <h2>{t.outfit}</h2>
-      <OutfitEditor taken={taken} current={current} confirm={{ onWear: wear, onCancel: onClose }} />
+      <OutfitEditor universe={universe} taken={taken} current={current} confirm={{ onWear: wear, onCancel: onClose }} />
     </dialog>
   )
 }

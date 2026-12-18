@@ -11,6 +11,7 @@ import { ScentTrail } from './scentTrail'
 import { ShutDoors } from './shutDoors'
 import type { Marked } from './stationMarkers'
 import { StationMarkers } from './stationMarkers'
+import { lightingOf } from './universeLighting'
 
 const SHADOW_RANGE = 14
 const SUN_OFFSET = new THREE.Vector3(6, 8, -2)
@@ -29,6 +30,7 @@ export class GameRenderer {
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
   private readonly sun: THREE.DirectionalLight
+  private readonly ambient = new THREE.AmbientLight()
   private building: Building = DEFAULT_BUILDING
   private manor = new Manor(this.building)
   private readonly markers = new StationMarkers(0xffd60a)
@@ -52,8 +54,7 @@ export class GameRenderer {
     container.appendChild(this.renderer.domElement)
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
-    this.scene.background = new THREE.Color(0x0d0b14)
-    const sun = new THREE.DirectionalLight(0xfff1d6, 1.6)
+    const sun = new THREE.DirectionalLight()
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
     Object.assign(sun.shadow.camera, {
@@ -69,7 +70,7 @@ export class GameRenderer {
     sun.shadow.normalBias = 0.03
     this.sun = sun
     this.scene.add(
-      new THREE.AmbientLight(0xffffff, 0.9),
+      this.ambient,
       sun,
       sun.target,
       this.manor.group,
@@ -80,6 +81,7 @@ export class GameRenderer {
       this.doors.group,
       this.scent.group,
     )
+    this.light(this.building)
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -145,6 +147,17 @@ export class GameRenderer {
     this.manor.dispose()
     this.manor = new Manor(next)
     this.scene.add(this.manor.group)
+    this.light(next)
+  }
+
+  private light({ universe }: Building): void {
+    const { background, ambient, sun, fog } = lightingOf(universe)
+    this.scene.background = new THREE.Color(background)
+    this.scene.fog = fog && new THREE.FogExp2(fog.color, fog.density)
+    this.ambient.color.set(ambient.color)
+    this.ambient.intensity = ambient.intensity
+    this.sun.color.set(sun.color)
+    this.sun.intensity = sun.intensity
   }
 
   private resize(): void {

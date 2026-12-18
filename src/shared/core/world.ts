@@ -46,7 +46,20 @@ import {
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { CAPES, type Dress, GLOVES, HATS, MASKS, type Outfit, READY_MADE_OUTFITS, sanitizeColor, sanitizeOutfit, TINT_IDS } from './outfit'
+import {
+  botWardrobe,
+  CAPES,
+  type Dress,
+  GLOVES,
+  HATS,
+  MASKS,
+  type Outfit,
+  sanitizeColor,
+  sanitizeWardrobe,
+  startingWardrobe,
+  TINT_IDS,
+  type Wardrobe,
+} from './outfit'
 import { distance, type Player } from './player'
 import { DEFAULT_SETTINGS, type Settings, sanitize } from './settings'
 import type {
@@ -182,6 +195,9 @@ export class World {
     const saved = decode<WorldState>(state, { classes: CLASSES, wiring: { random }, shared: world.current })
     const { director, powers, ...fields } = saved
     Object.assign(world, fields)
+    world.players.forEach((player) => {
+      player.wardrobe ??= startingWardrobe(player.outfit)
+    })
     world.director.load(director)
     if (powers) world.powers.load(powers)
     return world
@@ -233,12 +249,14 @@ export class World {
     if (!this.hasSeat(bot)) return false
     const kept = cleanName(name) || '?'
     const preferredColor = sanitizeColor(dress?.color)
+    const wardrobe = this.wardrobeFor(kept, bot, dress)
     const player: Player = {
       id,
       name: kept,
       color: this.pickColor(preferredColor),
       preferredColor,
-      outfit: sanitizeOutfit(bot ? READY_MADE_OUTFITS[kept] : dress?.outfit, this.randomOutfit()),
+      outfit: wardrobe[this.current.universe],
+      wardrobe,
       bot,
       connected: true,
       waiting: this.phase !== 'lobby',
@@ -407,7 +425,7 @@ export class World {
     if (!player) return
     this.revision++
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
-    if (action.kind === 'dress') return this.dress(player, action.outfit, action.color)
+    if (action.kind === 'dress') return this.dress(player, action.wardrobe, action.color)
     if (action.kind === 'rename') return this.rename(player, action.name)
     if (player.waiting) return
     if (action.kind === 'work') return void (player.working = action.id)
@@ -976,6 +994,9 @@ export class World {
 
   private changeBuilding(id: string): void {
     this.current = BUILDINGS[id] ?? this.current
+    this.all().forEach((player) => {
+      player.outfit = player.wardrobe[this.current.universe]
+    })
     this.sabotage = null
     this.doors = null
     this.respawn()
@@ -1085,9 +1106,10 @@ export class World {
     if (kept) player.name = kept
   }
 
-  private dress(player: Player, outfit: Outfit, color: string | null): void {
+  private dress(player: Player, wardrobe: Wardrobe, color: string | null): void {
     if (this.phase !== 'lobby' && !player.waiting) return
-    player.outfit = sanitizeOutfit(outfit, player.outfit)
+    player.wardrobe = sanitizeWardrobe(wardrobe, player.wardrobe)
+    player.outfit = player.wardrobe[this.current.universe]
     player.preferredColor = sanitizeColor(color)
     player.color = this.pickColor(player.preferredColor, player)
   }
@@ -1102,6 +1124,12 @@ export class World {
     if (self && !used.has(self.color)) return self.color
     const free = COLORS.filter((color) => !used.has(color))
     return this.pickOne(free.length ? free : COLORS)
+  }
+
+  private wardrobeFor(name: string, bot: boolean, dress?: Dress): Wardrobe {
+    const ofBot = bot ? botWardrobe(name) : null
+    if (ofBot) return ofBot
+    return sanitizeWardrobe(dress?.wardrobe, startingWardrobe(this.randomOutfit()))
   }
 
   // Outside the seeded random of the round: a new accessory must not change how bots play.

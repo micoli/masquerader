@@ -81,7 +81,10 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
   // A stick held when a station window opens does not count until it is released.
   const stickIgnoredRef = useRef(false)
   const windowOpenRef = useRef(false)
-  const [state, setState] = useState<SessionState>({ snapshot: null, error: null })
+  const [state, setState] = useState<SessionState>({
+    snapshot: null,
+    error: null,
+  })
   const label = useCallback((kind: TaskKind, step: number) => taskLabel(t, kind, step), [t])
   const labelRef = useRef(label)
   activeRef.current = active
@@ -108,6 +111,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
     setOpenTask(use)
   }, [use])
   const closeWindow = useCallback(() => setOpenTask(null), [])
+  const universe = snapshot ? BUILDINGS[snapshot.building]?.universe : undefined
   // Walking away or a meeting closes the task.
   const task = openTask === use ? snapshot?.tasks.find((candidate) => candidate.id === use) : undefined
   const repairing = openTask === REPAIR && use === REPAIR
@@ -198,6 +202,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {repairing && (
         <RepairModal
           kind={snapshot?.sabotage?.kind === 'communications' ? 'communications' : 'lights'}
+          universe={universe}
           onDone={() => {
             act({ kind: 'repair' })
             setOpenTask(null)
@@ -210,6 +215,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
           key={`${task.id}-${task.step}`}
           task={task}
           practice={snapshot?.phase === 'lobby'}
+          universe={universe}
           onDone={() => {
             act({ kind: 'completeTask', id: task.id })
             setOpenTask(null)

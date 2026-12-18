@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { Universe } from '../../shared/building/buildingSchema'
 import type { TaskKind } from '../../shared/core/types'
 import { Restarting } from '../stories/Restarting'
 import { RepairModal } from './RepairModal'
@@ -10,10 +11,12 @@ export default meta
 
 type Story = StoryObj
 
-const task = (kind: TaskKind, step = 0): Story => ({
+const task = (kind: TaskKind, step = 0, universe?: Universe): Story => ({
   render: () => (
     <Restarting>
-      {(restart) => <TaskModal task={{ id: kind, kind, step, steps: 2, station: null }} onDone={restart} onClose={restart} />}
+      {(restart) => (
+        <TaskModal task={{ id: kind, kind, step, steps: 2, station: null }} universe={universe} onDone={restart} onClose={restart} />
+      )}
     </Restarting>
   ),
 })
@@ -46,3 +49,7 @@ export const Robot = task('robot')
 export const Levers = task('levers')
 export const Lights = repair('lights')
 export const Communications = repair('communications')
+export const WiresScienceFiction = task('wires', 0, 'science-fiction')
+export const WiresHorror = task('wires', 0, 'horror')
+export const TargetsScienceFiction = task('targets', 0, 'science-fiction')
+export const CupsScienceFiction = task('cups', 0, 'science-fiction')

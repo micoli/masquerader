@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { BUILDINGS, type Building, DEFAULT_BUILDING, isWall } from '../building/building'
 import { FIXTURE } from '../building/building.fixture'
 import { isBlocked } from '../building/decor'
@@ -8,9 +8,11 @@ import { reachableFrom } from '../space/path'
 import { canSee } from '../space/visibility'
 import { MAX_PLAYERS, NAME_LENGTH, REJOIN_SECONDS } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import { READY_MADE_OUTFITS } from './outfit'
+import { READY_MADE, READY_MADE_OUTFITS, type Wardrobe, wardrobeOf } from './outfit'
 import { wearing } from './outfit.fixture'
 import { World } from './world'
+
+const ORIGINAL_ABBEY = BUILDINGS.abbey
 
 const fill = (world: World, ids: string[]) => ids.forEach((id) => world.add(id, id))
 
@@ -178,7 +180,7 @@ describe('world', () => {
 })
 
 describe('outfits', () => {
-  const dress = (silhouette: string, color: string | null) => ({ outfit: wearing(silhouette), color })
+  const dress = (silhouette: string, color: string | null) => ({ wardrobe: wardrobeOf(wearing(silhouette)), color })
   const info = (world: World, id: string) => world.snapshotFor(id).roster.find((p) => p.id === id)!
 
   it('dresses a newcomer as they ask, with the colour they prefer when free', () => {
@@ -202,9 +204,9 @@ describe('outfits', () => {
     const world = new World()
     world.add('a', 'a', false, dress(SILHOUETTES[0], COLORS[0]))
     world.add('b', 'b', false, dress(SILHOUETTES[0], COLORS[1]))
-    world.act('a', { kind: 'dress', outfit: wearing(SILHOUETTES[5]), color: COLORS[1] })
+    world.act('a', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[5])), color: COLORS[1] })
     expect(info(world, 'a')).toMatchObject({ outfit: wearing(SILHOUETTES[5]), color: COLORS[0] })
-    world.act('a', { kind: 'dress', outfit: wearing(SILHOUETTES[5]), color: COLORS[3] })
+    world.act('a', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[5])), color: COLORS[3] })
     expect(info(world, 'a').color).toBe(COLORS[3])
   })
 
@@ -213,18 +215,80 @@ describe('outfits', () => {
     fill(world, ['a', 'b', 'c', 'd'])
     world.start()
     const before = info(world, 'a')
-    world.act('a', { kind: 'dress', outfit: wearing(SILHOUETTES[7]), color: null })
+    world.act('a', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[7])), color: null })
     expect(info(world, 'a')).toEqual(before)
     world.add('late', 'late')
-    world.act('late', { kind: 'dress', outfit: wearing(SILHOUETTES[7]), color: null })
+    world.act('late', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[7])), color: null })
     expect(info(world, 'late').outfit.silhouette).toBe(SILHOUETTES[7])
   })
 
   it('ignores what it does not know in an outfit', () => {
     const world = new World()
     world.add('a', 'a', false, dress(SILHOUETTES[2], null))
-    world.act('a', { kind: 'dress', outfit: wearing('dragon'), color: '#123456' })
+    world.act('a', { kind: 'dress', wardrobe: wardrobeOf(wearing('dragon')), color: '#123456' })
     expect(info(world, 'a').outfit.silhouette).toBe(SILHOUETTES[2])
+  })
+
+  describe('in each universe', () => {
+    const horror = { ...BUILDINGS.abbey, universe: 'horror' as const }
+    const [historical, other] = [wearing(SILHOUETTES[1]), { ...wearing(SILHOUETTES[2]), mask: 'hood' }]
+    const worlds = () => {
+      BUILDINGS.abbey = horror
+      const world = new World()
+      world.add('a', 'a', false, { wardrobe: { ...wardrobeOf(historical), horror: other }, color: null })
+      world.add('b', 'b')
+      return world
+    }
+    const vote = (world: World) => {
+      world.act('a', { kind: 'proposeBuilding', id: 'abbey' })
+      world.act('b', { kind: 'voteBuilding', agree: true })
+      world.step(1 / 30)
+    }
+
+    afterEach(() => {
+      BUILDINGS.abbey = ORIGINAL_ABBEY
+    })
+
+    it('wears the outfit of the universe of the building', () => {
+      const world = worlds()
+      expect(info(world, 'a').outfit).toEqual(historical)
+      vote(world)
+      expect(info(world, 'a').outfit).toEqual(other)
+    })
+
+    it('keeps every outfit through a saved game, so that a successor can switch universe too', () => {
+      const world = worlds()
+      const copy = World.restore(JSON.parse(JSON.stringify(world.save())))
+      vote(copy)
+      expect(info(copy, 'a').outfit).toEqual(other)
+    })
+
+    it('dresses a bot in the ready-made outfit of its rank in the universe of the building', () => {
+      const world = worlds()
+      world.addBot()
+      vote(world)
+      const bot = world.snapshotFor('a').roster.find((player) => player.bot)!
+      expect(bot.outfit).toEqual(READY_MADE.horror[0])
+    })
+
+    it('edits one universe without touching the others', () => {
+      const world = worlds()
+      world.act('a', {
+        kind: 'dress',
+        wardrobe: { ...wardrobeOf(historical), horror: { ...wearing(SILHOUETTES[3]), mask: 'hood' } },
+        color: null,
+      })
+      expect(info(world, 'a').outfit).toEqual(historical)
+      vote(world)
+      expect(info(world, 'a').outfit).toEqual({ ...wearing(SILHOUETTES[3]), mask: 'hood' })
+    })
+
+    it('starts the other universes on a ready-made outfit', () => {
+      const world = new World()
+      world.add('a', 'a')
+      const { wardrobe } = (world as unknown as { players: Map<string, { wardrobe: Wardrobe }> }).players.get('a')!
+      expect(READY_MADE.horror).toContainEqual(wardrobe.horror)
+    })
   })
 
   it('gives a latecomer their preferred colour back when it is free again', () => {

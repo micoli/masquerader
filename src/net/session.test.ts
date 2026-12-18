@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { wardrobeOf } from '../shared/core/outfit'
 import { wearing } from '../shared/core/outfit.fixture'
 import { World } from '../shared/core/world'
 import { GameSession, type Persist } from './gameSession'
@@ -68,12 +69,12 @@ describe('sessions', () => {
     new HostSession(hub.connect('host'), {
       name: 'Host',
       token: 'host-token',
-      dress: { outfit: wearing('character-male-a'), color: '#2b9348' },
+      dress: { wardrobe: wardrobeOf(wearing('character-male-a')), color: '#2b9348' },
     })
     const guest = new GuestSession(hub.connect('g1'), {
       name: 'Guest',
       token: 't1',
-      dress: { outfit: wearing('character-female-e'), color: '#7b2cbf' },
+      dress: { wardrobe: wardrobeOf(wearing('character-female-e')), color: '#7b2cbf' },
     })
     const state: { current: SessionState } = { current: { snapshot: null, error: null } }
     guest.subscribe((next) => (state.current = next))

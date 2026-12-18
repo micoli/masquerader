@@ -572,8 +572,8 @@ a {
 .outfit-dialog[open] {
   display: grid;
   grid-template-columns: 2fr 3fr;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: "title title" "stage tabs" "stage panel" "footer footer";
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "stage universe" "stage tabs" "stage panel" "footer footer";
   column-gap: 1rem;
   row-gap: 0.7rem;
 }
@@ -655,6 +655,9 @@ a {
   background: #241f33;
   border: 1px solid var(--border);
 }
+.outfit-tabs.outfit-universes {
+  grid-area: universe;
+}
 .outfit-tabs button {
   flex: 1;
   padding: 0.35rem 0.3rem;
@@ -684,8 +687,8 @@ a {
   }
   .outfit-dialog[open] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 2fr) auto minmax(0, 3fr) auto;
-    grid-template-areas: "title" "stage" "tabs" "panel" "footer";
+    grid-template-rows: auto minmax(0, 2fr) auto auto minmax(0, 3fr) auto;
+    grid-template-areas: "title" "stage" "universe" "tabs" "panel" "footer";
     row-gap: 0.5rem;
   }
 }
@@ -1201,6 +1204,14 @@ li.dead {
   justify-content: center;
   gap: 0.6rem;
 }
+.task-modal > div > div:not([hidden]) {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
 .task-modal .validated {
   pointer-events: none;
 }
@@ -1225,6 +1236,97 @@ li.dead {
     inset 0 0 0 4px #120b14,
     inset 0 0 0 5px rgba(246, 217, 138, 0.8),
     0 0 36px rgba(255, 200, 100, 0.45),
+    0 20px 60px #000c;
+}
+.task-modal[data-universe="science-fiction"] {
+  color: #1e2733;
+  background:
+    linear-gradient(#e9ecf0, #cfd5dd) padding-box,
+    linear-gradient(#7d8ea3, #4b5a6b) border-box;
+  border: 3px solid transparent;
+  border-radius: 0;
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px
+  );
+  box-shadow: none;
+}
+.task-modal[data-universe="science-fiction"] header {
+  background: linear-gradient(90deg, transparent, rgba(75, 90, 107, 0.6), transparent) bottom / 100% 1px no-repeat;
+}
+.task-modal[data-universe="science-fiction"] h3 {
+  font-family: var(--font);
+  font-variant: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 1.05rem;
+  color: #26323f;
+  text-shadow: none;
+}
+.task-modal[data-universe="science-fiction"] header button,
+.task-modal[data-universe="science-fiction"] header button:hover:not(:disabled) {
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  color: #e9ecf0;
+  background: linear-gradient(#6b7c90, #3f4d5d);
+  border: none;
+  box-shadow: none;
+}
+.task-modal[data-universe="science-fiction"] > small {
+  font-family: var(--font);
+  font-style: normal;
+  color: #5b6b7d;
+}
+.task-modal[data-universe="science-fiction"] .manor-hint {
+  font-family: var(--font);
+  font-style: normal;
+  color: #3d4b5b;
+}
+.task-modal[data-universe="science-fiction"].celebrating {
+  border-color: transparent;
+  background:
+    linear-gradient(#f1f5f2, #d3e2d8) padding-box,
+    linear-gradient(#34d399, #1f9d72) border-box;
+  box-shadow: none;
+}
+.task-modal[data-universe="horror"] {
+  color: #ecd9d9;
+  background: radial-gradient(ellipse at 50% 0%, rgba(120, 255, 140, 0.08), transparent 60%), linear-gradient(#4a0f1c, #26060d);
+  border: 2px solid #3f9a4f;
+  box-shadow:
+    inset 0 0 0 4px #26060d,
+    inset 0 0 0 5px rgba(80, 200, 100, 0.45),
+    0 0 22px rgba(60, 180, 80, 0.25),
+    0 20px 60px #000c;
+}
+.task-modal[data-universe="horror"] header {
+  background: linear-gradient(90deg, transparent, rgba(80, 200, 100, 0.7), transparent) bottom / 100% 1px no-repeat;
+}
+.task-modal[data-universe="horror"] h3 {
+  color: #8be39a;
+  text-shadow: 0 0 10px rgba(80, 220, 110, 0.55);
+}
+.task-modal[data-universe="horror"] header button,
+.task-modal[data-universe="horror"] header button:hover:not(:disabled) {
+  color: #0d2a14;
+  background: radial-gradient(circle at 35% 30%, #b7f5c1, #4fb868 50%, #1d5c2c);
+  border-color: #123d1d;
+}
+.task-modal[data-universe="horror"] > small {
+  color: #b58a8a;
+}
+.task-modal[data-universe="horror"].celebrating {
+  border-color: #8be39a;
+  box-shadow:
+    inset 0 0 0 4px #26060d,
+    inset 0 0 0 5px rgba(139, 227, 154, 0.8),
+    0 0 36px rgba(80, 220, 110, 0.5),
     0 20px 60px #000c;
 }
 .task-modal input[type="range"],
@@ -1754,6 +1856,13 @@ kbd {
   width: 2.2rem;
   height: 2.2rem;
 }
+.lobby-panel .building-choices .universe {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
 .lobby-panel .building-choices button.chosen {
   background: rgba(167, 139, 250, 0.22);
   border-color: var(--accent);
@@ -1839,6 +1948,12 @@ kbd {
   z-index: 1;
   flex: none;
   box-shadow: 0 -0.6rem 0 #201b2e;
+}
+.outfit-inline .outfit-tabs.outfit-universes {
+  top: 8.6rem;
+}
+.outfit-inline .outfit-tabs:not(.outfit-universes) {
+  top: 11.6rem;
 }
 .outfit-inline .outfit-tabs button {
   flex: 1 1 auto;
