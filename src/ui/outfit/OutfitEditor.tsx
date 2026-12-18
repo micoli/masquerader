@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { Universe } from '../../shared/building/buildingSchema'
 import { UNIVERSES } from '../../shared/building/buildingSchema'
-import { CATALOGS, type Dress, type Outfit, TINTS } from '../../shared/core/outfit'
+import { CATALOGS, type Dress, type Outfit, randomOutfit, TINTS } from '../../shared/core/outfit'
 import { loadDress } from '../common/storage'
 import { AccessoryPicker } from './AccessoryPicker'
 import { ColourPicker } from './ColourPicker'
@@ -53,6 +53,9 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
       <div className="outfit-stage">
         <OutfitPreview outfit={outfit} color={colour} />
         <SilhouettePicker silhouette={outfit.silhouette} onChange={(silhouette) => restyle({ silhouette })} />
+        <button className="dice" title={t.randomOutfit} aria-label={t.randomOutfit} onClick={() => restyle(randomOutfit(universe))}>
+          🎲
+        </button>
       </div>
       <nav className="outfit-tabs outfit-universes" role="tablist" aria-label={t.universe}>
         {UNIVERSES.map((id) => (

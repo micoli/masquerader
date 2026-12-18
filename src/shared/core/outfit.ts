@@ -189,6 +189,23 @@ export const startingWardrobe = (historical: Outfit, random: () => number = Math
     universe === 'historical' ? historical : READY_MADE[universe][Math.floor(random() * READY_MADE[universe].length)],
   )
 
+const draw = <T>(options: T[], random: () => number): T => options[Math.floor(random() * options.length)]
+
+// An accessory that may be left off is worn about two times out of three.
+const drawOptional = (options: string[], random: () => number): string | null => (random() < 1 / 3 ? null : draw(options, random))
+
+export const randomOutfit = (universe: Universe, random: () => number = Math.random): Outfit => {
+  const catalog = CATALOGS[universe]
+  return {
+    silhouette: draw(SILHOUETTES, random),
+    mask: draw(catalog.masks, random),
+    hat: drawOptional(catalog.hats, random),
+    gloves: drawOptional(catalog.gloves, random),
+    cape: drawOptional(catalog.capes, random),
+    tints: { main: draw(TINT_IDS, random), second: draw(TINT_IDS, random) },
+  }
+}
+
 // A bot wears, in each universe, the ready-made outfit of its rank among the bot names.
 export const botWardrobe = (name: string): Wardrobe | null => {
   const rank = BOT_NAMES.indexOf(name)

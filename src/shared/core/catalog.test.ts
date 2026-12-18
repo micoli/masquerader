@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { UNIVERSES } from '../building/buildingSchema'
 import { BOT_NAMES } from './identity'
-import { botWardrobe, CATALOGS, READY_MADE, sanitizeOutfit } from './outfit'
+import { botWardrobe, CATALOGS, READY_MADE, randomOutfit, sanitizeOutfit } from './outfit'
 import { wearing } from './outfit.fixture'
 
 const ACCESSORIES = resolve(import.meta.dirname, '../../../public/models/accessories')
@@ -37,6 +37,13 @@ describe.each(UNIVERSES)('the catalogue of %s', (universe) => {
   it('has a valid ready-made outfit for every bot name', () => {
     expect(READY_MADE[universe]).toHaveLength(BOT_NAMES.length)
     READY_MADE[universe].forEach((outfit) => expect(sanitizeOutfit(outfit, wearing('none'), universe)).toEqual(outfit))
+  })
+
+  it('draws random outfits that stay inside the catalog', () => {
+    for (let draw = 0; draw < 50; draw++) {
+      const outfit = randomOutfit(universe)
+      expect(sanitizeOutfit(outfit, wearing('none'), universe)).toEqual(outfit)
+    }
   })
 })
 

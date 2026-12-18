@@ -612,6 +612,7 @@ export const fr = {
   outfit: 'Tenue',
   myOutfit: 'Ma tenue',
   silhouette: 'Silhouette',
+  randomOutfit: 'Tenue au hasard',
   previousSilhouette: 'Silhouette précédente',
   nextSilhouette: 'Silhouette suivante',
   colour: 'Ma couleur',

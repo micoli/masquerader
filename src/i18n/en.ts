@@ -600,6 +600,7 @@ export const en: Messages = {
   outfit: 'Outfit',
   myOutfit: 'My outfit',
   silhouette: 'Silhouette',
+  randomOutfit: 'Random outfit',
   previousSilhouette: 'Previous silhouette',
   nextSilhouette: 'Next silhouette',
   colour: 'My colour',

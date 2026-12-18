@@ -641,6 +641,17 @@ a {
   line-height: 1;
   pointer-events: auto;
 }
+.outfit-stage .dice {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+}
 .silhouette-picker strong {
   font-size: 0.8rem;
   color: var(--muted);
