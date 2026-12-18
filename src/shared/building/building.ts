@@ -207,6 +207,7 @@ const sources = import.meta.glob<BuildingJson>('./buildings/*.json', { eager: tr
 // The manor comes first: it is the default building.
 export const BUILDINGS: Record<string, Building> = Object.fromEntries(
   Object.values(sources)
+    .filter((json) => import.meta.env.DEV || json.enabled !== false)
     .sort((a, b) => Number(b.id === 'manor') - Number(a.id === 'manor') || a.id.localeCompare(b.id))
     .map((json) => [json.id, compile(fromJson(json))]),
 )

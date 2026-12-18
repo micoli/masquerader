@@ -11,6 +11,8 @@ interface Props {
   onUniverse: (universe: Universe) => void
   wallSkin: WallSkin
   onWallSkin: (skin: WallSkin) => void
+  enabled: boolean
+  onEnabled: (enabled: boolean) => void
   onView: (view: 'plan' | '3d') => void
   onOpen: (id: string) => void
   onCreate: () => void
@@ -30,6 +32,8 @@ export const Toolbar = (props: Props) => {
     onUniverse,
     wallSkin,
     onWallSkin,
+    enabled,
+    onEnabled,
     onView,
     onOpen,
     onCreate,
@@ -69,6 +73,10 @@ export const Toolbar = (props: Props) => {
             </optgroup>
           ))}
         </select>
+      </label>
+      <label title="A disabled building is only offered in development">
+        <input type="checkbox" checked={enabled} onChange={(e) => onEnabled(e.target.checked)} />
+        {enabled ? 'Enabled' : 'Disabled'}
       </label>
       <div className="views">
         {(['plan', '3d'] as const).map((name) => (

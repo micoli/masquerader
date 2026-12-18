@@ -76,6 +76,8 @@ export interface BuildingJson {
   universe: Universe
   wallSkin: WallSkin
   icon: string
+  // A disabled building is only offered in development; absent means enabled.
+  enabled?: boolean
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
   passages: PlaceJson[][]
   sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }

@@ -166,6 +166,9 @@ const replaceShape = (b: BuildingJson, s: Selection, shape: ShapeJson): Building
   return b
 }
 
+export const withEnabled = ({ enabled: _, ...rest }: BuildingJson, enabled: boolean): BuildingJson =>
+  enabled ? rest : { ...rest, enabled }
+
 // A reshaped room or corridor keeps its floor and walls.
 export const withShape = (b: BuildingJson, s: Selection, shape: ShapeJson): BuildingJson =>
   replaceShape(b, s, withSkins(shape, shapeAt(b, s) ?? {}))

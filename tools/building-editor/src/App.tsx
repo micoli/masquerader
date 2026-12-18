@@ -7,7 +7,18 @@ import { listBuildings, listModels, loadBuilding, saveBuilding } from './api'
 import { BuildingFields } from './BuildingFields'
 import type { DoorEnd } from './doorEdits'
 import { nudged, nudgedDoorEnd } from './doorEdits'
-import { blankBuilding, type Handle, pointsOfShape, remove, rotate, type Selection, shapeAt, turnPlace, withShape } from './edits'
+import {
+  blankBuilding,
+  type Handle,
+  pointsOfShape,
+  remove,
+  rotate,
+  type Selection,
+  shapeAt,
+  turnPlace,
+  withEnabled,
+  withShape,
+} from './edits'
 import { compiled } from './geometry'
 import { Inspector } from './Inspector'
 import { IssuesPanel } from './IssuesPanel'
@@ -247,6 +258,8 @@ export const App = () => {
         onUniverse={(universe) => draft.change({ ...json, universe })}
         wallSkin={json.wallSkin}
         onWallSkin={(wallSkin) => draft.change({ ...json, wallSkin })}
+        enabled={json.enabled !== false}
+        onEnabled={(enabled) => draft.change(withEnabled(json, enabled))}
         onOpen={(id) => guard() && void open(id)}
         onCreate={create}
         onSave={save}

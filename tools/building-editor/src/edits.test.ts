@@ -11,6 +11,7 @@ import {
   resized,
   spanned,
   vertexAt,
+  withEnabled,
   withInsertedVertex,
   withoutVertex,
   withVertex,
@@ -307,5 +308,15 @@ describe('doorFor between two rooms', () => {
   it('puts a door on a straight side shared by two rooms', () => {
     const side = { x: 20, y: 6, width: 4, height: 8 }
     expect(doorFor(twoRooms(side), { x: 20.1, y: 10.4 })).toMatchObject({ from: [20, 10], to: [20, 11] })
+  })
+})
+
+describe('withEnabled', () => {
+  const building = { id: 'test' } as BuildingJson
+
+  it('records a disabled building and forgets the flag once enabled again', () => {
+    const disabled = withEnabled(building, false)
+    expect(disabled.enabled).toBe(false)
+    expect('enabled' in withEnabled(disabled, true)).toBe(false)
   })
 })
