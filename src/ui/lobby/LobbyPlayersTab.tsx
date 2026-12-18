@@ -2,21 +2,24 @@ import { useI18n } from '../../i18n/language'
 import type { HostControls } from '../../net/session'
 import { MAX_PLAYERS } from '../../shared/core/config'
 import type { Action, Snapshot } from '../../shared/core/types'
+import type { LessonId } from '../../shared/tutorial/lesson'
 import { sortRoster } from '../common/sortRoster'
 import { loadDress, saveDress } from '../common/storage'
 import { InviteShare } from '../menu/InviteShare'
 import { RenameButton } from '../menu/RenameButton'
+import { LobbyTutorialButtons } from './LobbyTutorialButtons'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
 
 interface Props {
   snapshot: Snapshot
   controls?: HostControls
   code?: string
+  onTutorial?: (lesson: LessonId) => void
   onAct: (action: Action) => void
   onRename: (name: string) => void
 }
 
-export const LobbyPlayersTab = ({ snapshot, controls, code, onAct, onRename }: Props) => {
+export const LobbyPlayersTab = ({ snapshot, controls, code, onTutorial, onAct, onRename }: Props) => {
   const { t } = useI18n()
   const present = sortRoster(snapshot.roster).filter((player) => player.connected)
   const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
@@ -70,6 +73,8 @@ export const LobbyPlayersTab = ({ snapshot, controls, code, onAct, onRename }: P
           )
         })}
       </ul>
+
+      {onTutorial && <LobbyTutorialButtons onStart={onTutorial} />}
 
       <PracticeRoleToggle snapshot={snapshot} onAct={onAct} />
     </>

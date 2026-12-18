@@ -250,6 +250,12 @@ a {
 .fullscreen {
   height: 100dvh;
 }
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+}
 .fullscreen .screen {
   height: 100%;
 }
@@ -1973,6 +1979,19 @@ kbd {
 }
 :is(.lobby-panel, .preferences-dialog) .row > span {
   color: var(--text);
+}
+.lobby-tutorial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.lobby-tutorial-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+.lobby-tutorial-buttons button {
+  flex: 1 1 0;
 }
 .lobby-panel .practice-role {
   position: static;

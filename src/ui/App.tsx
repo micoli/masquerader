@@ -87,15 +87,24 @@ export const App = () => {
     }
   }, [game])
 
+  // A lesson started from the lobby ends with the lobby.
+  const lobbySession = game?.session
+  useEffect(() => {
+    if (!lesson || !lobbySession) return
+    return lobbySession.subscribe((state) => {
+      if (state.snapshot && state.snapshot.phase !== 'lobby') setLesson(null)
+    })
+  }, [lesson, lobbySession])
+
   if (debugPlayers) return <DebugGrid count={Math.min(Math.max(debugPlayers, 1), 4)} />
 
-  if (lesson) {
-    const play = (next: LessonId) => {
-      setLesson(next)
-      setAttempt((current) => current + 1)
-    }
-    return <TutorialScreen key={attempt} lesson={lesson} onLesson={play} onHome={() => setLesson(null)} />
+  const playLesson = (next: LessonId) => {
+    setLesson(next)
+    setAttempt((current) => current + 1)
   }
+  const tutorial = lesson && <TutorialScreen key={attempt} lesson={lesson} onLesson={playLesson} onHome={() => setLesson(null)} />
+
+  if (tutorial && !game) return tutorial
 
   if (!game) {
     return (
@@ -131,7 +140,17 @@ export const App = () => {
 
   return (
     <main className="fullscreen">
-      <GameScreen session={game.session} voice={game.voice} code={game.code} rejoin={game.rejoin} active shareable onQuit={quit} />
+      <GameScreen
+        session={game.session}
+        voice={game.voice}
+        code={game.code}
+        rejoin={game.rejoin}
+        active={!lesson}
+        shareable
+        onTutorial={playLesson}
+        onQuit={quit}
+      />
+      {tutorial && <div className="tutorial-overlay">{tutorial}</div>}
       {netDebug && <NetOverlay session={game.session} namesOf={namesOf} labels={netLabels} />}
       {resumable && !game.hosting && <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />}
     </main>

@@ -19,6 +19,7 @@ export const fr = {
     menu: 'Tutoriel',
     menuText: 'Une manche guidée contre des bots, en deux leçons.',
     start: 'Commencer',
+    lobbyHint: "Entraîne-toi seul en attendant. Le tutoriel s'arrête au lancement de la partie.",
     hide: 'Ne plus afficher',
     show: 'Afficher le tutoriel',
     lessonLabel: (index: number, total: number) => `Étape ${index} sur ${total}`,

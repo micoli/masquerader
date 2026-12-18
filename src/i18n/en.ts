@@ -20,6 +20,7 @@ export const en: Messages = {
     menu: 'Tutorial',
     menuText: 'A guided round against bots, in two lessons.',
     start: 'Start',
+    lobbyHint: 'Practice alone while you wait. The tutorial stops when the round starts.',
     hide: 'Do not show again',
     show: 'Show the tutorial',
     lessonLabel: (index: number, total: number) => `Step ${index} of ${total}`,

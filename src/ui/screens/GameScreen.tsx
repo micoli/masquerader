@@ -6,6 +6,7 @@ import type { Session, SessionState } from '../../net/session'
 import { BUILDINGS, type Building } from '../../shared/building/building'
 import { locate, spots } from '../../shared/building/locate'
 import type { Action, Point, Snapshot, Spot, TaskKind } from '../../shared/core/types'
+import type { LessonId } from '../../shared/tutorial/lesson'
 import { useCues } from '../audio/useCues'
 import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
@@ -51,6 +52,7 @@ interface Props {
   shareable?: boolean
   // Where the tutorial sends the player.
   goal?: Point | null
+  onTutorial?: (lesson: LessonId) => void
   onQuit?: () => void
   onFocus?: () => void
 }
@@ -73,7 +75,7 @@ const hereOf = (snapshot: Snapshot) => {
   return building && self ? locate(building, self) : null
 }
 
-export const GameScreen = ({ session, voice, code, rejoin, active, shareable, goal, onQuit, onFocus }: Props) => {
+export const GameScreen = ({ session, voice, code, rejoin, active, shareable, goal, onTutorial, onQuit, onFocus }: Props) => {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<GameRenderer | null>(null)
@@ -194,7 +196,15 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot?.phase === 'lobby' && (
-        <LobbyPanel snapshot={snapshot} controls={session.controls} code={code} shareable={shareable} onAct={act} onRename={rename} />
+        <LobbyPanel
+          snapshot={snapshot}
+          controls={session.controls}
+          code={code}
+          shareable={shareable}
+          onTutorial={onTutorial}
+          onAct={act}
+          onRename={rename}
+        />
       )}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && (
