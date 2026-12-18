@@ -857,12 +857,6 @@ a {
   border-radius: var(--radius);
   text-align: center;
 }
-.waiting-outfit {
-  position: absolute;
-  top: 6.5rem;
-  left: 50%;
-  translate: -50% 0;
-}
 .keybindings-dialog::backdrop {
   background: #000a;
   backdrop-filter: blur(4px);

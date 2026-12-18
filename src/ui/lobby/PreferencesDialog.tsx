@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useI18n } from '../../i18n/language'
+import { type OutfitAccess, OutfitButton } from '../outfit/OutfitButton'
 import { PreferencesTab } from './PreferencesTab'
 
-export const PreferencesDialog = ({ onClose }: { onClose: () => void }) => {
+export const PreferencesDialog = ({ outfit, onClose }: { outfit?: OutfitAccess; onClose: () => void }) => {
   const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -25,6 +26,7 @@ export const PreferencesDialog = ({ onClose }: { onClose: () => void }) => {
         </button>
       </header>
       <div className="preferences-body">
+        {outfit && <OutfitButton {...outfit} />}
         <PreferencesTab />
       </div>
     </dialog>

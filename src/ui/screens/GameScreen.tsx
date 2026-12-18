@@ -28,7 +28,7 @@ import { TouchPad } from '../hud/TouchPad'
 import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { TopMenu } from '../menu/TopMenu'
-import { OutfitButton } from '../outfit/OutfitButton'
+import { outfitIn } from '../outfit/OutfitButton'
 import { RoleReveal } from '../roles/RoleReveal'
 import { useRoleReveal } from '../roles/useRoleReveal'
 import { RepairModal } from '../tasks/RepairModal'
@@ -187,7 +187,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
-      <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} onQuit={onQuit} />
+      <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} outfit={outfitIn(snapshot, act)} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
       {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
@@ -254,11 +254,6 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       )}
       <Notice state={state} />
       {snapshot && <IdentityNotice snapshot={snapshot} />}
-      {snapshot && snapshot.phase !== 'lobby' && snapshot.phase !== 'ended' && !snapshot.meeting && (
-        <div className="waiting-outfit">
-          <OutfitButton snapshot={snapshot} onAct={act} />
-        </div>
-      )}
       {snapshot && voice && voiceChat.enabled && (
         <VoicePanel voice={voice} voiceChat={voiceChat} roster={snapshot.roster} active={active} />
       )}
