@@ -1,14 +1,22 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { NAME_LENGTH } from '../../shared/core/config'
+import { ColourPicker } from '../outfit/ColourPicker'
+
+export interface ColourChoice {
+  value: string | null
+  taken: string[]
+  onChange: (color: string | null) => void
+}
 
 interface Props {
   current: string
+  colour?: ColourChoice
   onRename: (name: string) => void
   onClose: () => void
 }
 
-export const RenameDialog = ({ current, onRename, onClose }: Props) => {
+export const RenameDialog = ({ current, colour, onRename, onClose }: Props) => {
   const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState(current)
@@ -42,6 +50,7 @@ export const RenameDialog = ({ current, onRename, onClose }: Props) => {
           maxLength={NAME_LENGTH}
           onChange={(event) => setName(event.target.value)}
         />
+        {colour && <ColourPicker color={colour.value} taken={colour.taken} onChange={colour.onChange} />}
         <button type="submit" className="primary">
           {t.save}
         </button>

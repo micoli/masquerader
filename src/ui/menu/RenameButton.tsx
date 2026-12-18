@@ -1,14 +1,15 @@
 import { type ReactNode, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { RenameDialog } from './RenameDialog'
+import { type ColourChoice, RenameDialog } from './RenameDialog'
 
 interface Props {
   name: string
+  colour?: ColourChoice
   onRename: (name: string) => void
   children: ReactNode
 }
 
-export const RenameButton = ({ name, onRename, children }: Props) => {
+export const RenameButton = ({ name, colour, onRename, children }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
@@ -20,7 +21,7 @@ export const RenameButton = ({ name, onRename, children }: Props) => {
           ✏️
         </span>
       </button>
-      {open && <RenameDialog current={name} onRename={onRename} onClose={() => setOpen(false)} />}
+      {open && <RenameDialog current={name} colour={colour} onRename={onRename} onClose={() => setOpen(false)} />}
     </>
   )
 }

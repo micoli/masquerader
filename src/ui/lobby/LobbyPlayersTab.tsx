@@ -3,6 +3,7 @@ import type { HostControls } from '../../net/session'
 import { MAX_PLAYERS } from '../../shared/core/config'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { sortRoster } from '../common/sortRoster'
+import { loadDress, saveDress } from '../common/storage'
 import { InviteShare } from '../menu/InviteShare'
 import { RenameButton } from '../menu/RenameButton'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
@@ -18,6 +19,13 @@ interface Props {
 export const LobbyPlayersTab = ({ snapshot, controls, code, onAct, onRename }: Props) => {
   const { t } = useI18n()
   const present = sortRoster(snapshot.roster).filter((player) => player.connected)
+  const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
+  const taken = snapshot.roster.filter((player) => player !== self).map((player) => player.color)
+  const pickColour = (color: string | null) => {
+    const dress = { ...loadDress(), color }
+    saveDress(dress)
+    onAct({ kind: 'dress', ...dress })
+  }
   const bots = snapshot.roster.filter((player) => player.bot).length
 
   return (
@@ -52,7 +60,7 @@ export const LobbyPlayersTab = ({ snapshot, controls, code, onAct, onRename }: P
           return (
             <li key={id} className={bot ? 'bot' : undefined}>
               {id === snapshot.selfId ? (
-                <RenameButton name={name} onRename={onRename}>
+                <RenameButton name={name} colour={{ value: color, taken, onChange: pickColour }} onRename={onRename}>
                   {entry}
                 </RenameButton>
               ) : (

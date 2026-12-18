@@ -792,6 +792,15 @@ a {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+.colour-picker .swatches {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: center;
+}
+.invite-dialog .colour-picker {
+  width: 14rem;
+  max-width: 100%;
+}
 .tint-picker .swatches button {
   width: 1.5rem;
   height: 1.5rem;
