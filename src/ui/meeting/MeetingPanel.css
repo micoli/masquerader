@@ -5,7 +5,7 @@
   width: min(750px, calc(100% - 1rem));
   z-index: 4;
   display: grid;
-  grid-template: "head head" auto "board chat" minmax(0, 1fr) / 240px minmax(0, 1fr);
+  grid-template: "head head" auto "phase phase" auto "board chat" minmax(0, 1fr) "actions actions" auto / 240px minmax(0, 1fr);
   gap: 0.8rem;
   padding: 1rem;
   background: var(--glass-solid);
@@ -455,16 +455,30 @@
 }
 .chat form {
   display: flex;
+  align-items: flex-end;
   gap: 0.4rem;
 }
-.chat input {
+.chat textarea {
   flex: 1;
   min-width: 0;
+  max-height: 6rem;
+  resize: none;
+  overflow-y: auto;
 }
 .chat .no-idea {
   padding: 0.3rem 0.6rem;
   font-size: 0.8rem;
   font-weight: 500;
+}
+.chat-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.chat-menu-toggle,
+.send-icon {
+  display: none;
 }
 
 .vote-result {
@@ -542,7 +556,7 @@
     translate: none;
     width: auto;
     padding: 0.7rem;
-    grid-template: "head" auto "tabs" auto "main" minmax(0, 1fr) / 1fr;
+    grid-template: "head" auto "phase" auto "tabs" auto "main" minmax(0, 1fr) "actions" auto / 1fr;
     gap: 0.5rem;
   }
   .meeting-tabs {
@@ -574,6 +588,78 @@
     height: 0.5rem;
     border-radius: 50%;
     background: var(--danger);
+  }
+  .meeting h2 {
+    font-size: 1.05rem;
+  }
+  .meeting > header {
+    gap: 0.3rem 0.6rem;
+  }
+  .phase-banner {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.8rem;
+  }
+  .phase-banner > span {
+    display: none;
+  }
+  .phase-banner[data-stage="voting"] > strong {
+    font-size: 0.8rem;
+  }
+  .ballot-hint:not(.picking) {
+    display: none;
+  }
+  .meeting-actions {
+    flex-wrap: nowrap;
+    padding-top: 0.4rem;
+  }
+  .vote-bar button {
+    min-height: 2.4rem;
+    padding: 0.3rem 0.7rem;
+  }
+  .vote-status {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 0.75rem;
+  }
+  .vote-status:not([data-hurry]) .vote-missing {
+    display: none;
+  }
+  .meeting-actions[data-stage="discussion"] {
+    display: none;
+  }
+  .chat-tools {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.4rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-hi);
+  }
+  .chat[data-menu] .chat-tools {
+    display: flex;
+  }
+  .chat-tools button {
+    text-align: left;
+  }
+  .chat-menu-toggle {
+    display: block;
+    flex: none;
+    padding: 0.3rem 0.7rem;
+  }
+  .chat-menu-toggle[aria-expanded="true"] {
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .send {
+    display: grid;
+    place-items: center;
+    padding: 0.3rem 0.7rem;
+  }
+  .send-label {
+    display: none;
+  }
+  .send-icon {
+    display: block;
   }
   .meeting-board,
   .chat {
@@ -680,4 +766,179 @@
   height: 1.6rem;
   padding: 0;
   line-height: 1;
+}
+
+.phase-banner {
+  grid-area: phase;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hi);
+  font-size: 0.85rem;
+}
+.phase-banner ol {
+  display: flex;
+  gap: 0.3rem;
+}
+.phase-banner li {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  color: var(--muted);
+}
+.phase-banner li b {
+  margin-right: 0.15rem;
+}
+.phase-banner li[aria-current="step"] {
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+}
+.phase-banner span {
+  color: var(--muted);
+}
+.phase-banner strong {
+  color: #fff;
+}
+@keyframes phase-flash {
+  from {
+    background: rgba(244, 63, 94, 0.6);
+    scale: 1.03;
+  }
+  to {
+    background: var(--surface-hi);
+    scale: 1;
+  }
+}
+.phase-banner[data-stage="voting"] {
+  animation: phase-flash 1.2s ease-out;
+}
+.meeting-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+.vote-bar {
+  display: flex;
+  gap: 0.4rem;
+}
+.vote-bar button {
+  min-height: 2.6rem;
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+}
+.vote-bar button:disabled:not(.voted-for) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.vote-bar button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #fff;
+}
+.vote-bar .voted-for {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px #fff;
+}
+@keyframes vote-pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.55);
+  }
+}
+.vote-bar[data-ready] .primary:not([aria-pressed="true"]) {
+  animation: vote-pulse 1.4s ease-in-out infinite;
+}
+.vote-status {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.vote-status strong {
+  color: #fda4af;
+}
+.vote-status[data-done] strong {
+  color: var(--success);
+}
+.vote-status[data-hurry] > span:first-of-type {
+  color: var(--danger);
+  font-weight: 700;
+}
+.vote-missing {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.meeting .timer[data-reminder] {
+  --timer-color: var(--danger);
+  animation: vote-pulse 0.9s ease-in-out infinite;
+}
+.meeting .timer[data-reminder] .timer-label {
+  color: var(--danger);
+}
+.card-chevron {
+  align-self: center;
+  flex: none;
+  color: var(--muted);
+  transition: rotate 0.15s;
+}
+.card-button[aria-expanded="true"] .card-chevron {
+  rotate: 180deg;
+}
+.card-button:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.ballot ul.choosing .card-chevron {
+  display: none;
+}
+@keyframes pick-pulse {
+  50% {
+    border-color: #fff;
+  }
+}
+.ballot ul.choosing .player-card .card-button:not(:disabled) {
+  animation: pick-pulse 1.2s ease-in-out infinite;
+}
+.ready-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: vote-pulse 1.4s ease-in-out infinite;
+}
+.alibi-open:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.abstainers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phase-banner[data-stage="voting"],
+  .vote-bar[data-ready] .primary,
+  .meeting .timer[data-reminder],
+  .ballot ul.choosing .player-card .card-button:not(:disabled),
+  .ready-dot {
+    animation: none;
+  }
+}
+
+.chat .chat-tools:empty {
+  display: none;
 }

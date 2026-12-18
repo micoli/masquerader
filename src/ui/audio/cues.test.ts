@@ -33,6 +33,23 @@ describe('cues', () => {
   })
 })
 
+describe('voting cue', () => {
+  const during = (stage: 'discussion' | 'voting', result: object | null = null) => {
+    const { world } = startRound()
+    const snapshot = world.snapshotFor('a')
+    return { ...snapshot, phase: 'meeting' as const, meeting: { stage, result } } as unknown as typeof snapshot
+  }
+
+  it('rings when the vote opens, once', () => {
+    expect(cuesBetween(during('discussion'), during('voting'))).toEqual(['voting'])
+    expect(cuesBetween(during('voting'), during('voting'))).toEqual([])
+  })
+
+  it('leaves the ejection cue to the result', () => {
+    expect(cuesBetween(during('voting'), during('voting', { votes: {} }))).toEqual(['ejection'])
+  })
+})
+
 describe('death notice', () => {
   const { world } = startRound()
   const alive = world.snapshotFor('b')

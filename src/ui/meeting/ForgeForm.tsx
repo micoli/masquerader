@@ -23,7 +23,9 @@ export const ForgeForm = ({ roster, selfId, onForge }: Props) => {
         if (author && about && author !== about) onForge(author, about)
       }}
     >
-      <strong>{t.forgeTitle}</strong>
+      <strong>
+        <i className="ready-dot" aria-hidden /> {t.forgeTitle}
+      </strong>
       <label>
         {t.forgeAuthor}
         <select value={author} onChange={(event) => setAuthor(event.target.value)}>

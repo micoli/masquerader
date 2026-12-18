@@ -7,6 +7,7 @@ const URGENT_SECONDS = 5
 interface Props {
   stage: MeetingView['stage']
   seconds: number
+  reminder?: string
   children?: ReactNode
 }
 
@@ -21,7 +22,7 @@ const useStageDuration = (stage: MeetingView['stage'], seconds: number) => {
   return Math.max(known, seconds, 1)
 }
 
-export const MeetingTimer = ({ stage, seconds, children }: Props) => {
+export const MeetingTimer = ({ stage, seconds, reminder, children }: Props) => {
   const { t } = useI18n()
   const total = useStageDuration(stage, seconds)
   const label = {
@@ -31,9 +32,14 @@ export const MeetingTimer = ({ stage, seconds, children }: Props) => {
   }[stage]
 
   return (
-    <div className={`timer ${stage}`} data-urgent={seconds <= URGENT_SECONDS || undefined} role="timer">
+    <div
+      className={`timer ${stage}`}
+      data-urgent={seconds <= URGENT_SECONDS || undefined}
+      data-reminder={reminder ? true : undefined}
+      role="timer"
+    >
       <div className="timer-head">
-        <span className="timer-label">{label}</span>
+        <span className="timer-label">{reminder ?? label}</span>
         <strong className="timer-value">
           {seconds}
           <small>s</small>

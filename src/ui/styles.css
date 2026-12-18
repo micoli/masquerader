@@ -29,7 +29,8 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-sm);
@@ -41,7 +42,8 @@ select {
     border-color 0.15s,
     transform 0.1s;
 }
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
 }
 :focus,
@@ -1578,6 +1580,7 @@ body {
   overscroll-behavior: none;
 }
 input,
+textarea,
 .chat ol {
   user-select: text;
   -webkit-user-select: text;

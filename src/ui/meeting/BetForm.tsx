@@ -25,7 +25,9 @@ export const BetForm = ({ roster, selfId, placed, onBet }: Props) => {
       }}
     >
       <label>
-        {t.betTitle}
+        <span>
+          <i className="ready-dot" aria-hidden /> {t.betTitle}
+        </span>
         <select value={target} onChange={(event) => setTarget(event.target.value)}>
           <option value="">{t.betNobody}</option>
           {candidates.map((player) => (
