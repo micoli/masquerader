@@ -172,6 +172,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
         dead: fate !== 'survived',
       }),
     ),
+  identityChanges: [],
   players: [],
   bodies: [],
   role: summary.players.find((player) => player.id === SELF)!.role,

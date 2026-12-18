@@ -25,12 +25,14 @@ interface Props {
   taken: string[]
   // The colour the game gave this player, shown while they have no preference.
   current?: string
+  // The colour cannot be chosen: it stays the one the game gave.
+  colourLocked?: boolean
   // Either the outfit is put on with each change, or once with the Wear button.
   confirm: { onWear: (dress: Dress) => void; onCancel: () => void } | { onChange: (dress: Dress) => void }
 }
 
 // Renders its parts side by side so that the caller lays them out (a grid in the dialog, a column in the lobby).
-export const OutfitEditor = ({ universe: first = 'historical', taken, current, confirm }: Props) => {
+export const OutfitEditor = ({ universe: first = 'historical', taken, current, colourLocked, confirm }: Props) => {
   const { t } = useI18n()
   const [dress, setDraft] = useState(loadDress)
   const [tab, setTab] = useState<Tab>('presets')
@@ -71,7 +73,7 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
         ))}
       </nav>
       <nav className="outfit-tabs" role="tablist">
-        {TABS.map((id) => (
+        {TABS.filter((id) => !(colourLocked && id === 'colour')).map((id) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'chosen' : undefined} onClick={() => setTab(id)}>
             {t.outfitTabs[id]}
           </button>

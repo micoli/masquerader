@@ -606,6 +606,8 @@ export const en: Messages = {
   voiceVolume: 'Voice volume',
   outfit: 'Outfit',
   myOutfit: 'My outfit',
+  renamed: (from: string, to: string) => `${from} is now known as ${to}`,
+  restyled: (name: string) => `${name} changed outfit`,
   silhouette: 'Silhouette',
   randomOutfit: 'Random outfit',
   previousSilhouette: 'Previous silhouette',

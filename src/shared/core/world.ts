@@ -67,6 +67,7 @@ import type {
   Actions,
   Body,
   DoorsView,
+  IdentityChange,
   Performance,
   Phase,
   Point,
@@ -122,6 +123,8 @@ export interface Inspected extends Point {
   alive: boolean
 }
 
+const IDENTITY_CHANGES_KEPT = 5
+
 export const cleanName = (name: unknown): string => String(name).trim().slice(0, NAME_LENGTH)
 
 export class World {
@@ -135,6 +138,8 @@ export class World {
   // Set by a tutorial lesson: impostor bots neither kill nor sabotage unless told to.
   directed = false
   private players = new Map<string, Player>()
+  private identityChanges: IdentityChange[] = []
+  private identityCount = 0
   private bodies: Corpse[] = []
   private meeting: Meeting | null = null
   private current: Building = DEFAULT_BUILDING
@@ -518,6 +523,7 @@ export class World {
       selfId,
       successor: this.successor(),
       settings: this.settings,
+      identityChanges: this.identityChanges,
       roster: all
         .filter((p) => !p.waiting || p === self)
         .map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
@@ -1103,15 +1109,34 @@ export class World {
   // The outfit is locked once a round starts, except for those waiting for the next one.
   private rename(player: Player, name: string): void {
     const kept = cleanName(name)
-    if (kept) player.name = kept
+    if (!kept || kept === player.name) return
+    const from = player.name
+    player.name = kept
+    if (this.inRound(player)) this.announce({ kind: 'name', from, to: kept })
+  }
+
+  private inRound(player: Player): boolean {
+    return this.phase !== 'lobby' && !player.waiting
+  }
+
+  private announce(change: Omit<IdentityChange, 'id'>): void {
+    this.identityChanges = [...this.identityChanges, { id: ++this.identityCount, ...change }].slice(-IDENTITY_CHANGES_KEPT)
   }
 
   private dress(player: Player, wardrobe: Wardrobe, color: string | null): void {
-    if (this.phase !== 'lobby' && !player.waiting) return
+    if (this.inRound(player)) return this.restyle(player, wardrobe)
     player.wardrobe = sanitizeWardrobe(wardrobe, player.wardrobe)
     player.outfit = player.wardrobe[this.current.universe]
     player.preferredColor = sanitizeColor(color)
     player.color = this.pickColor(player.preferredColor, player)
+  }
+
+  // The colour is the identity of a player and never changes during a round.
+  private restyle(player: Player, wardrobe: Wardrobe): void {
+    const before = JSON.stringify(player.outfit)
+    player.wardrobe = sanitizeWardrobe(wardrobe, player.wardrobe)
+    player.outfit = player.wardrobe[this.current.universe]
+    if (JSON.stringify(player.outfit) !== before) this.announce({ kind: 'outfit', from: player.name, to: player.name })
   }
 
   private pickColor(preferred: string | null, self?: Player): string {

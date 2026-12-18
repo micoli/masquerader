@@ -15,6 +15,7 @@ import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
 import { HostBar } from '../hud/HostBar'
+import { IdentityNotice } from '../hud/IdentityNotice'
 import { Notebook } from '../hud/Notebook'
 import { Notice } from '../hud/Notice'
 import { RoleBanner } from '../hud/RoleBanner'
@@ -242,7 +243,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
         <EndScreen snapshot={snapshot} winner={snapshot.winner} summary={snapshot.summary} controls={session.controls} onAct={act} />
       )}
       <Notice state={state} />
-      {snapshot?.roster.find((p) => p.id === snapshot.selfId)?.waiting && (
+      {snapshot && <IdentityNotice snapshot={snapshot} />}
+      {snapshot && snapshot.phase !== 'lobby' && snapshot.phase !== 'ended' && !snapshot.meeting && (
         <div className="waiting-outfit">
           <OutfitButton snapshot={snapshot} onAct={act} />
         </div>

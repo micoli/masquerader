@@ -25,6 +25,7 @@ export const OutfitButton = ({ snapshot, onAct }: Props) => {
           universe={BUILDINGS[snapshot.building]?.universe}
           taken={taken}
           current={self?.color}
+          colourLocked={!self?.waiting}
           onDress={(dress) => onAct({ kind: 'dress', ...dress })}
           onClose={() => setOpen(false)}
         />

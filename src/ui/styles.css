@@ -833,6 +833,24 @@ a {
 .outfit-button {
   width: 100%;
 }
+.identity-notice {
+  position: absolute;
+  top: 9.5rem;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+.identity-notice p {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius);
+  text-align: center;
+}
 .waiting-outfit {
   position: absolute;
   top: 6.5rem;

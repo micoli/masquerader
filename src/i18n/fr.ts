@@ -618,6 +618,8 @@ export const fr = {
   voiceVolume: 'Volume des voix',
   outfit: 'Tenue',
   myOutfit: 'Ma tenue',
+  renamed: (from: string, to: string) => `${from} est maintenant connu sous le nom de ${to}`,
+  restyled: (name: string) => `${name} a changé de tenue`,
   silhouette: 'Silhouette',
   randomOutfit: 'Tenue au hasard',
   previousSilhouette: 'Silhouette précédente',
