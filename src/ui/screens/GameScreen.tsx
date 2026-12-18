@@ -230,6 +230,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
           alive={snapshot.alive && !snapshot.spectating}
           meeting={snapshot.meeting}
           active={active}
+          building={BUILDINGS[snapshot.building]}
           spots={spotsOf(snapshot)}
           here={hereOf(snapshot)}
           special={snapshot.special}

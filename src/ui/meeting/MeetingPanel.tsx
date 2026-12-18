@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { Building } from '../../shared/building/building'
 import type { Action, MeetingView, PlayerInfo, PowerView, Spot } from '../../shared/core/types'
 import type { SpecialRole } from '../../shared/roles/roles'
 import { PlayerTag } from '../hud/PlayerTag'
@@ -9,6 +10,7 @@ import { BetForm } from './BetForm'
 import { Chat } from './Chat'
 import { ForgeForm } from './ForgeForm'
 import { MeetingTimer } from './MeetingTimer'
+import { MinimapToggle } from './MinimapToggle'
 import { SkipButton } from './SkipButton'
 import { VoteResultView } from './VoteResultView'
 import './MeetingPanel.css'
@@ -19,6 +21,7 @@ interface Props {
   alive: boolean
   meeting: MeetingView
   active: boolean
+  building: Building | undefined
   spots: Spot[]
   here: Spot | null
   special: SpecialRole | null
@@ -30,7 +33,7 @@ type Tab = 'vote' | 'discussion'
 
 const finePointer = () => window.matchMedia('(pointer: fine)').matches
 
-export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, here, special, power, onAct }: Props) => {
+export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building, spots, here, special, power, onAct }: Props) => {
   const { t } = useI18n()
   const [tab, setTab] = useState<Tab>('vote')
   const [autoFocus] = useState(() => active && finePointer())
@@ -82,6 +85,7 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
           roster={roster}
           ghost={!alive}
           canSayNoIdea={!saidNoIdea}
+          lead={building && <MinimapToggle building={building} here={here} />}
           autoFocus={autoFocus}
           onSend={(text) => onAct({ kind: 'chat', text })}
           onNoIdea={() => onAct({ kind: 'remark', remark: 'noIdea', about: null })}

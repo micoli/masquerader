@@ -15,12 +15,14 @@ interface Props {
   autoFocus: boolean
   onSend: (text: string) => void
   onNoIdea: () => void
+  // Shown above the first message.
+  lead?: ReactNode
   children?: ReactNode
 }
 
 const continues = (entry: ChatLine, previous: ChatLine | undefined) => previous?.from === entry.from && previous.ghost === entry.ghost
 
-export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, onNoIdea, children }: Props) => {
+export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, onNoIdea, lead, children }: Props) => {
   const { t } = useI18n()
   const [text, setText] = useState('')
   const find = (id: string | null) => roster.find((p) => p.id === id)
@@ -76,6 +78,7 @@ export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, 
             </li>
           ))
           .reverse()}
+        {lead && <li className="lead">{lead}</li>}
       </ol>
       {children}
       <form onSubmit={send}>

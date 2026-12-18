@@ -20,7 +20,8 @@ const rosterFor = (scenario: Scenario): PlayerInfo[] => [
   ...BOT_NAMES.slice(0, 6).map((name, i) => player(`bot-${i + 1}`, name, COLORS[i], `bot-${i + 1}` === VICTIM)),
 ]
 
-const SPOTS = spots(Object.values(BUILDINGS)[0]!)
+const BUILDING = Object.values(BUILDINGS)[0]!
+const SPOTS = spots(BUILDING)
 
 const votersOf = (roster: PlayerInfo[]): Voter[] => roster.map(({ id, dead }) => ({ id, alive: !dead, connected: true, bot: id !== SELF }))
 
@@ -81,6 +82,7 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
       alive={!ghost}
       meeting={meeting.viewFor(SELF, ghost)}
       active
+      building={BUILDING}
       spots={SPOTS}
       here={SPOTS[0]!}
       special={null}

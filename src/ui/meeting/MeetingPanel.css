@@ -619,3 +619,65 @@
   gap: 0.2rem;
   font-size: 0.8rem;
 }
+
+.chat li.lead {
+  display: block;
+}
+.minimap-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.minimap-toggle {
+  align-self: flex-start;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.minimap {
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+}
+.minimap path {
+  fill: var(--surface-hi);
+  stroke: var(--border);
+  stroke-width: 0.06;
+  stroke-linejoin: round;
+}
+.minimap path[data-current] {
+  fill: var(--accent);
+  stroke: #fff;
+}
+.minimap text {
+  fill: var(--text);
+  font-size: 0.45px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.minimap-frame {
+  position: relative;
+}
+.minimap {
+  display: block;
+  touch-action: none;
+}
+.minimap[data-zoomed] {
+  cursor: grab;
+}
+.minimap-zoom {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.minimap-zoom button {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  line-height: 1;
+}
