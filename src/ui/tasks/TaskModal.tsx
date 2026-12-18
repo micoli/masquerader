@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { Universe } from '../../shared/building/buildingSchema'
 import type { TaskView } from '../../shared/core/types'
 import { loadTaskHelpSeen, saveTaskHelpSeen } from '../common/storage'
 import { useIsTouch } from '../common/useIsTouch'
@@ -55,11 +56,12 @@ const VALIDATED_MS = 1000
 interface Props {
   task: TaskView
   practice?: boolean
+  universe?: Universe
   onDone: () => void
   onClose: () => void
 }
 
-export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
+export const TaskModal = ({ task, practice, universe, onDone, onClose }: Props) => {
   const { t } = useI18n()
   const [round, setRound] = useState(0)
   const [succeeded, setSucceeded] = useState(false)
@@ -106,7 +108,12 @@ export const TaskModal = ({ task, practice, onDone, onClose }: Props) => {
   }
 
   return (
-    <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={taskLabel(t, task.kind, task.step)}>
+    <div
+      className={validated ? 'task-modal celebrating' : 'task-modal'}
+      data-universe={universe}
+      role="dialog"
+      aria-label={taskLabel(t, task.kind, task.step)}
+    >
       <header>
         {touch && hint && !helping && (
           <button className="task-help" aria-label={t.help} onClick={() => setHelping(true)}>

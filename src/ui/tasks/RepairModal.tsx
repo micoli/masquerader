@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { Universe } from '../../shared/building/buildingSchema'
 import { LightsGame } from './LightsGame'
 import { RadioGame } from './RadioGame'
 
@@ -7,11 +8,12 @@ const VALIDATED_MS = 1000
 
 interface Props {
   kind: 'lights' | 'communications'
+  universe?: Universe
   onDone: () => void
   onClose: () => void
 }
 
-export const RepairModal = ({ kind, onDone, onClose }: Props) => {
+export const RepairModal = ({ kind, universe, onDone, onClose }: Props) => {
   const { t } = useI18n()
   const [validated, setValidated] = useState(false)
   // The parent passes a new callback on every snapshot.
@@ -29,7 +31,7 @@ export const RepairModal = ({ kind, onDone, onClose }: Props) => {
   const Game = kind === 'lights' ? LightsGame : RadioGame
 
   return (
-    <div className={validated ? 'task-modal celebrating' : 'task-modal'} role="dialog" aria-label={title}>
+    <div className={validated ? 'task-modal celebrating' : 'task-modal'} data-universe={universe} role="dialog" aria-label={title}>
       <header>
         <button aria-label={t.close} onClick={onClose}>
           ✕
