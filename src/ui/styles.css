@@ -1993,6 +1993,11 @@ kbd {
 .lobby-tutorial-buttons button {
   flex: 1 1 0;
 }
+  display: flex;
+  gap: 0.4rem;
+}
+.lobby-panel .practice-role button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
 .lobby-panel .practice-role {
   position: static;
   translate: none;

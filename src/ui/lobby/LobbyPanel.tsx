@@ -26,13 +26,14 @@ interface Props {
 export const LobbyPanel = ({ snapshot, controls, code, shareable, initialTab = 'players', onTutorial, onAct, onRename }: Props) => {
   const { t } = useI18n()
   const [tab, setTab] = useState<LobbyTab>(initialTab)
+  const [open, setOpen] = useState(true)
   const present = snapshot.roster.filter((player) => player.connected)
   const bots = snapshot.roster.filter((player) => player.bot).length
   const humans = present.filter((player) => !player.bot).length
   const missing = MIN_PLAYERS - snapshot.roster.length
 
   return (
-    <details className="lobby-panel" open>
+    <details className="lobby-panel" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>
         <span className="mask">🎭</span>
         {t.lobbyTitle}
@@ -48,6 +49,7 @@ export const LobbyPanel = ({ snapshot, controls, code, shareable, initialTab = '
             controls={controls}
             code={shareable ? code : undefined}
             onTutorial={onTutorial}
+            onCollapse={() => setOpen(false)}
             onAct={onAct}
             onRename={onRename}
           />

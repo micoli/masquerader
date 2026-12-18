@@ -15,11 +15,12 @@ interface Props {
   controls?: HostControls
   code?: string
   onTutorial?: (lesson: LessonId) => void
+  onCollapse?: () => void
   onAct: (action: Action) => void
   onRename: (name: string) => void
 }
 
-export const LobbyPlayersTab = ({ snapshot, controls, code, onTutorial, onAct, onRename }: Props) => {
+export const LobbyPlayersTab = ({ snapshot, controls, code, onTutorial, onCollapse, onAct, onRename }: Props) => {
   const { t } = useI18n()
   const present = sortRoster(snapshot.roster).filter((player) => player.connected)
   const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
@@ -76,7 +77,7 @@ export const LobbyPlayersTab = ({ snapshot, controls, code, onTutorial, onAct, o
 
       {onTutorial && <LobbyTutorialButtons onStart={onTutorial} />}
 
-      <PracticeRoleToggle snapshot={snapshot} onAct={onAct} />
+      <PracticeRoleToggle snapshot={snapshot} onAct={onAct} onChosen={onCollapse} />
     </>
   )
 }
