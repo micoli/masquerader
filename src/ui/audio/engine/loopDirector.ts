@@ -1,0 +1,74 @@
+import { Howl } from 'howler'
+import type { Universe } from '../../../shared/building/buildingSchema'
+import { type Bus, onBusChange, playbackVolume } from './audioBus'
+
+const FADE_MS = 1500
+
+// Howler types the getter of a sound's volume as number | Howl.
+const volumeOf = (howl: Howl, id: number) => Number(howl.volume(id))
+
+const DUCK_FADE_MS = 250
+
+interface Options {
+  folder: string
+  bus: Bus
+}
+
+interface Loop {
+  howl: Howl
+  id: number | null
+  stopTimer: ReturnType<typeof setTimeout> | null
+}
+
+// One looping file per universe, crossfaded when the universe changes; null fades everything out.
+export const createLoopDirector = ({ folder, bus }: Options) => {
+  const dir = `${import.meta.env.BASE_URL}audio/${folder}/`
+  const loops = new Map<Universe, Loop>()
+  let current: Universe | null = null
+
+  const loopOf = (universe: Universe): Loop => {
+    const existing = loops.get(universe)
+    if (existing) return existing
+    const howl = new Howl({ src: [`${dir}${universe}.mp3`], loop: true, volume: 0, html5: true })
+    const loop = { howl, id: null, stopTimer: null }
+    loops.set(universe, loop)
+    return loop
+  }
+
+  const fadeOut = (universe: Universe) => {
+    const loop = loops.get(universe)
+    if (!loop || loop.id === null) return
+    const { howl, id } = loop
+    howl.fade(volumeOf(howl, id), 0, FADE_MS, id)
+    // A stopped sound is reusable, a paused one is not: Howler would start a second sound next time.
+    loop.stopTimer = setTimeout(() => {
+      howl.stop(id)
+      loop.id = null
+      loop.stopTimer = null
+    }, FADE_MS)
+  }
+
+  const fadeIn = (universe: Universe) => {
+    const loop = loopOf(universe)
+    if (loop.stopTimer) clearTimeout(loop.stopTimer)
+    loop.stopTimer = null
+    if (loop.id === null) {
+      loop.id = loop.howl.play()
+      loop.howl.volume(0, loop.id)
+    }
+    loop.howl.fade(volumeOf(loop.howl, loop.id), playbackVolume(bus), FADE_MS, loop.id)
+  }
+
+  onBusChange(() => {
+    const loop = current && loops.get(current)
+    if (!loop || loop.id === null) return
+    loop.howl.fade(volumeOf(loop.howl, loop.id), playbackVolume(bus), DUCK_FADE_MS, loop.id)
+  })
+
+  return (universe: Universe | null) => {
+    if (universe === current) return
+    if (current) fadeOut(current)
+    current = universe
+    if (universe) fadeIn(universe)
+  }
+}

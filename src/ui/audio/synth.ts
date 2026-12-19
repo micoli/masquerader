@@ -1,6 +1,6 @@
 import type { Cue } from './cues'
+import { isMuted } from './engine/audioBus'
 
-const MUTE_KEY = 'muted'
 const VOLUME = 0.12
 
 // Each note: frequency in Hz, start and duration in seconds.
@@ -81,6 +81,20 @@ const TUNES: Record<Cue, { wave: OscillatorType; notes: [number, number, number]
       [784, 0.3, 0.5],
     ],
   },
+  doors: {
+    wave: 'sawtooth',
+    notes: [
+      [110, 0, 0.15],
+      [82, 0.15, 0.3],
+    ],
+  },
+  repaired: {
+    wave: 'sine',
+    notes: [
+      [523, 0, 0.12],
+      [784, 0.12, 0.3],
+    ],
+  },
   defeat: {
     wave: 'triangle',
     notes: [
@@ -92,10 +106,6 @@ const TUNES: Record<Cue, { wave: OscillatorType; notes: [number, number, number]
 }
 
 let context: AudioContext | null = null
-
-export const isMuted = () => localStorage.getItem(MUTE_KEY) === 'true'
-
-export const setMuted = (muted: boolean) => localStorage.setItem(MUTE_KEY, String(muted))
 
 // Browsers only let audio start from a user gesture.
 const unlock = () => {
@@ -121,7 +131,7 @@ const tone = (audio: AudioContext, wave: OscillatorType, frequency: number, star
   oscillator.stop(at + duration)
 }
 
-export const play = (cue: Cue) => {
+export const playTune = (cue: Cue) => {
   if (!context || isMuted()) return
   const { wave, notes } = TUNES[cue]
   for (const [frequency, start, duration] of notes) tone(context, wave, frequency, start, duration)

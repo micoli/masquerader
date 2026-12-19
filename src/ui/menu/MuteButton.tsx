@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import { isMuted, setMuted } from '../audio/sound'
+import { isMuted, setMuted } from '../audio/engine/audioBus'
 
 export const MuteButton = () => {
   const { t } = useI18n()

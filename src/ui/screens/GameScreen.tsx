@@ -8,6 +8,9 @@ import { locate, spots } from '../../shared/building/locate'
 import type { Action, Point, Snapshot, Spot, TaskKind } from '../../shared/core/types'
 import type { LessonId } from '../../shared/tutorial/lesson'
 import { useCues } from '../audio/useCues'
+import { useFootsteps } from '../audio/useFootsteps'
+import { useMusic } from '../audio/useMusic'
+import { useVoiceDucking } from '../audio/useVoiceDucking'
 import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
 import { usePreparedPortraits } from '../common/usePreparedPortraits'
@@ -95,6 +98,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
   labelRef.current = label
   const { snapshot } = state
   const death = useCues(snapshot, active)
+  useFootsteps(snapshot, active)
+  useVoiceDucking(voice)
   const reveal = useRoleReveal(snapshot)
   useVoiceRoute(session, voice)
   const voiceChat = useVoiceChat(session, voice, snapshot?.selfId)
@@ -116,6 +121,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
   }, [use])
   const closeWindow = useCallback(() => setOpenTask(null), [])
   const universe = snapshot ? BUILDINGS[snapshot.building]?.universe : undefined
+  useMusic(universe, active)
   // Walking away or a meeting closes the task.
   const task = openTask === use ? snapshot?.tasks.find((candidate) => candidate.id === use) : undefined
   const repairing = openTask === REPAIR && use === REPAIR

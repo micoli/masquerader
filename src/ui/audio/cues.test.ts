@@ -13,6 +13,16 @@ const startRound = () => {
 }
 
 describe('cues', () => {
+  it('tells when the doors shut and when a sabotage is repaired', () => {
+    const { world } = startRound()
+    const base = world.snapshotFor('a')
+    const shut = { ...base, doors: { room: 'hall', seconds: 5 } }
+    const sabotaged = { ...base, sabotage: { kind: 'lights', seconds: null, stations: [] } } as typeof base
+    expect(cuesBetween(base, shut)).toEqual(['doors'])
+    expect(cuesBetween(shut, shut)).toEqual([])
+    expect(cuesBetween(sabotaged, base)).toEqual(['repaired'])
+  })
+
   it('announces the start of a round once', () => {
     const { world, lobby } = startRound()
     const started = world.snapshotFor('a')
