@@ -25,6 +25,11 @@ interface Derived {
   performers: PlayerState[]
   alarms: Marked[]
   self: PlayerState | undefined
+  bodies: (Point & { id: string; key: string })[]
+  // A mimic is drawn as the player it copies, under an id of its own.
+  mimics: PlayerState[]
+  // The ids of everything that has a mesh.
+  known: Set<string>
 }
 
 // From the first threshold of the Terror, the lights flicker now and then.
@@ -112,12 +117,18 @@ export class GameRenderer {
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
     if (snapshot.building !== this.building.id) this.rebuild(snapshot.building)
+    const infos = new Map(snapshot.roster.map((info) => [info.id, info]))
+    const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
+    const mimics = snapshot.players.filter((state) => !infos.has(state.id) && state.disguise && infos.has(state.disguise))
     this.derived = {
       states: new Map(snapshot.players.map((state) => [state.id, state])),
-      infos: new Map(snapshot.roster.map((info) => [info.id, info])),
+      infos,
       performers: snapshot.players.filter((state) => state.performing),
       alarms: this.markedOf(snapshot)?.sabotage?.stations.map((station) => propOf(station)) ?? [],
       self: snapshot.players.find((state) => state.id === snapshot.selfId),
+      bodies,
+      mimics,
+      known: new Set([...infos.keys(), ...bodies.map((body) => body.key), ...mimics.map(({ id }) => id)]),
     }
     this.stations = this.stationsOf(snapshot)
   }
@@ -188,11 +199,7 @@ export class GameRenderer {
     this.camera.updateProjectionMatrix()
   }
 
-  private syncMeshes(snapshot: Snapshot, { states, infos }: Derived, dt: number): void {
-    const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
-    // A mimic is drawn as the player it copies, under an id of its own.
-    const mimics = snapshot.players.filter((state) => !infos.has(state.id) && state.disguise && infos.has(state.disguise))
-    const known = new Set([...infos.keys(), ...bodies.map((b) => b.key), ...mimics.map(({ id }) => id)])
+  private syncMeshes(snapshot: Snapshot, { states, infos, bodies, mimics, known }: Derived, dt: number): void {
     this.meshes.forEach((mesh, id) => {
       if (known.has(id)) return
       this.scene.remove(mesh.group)

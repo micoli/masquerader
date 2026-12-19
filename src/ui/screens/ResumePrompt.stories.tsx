@@ -20,4 +20,6 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+export const Searching: Story = { args: { searchMs: 60_000 } }
+
 export const NoHostFound: Story = {}

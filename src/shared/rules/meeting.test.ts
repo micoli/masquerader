@@ -106,3 +106,34 @@ describe('meeting discussion skip', () => {
     expect(m.stage).toBe('discussion')
   })
 })
+
+describe('meeting ballots', () => {
+  const settings = { ...DEFAULT_SETTINGS, discussionSeconds: 0, votingSeconds: 30 }
+  const voters = [
+    { id: 'a', alive: true, connected: true },
+    { id: 'b', alive: true, connected: true },
+  ]
+  const roleOf = () => 'crewmate' as const
+
+  it('ignores ballots for a player who left the game', () => {
+    const m = new Meeting('a', null, settings)
+    m.vote('a', 'gone')
+    m.vote('b', 'gone')
+    m.step(
+      0.1,
+      voters,
+      roleOf,
+      () => null,
+      (id) => id !== 'gone',
+    )
+    expect(m.result?.ejected).toBeNull()
+  })
+
+  it('ejects the player who got the most ballots', () => {
+    const m = new Meeting('a', null, settings)
+    m.vote('a', 'b')
+    m.vote('b', 'b')
+    m.step(0.1, voters, roleOf)
+    expect(m.result?.ejected).toBe('b')
+  })
+})

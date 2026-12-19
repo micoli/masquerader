@@ -31,12 +31,11 @@ export const ResumePrompt = ({ session, onResume, onDiscard, searchMs = HOST_SEA
     }
   }, [session, searchMs])
 
-  if (!searched) return null
   return (
     <div className="notice resume">
       <p>{t.resumePrompt}</p>
-      <button type="button" onClick={onResume}>
-        {t.resumeGame}
+      <button type="button" disabled={!searched} onClick={onResume}>
+        {searched ? t.resumeGame : t.resumeSearching}
       </button>
     </div>
   )

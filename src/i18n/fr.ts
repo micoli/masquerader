@@ -118,6 +118,7 @@ export const fr = {
   hostAway: (successor: string, elapsed: string) =>
     `Hôte injoignable depuis ${elapsed} : la partie est figée. Sans retour d'ici quelques secondes, ${successor} la reprend.`,
   resumeGame: 'Reprendre la partie',
+  resumeSearching: "Recherche d'un hôte…",
   resumePrompt: "Vous aviez hébergé cette partie et personne ne l'a reprise. La reprendre là où elle s'est arrêtée ?",
   successor: "Reprend la partie si l'hôte disparaît",
   replaced: 'Votre place a été reprise depuis un autre onglet ou appareil.',

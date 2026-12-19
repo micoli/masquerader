@@ -35,7 +35,7 @@ export const useVoiceChat = (session: Session, voice: VoiceChat | undefined, sel
     if (!voice) return
     voice.start().then(
       () => {
-        setTalking(true)
+        setTalking(voice.talking)
         setUnavailable(false)
       },
       () => setUnavailable(true),

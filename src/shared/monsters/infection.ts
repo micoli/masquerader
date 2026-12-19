@@ -19,3 +19,22 @@ export const isCurable = (player: { infected?: number | null }): boolean => {
   const stage = stageOf(player.infected)
   return stage === 1 || stage === 2
 }
+
+// The infection worsens with time. Returns how many players are infected, and whether one was lost just now.
+export const stepIncubation = (
+  players: { alive: boolean; waiting: boolean; infected: number | null; immune: number }[],
+  dt: number,
+): { sick: number; lost: boolean } => {
+  let sick = 0
+  let lost = false
+  players.forEach((player) => {
+    player.immune = Math.max(0, player.immune - dt)
+    if (!player.alive || player.waiting) player.infected = null
+    if (player.infected === null) return
+    const before = stageOf(player.infected)
+    player.infected += dt
+    sick++
+    if (before < 3 && isLost(player)) lost = true
+  })
+  return { sick, lost }
+}

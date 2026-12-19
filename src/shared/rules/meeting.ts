@@ -114,6 +114,7 @@ export class Meeting {
     voters: Voter[],
     roleOf: (id: string) => Role | null,
     specialOf: (id: string) => SpecialRole | null = () => null,
+    exists: (id: string) => boolean = () => true,
   ): boolean {
     this.remaining -= dt
     const expected = voters.filter((v) => v.alive && v.connected)
@@ -128,7 +129,8 @@ export class Meeting {
       this.remaining = this.settings.votingSeconds
       return false
     }
-    const ejected = tally(this.votes)
+    // A ballot for someone who has left the game counts for nobody.
+    const ejected = tally(new Map([...this.votes].filter(([, target]) => target === null || exists(target))))
     this.result = {
       votes: Object.fromEntries(this.votes),
       ejected,

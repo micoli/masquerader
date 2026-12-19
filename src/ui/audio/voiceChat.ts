@@ -4,9 +4,14 @@ const VOLUME_KEY = 'voiceVolume'
 const SPEAKING_LEVEL = 0.02
 const SPEAKING_CACHE_MS = 100
 
+interface Tap {
+  analyser: AnalyserNode
+  source: MediaStreamAudioSourceNode
+}
+
 interface Incoming {
   audio: HTMLAudioElement
-  analyser: AnalyserNode | null
+  tap: Tap | null
 }
 
 export interface Speaking {
@@ -14,22 +19,32 @@ export interface Speaking {
   others: string[]
 }
 
+// An audio element throws on a volume outside 0..1 or NaN, as a corrupted storage may give.
+const clampVolume = (volume: number): number => (Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 1)
+
 const loadVolume = (): number => {
   const saved = localStorage.getItem(VOLUME_KEY)
-  return saved === null ? 1 : Number(saved)
+  return saved === null ? 1 : clampVolume(Number(saved))
 }
 
-const levelOf = (analyser: AnalyserNode | null): number => {
-  if (!analyser) return 0
-  const samples = new Float32Array(analyser.fftSize)
+let samples = new Float32Array(0)
+
+const levelOf = (tap: Tap | null): number => {
+  if (!tap) return 0
+  const { analyser } = tap
+  if (samples.length < analyser.fftSize) samples = new Float32Array(analyser.fftSize)
   analyser.getFloatTimeDomainData(samples)
-  return Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length)
+  let sum = 0
+  for (let index = 0; index < analyser.fftSize; index++) sum += samples[index]! * samples[index]!
+  return Math.sqrt(sum / analyser.fftSize)
 }
 
 // Each listener gets its own copy of the microphone, muted whenever the host says it may not hear it.
 export class VoiceChat {
   private mic: MediaStream | null = null
-  private micAnalyser: AnalyserNode | null = null
+  private micTap: Tap | null = null
+  private starting: Promise<void> | null = null
+  private cancelled = false
   private context: AudioContext | null = null
   private route: VoiceRoute = { listeners: [], speakers: {} }
   private volume = loadVolume()
@@ -53,21 +68,32 @@ export class VoiceChat {
     return this.volume
   }
 
-  async start(): Promise<void> {
-    if (this.mic) return
-    this.mic = await navigator.mediaDevices.getUserMedia({
+  // Concurrent calls share one request, and a stop asked meanwhile releases the microphone once granted.
+  start(): Promise<void> {
+    if (this.mic) return Promise.resolve()
+    this.cancelled = false
+    this.starting ??= this.openMic().finally(() => (this.starting = null))
+    return this.starting
+  }
+
+  private async openMic(): Promise<void> {
+    const mic = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     })
-    this.micAnalyser = this.analyse(this.mic)
+    if (this.cancelled) return mic.getTracks().forEach((track) => track.stop())
+    this.mic = mic
+    this.micTap = this.analyse(mic)
     this.apply()
   }
 
   stop(): void {
+    this.cancelled = !!this.starting
     this.outgoing.forEach((stream, peerId) => this.drop(stream, peerId))
     this.outgoing.clear()
     this.mic?.getTracks().forEach((track) => track.stop())
+    this.untap(this.micTap)
     this.mic = null
-    this.micAnalyser = null
+    this.micTap = null
   }
 
   setRoute(route: VoiceRoute): void {
@@ -82,8 +108,8 @@ export class VoiceChat {
   }
 
   setVolume(volume: number): void {
-    this.volume = volume
-    localStorage.setItem(VOLUME_KEY, String(volume))
+    this.volume = clampVolume(volume)
+    localStorage.setItem(VOLUME_KEY, String(this.volume))
     this.apply()
   }
 
@@ -97,16 +123,19 @@ export class VoiceChat {
   }
 
   private measureSpeaking(): Speaking {
-    const others = [...this.incoming].flatMap(([peerId, { analyser }]) => {
+    const others = [...this.incoming].flatMap(([peerId, { tap }]) => {
       const speaker = this.route.speakers[peerId]
-      return speaker && levelOf(analyser) > SPEAKING_LEVEL ? [speaker.id] : []
+      return speaker && levelOf(tap) > SPEAKING_LEVEL ? [speaker.id] : []
     })
-    return { self: this.open && levelOf(this.micAnalyser) > SPEAKING_LEVEL, others }
+    return { self: this.open && levelOf(this.micTap) > SPEAKING_LEVEL, others }
   }
 
   dispose(): void {
     this.stop()
-    this.incoming.forEach(({ audio }) => (audio.srcObject = null))
+    this.incoming.forEach(({ audio, tap }) => {
+      audio.srcObject = null
+      this.untap(tap)
+    })
     this.incoming.clear()
     void this.context?.close()
     window.removeEventListener('pointerdown', this.unblock)
@@ -125,29 +154,43 @@ export class VoiceChat {
         })
     }
     this.outgoing.forEach((stream, peerId) => {
+      if (this.route.listeners.includes(peerId)) return
+      this.drop(stream, peerId)
+      this.outgoing.delete(peerId)
+    })
+    this.outgoing.forEach((stream, peerId) => {
       const allowed = this.open && this.route.listeners.includes(peerId)
       stream.getAudioTracks().forEach((track) => (track.enabled = allowed))
     })
-    this.incoming.forEach(({ audio }, peerId) => (audio.volume = (this.route.speakers[peerId]?.volume ?? 0) * this.volume))
+    this.incoming.forEach(({ audio }, peerId) => (audio.volume = clampVolume((this.route.speakers[peerId]?.volume ?? 0) * this.volume)))
   }
 
   private receive(stream: MediaStream, peerId: string): void {
     const previous = this.incoming.get(peerId)
-    if (previous) previous.audio.srcObject = null
+    if (previous) {
+      previous.audio.srcObject = null
+      this.untap(previous.tap)
+    }
     const audio = new Audio()
     audio.srcObject = stream
     audio.volume = 0
     audio.play().catch(() => this.blocked.add(audio))
-    this.incoming.set(peerId, { audio, analyser: this.analyse(stream) })
+    this.incoming.set(peerId, { audio, tap: this.analyse(stream) })
     this.apply()
   }
 
-  private analyse(stream: MediaStream): AnalyserNode | null {
+  private analyse(stream: MediaStream): Tap | null {
     if (!stream.getAudioTracks().length) return null
     this.context ??= new AudioContext()
     const analyser = this.context.createAnalyser()
-    this.context.createMediaStreamSource(stream).connect(analyser)
-    return analyser
+    const source = this.context.createMediaStreamSource(stream)
+    source.connect(analyser)
+    return { analyser, source }
+  }
+
+  private untap(tap: Tap | null): void {
+    tap?.source.disconnect()
+    tap?.analyser.disconnect()
   }
 
   private drop(stream: MediaStream, peerId: string): void {

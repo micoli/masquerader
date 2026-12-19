@@ -1,11 +1,11 @@
 import * as Sentry from '@sentry/react'
 import { isDebugging } from '../ui/debug/debugParams'
 import { installGameMetrics } from './gameMetrics'
-import { scrubBreadcrumb, scrubEvent } from './scrub'
+import { scrubBreadcrumb, scrubEvent, scrubLog, scrubSpan } from './scrub'
 
 const dsn = import.meta.env.VITE_SENTRY_DSN
 
-// Nothing personal leaves the device: no user, no cookie, no header, no query, no seat token.
+// Nothing personal leaves the device: no user, no cookie, no header, no query, no seat token, no game code.
 if (dsn && !isDebugging()) {
   Sentry.init({
     dsn,
@@ -17,6 +17,8 @@ if (dsn && !isDebugging()) {
     beforeSend: scrubEvent,
     beforeSendTransaction: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
+    beforeSendSpan: scrubSpan,
+    beforeSendLog: scrubLog,
   })
   installGameMetrics()
 }

@@ -8,6 +8,7 @@ import { createTrysteroTransport, loadSavedGame, type SavedGame, savedGames } fr
 import type { Snapshot } from '../shared/core/types'
 import type { LessonId } from '../shared/tutorial/lesson'
 import { VoiceChat } from './audio/voiceChat'
+import { savedGameCode } from './common/hostedGame'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
 import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
 import { DebugGrid } from './debug/DebugGrid'
@@ -77,6 +78,17 @@ export const App = () => {
   const [lesson, setLesson] = useState<LessonId | null>(null)
   // Bumped to play the same lesson again from the start.
   const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (debugPlayers) return
+    let current = true
+    void savedGameCode(savedGames).then((code) => {
+      if (current && code) setGame((existing) => existing ?? joinGame(code, loadPlayerName()))
+    })
+    return () => {
+      current = false
+    }
+  }, [])
 
   useEffect(() => {
     setResumable(null)
