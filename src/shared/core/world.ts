@@ -266,7 +266,7 @@ export class World {
     world.current = BUILDINGS[id] ?? DEFAULT_BUILDING
     const saved = decode<WorldState>(state, { classes: CLASSES, wiring: { random }, shared: world.current })
     const { director, powers, ...fields } = saved
-    Object.assign(world, fields)
+    Object.assign(world, fields, { settings: { ...DEFAULT_SETTINGS, ...fields.settings } })
     world.players.forEach((player) => {
       player.wardrobe ??= startingWardrobe(player.outfit)
       player.infected ??= null
@@ -278,6 +278,7 @@ export class World {
       player.grace ??= 0
       player.freeing ??= false
     })
+    if (world.phase === 'playing') world.resetMimics(false)
     world.director.load(director)
     if (powers) world.powers.load(powers)
     return world
@@ -775,7 +776,7 @@ export class World {
     const omniscient = dead || spectating
     const impostor = self?.role === 'impostor'
     // Inside the aura of a madness creature, nobody else can be told by name or colour.
-    const blurred = !!self && self.alive && !self.waiting && this.hasTerror() && this.inAura(self)
+    const blurred = this.phase === 'playing' && !!self && self.alive && !self.waiting && this.hasTerror() && this.inAura(self)
     return {
       phase: this.phase,
       building: this.current.id,
