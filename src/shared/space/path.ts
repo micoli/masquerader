@@ -13,51 +13,112 @@ const NEIGHBOURS = [
 // Half a cell apart: between two thick walls, only the middle of a two-cell passage is free, off every cell centre.
 const STEP = 0.5
 
-const nodeOf = ({ x, y }: Point): Point => ({ x: Math.round(x / STEP), y: Math.round(y / STEP) })
+const UNKNOWN = 0
+const FREE = 1
+const BLOCKED = 2
 
-const pointOf = ({ x, y }: Point): Point => ({ x: x * STEP, y: y * STEP })
+const UNVISITED = -2
+const ROOT = -1
 
-// Every node that reaches the goal, with the next one towards it.
-const flood = (building: Building, goal: Point, shut: Shut, stopAt?: Point) => {
-  const columns = building.width / STEP + 1
-  const indexOf = ({ x, y }: Point) => y * columns + x
-  const end = nodeOf(goal)
-  const parents = new Map<number, Point | null>([[indexOf(end), null]])
-  const queue = [end]
-  for (const node of queue) {
+interface Grid {
+  columns: number
+  rows: number
+  // What a node is worth, worked out the first time a search looks at it: a collision test is the costly part.
+  blocked: Uint8Array
+  building: Building
+  shut: Shut
+}
+
+// A building never changes once compiled, and a shut set is reused while its doors stay shut.
+const grids = new WeakMap<Building, WeakMap<Shut, Grid>>()
+
+const gridOf = (building: Building, shut: Shut): Grid => {
+  const known = grids.get(building)?.get(shut)
+  if (known) return known
+  const columns = Math.round(building.width / STEP) + 1
+  const rows = Math.round(building.height / STEP) + 1
+  const grid = { columns, rows, blocked: new Uint8Array(columns * rows), building, shut }
+  const shuts = grids.get(building) ?? new WeakMap<Shut, Grid>()
+  shuts.set(shut, grid)
+  grids.set(building, shuts)
+  return grid
+}
+
+const isBlocked = ({ blocked, building, shut, columns }: Grid, index: number): boolean => {
+  const known = blocked[index]
+  if (known !== UNKNOWN) return known === BLOCKED
+  const result = collides(building, (index % columns) * STEP, Math.floor(index / columns) * STEP, shut)
+  blocked[index] = result ? BLOCKED : FREE
+  return result
+}
+
+const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
+
+const nodeOf = ({ columns, rows }: Grid, { x, y }: Point): Point => ({
+  x: clamp(Math.round(x / STEP), columns - 1),
+  y: clamp(Math.round(y / STEP), rows - 1),
+})
+
+const pointOf = (columns: number, index: number): Point => ({ x: (index % columns) * STEP, y: Math.floor(index / columns) * STEP })
+
+// Every node that reaches the goal, with the next one towards it; stops as soon as stopAt is reached.
+const flood = (grid: Grid, goal: Point, stopAt?: number) => {
+  const { columns, rows } = grid
+  const parents = new Int32Array(columns * rows).fill(UNVISITED)
+  const queue = new Int32Array(columns * rows)
+  const end = goal.y * columns + goal.x
+  parents[end] = ROOT
+  queue[0] = end
+  let tail = 1
+  for (let head = 0; head < tail; head++) {
+    const node = queue[head]!
+    const x = node % columns
+    const y = (node - x) / columns
     for (const offset of NEIGHBOURS) {
-      const next = { x: node.x + offset.x, y: node.y + offset.y }
-      if (parents.has(indexOf(next))) continue
-      const { x, y } = pointOf(next)
-      if (collides(building, x, y, shut)) continue
-      parents.set(indexOf(next), node)
-      queue.push(next)
-      if (stopAt && next.x === stopAt.x && next.y === stopAt.y) return { parents, indexOf }
+      const nx = x + offset.x
+      const ny = y + offset.y
+      if (nx < 0 || ny < 0 || nx >= columns || ny >= rows) continue
+      const next = ny * columns + nx
+      if (parents[next] !== UNVISITED || isBlocked(grid, next)) continue
+      parents[next] = node
+      queue[tail++] = next
+      if (next === stopAt) return parents
     }
   }
-  return { parents, indexOf }
+  return parents
 }
 
 export const reachableFrom = (building: Building, from: Point, shut = NOTHING_SHUT): ((point: Point) => boolean) => {
-  const { parents, indexOf } = flood(building, from, shut)
-  return (point) => parents.has(indexOf(nodeOf(point)))
+  const grid = gridOf(building, shut)
+  const start = nodeOf(grid, from)
+  const parents = flood(grid, start)
+  return (point) => {
+    const node = nodeOf(grid, point)
+    return parents[node.y * grid.columns + node.x] !== UNVISITED
+  }
 }
 
 // Points to walk through, in order; empty when the goal cannot be reached.
 export const findPath = (building: Building, from: Point, goal: Point, shut = NOTHING_SHUT): Point[] => {
-  const start = nodeOf(from)
-  const origin = pointOf(start)
-  const { parents, indexOf } = flood(building, goal, shut, collides(building, origin.x, origin.y, shut) ? undefined : start)
+  const grid = gridOf(building, shut)
+  const { columns, rows } = grid
+  const start = nodeOf(grid, from)
+  const startIndex = start.y * columns + start.x
+  const startBlocked = isBlocked(grid, startIndex)
+  const end = nodeOf(grid, goal)
+  const parents = flood(grid, end, startBlocked ? undefined : startIndex)
   // Next to a wall, the closest node may be out of reach: enter through the closest one around.
-  const distance = (node: Point) => Math.hypot(pointOf(node).x - from.x, pointOf(node).y - from.y)
+  const distance = (index: number) => Math.hypot(pointOf(columns, index).x - from.x, pointOf(columns, index).y - from.y)
   const around = () =>
     [-2, -1, 0, 1, 2]
       .flatMap((dy) => [-2, -1, 0, 1, 2].map((dx) => ({ x: start.x + dx, y: start.y + dy })))
-      .filter((node) => parents.has(indexOf(node)))
+      .filter(({ x, y }) => x >= 0 && y >= 0 && x < columns && y < rows)
+      .map(({ x, y }) => y * columns + x)
+      .filter((index) => parents[index] !== UNVISITED)
       .sort((a, b) => distance(a) - distance(b))[0]
-  const entry = collides(building, origin.x, origin.y, shut) ? around() : start
-  if (!entry || !parents.has(indexOf(entry))) return []
+  const entry = startBlocked ? around() : startIndex
+  if (entry === undefined || parents[entry] === UNVISITED) return []
   const path: Point[] = []
-  for (let node: Point | null = entry; node; node = parents.get(indexOf(node))!) path.push(pointOf(node))
+  for (let node = entry; node !== ROOT; node = parents[node]!) path.push(pointOf(columns, node))
   return path
 }
