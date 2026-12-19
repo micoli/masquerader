@@ -66,6 +66,10 @@ describe('elder signs', () => {
 
   it('score points and make the seal keeper', () => {
     const world = start()
+    // The bots would seal the Terror down and the round would never awaken.
+    ;(world as unknown as { players: Map<string, { brain: unknown }> }).players.forEach((player) => {
+      player.brain = null
+    })
     for (let use = 0; use < 2; use++) {
       world.place('host', horror.elderSigns[0]!)
       world.act('host', { kind: 'seal' })

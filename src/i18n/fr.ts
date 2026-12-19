@@ -553,6 +553,7 @@ export const fr = {
   },
   sawKill: (name: string) => `J'ai vu ${name} tuer !`,
   nearBody: (name: string) => `J'ai vu ${name} près du corps.`,
+  looksSick: (name: string) => `${name} a l'air malade.`,
   suspect: (name: string) => `Je pense que c'est ${name}.`,
   noIdea: "Je n'ai rien vu.",
   sawVent: (name: string) => `J'ai vu ${name} prendre un passage secret !`,

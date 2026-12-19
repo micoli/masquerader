@@ -542,6 +542,7 @@ export const en: Messages = {
   sawKill: (name: string) => `I saw ${name} kill!`,
   nearBody: (name: string) => `I saw ${name} near the body.`,
   suspect: (name: string) => `I think it is ${name}.`,
+  looksSick: (name: string) => `${name} looks sick.`,
   noIdea: 'I saw nothing.',
   sawVent: (name: string) => `I saw ${name} use a secret passage!`,
   alibi: (place: string, name?: string) => (name ? `My alibi: ${place}, with ${name}.` : `My alibi: ${place}.`),

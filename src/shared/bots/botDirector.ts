@@ -1,7 +1,8 @@
 import { centerOf } from '../building/furnish'
-import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE } from '../core/config'
+import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE, TERROR_WAKING } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { Actions, Point, Remark } from '../core/types'
+import { isCurable, stageOf } from '../monsters/infection'
 import type { Meeting } from '../rules/meeting'
 import { isAccusation } from '../rules/meeting'
 import { stationOf } from '../rules/tasks'
@@ -14,6 +15,7 @@ import type { Scene, Thinker } from './botScene'
 import { spotOf } from './trail'
 
 const CHASE_RANGE = 2
+const FLEE_MONSTER_RANGE = 3
 const FLEE_VENT_RANGE = 8
 const HIDE_SECONDS = 1.5
 const WANDER_MIN_SECONDS = 5
@@ -93,6 +95,7 @@ export class BotDirector {
     if (this.scene.sabotage() && bot.alive && bot.role === 'crewmate') this.mend(bot, dt)
     else this.labour(bot, dt)
     this.powers.use(bot, dt)
+    if (this.scene.actionsFor(bot).seal && this.wantsSign(bot)) this.scene.act(bot.id, { kind: 'seal' })
     if (bot.role === 'impostor') return this.scene.directed?.() ? undefined : this.prowl(bot, dt)
     const actions = this.scene.actionsFor(bot)
     if (actions.report) return this.scene.act(bot.id, { kind: 'report' })
@@ -117,6 +120,7 @@ export class BotDirector {
       .forEach((p) => {
         bot.brain.sightings.set(p.id, { x: p.x, y: p.y, time: this.eyes.clock })
         if (this.scene.performing(p)) bot.brain.suspicion.exonerate(p.id)
+        if (stageOf(p.infected) === 2) bot.brain.suspicion.witness(p.id, 'looksSick')
         this.note(bot, p)
       })
     // A mimic is taken for the player it copies.
@@ -143,6 +147,8 @@ export class BotDirector {
 
   private goalOf(bot: Thinker): Point | null {
     if (bot.brain.fleeing) return this.escapeRoute(bot) ?? null
+    const peril = this.perilGoal(bot)
+    if (peril) return peril
     const cover = this.coverGoal(bot)
     if (cover) return cover
     const crew = bot.alive && bot.role === 'crewmate'
@@ -160,6 +166,44 @@ export class BotDirector {
     }
     const task = bot.tasks.find(stationOf)
     return task ? stationOf(task)! : null
+  }
+
+  // Away from a prowler close by, or to an elder sign when sick or when the Terror runs high.
+  private wantsSign(bot: Thinker): boolean {
+    return !!this.signGoal(bot)
+  }
+
+  private perilGoal(bot: Thinker): Point | null {
+    if (!bot.alive || bot.vent) return null
+    const threat = this.scene.monsters?.().find((monster) => monster.kind === 'prowler' && distance(monster, bot) <= FLEE_MONSTER_RANGE)
+    if (threat) return this.farFrom(bot, threat)
+    return this.signGoal(bot)
+  }
+
+  private farFrom(bot: Thinker, threat: Point): Point {
+    const all = Object.values(this.eyes.building.rooms).map(centerOf)
+    // Rooms on the far side of the prowler are no refuge.
+    const away = all.filter((center) => distance(center, threat) > distance(bot, threat) + 3)
+    const centers = away.length ? away : all
+    const score = (center: Point) => distance(center, threat) - 0.3 * distance(center, bot)
+    return centers.sort((a, b) => score(b) - score(a))[0]!
+  }
+
+  private signGoal(bot: Thinker): Point | null {
+    const signs = this.scene.readySigns?.() ?? []
+    const terror = this.scene.terror?.() ?? null
+    if (!signs.length || terror === null) return null
+    const sick = stageOf(bot.infected) === 2 && isCurable(bot)
+    const crew = bot.role === 'crewmate'
+    if (!sick && !(crew && terror >= TERROR_WAKING)) return null
+    const nearest = [...signs].sort((a, b) => distance(a, bot) - distance(b, bot))[0]!
+    if (sick) return nearest
+    // Each sign calls its closest crewmate only.
+    const closest = this.eyes
+      .thinkers()
+      .filter((p) => p.alive && p.role === 'crewmate' && stageOf(p.infected) < 3)
+      .sort((a, b) => distance(a, nearest) - distance(b, nearest))[0]
+    return closest === bot ? nearest : null
   }
 
   // Shows the bot to crewmates far from the body it left, until its kill is ready again.

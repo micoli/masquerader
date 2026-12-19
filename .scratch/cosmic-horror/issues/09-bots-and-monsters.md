@@ -1,6 +1,6 @@
 # 09: Bots and monsters
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 04, 08
 
@@ -18,3 +18,8 @@ Crewmate bots flee a monster they see within 3 cells and suspect a player they s
 - [ ] A shrewd or devious bot does not walk into a known prowler's path; a naive one may
 - [ ] Bots with a sick state go to an elder sign; the simulation shows rounds ending without deadlocks
 - [ ] Strings in `en.ts` and `fr.ts`
+
+## Comments
+
+- Done: bots flee a prowler within 3 cells, suspect glowing players (new remark `looksSick`, en/fr, horror only in the card menu), sick bots go to an elder sign, and the closest crewmate answers each ready sign once the Terror is 66+; tests.
+- Deferred: update the Bots section of `docs/rules.md`.

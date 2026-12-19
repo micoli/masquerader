@@ -30,6 +30,10 @@ const start = (building = horror.id, dread: 'calm' | 'normal' | 'relentless' = '
   }
   world.configure({ dread })
   world.start()
+  // Bots would seal the Terror down and the gauge would never fill.
+  ;(world as unknown as { players: Map<string, { brain: unknown }> }).players.forEach((player) => {
+    player.brain = null
+  })
   return world
 }
 
