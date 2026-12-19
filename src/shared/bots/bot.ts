@@ -39,6 +39,8 @@ export class Bot {
   // The room a bot runs to from a prowler, kept until it is safe so that it does not turn back mid-flight.
   refuge: Point | null = null
   refugeCheckAt = 0
+  errandCheckAt = 0
+  errandBlocked = false
   ventSeconds = 0
   crawled = false
   // The player the bot scented, with the trail it followed, and how much of its notebook it has weighed.
@@ -83,6 +85,8 @@ export class Bot {
     this.fleeing = false
     this.refuge = null
     this.refugeCheckAt = 0
+    this.errandCheckAt = 0
+    this.errandBlocked = false
     this.ventSeconds = 0
     this.crawled = false
   }

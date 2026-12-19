@@ -20,6 +20,7 @@ const FLEE_MONSTER_RANGE = 3
 const SAFE_MONSTER_RANGE = 7
 const FLEE_PASSING_RANGE = 2.5
 const REFUGE_CHECK_SECONDS = 0.5
+const ERRAND_WATCH_RANGE = 14
 const FLEE_VENT_RANGE = 8
 const HIDE_SECONDS = 1.5
 const WANDER_MIN_SECONDS = 5
@@ -153,6 +154,28 @@ export class BotDirector {
     if (bot.brain.fleeing) return this.escapeRoute(bot) ?? null
     const peril = this.perilGoal(bot)
     if (peril) return peril
+    return this.clearOfProwlers(bot, this.errandOf(bot))
+  }
+
+  // A bot waits for a prowler to leave rather than walk past it to its errand, only to flee again.
+  private clearOfProwlers(bot: Thinker, goal: Point | null): Point | null {
+    const { brain } = bot
+    if (!goal || !bot.alive) return goal
+    const prowlers = (this.scene.monsters?.() ?? []).filter(
+      (monster) => monster.kind === 'prowler' && distance(monster, bot) <= ERRAND_WATCH_RANGE,
+    )
+    if (!prowlers.length) {
+      brain.errandBlocked = false
+      return goal
+    }
+    if (this.eyes.clock >= brain.errandCheckAt) {
+      brain.errandCheckAt = this.eyes.clock + REFUGE_CHECK_SECONDS
+      brain.errandBlocked = !prowlers.every((prowler) => this.avoids(bot, goal, prowler, FLEE_MONSTER_RANGE + 1.5))
+    }
+    return brain.errandBlocked ? { x: bot.x, y: bot.y } : goal
+  }
+
+  private errandOf(bot: Thinker): Point | null {
     const cover = this.coverGoal(bot)
     if (cover) return cover
     const crew = bot.alive && bot.role === 'crewmate'
@@ -204,9 +227,9 @@ export class BotDirector {
     return byScore(all).find((center) => this.avoids(bot, center, threat)) ?? byScore(away.length ? away : all)[0]!
   }
 
-  private avoids(bot: Thinker, goal: Point, threat: Point): boolean {
+  private avoids(bot: Thinker, goal: Point, threat: Point, passing = FLEE_PASSING_RANGE): boolean {
     const way = findPath(this.eyes.building, bot, goal, this.scene.shut())
-    const clearance = Math.min(FLEE_PASSING_RANGE, distance(bot, threat) - 0.5)
+    const clearance = Math.min(passing, distance(bot, threat) - 0.5)
     return way.length > 0 && way.every((step) => distance(step, threat) > clearance)
   }
 

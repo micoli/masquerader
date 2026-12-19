@@ -4,6 +4,7 @@ import { middleOf } from '../building/geometry'
 import { distance, type Player } from '../core/player'
 import { World } from '../core/world'
 import type { Monster } from '../monsters/monsters'
+import { stationOf } from '../rules/tasks'
 
 const horror = Object.values(BUILDINGS).find((building) => building.universe === 'horror')!
 
@@ -60,6 +61,22 @@ describe('a bot facing the horror', () => {
       if (i > 30) closest = Math.min(closest, distance(bot, inside.monsters[0]!))
     }
     expect(closest).toBeGreaterThan(2.5)
+  })
+
+  it('waits for a prowler that stands on the way to its task instead of walking into it', () => {
+    const { world, inside, bot } = start()
+    const station = stationOf(bot.tasks[0]!)!
+    const nave = middleOf(horror.rooms.nave!)
+    Object.assign(bot, { x: nave.x, y: nave.y })
+    const post = { x: (nave.x + station.x) / 2, y: (nave.y + station.y) / 2 }
+    inside.monsters.push({ id: 'prowler-0', kind: 'prowler', x: post.x, y: post.y, angle: 0, moving: false })
+    let closest = Infinity
+    for (let i = 0; i < 40 * 30; i++) {
+      Object.assign(inside.monsters[0]!, post)
+      world.step(1 / 30)
+      closest = Math.min(closest, distance(bot, inside.monsters[0]!))
+    }
+    expect(closest).toBeGreaterThan(3.2)
   })
 
   it('goes to an elder sign once the symptoms show, and uses it', () => {
