@@ -30,7 +30,7 @@ export interface Profile {
   selfReportChance: number
 }
 
-const EVERY_CLAIM: Remark[] = ['sawKill', 'sawVent', 'contradiction', 'nearBody', 'suspect']
+const EVERY_CLAIM: Remark[] = ['sawKill', 'sawVent', 'contradiction', 'nearBody', 'suspect', 'looksSick']
 
 export const PROFILES: Record<BotDifficulty, Profile> = {
   easy: {

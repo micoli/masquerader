@@ -23,8 +23,7 @@ export const IdentityNotice = ({ snapshot }: Props) => {
     if (!fresh.length) return
     setShown((current) => [...current, ...fresh])
     const ids = new Set(fresh.map((change) => change.id))
-    const timer = setTimeout(() => setShown((current) => current.filter((change) => !ids.has(change.id))), SHOWN_MS)
-    return () => clearTimeout(timer)
+    setTimeout(() => setShown((current) => current.filter((change) => !ids.has(change.id))), SHOWN_MS)
   }, [identityChanges])
 
   if (!shown.length) return null

@@ -15,14 +15,14 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
   if (new URL(request.url).origin !== self.location.origin) return
-  event.respondWith(networkFirst(request))
+  event.respondWith(networkFirst(event, request))
 })
 
-async function networkFirst(request) {
+async function networkFirst(event, request) {
   const cache = await caches.open(CACHE)
   try {
     const response = await fetch(request)
-    if (response.ok) cache.put(request, response.clone())
+    if (response.status === 200) event.waitUntil(cache.put(request, response.clone()).catch(() => {}))
     return response
   } catch (error) {
     const cached = await cache.match(request)

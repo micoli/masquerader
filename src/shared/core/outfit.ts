@@ -23,6 +23,8 @@ export interface Catalog {
   hats: string[]
   gloves: string[]
   capes: string[]
+  // Without a mask, the cape is what shows the player colour.
+  capeRequired?: boolean
 }
 
 // The accessories each universe offers; a model exists for each as `<kind>-<id>`.
@@ -40,10 +42,11 @@ export const CATALOGS: Record<Universe, Catalog> = {
     capes: ['jetpack', 'mantle'],
   },
   horror: {
-    masks: ['hood', 'gas-mask', 'skull', 'tentacles'],
-    hats: ['horns', 'sou-wester', 'crown'],
-    gloves: ['claws', 'wraps'],
+    masks: [],
+    hats: ['sou-wester', 'cowboy', 'homburg', 'newsboy', 'cloche'],
+    gloves: ['wraps'],
     capes: ['robe', 'sea-cloak'],
+    capeRequired: true,
   },
 }
 
@@ -59,7 +62,7 @@ export interface Tints {
 
 export interface Outfit {
   silhouette: string
-  mask: string
+  mask: string | null
   hat: string | null
   gloves: string | null
   cape: string | null
@@ -77,7 +80,7 @@ export interface Dress {
 
 type ReadyMade = [
   silhouette: string,
-  mask: string,
+  mask: string | null,
   hat: string | null,
   gloves: string | null,
   cape: string | null,
@@ -112,16 +115,16 @@ const READY_MADE_SCIENCE_FICTION: ReadyMade[] = [
 ]
 
 const READY_MADE_HORROR: ReadyMade[] = [
-  ['character-male-a', 'hood', null, 'claws', 'robe', 'charcoal', 'scarlet'],
-  ['character-female-a', 'skull', 'crown', null, 'robe', 'plum', 'gold'],
-  ['character-male-b', 'gas-mask', null, 'wraps', 'sea-cloak', 'olive', 'ivory'],
-  ['character-male-c', 'tentacles', 'sou-wester', 'wraps', null, 'teal', 'charcoal'],
-  ['character-male-d', 'hood', 'horns', 'claws', null, 'burgundy', 'ivory'],
-  ['character-female-b', 'skull', null, 'wraps', 'robe', 'ivory', 'burgundy'],
-  ['character-male-e', 'gas-mask', 'sou-wester', null, 'sea-cloak', 'navy', 'amber'],
-  ['character-female-c', 'tentacles', 'crown', 'claws', null, 'emerald', 'gold'],
-  ['character-male-f', 'hood', null, 'wraps', 'robe', 'charcoal', 'ivory'],
-  ['character-female-d', 'skull', 'horns', null, 'sea-cloak', 'scarlet', 'charcoal'],
+  ['character-male-a', null, null, 'wraps', 'robe', 'charcoal', 'scarlet'],
+  ['character-female-a', null, 'cowboy', null, 'robe', 'plum', 'gold'],
+  ['character-male-b', null, null, 'wraps', 'sea-cloak', 'olive', 'ivory'],
+  ['character-male-c', null, 'sou-wester', 'wraps', 'robe', 'teal', 'charcoal'],
+  ['character-male-d', null, 'newsboy', 'wraps', 'sea-cloak', 'burgundy', 'ivory'],
+  ['character-female-b', null, null, 'wraps', 'robe', 'ivory', 'burgundy'],
+  ['character-male-e', null, 'sou-wester', null, 'sea-cloak', 'navy', 'amber'],
+  ['character-female-c', null, 'homburg', 'wraps', 'robe', 'emerald', 'gold'],
+  ['character-male-f', null, null, 'wraps', 'robe', 'charcoal', 'ivory'],
+  ['character-female-d', null, 'cloche', null, 'sea-cloak', 'scarlet', 'charcoal'],
 ]
 
 const outfitOf = ([silhouette, mask, hat, gloves, cape, main, second]: ReadyMade): Outfit => ({
@@ -160,10 +163,12 @@ export const sanitizeOutfit = (raw: unknown, fallback: Outfit, universe: Univers
   const catalog = CATALOGS[universe]
   return {
     silhouette: pick(raw.silhouette, SILHOUETTES, fallback.silhouette),
-    mask: pick(raw.mask, catalog.masks, fallback.mask),
+    mask: catalog.masks.length ? pick(raw.mask, catalog.masks, fallback.mask ?? catalog.masks[0]) : null,
     hat: pickOptional(raw.hat, catalog.hats, fallback.hat),
     gloves: pickOptional(raw.gloves, catalog.gloves, fallback.gloves),
-    cape: pickOptional(raw.cape, catalog.capes, fallback.cape),
+    cape: catalog.capeRequired
+      ? pick(raw.cape, catalog.capes, fallback.cape ?? catalog.capes[0])
+      : pickOptional(raw.cape, catalog.capes, fallback.cape),
     tints: {
       main: pick(tints.main, TINT_IDS, fallback.tints.main),
       second: pick(tints.second, TINT_IDS, fallback.tints.second),
@@ -198,10 +203,10 @@ export const randomOutfit = (universe: Universe, random: () => number = Math.ran
   const catalog = CATALOGS[universe]
   return {
     silhouette: draw(SILHOUETTES, random),
-    mask: draw(catalog.masks, random),
+    mask: catalog.masks.length ? draw(catalog.masks, random) : null,
     hat: drawOptional(catalog.hats, random),
     gloves: drawOptional(catalog.gloves, random),
-    cape: drawOptional(catalog.capes, random),
+    cape: catalog.capeRequired ? draw(catalog.capes, random) : drawOptional(catalog.capes, random),
     tints: { main: draw(TINT_IDS, random), second: draw(TINT_IDS, random) },
   }
 }

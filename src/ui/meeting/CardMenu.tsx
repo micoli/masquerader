@@ -8,12 +8,14 @@ interface Props {
   player: PlayerInfo
   said: RemarkEntry[]
   spots: Spot[]
+  horror: boolean
   onRemark: (remark: Remark, spot?: Spot) => void
 }
 
 const TARGETED = ['suspect', 'nearBody', 'sawKill', 'sawVent'] as const
+const TARGETED_IN_HORROR = [...TARGETED, 'looksSick'] as const
 
-export const CardMenu = ({ player, said, spots, onRemark }: Props) => {
+export const CardMenu = ({ player, said, spots, horror, onRemark }: Props) => {
   const { t } = useI18n()
   const [contradicting, setContradicting] = useState(false)
   const [seenAt, setSeenAt] = useState<Spot | null>(null)
@@ -40,7 +42,7 @@ export const CardMenu = ({ player, said, spots, onRemark }: Props) => {
 
   return (
     <div ref={menu} className="card-menu" role="menu">
-      {TARGETED.map((remark) => (
+      {(horror ? TARGETED_IN_HORROR : TARGETED).map((remark) => (
         <button
           key={remark}
           type="button"

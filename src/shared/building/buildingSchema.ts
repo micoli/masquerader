@@ -88,5 +88,11 @@ export interface BuildingJson {
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
   passages: PlaceJson[][]
   sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }
+  // The elder signs of a horror building, one per room.
+  elderSigns?: PlaceJson[]
+  // Where the monsters of a horror building start: the kind and the cell, in steps of half a cell.
+  // The most mimics a round may play; absent means two.
+  maxMimics?: number
+  monsters?: { kind: 'prowler' | 'madness' | 'tentacle'; x: number; y: number }[]
   furnishings: FurnishingJson[]
 }

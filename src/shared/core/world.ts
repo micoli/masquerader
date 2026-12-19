@@ -7,6 +7,19 @@ import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../bui
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
+import { isCurable, isLost, stageOf } from '../monsters/infection'
+import {
+  AURA_RANGE,
+  AURA_SIGHT_FACTOR,
+  AURA_TERROR_PER_SECOND,
+  Drifters,
+  FALSE_ALARM_TERROR,
+  HALLUCINATION_AFTER,
+  HALLUCINATION_SECONDS,
+} from '../monsters/madness'
+import { MIMIC_APPEARANCE_TERROR, Mimics } from '../monsters/mimics'
+import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
+import { Prowlers } from '../monsters/prowlers'
 import { drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
@@ -26,11 +39,18 @@ import { canSee } from '../space/visibility'
 import { decode, encode } from './codec'
 import {
   BUTTON_RANGE,
+  CURE_TERROR,
   DARK_SIGHT_RANGE,
   DOORS_SECONDS,
+  ELDER_SIGN_RECHARGE,
+  ELDER_SIGN_TERROR,
   EMERGENCIES_PER_PLAYER,
   EMERGENCY_COOLDOWN,
+  FREEING_RANGE,
+  FREEING_SECONDS,
+  IMMUNITY_SECONDS,
   IMPOSTOR_SIGHT_RANGE,
+  INFECTED_TERROR_PER_SECOND,
   KILL_RANGE,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -41,8 +61,18 @@ import {
   REJOIN_SECONDS,
   REPORT_RANGE,
   SABOTAGE_COOLDOWN,
+  SEIZE_GRACE_SECONDS,
+  SEIZED_SECONDS,
+  SEIZED_TERROR,
   SIGHT_RANGE,
   TASK_RANGE,
+  TENTACLE_REACH,
+  TERROR_DOORS,
+  TERROR_DOORS_EVERY,
+  TERROR_FILL_MINUTES,
+  TERROR_MAX,
+  TERROR_SIGHT_FACTOR,
+  TERROR_WAKING,
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
@@ -70,6 +100,7 @@ import type {
   IdentityChange,
   Performance,
   Phase,
+  PlayerState,
   Point,
   PracticeRole,
   Remark,
@@ -84,6 +115,8 @@ import type {
 } from './types'
 
 const SPAWN_RADIUS = 2.5
+const BLURRED_NAME = '???'
+const BLURRED_COLOR = '#8a8a8a'
 
 const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
 
@@ -110,6 +143,9 @@ interface WorldState {
   sabotageCooldown: number
   doors: DoorsView | null
   doorsCooldown: number
+  terror: number
+  signs: number[]
+  monsters: Monster[]
   botCount: number
   host: string
   director: DirectorState
@@ -152,6 +188,11 @@ export class World {
   private sabotageCooldown = 0
   private doors: DoorsView | null = null
   private doorsCooldown = 0
+  private terror = 0
+  // Seconds before each elder sign of the building can be used again.
+  private signs: number[] = []
+  private terrorDoorsIn = 0
+  private monsters: Monster[] = []
   private botCount = 0
   private readonly director = new BotDirector({
     building: () => this.current,
@@ -163,6 +204,10 @@ export class World {
     act: (id, action) => this.act(id, action),
     advance: (player, taskId) => this.advance(player, taskId),
     watches: (viewer, target) => this.watches(viewer, target),
+    terror: () => (this.hasTerror() ? this.terror : null),
+    monsters: () => this.monsters,
+    readySigns: () => this.current.elderSigns.filter((_, index) => this.signs[index] === 0),
+    mimics: () => this.monsters.flatMap(({ kind, as, x, y }) => (kind === 'mimic' && as ? [{ as, x, y }] : [])),
     performing: (player) => !!this.performanceOf(player),
     random: () => this.random(),
     directed: () => this.directed,
@@ -170,6 +215,28 @@ export class World {
     notebook: (id) => this.powers.notebook(id),
     trail: (id) => this.powers.trailOf(id),
     reach: () => PROFILES[this.settings.botDifficulty].powers,
+  })
+  private readonly prowlers = new Prowlers({
+    building: () => this.current,
+    shut: () => this.shut(),
+    targets: () => this.all().filter((p) => p.alive && !p.waiting && !p.vent),
+    difficulty: () => this.settings.botDifficulty,
+    boosted: () => this.terror >= TERROR_WAKING,
+    infect: (id) => this.infect(id),
+    random: () => this.random(),
+  })
+  private readonly mimics = new Mimics({
+    building: () => this.current,
+    shut: () => this.shut(),
+    players: () => this.all().filter((p) => p.alive && !p.waiting && !p.vent),
+    watches: (viewer, target) => this.watches(viewer, target),
+    random: () => this.random(),
+    appeared: () => (this.terror = Math.min(TERROR_MAX, this.terror + MIMIC_APPEARANCE_TERROR)),
+  })
+  private readonly drifters = new Drifters({
+    building: () => this.current,
+    shut: () => this.shut(),
+    random: () => this.random(),
   })
   private readonly powers = new Powers({
     building: () => this.current,
@@ -199,10 +266,19 @@ export class World {
     world.current = BUILDINGS[id] ?? DEFAULT_BUILDING
     const saved = decode<WorldState>(state, { classes: CLASSES, wiring: { random }, shared: world.current })
     const { director, powers, ...fields } = saved
-    Object.assign(world, fields)
+    Object.assign(world, fields, { settings: { ...DEFAULT_SETTINGS, ...fields.settings } })
     world.players.forEach((player) => {
       player.wardrobe ??= startingWardrobe(player.outfit)
+      player.infected ??= null
+      player.immune ??= 0
+      player.exposure ??= 0
+      player.phantom ??= null
+      player.seized ??= null
+      player.freed ??= 0
+      player.grace ??= 0
+      player.freeing ??= false
     })
+    if (world.phase === 'playing') world.resetMimics(false)
     world.director.load(director)
     if (powers) world.powers.load(powers)
     return world
@@ -226,6 +302,9 @@ export class World {
       sabotageCooldown: this.sabotageCooldown,
       doors: this.doors,
       doorsCooldown: this.doorsCooldown,
+      terror: this.terror,
+      signs: this.signs,
+      monsters: this.monsters,
       botCount: this.botCount,
       host: this.host,
       director: this.director.save(),
@@ -285,6 +364,14 @@ export class World {
       tasks: [],
       working: null,
       vent: null,
+      infected: null,
+      immune: 0,
+      exposure: 0,
+      phantom: null,
+      seized: null,
+      freed: 0,
+      grace: 0,
+      freeing: false,
       voice: false,
     }
     this.players.set(id, player)
@@ -375,6 +462,11 @@ export class World {
       player.emergencies = EMERGENCIES_PER_PLAYER
       player.tasks = assignTasks(this.current, budgetOf(this.settings.taskCount), this.random, this.settings.visualTasks)
       player.working = null
+      player.infected = null
+      player.immune = 0
+      this.release(player, 0)
+      player.exposure = 0
+      player.phantom = null
       player.brain?.forget()
     })
     this.record = new RoundRecord(
@@ -392,7 +484,10 @@ export class World {
       })),
     )
     this.sabotage = null
+    this.terror = 0
+    this.signs = this.current.elderSigns.map(() => 0)
     this.gather()
+    this.resetMimics(true)
   }
 
   backToLobby(): void {
@@ -404,6 +499,8 @@ export class World {
     this.summary = null
     this.sabotage = null
     this.doors = null
+    this.terror = 0
+    this.monsters = []
     this.bodies = []
     const latecomers = this.all().filter((p) => p.waiting)
     this.players.forEach((player) => {
@@ -433,7 +530,8 @@ export class World {
     if (action.kind === 'dress') return this.dress(player, action.wardrobe, action.color)
     if (action.kind === 'rename') return this.rename(player, action.name)
     if (player.waiting) return
-    if (action.kind === 'work') return void (player.working = action.id)
+    if (action.kind === 'free') return void (player.freeing = !!action.on && player.alive && player.seized === null)
+    if (action.kind === 'work') return void (player.working = isLost(player) ? null : action.id)
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
@@ -447,6 +545,7 @@ export class World {
     if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(player, action.target) : undefined
     if (action.kind === 'closeDoors') return actions.doors ? this.closeDoors(player, action.room) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
+    if (action.kind === 'seal') return actions.seal ? this.seal(player) : undefined
     if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
     if (action.kind === 'crawl') return this.crawl(player, action.to)
     if (action.kind === 'completeTask') {
@@ -454,7 +553,10 @@ export class World {
       return this.advance(player, action.id)
     }
     if (action.kind === 'kill' && actions.kill) return this.kill(player, this.players.get(actions.kill)!)
-    if (action.kind === 'report' && actions.report) return this.callMeeting(player, this.reportable(player)!)
+    if (action.kind === 'report' && actions.report) {
+      const body = this.reportable(player)
+      return body ? this.callMeeting(player, body) : this.falseAlarm(player)
+    }
     if (action.kind !== 'emergency' || !actions.emergency) return
     player.emergencies--
     this.callMeeting(player, null)
@@ -478,6 +580,157 @@ export class World {
     const before = this.landmarks()
     this.advanceTime(dt)
     if (this.landmarks() !== before) this.revision++
+  }
+
+  // The horror universe fills the Terror with time; the tutorial never has one.
+  private hasTerror(): boolean {
+    return this.current.universe === 'horror' && !this.directed
+  }
+
+  private stepTerror(dt: number): void {
+    if (this.phase !== 'playing' || !this.hasTerror()) return
+    this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
+    const sick = this.stepInfection(dt)
+    this.stepTentacles(dt)
+    const dazed = this.stepMadness(dt)
+    const rising =
+      TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60) + sick * INFECTED_TERROR_PER_SECOND + dazed * AURA_TERROR_PER_SECOND
+    this.terror = Math.min(TERROR_MAX, this.terror + rising * dt)
+    if (this.terror >= TERROR_MAX) return this.end('nobody', 'awakening')
+    this.terrorDoorsIn = Math.max(0, this.terrorDoorsIn - dt)
+    if (this.terror >= TERROR_DOORS && !this.doors && this.terrorDoorsIn === 0) this.slam()
+  }
+
+  // An awake tentacle holds whoever comes within its reach; another player nearby frees them by holding the action.
+  private stepTentacles(dt: number): void {
+    const living = this.all().filter((p) => p.alive && !p.waiting)
+    this.all().forEach((player) => {
+      player.grace = Math.max(0, player.grace - dt)
+      if (!player.alive || player.waiting) this.release(player, 0)
+    })
+    const awake = this.terror >= TERROR_WAKING || this.sabotage?.kind === 'lights'
+    if (awake) {
+      this.monsters
+        .filter(({ kind }) => kind === 'tentacle')
+        .forEach((tentacle) =>
+          living
+            .filter((p) => p.seized === null && p.grace === 0 && !p.vent && distance(tentacle, p) <= TENTACLE_REACH)
+            .forEach((p) => {
+              p.seized = 0
+              p.freed = 0
+              this.terror = Math.min(TERROR_MAX, this.terror + SEIZED_TERROR)
+            }),
+        )
+    }
+    living
+      .filter((p) => p.seized !== null)
+      .forEach((player) => {
+        player.seized! += dt
+        const helped = living.some((h) => h !== player && h.seized === null && h.freeing && distance(h, player) <= FREEING_RANGE)
+        player.freed = helped ? player.freed + dt : 0
+        if (player.freed >= FREEING_SECONDS || player.seized! >= SEIZED_SECONDS) this.release(player, SEIZE_GRACE_SECONDS)
+      })
+  }
+
+  // The aura of a madness creature: players inside it end up seeing a body that is not there; returns how many are inside.
+  private stepMadness(dt: number): number {
+    let dazed = 0
+    this.all().forEach((player) => {
+      if (player.phantom && (player.phantom.seconds -= dt) <= 0) player.phantom = null
+      if (!player.alive || player.waiting || !this.inAura(player)) return void (player.exposure = Math.max(0, player.exposure - dt))
+      dazed++
+      player.exposure += dt
+      if (player.phantom || player.exposure < HALLUCINATION_AFTER) return
+      player.exposure = 0
+      player.phantom = this.phantomFor(player)
+    })
+    return dazed
+  }
+
+  private inAura(player: Point): boolean {
+    return this.monsters.some((monster) => monster.kind === 'madness' && distance(monster, player) <= AURA_RANGE)
+  }
+
+  // A body of someone else, lying near the player.
+  private phantomFor(player: Player): Player['phantom'] {
+    const others = this.all().filter((p) => p !== player && !p.waiting)
+    const victim = others[Math.floor(this.random() * others.length)]
+    if (!victim) return null
+    const angle = this.random() * Math.PI * 2
+    const spot = freeNear(this.current, { x: player.x + Math.cos(angle) * 2.5, y: player.y + Math.sin(angle) * 2.5 })
+    return { x: spot.x, y: spot.y, as: victim.id, seconds: HALLUCINATION_SECONDS }
+  }
+
+  private falseAlarm(player: Player): void {
+    player.phantom = null
+    this.terror = Math.min(TERROR_MAX, this.terror + FALSE_ALARM_TERROR)
+  }
+
+  private release(player: Player, grace: number): void {
+    player.seized = null
+    player.freed = 0
+    player.grace = grace
+    player.freeing = false
+  }
+
+  // The infection worsens with time; returns how many players are infected.
+  private stepInfection(dt: number): number {
+    let sick = 0
+    let lost = false
+    this.all().forEach((player) => {
+      player.immune = Math.max(0, player.immune - dt)
+      if (!player.alive || player.waiting) player.infected = null
+      if (player.infected === null) return
+      const before = stageOf(player.infected)
+      player.infected += dt
+      sick++
+      if (before < 3 && isLost(player)) lost = true
+    })
+    if (lost) this.checkVictory()
+    return sick
+  }
+
+  // A prowler's touch: a player who is healthy, not immune and not protected falls ill.
+  // Whether the touch had a chance to take: false when a bodyguard foiled it.
+  infect(id: string): boolean {
+    const player = this.players.get(id)
+    if (!player?.alive || player.waiting || player.infected !== null || player.immune > 0) return true
+    if (this.powers.foiled(player)) return false
+    player.infected = 0
+    return true
+  }
+
+  // From the doors threshold, the Terror shuts the doors of a room at random from time to time.
+  private slam(): void {
+    this.terrorDoorsIn = TERROR_DOORS_EVERY
+    const rooms = Object.keys(this.current.rooms)
+    this.shutRoom(rooms[Math.floor(this.random() * rooms.length)]!)
+  }
+
+  private conditionOf(player: Player): 'healthy' | 'sick' | 'lost' {
+    const stage = stageOf(player.infected)
+    if (stage === 3) return 'lost'
+    return stage === 2 ? 'sick' : 'healthy'
+  }
+
+  // To the living a mimic is a player like another; only ghosts see it for what it is.
+  private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
+    return this.monsters
+      .filter((monster) => omniscient || (monster.kind !== 'mimic' && !!self && !self.waiting && this.watches(self, monster)))
+      .map(({ id, kind, x, y, angle, moving, as }) => ({ id, kind, x, y, angle, moving, ...(as ? { as } : {}) }))
+  }
+
+  private mimicsFor(self: Player | undefined, omniscient: boolean): PlayerState[] {
+    if (omniscient || !self || self.waiting) return []
+    return this.monsters
+      .filter((monster) => monster.kind === 'mimic' && monster.as && this.watches(self, monster))
+      .map(({ id, x, y, angle, moving, as }) => ({ id, x, y, angle, moving, ghost: false, vented: false, disguise: as! }))
+  }
+
+  private terrorFor(self: Player | undefined, omniscient: boolean): number | null {
+    if (!this.hasTerror() || (this.phase !== 'playing' && this.phase !== 'meeting')) return null
+    if (!omniscient && self && this.sabotage?.kind === 'communications') return null
+    return Math.floor(this.terror)
   }
 
   private landmarks(): string {
@@ -506,6 +759,12 @@ export class World {
       this.director.act(player as Player & { brain: Bot }, dt)
     })
     this.stepSabotage(dt)
+    this.stepTerror(dt)
+    if (this.phase === 'playing' && this.hasTerror()) {
+      this.prowlers.step(this.monsters, dt)
+      this.drifters.step(this.monsters, dt)
+      this.monsters = this.mimics.step(this.monsters, dt)
+    }
     this.powers.tick(dt, this.phase === 'lobby')
   }
 
@@ -516,6 +775,8 @@ export class World {
     const spectating = !!self?.waiting && this.phase !== 'lobby'
     const omniscient = dead || spectating
     const impostor = self?.role === 'impostor'
+    // Inside the aura of a madness creature, nobody else can be told by name or colour.
+    const blurred = this.phase === 'playing' && !!self && self.alive && !self.waiting && this.hasTerror() && this.inAura(self)
     return {
       phase: this.phase,
       building: this.current.id,
@@ -528,28 +789,34 @@ export class World {
         .filter((p) => !p.waiting || p === self)
         .map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
           id,
-          name,
-          color,
+          name: blurred && id !== selfId ? BLURRED_NAME : name,
+          color: blurred && id !== selfId ? BLURRED_COLOR : color,
           outfit,
           bot,
           connected,
           waiting,
           dead: !alive && (omniscient || announced || this.phase === 'ended'),
         })),
-      players: this.visibleTo(self, all).map((player) => ({
-        id: player.id,
-        x: player.x,
-        y: player.y,
-        angle: player.angle,
-        moving: player.moving,
-        ghost: !player.alive || player.waiting,
-        vented: !!player.vent,
-        performing: this.performanceOf(player),
-        ...(player.disguise ? { disguise: player.disguise.as } : {}),
-      })),
+      players: [
+        ...this.visibleTo(self, all).map((player) => ({
+          id: player.id,
+          x: player.x,
+          y: player.y,
+          angle: player.angle,
+          moving: player.moving,
+          ghost: !player.alive || player.waiting,
+          vented: !!player.vent,
+          performing: this.performanceOf(player),
+          ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
+          ...(player.seized !== null ? { held: true as const } : {}),
+          ...(player.disguise ? { disguise: player.disguise.as } : {}),
+        })),
+        ...this.mimicsFor(self, omniscient),
+      ],
       bodies: this.bodies
         .filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && this.watches(self, body)))
-        .map(({ id, x, y }) => ({ id, x, y })),
+        .map(({ id, x, y }) => ({ id, x, y }))
+        .concat(self?.phantom ? [{ id: self.phantom.as, x: self.phantom.x, y: self.phantom.y }] : []),
       role: self?.role ?? null,
       special: self?.special ?? null,
       lover: self?.lover ?? null,
@@ -560,8 +827,12 @@ export class World {
       spectating,
       partners: impostor ? all.filter((p) => p !== self && p.role === 'impostor').map((p) => p.id) : [],
       actions: this.actionsFor(self),
-      tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : (self?.tasks.map(viewOf) ?? []),
+      tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : self && !isLost(self) ? self.tasks.map(viewOf) : [],
+      condition: self ? this.conditionOf(self) : 'healthy',
+      seized: self?.seized != null,
       progress: this.progress() ?? 0,
+      monsters: this.monstersFor(self, omniscient),
+      terror: this.terrorFor(self, omniscient),
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view(this.current) ?? null,
       doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
@@ -577,7 +848,7 @@ export class World {
   // Who hears whom, among the connected humans who turned voice chat on.
   hearing(): Map<string, Map<string, number>> {
     const voices = this.all()
-      .filter((p) => !p.bot && p.connected && p.voice)
+      .filter((p) => !p.bot && p.connected && p.voice && !isLost(p))
       .map(({ id, x, y, alive, waiting, vent }) => ({
         id,
         x,
@@ -622,6 +893,7 @@ export class World {
   }
 
   private walk(player: Player, dt: number): void {
+    if (player.seized !== null) player.input = { x: 0, y: 0 }
     const { x, y } = player.input
     player.moving = x !== 0 || y !== 0
     if (!player.moving) return
@@ -640,6 +912,8 @@ export class World {
       emergency: false,
       use: null,
       repair: false,
+      seal: false,
+      free: null,
       vent: false,
       sabotage: false,
       sabotageCooldown: 0,
@@ -661,7 +935,7 @@ export class World {
     const remote = {
       ...none,
       power,
-      use: impostor ? null : (this.taskAt(player)?.id ?? null),
+      use: impostor || isLost(player) ? null : (this.taskAt(player)?.id ?? null),
       sabotage: impostor && !this.sabotage && this.sabotageCooldown === 0 && !this.powers.darkRoom,
       sabotageCooldown: impostor ? Math.ceil(this.sabotageCooldown) : 0,
       doors: impostor && this.settings.doorsSabotage && !this.doors && this.doorsCooldown === 0,
@@ -672,10 +946,12 @@ export class World {
     return {
       ...remote,
       repair: this.canRepair(player),
+      seal: this.signAt(player) >= 0,
+      free: player.seized === null ? (this.seizedNear(player)?.id ?? null) : null,
       vent: impostor && !!ventNear(this.current.vents, player),
       kill: player.killCooldown > 0 || player.special === 'valet' ? null : (this.victimOf(player)?.id ?? null),
       killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
-      report: !!this.reportable(player),
+      report: !!this.reportable(player) || this.nearPhantom(player),
       emergency:
         player.emergencies > 0 &&
         this.emergencyCooldown === 0 &&
@@ -694,6 +970,29 @@ export class World {
       sabotage: !this.sabotage && !this.powers.darkRoom,
       doors: this.settings.doorsSabotage && !this.doors,
     }
+  }
+
+  private seizedNear(player: Player): Player | undefined {
+    return this.all().find((p) => p !== player && p.alive && p.seized !== null && distance(p, player) <= FREEING_RANGE)
+  }
+
+  // The elder sign a player stands at and can use, if any.
+  private signAt(player: Player): number {
+    if (!this.hasTerror() || this.phase !== 'playing') return -1
+    return this.current.elderSigns.findIndex((sign, index) => this.signs[index] === 0 && distance(player, sign) <= TASK_RANGE)
+  }
+
+  private seal(player: Player): void {
+    const index = this.signAt(player)
+    if (index < 0) return
+    this.signs[index] = ELDER_SIGN_RECHARGE
+    this.terror = Math.max(0, this.terror - ELDER_SIGN_TERROR)
+    this.record?.seal(player.id)
+    if (!isCurable(player)) return
+    player.infected = null
+    player.immune = IMMUNITY_SECONDS
+    this.terror = Math.max(0, this.terror - CURE_TERROR)
+    this.record?.cure(player.id)
   }
 
   private canRepair(player: Player): boolean {
@@ -723,6 +1022,7 @@ export class World {
   }
 
   private advance(player: Player, taskId: string): void {
+    if (isLost(player)) return
     const task = player.tasks.find((t) => t.id === taskId)
     if (!task || !stationOf(task)) return
     // A lesson must not end by the bots finishing their tasks.
@@ -733,7 +1033,12 @@ export class World {
   }
 
   private progress(): number | null {
-    return progressOf(this.all().flatMap((p) => (p.role === 'crewmate' && !p.waiting ? p.tasks : [])))
+    // The steps a lost crewmate has not done any more are left out of the total.
+    const tasks = this.all().flatMap((p) => {
+      if (p.role !== 'crewmate' || p.waiting) return []
+      return isLost(p) ? p.tasks.map((task) => ({ ...task, stations: task.stations.slice(0, task.step) })) : p.tasks
+    })
+    return progressOf(tasks)
   }
 
   private victimOf(killer: Player): Player | undefined {
@@ -742,6 +1047,10 @@ export class World {
       .filter((p) => p.role === 'crewmate' && p.alive && !p.waiting && !this.powers.isPoisoned(p.id))
       .filter((p) => distance(killer, p) <= KILL_RANGE && canSee(this.current, killer, p, undefined, this.shut()))
       .sort((a, b) => distance(killer, a) - distance(killer, b))[0]
+  }
+
+  private nearPhantom(player: Player): boolean {
+    return !!player.phantom && distance(player, player.phantom) <= REPORT_RANGE
   }
 
   private reportable(player: Player): Body | undefined {
@@ -789,7 +1098,14 @@ export class World {
     this.record?.revive(player.id)
   }
 
+  // The Terror shortens everyone's sight from its waking threshold, on top of the darkness.
   private sightOf(player: Player): number {
+    const unsettled = this.hasTerror() && this.terror >= TERROR_WAKING
+    const dazed = this.hasTerror() && player.alive && !player.waiting && this.inAura(player)
+    return this.plainSightOf(player) * (unsettled ? TERROR_SIGHT_FACTOR : 1) * (dazed ? AURA_SIGHT_FACTOR : 1)
+  }
+
+  private plainSightOf(player: Player): number {
     if (player.role === 'impostor') return IMPOSTOR_SIGHT_RANGE
     if (this.sabotage?.kind === 'lights') return DARK_SIGHT_RANGE
     const dark = this.powers.darkRoom
@@ -812,8 +1128,13 @@ export class World {
   }
 
   private closeDoors(player: Player, room: string): void {
+    if (!this.shutRoom(room)) return
+    if (this.phase === 'playing') this.record?.sabotage(player.id)
+  }
+
+  private shutRoom(room: string): boolean {
     const doors = doorsOf(room, this.current)
-    if (!doors.length) return
+    if (!doors.length) return false
     this.doors = { room, seconds: DOORS_SECONDS }
     const shut = this.shut()
     this.all()
@@ -824,7 +1145,7 @@ export class World {
           clearOf(p, doors, ({ x, y }) => !collides(this.current, x, y, shut)),
         ),
       )
-    if (this.phase === 'playing') this.record?.sabotage(player.id)
+    return true
   }
 
   private stepDoors(dt: number): void {
@@ -887,9 +1208,11 @@ export class World {
     // A meeting stops the countdown of the boiler; the lights stay out.
     if (this.sabotage?.kind === 'boiler') this.repair()
     this.doors = null
-    this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.powers.mutedPlayers())
+    this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.silenced())
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
+    this.all().forEach((player) => this.release(player, 0))
+    this.monsters = this.monsters.filter(({ kind }) => kind !== 'mimic')
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.input = { x: 0, y: 0 }
@@ -899,12 +1222,19 @@ export class World {
     this.bodies = []
   }
 
+  // Those who cannot speak in a meeting: whoever a black widow silenced, and the lost.
+  private silenced(): Set<string> {
+    const muted = this.powers.mutedPlayers()
+    this.all().forEach((player) => isLost(player) && muted.add(player.id))
+    return muted
+  }
+
   private stepMeeting(dt: number): void {
     const meeting = this.meeting!
     this.director.deliberate(meeting, dt)
     const done = meeting.step(
       dt,
-      this.all().filter((p) => !p.waiting),
+      this.all().filter((p) => !p.waiting && !isLost(p)),
       (id) => this.players.get(id)?.role ?? null,
       (id) => this.players.get(id)?.special ?? null,
     )
@@ -927,12 +1257,13 @@ export class World {
     this.powers.adjourned()
     this.director.adjourn()
     this.gather()
+    this.resetMimics(false)
     if (ejected?.special === 'jester') return this.end('jester', 'jester', ejected.id)
     this.checkVictory()
   }
 
   private vote(voter: Player, target: string | null): void {
-    if (!this.meeting || !voter.alive) return
+    if (!this.meeting || !voter.alive || isLost(voter)) return
     if (target !== null && !this.players.get(target)?.alive) return
     this.meeting.vote(voter.id, target)
   }
@@ -1051,7 +1382,8 @@ export class World {
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null
-    this.summary = this.record?.summarize(cause, this.progress() ?? 0, winner, this.winnersOf(winner, jester)) ?? null
+    const winners = winner === 'nobody' ? new Set<string>() : this.winnersOf(winner, jester)
+    this.summary = this.record?.summarize(cause, this.progress() ?? 0, winner, winners) ?? null
   }
 
   // The winning team, the neutrals who reached their goal, and lovers who are both alive.
@@ -1086,6 +1418,25 @@ export class World {
     this.doorsCooldown = OPENING_SABOTAGE_COOLDOWN
     this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
     this.respawn()
+    this.placeMonsters()
+  }
+
+  // The monsters of the horror universe stand on the spawn points the farthest from the players, at the start and after every meeting.
+  private placeMonsters(): void {
+    this.prowlers.reset()
+    this.drifters.reset()
+    if (!this.hasTerror()) return void (this.monsters = [])
+    const players = this.all().filter((player) => player.alive && !player.waiting)
+    this.monsters = PLACED_KINDS.flatMap((kind) => {
+      const spawns = this.current.monsters.filter((spawn) => spawn.kind === kind)
+      return farthestFirst(spawns, players)
+        .slice(0, DREAD_MONSTERS[this.settings.dread][kind])
+        .map(({ x, y }, index) => ({ id: `${kind}-${index}`, kind, x, y, angle: 0, moving: false }))
+    })
+  }
+
+  private resetMimics(first: boolean): void {
+    this.mimics.reset(this.hasTerror() ? Math.min(DREAD_MONSTERS[this.settings.dread].mimic, this.current.maxMimics) : 0, first)
   }
 
   private respawn(): void {

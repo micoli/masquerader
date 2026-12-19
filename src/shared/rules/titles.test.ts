@@ -24,6 +24,14 @@ const player = (id: string, changes: Partial<PlayerSummary> = {}): Omit<PlayerSu
 const titlesOf = (players: Omit<PlayerSummary, 'titles'>[], id: string) => awardTitles(players).get(id) ?? []
 
 describe('titles', () => {
+  it('gives the seal keeper title to whoever used the most elder signs, at least two', () => {
+    const players = [player('a', { seals: 3 }), player('b', { seals: 2 }), player('c', { seals: 1 })]
+    expect(titlesOf(players, 'a')).toContain('sealKeeper')
+    expect(titlesOf(players, 'b')).not.toContain('sealKeeper')
+    expect(titlesOf(players, 'c')).not.toContain('sealKeeper')
+    expect(titlesOf([player('d', { seals: 1 })], 'd')).not.toContain('sealKeeper')
+  })
+
   it('gives the best worker title to every crewmate who finished their steps', () => {
     const players = [player('a', { steps: 3 }), player('b', { steps: 3 }), player('c', { steps: 2 })]
     expect(titlesOf(players, 'a')).toContain('worker')

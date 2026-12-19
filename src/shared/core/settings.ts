@@ -4,6 +4,10 @@ export const BOT_DIFFICULTIES = ['easy', 'normal', 'hard'] as const
 
 export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number]
 
+export const DREADS = ['calm', 'normal', 'relentless'] as const
+
+export type Dread = (typeof DREADS)[number]
+
 export interface Settings {
   impostors: number
   killCooldown: number
@@ -17,6 +21,7 @@ export interface Settings {
   doorsSabotage: boolean
   hostMigration: boolean
   botDifficulty: BotDifficulty
+  dread: Dread
   roles: RoleChances
   loversChance: Chance
 }
@@ -34,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   doorsSabotage: false,
   hostMigration: false,
   botDifficulty: 'normal',
+  dread: 'normal',
   roles: noChances(),
   loversChance: 0,
 }
@@ -69,5 +75,6 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
     })
   }
   if (BOT_DIFFICULTIES.some((level) => level === changes.botDifficulty)) next.botDifficulty = changes.botDifficulty!
+  if (DREADS.some((level) => level === changes.dread)) next.dread = changes.dread!
   return next
 }

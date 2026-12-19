@@ -250,7 +250,7 @@ describe('outfits', () => {
 
   describe('in each universe', () => {
     const horror = { ...BUILDINGS.abbey, universe: 'horror' as const }
-    const [historical, other] = [wearing(SILHOUETTES[1]), { ...wearing(SILHOUETTES[2]), mask: 'hood' }]
+    const [historical, other] = [wearing(SILHOUETTES[1]), { ...wearing(SILHOUETTES[2]), mask: null, cape: 'robe' }]
     const worlds = () => {
       BUILDINGS.abbey = horror
       const world = new World()
@@ -294,12 +294,12 @@ describe('outfits', () => {
       const world = worlds()
       world.act('a', {
         kind: 'dress',
-        wardrobe: { ...wardrobeOf(historical), horror: { ...wearing(SILHOUETTES[3]), mask: 'hood' } },
+        wardrobe: { ...wardrobeOf(historical), horror: { ...wearing(SILHOUETTES[3]), mask: null, cape: 'robe' } },
         color: null,
       })
       expect(info(world, 'a').outfit).toEqual(historical)
       vote(world)
-      expect(info(world, 'a').outfit).toEqual({ ...wearing(SILHOUETTES[3]), mask: 'hood' })
+      expect(info(world, 'a').outfit).toEqual({ ...wearing(SILHOUETTES[3]), mask: null, cape: 'robe' })
     })
 
     it('starts the other universes on a ready-made outfit', () => {

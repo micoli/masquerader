@@ -2,9 +2,11 @@ import * as THREE from 'three'
 import { recordFrame } from '../monitoring/gameMetrics'
 import { BUILDINGS, type Building, DEFAULT_BUILDING } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
+import { TERROR_WHISPERS } from '../shared/core/config'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { CAMERA_OFFSET, viewSizeAt } from './gameView'
 import { Manor } from './manor'
+import { MonsterMeshes } from './monsterMeshes'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
 import { ScentTrail } from './scentTrail'
@@ -25,12 +27,19 @@ interface Derived {
   self: PlayerState | undefined
 }
 
+// From the first threshold of the Terror, the lights flicker now and then.
+const flicker = (terror: number, time: number): number => {
+  if (terror < TERROR_WHISPERS) return 0
+  return 0.3 * Math.max(0, Math.sin(time * 0.013) * Math.sin(time * 0.0371) - 0.4)
+}
+
 export class GameRenderer {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true })
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
   private readonly sun: THREE.DirectionalLight
   private readonly ambient = new THREE.AmbientLight()
+  private ambientIntensity = 1
   private building: Building = DEFAULT_BUILDING
   private manor = new Manor(this.building)
   private readonly markers = new StationMarkers(0xffd60a)
@@ -39,6 +48,7 @@ export class GameRenderer {
   private readonly performances = new Performances()
   private readonly doors = new ShutDoors()
   private readonly scent = new ScentTrail()
+  private readonly monsters = new MonsterMeshes()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(DEFAULT_BUILDING.spawn.x, 0, DEFAULT_BUILDING.spawn.y)
   private readonly timer = new THREE.Timer()
@@ -80,6 +90,7 @@ export class GameRenderer {
       this.performances.group,
       this.doors.group,
       this.scent.group,
+      this.monsters.group,
     )
     this.light(this.building)
     this.resizeObserver = new ResizeObserver(() => this.resize())
@@ -133,6 +144,7 @@ export class GameRenderer {
     this.performances.dispose()
     this.doors.dispose()
     this.scent.dispose()
+    this.monsters.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -155,6 +167,7 @@ export class GameRenderer {
     this.scene.background = new THREE.Color(background)
     this.scene.fog = fog && new THREE.FogExp2(fog.color, fog.density)
     this.ambient.color.set(ambient.color)
+    this.ambientIntensity = ambient.intensity
     this.ambient.intensity = ambient.intensity
     this.sun.color.set(sun.color)
     this.sun.intensity = sun.intensity
@@ -177,7 +190,9 @@ export class GameRenderer {
 
   private syncMeshes(snapshot: Snapshot, { states, infos }: Derived, dt: number): void {
     const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
-    const known = new Set([...infos.keys(), ...bodies.map((b) => b.key)])
+    // A mimic is drawn as the player it copies, under an id of its own.
+    const mimics = snapshot.players.filter((state) => !infos.has(state.id) && state.disguise && infos.has(state.disguise))
+    const known = new Set([...infos.keys(), ...bodies.map((b) => b.key), ...mimics.map(({ id }) => id)])
     this.meshes.forEach((mesh, id) => {
       if (known.has(id)) return
       this.scene.remove(mesh.group)
@@ -192,6 +207,7 @@ export class GameRenderer {
       if (!state) return mesh.hide()
       mesh.apply(state, dt)
     })
+    mimics.forEach((state) => this.dressed(state.id, infos.get(state.disguise!)!).apply(state, dt))
     bodies.forEach((body) => {
       const mesh = this.meshes.get(body.key)
       if (mesh) return mesh.fall(dt)
@@ -224,9 +240,11 @@ export class GameRenderer {
     const { snapshot, derived } = this
     if (snapshot && derived) this.syncMeshes(snapshot, derived, dt)
     const playing = snapshot?.phase === 'playing' ? snapshot : null
+    this.ambient.intensity = this.ambientIntensity * (1 - flicker(snapshot?.terror ?? 0, time))
     this.markers.sync(this.stations, time)
     this.performances.sync(derived?.performers ?? [], time / 1000)
     this.scent.sync(snapshot?.trail ?? [])
+    this.monsters.sync(snapshot?.monsters ?? [], time / 1000)
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)
     const self = derived?.self

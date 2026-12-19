@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n/language'
-import { BOT_DIFFICULTIES, SETTING_CHOICES, type Settings } from '../../shared/core/settings'
+import { BOT_DIFFICULTIES, DREADS, SETTING_CHOICES, type Settings } from '../../shared/core/settings'
 import { SettingChoice } from './SettingChoice'
 import { SettingToggle } from './SettingToggle'
 
@@ -14,10 +14,12 @@ const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages
 
 interface Props {
   settings: Settings
+  // Only the horror universe has a Terror to set.
+  horror?: boolean
   onChange?: (changes: Partial<Settings>) => void
 }
 
-export const LobbySettings = ({ settings, onChange }: Props) => {
+export const LobbySettings = ({ settings, horror = false, onChange }: Props) => {
   const { t } = useI18n()
   const change = <K extends keyof Settings>(key: K) => onChange && ((value: Settings[K]) => onChange({ [key]: value }))
 
@@ -35,6 +37,18 @@ export const LobbySettings = ({ settings, onChange }: Props) => {
           ))}
         </section>
       ))}
+      {horror && (
+        <section>
+          <h4>{t.terror}</h4>
+          <SettingChoice
+            label={t.dread}
+            value={settings.dread}
+            choices={DREADS}
+            format={(level) => t.dreads[level]}
+            onChange={change('dread')}
+          />
+        </section>
+      )}
       <section>
         <h4>{t.bots}</h4>
         <SettingChoice

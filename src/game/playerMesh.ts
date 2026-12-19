@@ -27,6 +27,7 @@ export class PlayerMesh {
   private clip = 'idle'
   private skins: THREE.Material[] = []
   private ghost = false
+  private glowing = false
   private disposed = false
   private readonly color: string
   private readonly outfit: Outfit
@@ -58,6 +59,7 @@ export class PlayerMesh {
     target.y = state.ghost ? GHOST_LIFT : 0
     this.group.position.lerp(target, Math.min(1, dt * SMOOTHING))
     this.haunt(state.ghost || state.vented)
+    this.shine(!!state.glow)
     this.group.rotation.y = Math.atan2(Math.cos(state.angle), Math.sin(state.angle))
     this.group.visible = true
     const rest = state.performing ? 'interact-right' : 'idle'
@@ -96,6 +98,21 @@ export class PlayerMesh {
     this.fade()
   }
 
+  // A sick player shows a sickly glow, which the others can see.
+  private shine(glowing: boolean): void {
+    if (glowing === this.glowing) return
+    this.glowing = glowing
+    this.paintGlow()
+  }
+
+  private paintGlow(): void {
+    this.skins.forEach((skin) => {
+      if (!(skin instanceof THREE.MeshStandardMaterial)) return
+      skin.emissive.set(this.glowing ? 0x8be28b : 0x000000)
+      skin.emissiveIntensity = this.glowing ? 0.6 : 0
+    })
+  }
+
   private fade(): void {
     this.skins.forEach((skin) => {
       skin.transparent = this.ghost
@@ -119,6 +136,7 @@ export class PlayerMesh {
     if (this.disposed) return skins.forEach((skin) => skin.dispose())
     this.skins = skins
     this.group.add(model)
+    this.paintGlow()
     this.fade()
     this.mixer = new THREE.AnimationMixer(model)
     this.actions = Object.fromEntries(animations.map((a) => [a.name, this.mixer!.clipAction(a)]))

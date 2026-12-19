@@ -1,5 +1,7 @@
 import { Fragment } from 'react'
+import type { Universe } from '../../../src/shared/building/buildingSchema'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
+import { isFitFor } from '../../../src/shared/rules/taskKinds'
 import { SABOTAGE_KINDS } from './edits'
 import { isPlaceable } from './geometry'
 import { ModelPicker } from './ModelPicker'
@@ -7,6 +9,7 @@ import { TurnDial } from './TurnDial'
 import type { Tool, ToolOptions } from './tools'
 
 interface Props {
+  universe: Universe
   options: ToolOptions
   models: string[]
   pending: boolean
@@ -129,7 +132,14 @@ const KINDS: TaskKind[] = [
   'levers',
 ]
 
-export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
+const kindsOf = (universe: Universe): TaskKind[] => KINDS.filter((kind) => isFitFor(kind, universe))
+
+export const withFittingKind = (options: ToolOptions, universe: Universe | undefined): ToolOptions => {
+  if (!universe || isFitFor(options.kind, universe)) return options
+  return { ...options, kind: kindsOf(universe)[0]! }
+}
+
+export const ToolPalette = ({ universe, options, models, pending, onChange }: Props) => {
   const set = (changes: Partial<ToolOptions>) => onChange({ ...options, ...changes })
   const toolFields = () => (
     <div className="tool-fields">
@@ -137,7 +147,7 @@ export const ToolPalette = ({ options, models, pending, onChange }: Props) => {
         <label>
           Task
           <select value={options.kind} onChange={(e) => set({ kind: e.target.value as TaskKind })}>
-            {KINDS.map((kind) => (
+            {kindsOf(universe).map((kind) => (
               <option key={kind}>{kind}</option>
             ))}
           </select>

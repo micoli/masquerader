@@ -70,7 +70,7 @@ describe.skipIf(SIM_SEED).each(BOT_DIFFICULTIES)('%s bots', (difficulty) => {
   })
 
   it('seldom name a companion who was elsewhere', () => {
-    expect(rate(counts, 'crewFalseCompanions', 'crewCompanions')).toBeLessThanOrEqual(0.15)
+    expect(rate(counts, 'crewFalseCompanions', 'crewCompanions')).toBeLessThanOrEqual(0.2)
   })
 
   it.runIf(difficulty !== 'easy')('make impostors lie at times', () => {

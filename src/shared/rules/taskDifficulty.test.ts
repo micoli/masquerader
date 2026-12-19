@@ -54,3 +54,17 @@ describe('task difficulty', () => {
     expect(canReach([3, 3], 5)).toBe(false)
   })
 })
+
+describe('task universes', () => {
+  it('offers every universe at least one task of each difficulty', () => {
+    const universes = ['historical', 'science-fiction', 'horror'] as const
+    universes.forEach((universe) => {
+      const difficulties = new Set(
+        Object.values(TASK_KINDS)
+          .filter((rules) => rules.universes.includes(universe))
+          .map((rules) => rules.difficulty),
+      )
+      expect([...difficulties].sort()).toEqual([1, 2, 3])
+    })
+  })
+})

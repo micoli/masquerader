@@ -24,14 +24,23 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       const command = commandOf(getBindings(), event.code)
       if (command === 'kill' || command === 'report' || command === 'vent') return onAct({ kind: command })
       if (command !== 'use') return
+      if (actions.free) return void onAct({ kind: 'free', on: true })
       // Space, when bound, would otherwise click the focused button or scroll the page.
       event.preventDefault()
+      if (actions.seal) return onAct({ kind: 'seal' })
       if (actions.use || actions.repair) return onUse()
       onAct({ kind: 'emergency' })
     }
+    const release = (event: KeyboardEvent) => {
+      if (commandOf(getBindings(), event.code) === 'use') onAct({ kind: 'free', on: false })
+    }
     window.addEventListener('keydown', press)
-    return () => window.removeEventListener('keydown', press)
-  }, [active, actions.use, actions.repair, onAct, onUse])
+    window.addEventListener('keyup', release)
+    return () => {
+      window.removeEventListener('keydown', press)
+      window.removeEventListener('keyup', release)
+    }
+  }, [active, actions.use, actions.repair, actions.seal, actions.free, onAct, onUse])
 
   if (spectating || (phase !== 'playing' && phase !== 'lobby')) return null
 
@@ -68,6 +77,21 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   return (
     <div className="actions">
       {use}
+      {actions.free && (
+        <button
+          className="primary"
+          onPointerDown={() => onAct({ kind: 'free', on: true })}
+          onPointerUp={() => onAct({ kind: 'free', on: false })}
+          onPointerLeave={() => onAct({ kind: 'free', on: false })}
+        >
+          {t.free} <CommandKey command="use" />
+        </button>
+      )}
+      {actions.seal && (
+        <button className="primary" onClick={() => onAct({ kind: 'seal' })}>
+          {t.seal} <CommandKey command="use" />
+        </button>
+      )}
       <PowerButton snapshot={snapshot} active={active} onAct={onAct} />
       {actions.vent && (
         <button onClick={() => onAct({ kind: 'vent' })}>
