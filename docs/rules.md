@@ -198,7 +198,7 @@ Monsters are neither killed nor ejected and have no colour, vote or place in the
 - **Tentacle**: fixed in a room, asleep while the Terror is below 66 and the lights are on. Awake, it seizes whoever comes within its reach for up to 10 s; another player within 1 cell frees them in 2 s. It never kills. Tasks of its room give more points.
 - **Mimic**: appears out of everyone's sight with the look of a living player who is not in the room, pretends to work, and vanishes as soon as someone gets close or sees the real player at the same time. It is never there during a meeting.
 
-Bots flee a monster they see within 3 cells, suspect a player they see glowing (quick remark "looks sick") and are fooled by a mimic: the mimic enters their sighting log as the player it imitates.
+Bots flee a prowler within 3 cells, go to an elder sign when they show symptoms, and the crewmate closest to a ready sign goes to it while the Terror is 66 or more. They suspect a player they see glowing (quick remark "looks sick") and are fooled by a mimic: the mimic enters their sighting log as the player it imitates.
 
 ### Score and titles
 
