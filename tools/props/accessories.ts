@@ -40,6 +40,5 @@ export const ACCESSORIES: Record<string, () => Part[]> = {
   'hat-sou-wester': horror.souwester,
   'cape-robe': horror.robe,
   'cape-sea-cloak': horror.seaCloak,
-  'gloves-claws': horror.claws,
   'gloves-wraps': horror.wraps,
 }

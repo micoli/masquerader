@@ -4,7 +4,6 @@ const TOP = 0.8
 const BACK = 0.085
 const SHOULDERS = 0.49
 const HAND_X = 0.135
-const WRIST = 0.3
 
 export const souwester = () => [
   ...recoloured('tint', [
@@ -50,11 +49,6 @@ export const robe = () => [
 export const seaCloak = () => [
   ...recoloured('colour', [box(0, BACK + 0.02, 0.1, 0.3, 0.02, SHOULDERS - 0.1, 'white', [0.9, 1])]),
   ...[-0.1, 0, 0.1].map((x) => box(x, BACK + 0.02, 0.04, 0.07, 0.02, 0.08, 'leaf')),
-]
-
-export const claws = () => [
-  ...recoloured('tint', [box(HAND_X, 0, 0.252, 0.074, 0.074, WRIST - 0.25, 'white')]),
-  ...[-0.02, 0, 0.02].map((x) => box(HAND_X + x, 0, 0.19, 0.012, 0.012, 0.07, 'white', [0.3, 0.3])),
 ]
 
 export const wraps = () => [

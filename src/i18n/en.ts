@@ -692,7 +692,7 @@ export const en: Messages = {
     cloche: 'Cloche hat',
   },
   gloves: 'Gloves',
-  glovesKinds: { short: 'Short', gauntlet: 'Gauntlets', opera: 'Opera', tech: 'Tech', power: 'Power', claws: 'Claws', wraps: 'Wraps' },
+  glovesKinds: { short: 'Short', gauntlet: 'Gauntlets', opera: 'Opera', tech: 'Tech', power: 'Power', wraps: 'Wraps' },
   cape: 'Cape',
   capes: {
     short: 'Short',

@@ -31,12 +31,12 @@ describe.each(UNIVERSES)('the catalogue of %s', (universe) => {
 
   it('offers enough accessories', () => {
     const { masks, hats, gloves, capes } = CATALOGS[universe]
-    expect([masks.length >= (universe === 'horror' ? 0 : 4), hats.length >= 3, gloves.length >= 2, capes.length >= 2]).toEqual([
-      true,
-      true,
-      true,
-      true,
-    ])
+    expect([
+      masks.length >= (universe === 'horror' ? 0 : 4),
+      hats.length >= 3,
+      gloves.length >= (universe === 'horror' ? 1 : 2),
+      capes.length >= 2,
+    ]).toEqual([true, true, true, true])
   })
 
   it('has a valid ready-made outfit for every bot name', () => {

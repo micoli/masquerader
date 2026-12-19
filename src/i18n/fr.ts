@@ -721,7 +721,6 @@ export const fr = {
     opera: 'Longs',
     tech: 'Techniques',
     power: 'Assistés',
-    claws: 'Griffes',
     wraps: 'Bandelettes',
   } as Record<string, string>,
   cape: 'Cape',
