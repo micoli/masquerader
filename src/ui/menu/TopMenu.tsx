@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { useMuted } from '../audio/useMuted'
 import type { VoiceChat } from '../audio/voiceChat'
 import { CreditsDialog } from '../credits/CreditsDialog'
 import { HelpDialog } from '../help/HelpDialog'
@@ -24,6 +25,7 @@ interface Props {
 export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  const muted = useMuted()
   const [rejoining, setRejoining] = useState(false)
   const [helping, setHelping] = useState(false)
   const [preferring, setPreferring] = useState(false)
@@ -53,9 +55,13 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
       {open && (
         <div className="menu-panel">
           <MuteButton />
-          <BusVolume bus="music" label={t.volumeMusic} />
-          <BusVolume bus="ambience" label={t.volumeAmbience} />
-          <BusVolume bus="sfx" label={t.volumeEffects} />
+          {!muted && (
+            <>
+              <BusVolume bus="music" label={t.volumeMusic} />
+              <BusVolume bus="ambience" label={t.volumeAmbience} />
+              <BusVolume bus="sfx" label={t.volumeEffects} />
+            </>
+          )}
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
           {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
