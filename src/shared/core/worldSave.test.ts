@@ -89,3 +89,22 @@ describe('world save', () => {
     expect(world.successor()).toBe('late')
   })
 })
+
+describe('world save of an older version', () => {
+  it('gives a player the fields added since', () => {
+    const world = new World()
+    world.add('a', 'a')
+    delete playerOf(world, 'a').immune
+    delete playerOf(world, 'a').freeing
+    const copy = throughTheWire(world)
+    expect(playerOf(copy, 'a')).toMatchObject({ immune: 0, freeing: false })
+  })
+
+  it('puts the players back on the spawn of the default building when theirs is gone', () => {
+    const world = new World()
+    world.add('a', 'a')
+    const save = world.save()
+    const copy = World.restore({ ...JSON.parse(JSON.stringify(save)), building: 'demolished' })
+    expect(copy.building.id).toBe(DEFAULT_BUILDING.id)
+  })
+})

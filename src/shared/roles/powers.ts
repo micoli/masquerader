@@ -361,7 +361,7 @@ export class Powers {
         this.state.scents.push({ by: player.id, target: named.id, seconds: SCENT_SECONDS, trail: [] })
         return true
       case 'doorman':
-        if (!action.room || !(action.room in this.host.building().rooms)) return false
+        if (!action.room || !Object.hasOwn(this.host.building().rooms, action.room)) return false
         this.state.watching.set(player.id, action.room)
         return true
       case 'fortuneTeller':
@@ -380,7 +380,7 @@ export class Powers {
         return true
       }
       case 'prompter':
-        if (!action.room || !(action.room in this.host.building().rooms)) return false
+        if (!action.room || !Object.hasOwn(this.host.building().rooms, action.room)) return false
         this.state.dark = { room: action.room, seconds: DARK_ROOM_SECONDS }
         return true
       case 'illusionist':

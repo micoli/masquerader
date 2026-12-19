@@ -7,19 +7,20 @@ import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../bui
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
-import { isCurable, isLost, stageOf } from '../monsters/infection'
+import { isCurable, isLost, stageOf, stepIncubation } from '../monsters/infection'
 import {
-  AURA_RANGE,
   AURA_SIGHT_FACTOR,
   AURA_TERROR_PER_SECOND,
   Drifters,
   FALSE_ALARM_TERROR,
-  HALLUCINATION_AFTER,
   HALLUCINATION_SECONDS,
+  inAura,
+  stepExposure,
 } from '../monsters/madness'
 import { MIMIC_APPEARANCE_TERROR, Mimics } from '../monsters/mimics'
 import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
 import { Prowlers } from '../monsters/prowlers'
+import { release, stepSeizure } from '../monsters/seizure'
 import { drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
@@ -47,7 +48,6 @@ import {
   EMERGENCIES_PER_PLAYER,
   EMERGENCY_COOLDOWN,
   FREEING_RANGE,
-  FREEING_SECONDS,
   IMMUNITY_SECONDS,
   IMPOSTOR_SIGHT_RANGE,
   INFECTED_TERROR_PER_SECOND,
@@ -61,12 +61,8 @@ import {
   REJOIN_SECONDS,
   REPORT_RANGE,
   SABOTAGE_COOLDOWN,
-  SEIZE_GRACE_SECONDS,
-  SEIZED_SECONDS,
-  SEIZED_TERROR,
   SIGHT_RANGE,
   TASK_RANGE,
-  TENTACLE_REACH,
   TERROR_DOORS,
   TERROR_DOORS_EVERY,
   TERROR_FILL_MINUTES,
@@ -75,21 +71,8 @@ import {
   TERROR_WAKING,
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
-import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
-import {
-  botWardrobe,
-  CAPES,
-  type Dress,
-  GLOVES,
-  HATS,
-  MASKS,
-  type Outfit,
-  sanitizeColor,
-  sanitizeWardrobe,
-  startingWardrobe,
-  TINT_IDS,
-  type Wardrobe,
-} from './outfit'
+import { BOT_NAMES } from './identity'
+import { type Dress, sanitizeColor, sanitizeWardrobe, startingWardrobe, type Wardrobe } from './outfit'
 import { distance, type Player } from './player'
 import { DEFAULT_SETTINGS, type Settings, sanitize } from './settings'
 import type {
@@ -113,10 +96,23 @@ import type {
   VictoryCause,
   Winner,
 } from './types'
+import { pickColor, wardrobeFor } from './worldIdentity'
 
 const SPAWN_RADIUS = 2.5
 const BLURRED_NAME = '???'
 const BLURRED_COLOR = '#8a8a8a'
+
+// What a game saved by an older version lacks for a player.
+const SAVED_PLAYER_DEFAULTS: Partial<Player> = {
+  infected: null,
+  immune: 0,
+  exposure: 0,
+  phantom: null,
+  seized: null,
+  freed: 0,
+  grace: 0,
+  freeing: false,
+}
 
 const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
 
@@ -263,21 +259,18 @@ export class World {
 
   static restore({ building: id, state }: WorldSave, random: () => number = Math.random): World {
     const world = new World(random)
-    world.current = BUILDINGS[id] ?? DEFAULT_BUILDING
+    const known = BUILDINGS[id]
+    world.current = known ?? DEFAULT_BUILDING
     const saved = decode<WorldState>(state, { classes: CLASSES, wiring: { random }, shared: world.current })
     const { director, powers, ...fields } = saved
     Object.assign(world, fields, { settings: { ...DEFAULT_SETTINGS, ...fields.settings } })
     world.players.forEach((player) => {
       player.wardrobe ??= startingWardrobe(player.outfit)
-      player.infected ??= null
-      player.immune ??= 0
-      player.exposure ??= 0
-      player.phantom ??= null
-      player.seized ??= null
-      player.freed ??= 0
-      player.grace ??= 0
-      player.freeing ??= false
+      const missing = Object.entries(SAVED_PLAYER_DEFAULTS).filter(([field]) => player[field as keyof Player] === undefined)
+      Object.assign(player, Object.fromEntries(missing))
     })
+    // The saved positions belong to a building that no longer exists.
+    if (!known) world.respawn()
     if (world.phase === 'playing') world.resetMimics(false)
     world.director.load(director)
     if (powers) world.powers.load(powers)
@@ -333,7 +326,7 @@ export class World {
     if (!this.hasSeat(bot)) return false
     const kept = cleanName(name) || '?'
     const preferredColor = sanitizeColor(dress?.color)
-    const wardrobe = this.wardrobeFor(kept, bot, dress)
+    const wardrobe = wardrobeFor(kept, bot, dress)
     const player: Player = {
       id,
       name: kept,
@@ -564,7 +557,7 @@ export class World {
 
   place(id: string, { x, y }: Point): void {
     const player = this.players.get(id)
-    if (!player) return
+    if (!player || !Number.isFinite(x) || !Number.isFinite(y)) return
     player.x = x
     player.y = y
     player.input = { x: 0, y: 0 }
@@ -601,54 +594,17 @@ export class World {
     if (this.terror >= TERROR_DOORS && !this.doors && this.terrorDoorsIn === 0) this.slam()
   }
 
-  // An awake tentacle holds whoever comes within its reach; another player nearby frees them by holding the action.
   private stepTentacles(dt: number): void {
-    const living = this.all().filter((p) => p.alive && !p.waiting)
-    this.all().forEach((player) => {
-      player.grace = Math.max(0, player.grace - dt)
-      if (!player.alive || player.waiting) this.release(player, 0)
-    })
     const awake = this.terror >= TERROR_WAKING || this.sabotage?.kind === 'lights'
-    if (awake) {
-      this.monsters
-        .filter(({ kind }) => kind === 'tentacle')
-        .forEach((tentacle) =>
-          living
-            .filter((p) => p.seized === null && p.grace === 0 && !p.vent && distance(tentacle, p) <= TENTACLE_REACH)
-            .forEach((p) => {
-              p.seized = 0
-              p.freed = 0
-              this.terror = Math.min(TERROR_MAX, this.terror + SEIZED_TERROR)
-            }),
-        )
-    }
-    living
-      .filter((p) => p.seized !== null)
-      .forEach((player) => {
-        player.seized! += dt
-        const helped = living.some((h) => h !== player && h.seized === null && h.freeing && distance(h, player) <= FREEING_RANGE)
-        player.freed = helped ? player.freed + dt : 0
-        if (player.freed >= FREEING_SECONDS || player.seized! >= SEIZED_SECONDS) this.release(player, SEIZE_GRACE_SECONDS)
-      })
+    this.terror = Math.min(TERROR_MAX, this.terror + stepSeizure(this.all(), this.monsters, awake, dt))
   }
 
-  // The aura of a madness creature: players inside it end up seeing a body that is not there; returns how many are inside.
   private stepMadness(dt: number): number {
-    let dazed = 0
-    this.all().forEach((player) => {
-      if (player.phantom && (player.phantom.seconds -= dt) <= 0) player.phantom = null
-      if (!player.alive || player.waiting || !this.inAura(player)) return void (player.exposure = Math.max(0, player.exposure - dt))
-      dazed++
-      player.exposure += dt
-      if (player.phantom || player.exposure < HALLUCINATION_AFTER) return
-      player.exposure = 0
-      player.phantom = this.phantomFor(player)
-    })
-    return dazed
+    return stepExposure(this.all(), this.monsters, dt, (player) => this.phantomFor(player))
   }
 
   private inAura(player: Point): boolean {
-    return this.monsters.some((monster) => monster.kind === 'madness' && distance(monster, player) <= AURA_RANGE)
+    return inAura(this.monsters, player)
   }
 
   // A body of someone else, lying near the player.
@@ -667,25 +623,11 @@ export class World {
   }
 
   private release(player: Player, grace: number): void {
-    player.seized = null
-    player.freed = 0
-    player.grace = grace
-    player.freeing = false
+    release(player, grace)
   }
 
-  // The infection worsens with time; returns how many players are infected.
   private stepInfection(dt: number): number {
-    let sick = 0
-    let lost = false
-    this.all().forEach((player) => {
-      player.immune = Math.max(0, player.immune - dt)
-      if (!player.alive || player.waiting) player.infected = null
-      if (player.infected === null) return
-      const before = stageOf(player.infected)
-      player.infected += dt
-      sick++
-      if (before < 3 && isLost(player)) lost = true
-    })
+    const { sick, lost } = stepIncubation(this.all(), dt)
     if (lost) this.checkVictory()
     return sick
   }
@@ -1237,6 +1179,7 @@ export class World {
       this.all().filter((p) => !p.waiting && !isLost(p)),
       (id) => this.players.get(id)?.role ?? null,
       (id) => this.players.get(id)?.special ?? null,
+      (id) => this.players.has(id),
     )
     if (!done) return
     if (meeting.result) {
@@ -1491,38 +1434,6 @@ export class World {
   }
 
   private pickColor(preferred: string | null, self?: Player): string {
-    const used = new Set(
-      this.all()
-        .filter((p) => p !== self)
-        .map((p) => p.color),
-    )
-    if (preferred && !used.has(preferred)) return preferred
-    if (self && !used.has(self.color)) return self.color
-    const free = COLORS.filter((color) => !used.has(color))
-    return this.pickOne(free.length ? free : COLORS)
-  }
-
-  private wardrobeFor(name: string, bot: boolean, dress?: Dress): Wardrobe {
-    const ofBot = bot ? botWardrobe(name) : null
-    if (ofBot) return ofBot
-    return sanitizeWardrobe(dress?.wardrobe, startingWardrobe(this.randomOutfit()))
-  }
-
-  // Outside the seeded random of the round: a new accessory must not change how bots play.
-  private randomOutfit(): Outfit {
-    const any = <T>(options: T[]) => options[Math.floor(Math.random() * options.length)]
-    const maybe = (options: string[]) => any([null, ...options])
-    return {
-      silhouette: any(SILHOUETTES),
-      mask: any(MASKS),
-      hat: maybe(HATS),
-      gloves: maybe(GLOVES),
-      cape: maybe(CAPES),
-      tints: { main: any(TINT_IDS), second: any(TINT_IDS) },
-    }
-  }
-
-  private pickOne<T>(options: T[]): T {
-    return options[Math.floor(this.random() * options.length)]
+    return pickColor(this.all(), this.random, preferred, self)
   }
 }
