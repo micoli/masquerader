@@ -210,7 +210,7 @@ const TASK_MODELS_OF: Record<Universe, Partial<Record<TaskKind, string>>> = {
 
 export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MODELS_OF[universe][kind] ?? TASK_MODELS[kind]
 
-export const ELDER_SIGN_MODEL = 'ritual-circle'
+export const ELDER_SIGN_MODEL = 'elder-sign'
 
 export const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 
