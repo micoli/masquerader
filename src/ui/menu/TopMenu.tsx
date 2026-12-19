@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { useMuted } from '../audio/useMuted'
 import type { VoiceChat } from '../audio/voiceChat'
+import { CreditsDialog } from '../credits/CreditsDialog'
 import { HelpDialog } from '../help/HelpDialog'
 import { PreferencesDialog } from '../lobby/PreferencesDialog'
 import type { OutfitAccess } from '../outfit/OutfitButton'
@@ -8,6 +10,7 @@ import type { VoiceChatState } from '../voice/useVoiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
 import { VoiceToggle } from '../voice/VoiceToggle'
 import { VoiceVolume } from '../voice/VoiceVolume'
+import { BusVolume } from './BusVolume'
 import { MuteButton } from './MuteButton'
 import { RejoinDialog } from './RejoinDialog'
 
@@ -22,9 +25,11 @@ interface Props {
 export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  const muted = useMuted()
   const [rejoining, setRejoining] = useState(false)
   const [helping, setHelping] = useState(false)
   const [preferring, setPreferring] = useState(false)
+  const [crediting, setCrediting] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -50,8 +55,15 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
       {open && (
         <div className="menu-panel">
           <MuteButton />
+          {!muted && (
+            <>
+              <BusVolume bus="music" label={t.volumeMusic} />
+              <BusVolume bus="ambience" label={t.volumeAmbience} />
+              <BusVolume bus="sfx" label={t.volumeEffects} />
+            </>
+          )}
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
-          {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
+          {voice && voiceChat.enabled && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
           {rejoin && (
             <button
@@ -79,6 +91,14 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
           >
             ❓ {t.help}
           </button>
+          <button
+            onClick={() => {
+              setOpen(false)
+              setCrediting(true)
+            }}
+          >
+            🎵 {t.credits}
+          </button>
           <hr />
           {onQuit && <button onClick={onQuit}>{t.quit}</button>}
         </div>
@@ -86,6 +106,7 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
       {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
       {preferring && <PreferencesDialog outfit={outfit} onClose={() => setPreferring(false)} />}
       {helping && <HelpDialog onClose={() => setHelping(false)} />}
+      {crediting && <CreditsDialog onClose={() => setCrediting(false)} />}
     </div>
   )
 }

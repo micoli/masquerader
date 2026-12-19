@@ -431,3 +431,21 @@ The title of the players who used the most elder signs, at least two.
 
 **Grand reporter**:
 The title of the players who made the most true quick remarks, at least three.
+
+### Sound
+
+**Bus**:
+One of the three volume channels of the game, music, ambience and effects, each set by the player on their own device. The voice has its own volume and is not a bus.
+_Avoid_: Channel, track
+
+**Ambience**:
+The background bed of a universe, looping under the music: wind, hum, creaking.
+_Avoid_: Background noise
+
+**Cue**:
+A short sound telling the player that something just happened, derived from two successive snapshots.
+_Avoid_: Notification sound, jingle
+
+**Ducking**:
+The drop of the music and ambience volume while another player is heard, so the voice stays clear.
+_Avoid_: Fade, lowering

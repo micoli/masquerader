@@ -2,6 +2,7 @@ import type { MediaChannel, VoiceRoute } from '../../net/session'
 
 const VOLUME_KEY = 'voiceVolume'
 const SPEAKING_LEVEL = 0.02
+const SPEAKING_CACHE_MS = 100
 
 interface Incoming {
   audio: HTMLAudioElement
@@ -33,6 +34,7 @@ export class VoiceChat {
   private route: VoiceRoute = { listeners: [], speakers: {} }
   private volume = loadVolume()
   private open = true
+  private lastSpeaking: { at: number; value: Speaking } | null = null
   private readonly outgoing = new Map<string, MediaStream>()
   private readonly incoming = new Map<string, Incoming>()
   private readonly blocked = new Set<HTMLAudioElement>()
@@ -85,7 +87,16 @@ export class VoiceChat {
     this.apply()
   }
 
+  // Read by several polls at once: levels are measured at most every SPEAKING_CACHE_MS.
   speaking(): Speaking {
+    const now = performance.now()
+    if (this.lastSpeaking && now - this.lastSpeaking.at < SPEAKING_CACHE_MS) return this.lastSpeaking.value
+    const value = this.measureSpeaking()
+    this.lastSpeaking = { at: now, value }
+    return value
+  }
+
+  private measureSpeaking(): Speaking {
     const others = [...this.incoming].flatMap(([peerId, { analyser }]) => {
       const speaker = this.route.speakers[peerId]
       return speaker && levelOf(analyser) > SPEAKING_LEVEL ? [speaker.id] : []

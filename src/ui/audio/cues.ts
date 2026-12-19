@@ -1,6 +1,7 @@
 import type { Snapshot } from '../../shared/core/types'
 
-export type Cue = 'start' | 'death' | 'meeting' | 'voting' | 'ejection' | 'alarm' | 'task' | 'kill' | 'vent' | 'win' | 'defeat'
+export type Cue =
+  'start' | 'death' | 'meeting' | 'voting' | 'ejection' | 'alarm' | 'task' | 'kill' | 'vent' | 'win' | 'defeat' | 'doors' | 'repaired'
 
 const stepsOf = (snapshot: Snapshot) => snapshot.tasks.reduce((sum, task) => sum + task.step, 0)
 const ventedSelf = (snapshot: Snapshot) => !!snapshot.vent
@@ -24,6 +25,8 @@ export const cuesBetween = (before: Snapshot, after: Snapshot): Cue[] => {
   const cues: Cue[] = []
   if (before.alive && !after.alive) cues.push('death')
   if (!before.sabotage && after.sabotage) cues.push('alarm')
+  if (before.sabotage && !after.sabotage) cues.push('repaired')
+  if (!before.doors && after.doors) cues.push('doors')
   if (stepsOf(after) > stepsOf(before) && after.role === 'crewmate') cues.push('task')
   // The kill cooldown only jumps back up when the player has just killed.
   if (before.actions.kill && after.actions.killCooldown > before.actions.killCooldown) cues.push('kill')

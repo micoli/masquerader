@@ -2312,6 +2312,34 @@ kbd {
   border-radius: 50%;
   font-size: 1.1rem;
 }
+.credits-dialog {
+  width: min(30rem, 94vw);
+  max-height: 90dvh;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem 1.4rem 1.2rem;
+  box-shadow: 0 20px 60px #000a;
+}
+.credits-dialog::backdrop {
+  background: #000a;
+  backdrop-filter: blur(4px);
+}
+.credits-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.credits-dialog ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.credits-dialog a {
+  color: inherit;
+}
 .help-dialog {
   width: min(52rem, 94vw);
   height: min(38rem, 90dvh);
