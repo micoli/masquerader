@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { recordFrame } from '../monitoring/gameMetrics'
 import { BUILDINGS, type Building, DEFAULT_BUILDING } from '../shared/building/building'
 import { propOf } from '../shared/building/decor'
+import { TERROR_WHISPERS } from '../shared/core/config'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { CAMERA_OFFSET, viewSizeAt } from './gameView'
 import { Manor } from './manor'
@@ -26,12 +27,19 @@ interface Derived {
   self: PlayerState | undefined
 }
 
+// From the first threshold of the Terror, the lights flicker now and then.
+const flicker = (terror: number, time: number): number => {
+  if (terror < TERROR_WHISPERS) return 0
+  return 0.3 * Math.max(0, Math.sin(time * 0.013) * Math.sin(time * 0.0371) - 0.4)
+}
+
 export class GameRenderer {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true })
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
   private readonly sun: THREE.DirectionalLight
   private readonly ambient = new THREE.AmbientLight()
+  private ambientIntensity = 1
   private building: Building = DEFAULT_BUILDING
   private manor = new Manor(this.building)
   private readonly markers = new StationMarkers(0xffd60a)
@@ -159,6 +167,7 @@ export class GameRenderer {
     this.scene.background = new THREE.Color(background)
     this.scene.fog = fog && new THREE.FogExp2(fog.color, fog.density)
     this.ambient.color.set(ambient.color)
+    this.ambientIntensity = ambient.intensity
     this.ambient.intensity = ambient.intensity
     this.sun.color.set(sun.color)
     this.sun.intensity = sun.intensity
@@ -228,6 +237,7 @@ export class GameRenderer {
     const { snapshot, derived } = this
     if (snapshot && derived) this.syncMeshes(snapshot, derived, dt)
     const playing = snapshot?.phase === 'playing' ? snapshot : null
+    this.ambient.intensity = this.ambientIntensity * (1 - flicker(snapshot?.terror ?? 0, time))
     this.markers.sync(this.stations, time)
     this.performances.sync(derived?.performers ?? [], time / 1000)
     this.scent.sync(snapshot?.trail ?? [])

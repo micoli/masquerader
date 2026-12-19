@@ -46,8 +46,12 @@ import {
   SABOTAGE_COOLDOWN,
   SIGHT_RANGE,
   TASK_RANGE,
+  TERROR_DOORS,
+  TERROR_DOORS_EVERY,
   TERROR_FILL_MINUTES,
   TERROR_MAX,
+  TERROR_SIGHT_FACTOR,
+  TERROR_WAKING,
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
@@ -163,6 +167,7 @@ export class World {
   private terror = 0
   // Seconds before each elder sign of the building can be used again.
   private signs: number[] = []
+  private terrorDoorsIn = 0
   private monsters: Monster[] = []
   private botCount = 0
   private readonly director = new BotDirector({
@@ -509,7 +514,16 @@ export class World {
     if (this.phase !== 'playing' || !this.hasTerror()) return
     this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
     this.terror = Math.min(TERROR_MAX, this.terror + (TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60)) * dt)
-    if (this.terror >= TERROR_MAX) this.end('nobody', 'awakening')
+    if (this.terror >= TERROR_MAX) return this.end('nobody', 'awakening')
+    this.terrorDoorsIn = Math.max(0, this.terrorDoorsIn - dt)
+    if (this.terror >= TERROR_DOORS && !this.doors && this.terrorDoorsIn === 0) this.slam()
+  }
+
+  // From the doors threshold, the Terror shuts the doors of a room at random from time to time.
+  private slam(): void {
+    this.terrorDoorsIn = TERROR_DOORS_EVERY
+    const rooms = Object.keys(this.current.rooms)
+    this.shutRoom(rooms[Math.floor(this.random() * rooms.length)]!)
   }
 
   private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
@@ -852,7 +866,13 @@ export class World {
     this.record?.revive(player.id)
   }
 
+  // The Terror shortens everyone's sight from its waking threshold, on top of the darkness.
   private sightOf(player: Player): number {
+    const unsettled = this.hasTerror() && this.terror >= TERROR_WAKING
+    return this.plainSightOf(player) * (unsettled ? TERROR_SIGHT_FACTOR : 1)
+  }
+
+  private plainSightOf(player: Player): number {
     if (player.role === 'impostor') return IMPOSTOR_SIGHT_RANGE
     if (this.sabotage?.kind === 'lights') return DARK_SIGHT_RANGE
     const dark = this.powers.darkRoom
@@ -875,8 +895,13 @@ export class World {
   }
 
   private closeDoors(player: Player, room: string): void {
+    if (!this.shutRoom(room)) return
+    if (this.phase === 'playing') this.record?.sabotage(player.id)
+  }
+
+  private shutRoom(room: string): boolean {
     const doors = doorsOf(room, this.current)
-    if (!doors.length) return
+    if (!doors.length) return false
     this.doors = { room, seconds: DOORS_SECONDS }
     const shut = this.shut()
     this.all()
@@ -887,7 +912,7 @@ export class World {
           clearOf(p, doors, ({ x, y }) => !collides(this.current, x, y, shut)),
         ),
       )
-    if (this.phase === 'playing') this.record?.sabotage(player.id)
+    return true
   }
 
   private stepDoors(dt: number): void {

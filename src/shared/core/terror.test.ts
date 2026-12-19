@@ -71,3 +71,21 @@ describe('the Terror', () => {
     expect(copy.snapshotFor('host').terror).toBe(world.snapshotFor('host').terror)
   })
 })
+
+describe('the thresholds of the Terror', () => {
+  it('shorten the sight of everyone from 66', () => {
+    const world = start(horror.id, 'relentless')
+    const before = world.snapshotFor('host').sight
+    run(world, 10 * 60 * 0.67)
+    expect(world.snapshotFor('host').terror).toBeGreaterThanOrEqual(66)
+    expect(world.snapshotFor('host').sight).toBeCloseTo(before * 0.85)
+  })
+
+  it('shut the doors of a room at random from 90', () => {
+    const world = start(horror.id, 'relentless')
+    run(world, 10 * 60 * 0.89)
+    expect(world.snapshotFor('host').doors).toBeNull()
+    while (world.snapshotFor('host').terror! < 90) run(world, 0.1)
+    expect(world.snapshotFor('host').doors).not.toBeNull()
+  })
+})
