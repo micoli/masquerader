@@ -27,6 +27,7 @@ export type Action =
   | { kind: 'closeDoors'; room: string }
   | { kind: 'repair' }
   | { kind: 'seal' }
+  | { kind: 'free'; on: boolean }
   | { kind: 'vent' }
   | { kind: 'crawl'; to: number }
   | { kind: 'emergency' }
@@ -114,6 +115,8 @@ export interface PlayerState {
   performing?: Performance
   // The symptoms others can see on a sick player.
   glow?: true
+  // Held by a tentacle.
+  held?: true
   // The player whose colour and outfit this one wears.
   disguise?: string
 }
@@ -222,6 +225,8 @@ export interface Actions {
   repair: boolean
   // Near an elder sign that is ready.
   seal: boolean
+  // A seized player within reach, who can be freed by holding the action.
+  free: string | null
   vent: boolean
   sabotage: boolean
   sabotageCooldown: number
@@ -306,6 +311,8 @@ export interface Snapshot {
   terror: number | null
   // What the player feels of their infection: nothing until the symptoms, then sick, then lost for good.
   condition: 'healthy' | 'sick' | 'lost'
+  // Held by a tentacle: the player cannot move.
+  seized: boolean
   sight: number
   sabotage: SabotageView | null
   doors: DoorsView | null

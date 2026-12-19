@@ -1,6 +1,6 @@
 # 06: Tentacle
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 03, 05
 
@@ -18,3 +18,8 @@ A tentacle is fixed in a room placed by the building. It sleeps while the Terror
 - [ ] The building's playability check refuses a tentacle that covers the only way into a room with a task or sign
 - [ ] The building editor places tentacles; the model comes from the props generator (ADR 0007), not by hand
 - [ ] Ghosts are never seized; strings in `en.ts` and `fr.ts`
+
+## Comments
+
+- Done: tentacles wake at 66 or under the lights sabotage, hold a player within 1.2 cells for up to 10 s (+2 Terror), another player frees them by holding the action for 2 s (then 5 s of grace), meetings free everyone, building check keeps stations and signs out of reach, tests.
+- Deferred: extra points for tasks in the tentacle's room; the model (sculta, to validate).

@@ -36,6 +36,8 @@ import {
   ELDER_SIGN_TERROR,
   EMERGENCIES_PER_PLAYER,
   EMERGENCY_COOLDOWN,
+  FREEING_RANGE,
+  FREEING_SECONDS,
   IMMUNITY_SECONDS,
   IMPOSTOR_SIGHT_RANGE,
   INFECTED_TERROR_PER_SECOND,
@@ -49,8 +51,12 @@ import {
   REJOIN_SECONDS,
   REPORT_RANGE,
   SABOTAGE_COOLDOWN,
+  SEIZE_GRACE_SECONDS,
+  SEIZED_SECONDS,
+  SEIZED_TERROR,
   SIGHT_RANGE,
   TASK_RANGE,
+  TENTACLE_REACH,
   TERROR_DOORS,
   TERROR_DOORS_EVERY,
   TERROR_FILL_MINUTES,
@@ -235,6 +241,10 @@ export class World {
       player.wardrobe ??= startingWardrobe(player.outfit)
       player.infected ??= null
       player.immune ??= 0
+      player.seized ??= null
+      player.freed ??= 0
+      player.grace ??= 0
+      player.freeing ??= false
     })
     world.director.load(director)
     if (powers) world.powers.load(powers)
@@ -323,6 +333,10 @@ export class World {
       vent: null,
       infected: null,
       immune: 0,
+      seized: null,
+      freed: 0,
+      grace: 0,
+      freeing: false,
       voice: false,
     }
     this.players.set(id, player)
@@ -415,6 +429,7 @@ export class World {
       player.working = null
       player.infected = null
       player.immune = 0
+      this.release(player, 0)
       player.brain?.forget()
     })
     this.record = new RoundRecord(
@@ -477,6 +492,7 @@ export class World {
     if (action.kind === 'dress') return this.dress(player, action.wardrobe, action.color)
     if (action.kind === 'rename') return this.rename(player, action.name)
     if (player.waiting) return
+    if (action.kind === 'free') return void (player.freeing = !!action.on && player.alive && player.seized === null)
     if (action.kind === 'work') return void (player.working = isLost(player) ? null : action.id)
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
@@ -534,11 +550,50 @@ export class World {
     if (this.phase !== 'playing' || !this.hasTerror()) return
     this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
     const sick = this.stepInfection(dt)
+    this.stepTentacles(dt)
     const rising = TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60) + sick * INFECTED_TERROR_PER_SECOND
     this.terror = Math.min(TERROR_MAX, this.terror + rising * dt)
     if (this.terror >= TERROR_MAX) return this.end('nobody', 'awakening')
     this.terrorDoorsIn = Math.max(0, this.terrorDoorsIn - dt)
     if (this.terror >= TERROR_DOORS && !this.doors && this.terrorDoorsIn === 0) this.slam()
+  }
+
+  // An awake tentacle holds whoever comes within its reach; another player nearby frees them by holding the action.
+  private stepTentacles(dt: number): void {
+    const living = this.all().filter((p) => p.alive && !p.waiting)
+    this.all().forEach((player) => {
+      player.grace = Math.max(0, player.grace - dt)
+      if (!player.alive || player.waiting) this.release(player, 0)
+    })
+    const awake = this.terror >= TERROR_WAKING || this.sabotage?.kind === 'lights'
+    if (awake) {
+      this.monsters
+        .filter(({ kind }) => kind === 'tentacle')
+        .forEach((tentacle) =>
+          living
+            .filter((p) => p.seized === null && p.grace === 0 && !p.vent && distance(tentacle, p) <= TENTACLE_REACH)
+            .forEach((p) => {
+              p.seized = 0
+              p.freed = 0
+              this.terror = Math.min(TERROR_MAX, this.terror + SEIZED_TERROR)
+            }),
+        )
+    }
+    living
+      .filter((p) => p.seized !== null)
+      .forEach((player) => {
+        player.seized! += dt
+        const helped = living.some((h) => h !== player && h.seized === null && h.freeing && distance(h, player) <= FREEING_RANGE)
+        player.freed = helped ? player.freed + dt : 0
+        if (player.freed >= FREEING_SECONDS || player.seized! >= SEIZED_SECONDS) this.release(player, SEIZE_GRACE_SECONDS)
+      })
+  }
+
+  private release(player: Player, grace: number): void {
+    player.seized = null
+    player.freed = 0
+    player.grace = grace
+    player.freeing = false
   }
 
   // The infection worsens with time; returns how many players are infected.
@@ -661,6 +716,7 @@ export class World {
         vented: !!player.vent,
         performing: this.performanceOf(player),
         ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
+        ...(player.seized !== null ? { held: true as const } : {}),
         ...(player.disguise ? { disguise: player.disguise.as } : {}),
       })),
       bodies: this.bodies
@@ -678,6 +734,7 @@ export class World {
       actions: this.actionsFor(self),
       tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : self && !isLost(self) ? self.tasks.map(viewOf) : [],
       condition: self ? this.conditionOf(self) : 'healthy',
+      seized: self?.seized != null,
       progress: this.progress() ?? 0,
       monsters: this.monstersFor(self, omniscient),
       terror: this.terrorFor(self, omniscient),
@@ -741,6 +798,7 @@ export class World {
   }
 
   private walk(player: Player, dt: number): void {
+    if (player.seized !== null) player.input = { x: 0, y: 0 }
     const { x, y } = player.input
     player.moving = x !== 0 || y !== 0
     if (!player.moving) return
@@ -760,6 +818,7 @@ export class World {
       use: null,
       repair: false,
       seal: false,
+      free: null,
       vent: false,
       sabotage: false,
       sabotageCooldown: 0,
@@ -793,6 +852,7 @@ export class World {
       ...remote,
       repair: this.canRepair(player),
       seal: this.signAt(player) >= 0,
+      free: player.seized === null ? (this.seizedNear(player)?.id ?? null) : null,
       vent: impostor && !!ventNear(this.current.vents, player),
       kill: player.killCooldown > 0 || player.special === 'valet' ? null : (this.victimOf(player)?.id ?? null),
       killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
@@ -815,6 +875,10 @@ export class World {
       sabotage: !this.sabotage && !this.powers.darkRoom,
       doors: this.settings.doorsSabotage && !this.doors,
     }
+  }
+
+  private seizedNear(player: Player): Player | undefined {
+    return this.all().find((p) => p !== player && p.alive && p.seized !== null && distance(p, player) <= FREEING_RANGE)
   }
 
   // The elder sign a player stands at and can use, if any.
@@ -1047,6 +1111,7 @@ export class World {
     this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.silenced())
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
+    this.all().forEach((player) => this.release(player, 0))
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.input = { x: 0, y: 0 }

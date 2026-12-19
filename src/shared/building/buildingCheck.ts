@@ -1,4 +1,4 @@
-import { PLAYER_RADIUS } from '../core/config'
+import { PLAYER_RADIUS, TENTACLE_REACH } from '../core/config'
 import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
 import { PLACED_KINDS } from '../monsters/monsters'
@@ -198,6 +198,14 @@ export const checkBuilding = (json: BuildingJson): string[] => {
     ...list(
       'Blocked cell in front of a station',
       fronts.filter(({ x, y }) => isWall(building, x, y) || isCovered(building, x, y)),
+    ),
+    ...list(
+      'Stations or elder signs inside the reach of a tentacle',
+      [...stations, ...building.elderSigns, ...Object.values(building.sabotage).flat()].filter((station) =>
+        building.monsters.some(
+          (spawn) => spawn.kind === 'tentacle' && Math.hypot(spawn.x - station.x, spawn.y - station.y) <= TENTACLE_REACH + 0.5,
+        ),
+      ),
     ),
     ...list(
       'Blocked cell around the spawn',

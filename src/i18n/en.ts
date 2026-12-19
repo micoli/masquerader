@@ -144,6 +144,8 @@ export const en: Messages = {
   dreads: { calm: 'Calm', normal: 'Normal', relentless: 'Relentless' },
   terror: 'Terror',
   seal: 'Seal',
+  free: 'Free (hold)',
+  seizedBanner: 'A tentacle holds you. Someone must free you.',
   lostBanner: 'You are lost: no tasks, no vote, no voice.',
   crewmate: 'Guest',
   impostor: 'Impostor',

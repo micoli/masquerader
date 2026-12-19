@@ -153,6 +153,8 @@ export const fr = {
   dreads: { calm: 'Calme', normal: 'Normal', relentless: 'Implacable' },
   terror: 'Terreur',
   seal: 'Sceller',
+  free: 'Libérer (maintenir)',
+  seizedBanner: 'Un tentacule vous retient. Quelqu’un doit vous libérer.',
   lostBanner: 'Vous êtes perdu : plus de tâches, de vote ni de voix.',
   crewmate: 'Invité',
   impostor: 'Imposteur',
