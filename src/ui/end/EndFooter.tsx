@@ -14,19 +14,23 @@ export const EndFooter = ({ snapshot, controls, onAct }: Props) => {
   const { t } = useI18n()
 
   return (
-    <footer className="end-footer">
-      {snapshot.buildingVote ? (
-        <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={onAct} />
-      ) : (
-        <BuildingPicker snapshot={snapshot} onAct={onAct} />
-      )}
-      {controls ? (
-        <button className="primary" onClick={controls.backToLobby}>
-          {t.backToLobby}
-        </button>
-      ) : (
-        <p className="waiting-host">{t.waitingHost}</p>
-      )}
-    </footer>
+    <>
+      <div className="end-building">
+        {snapshot.buildingVote ? (
+          <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={onAct} />
+        ) : (
+          <BuildingPicker snapshot={snapshot} onAct={onAct} />
+        )}
+      </div>
+      <footer className="end-footer">
+        {controls ? (
+          <button className="primary" onClick={controls.backToLobby}>
+            {t.backToLobby}
+          </button>
+        ) : (
+          <p className="waiting-host">{t.waitingHost}</p>
+        )}
+      </footer>
+    </>
   )
 }
