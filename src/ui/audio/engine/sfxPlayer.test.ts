@@ -12,7 +12,7 @@ vi.mock('howler', () => ({
   Howl: class {
     state = vi.fn(() => this.status)
     status = 'loading'
-    play = vi.fn()
+    play = vi.fn(() => 7)
     volume = vi.fn()
     handlers: Record<string, () => void> = {}
     once = (event: string, handler: () => void) => void (this.handlers[event] = handler)
@@ -54,7 +54,7 @@ describe('playSfx', () => {
     Object.assign(howls[0], { status: 'loaded' })
     bus.setBusVolume('sfx', 0.5)
     sfx.playSfx('win')
-    expect(howls[0].volume).toHaveBeenCalledWith(0.5)
+    expect(howls[0].volume).toHaveBeenCalledWith(0.5, 7)
     expect(howls[0].play).toHaveBeenCalled()
     expect(synth.playTune).not.toHaveBeenCalled()
   })
