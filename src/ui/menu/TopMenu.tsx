@@ -63,7 +63,7 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
             </>
           )}
           {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
-          {voice && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
+          {voice && voiceChat.enabled && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
           {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
           {rejoin && (
             <button
