@@ -3,7 +3,7 @@ import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
 import { PLACED_KINDS } from '../monsters/monsters'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
-import { isDecorative } from '../rules/taskKinds'
+import { isDecorative, isFitFor } from '../rules/taskKinds'
 import { collides } from '../space/movement'
 import { reachableFrom } from '../space/path'
 import { type Building, compile, fromJson, isWall } from './building'
@@ -110,6 +110,9 @@ const structure = (json: BuildingJson): string[] => {
     )
     if (!onOutline) issues.push(`A door of "${room}" must lie along one side of the room`)
   })
+  json.templates
+    .filter(({ kind }) => !isFitFor(kind, json.universe))
+    .forEach(({ kind }) => issues.push(`The task "${kind}" does not belong to the ${json.universe} universe`))
   const worths = json.templates.filter(({ kind }) => !isDecorative(kind)).map(worth)
   SETTING_CHOICES.taskCount
     .filter((count) => !canReach(worths, budgetOf(count)))

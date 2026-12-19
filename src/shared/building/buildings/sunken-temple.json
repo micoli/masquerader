@@ -55,7 +55,6 @@
   "templates": [
     {"kind":"wires","stations":[{"x":2.5,"y":2.5}]},
     {"kind":"wires","stations":[{"x":3,"y":19,"turn":12}]},
-    {"kind":"swipe","stations":[{"x":32.5,"y":13.5,"turn":3}]},
     {"kind":"keypad","stations":[{"x":12.5,"y":2.5}]},
     {"kind":"keypad","stations":[{"x":42.5,"y":13.5,"turn":21}]},
     {"kind":"targets","stations":[{"x":27,"y":3}]},
@@ -63,20 +62,13 @@
     {"kind":"mice","stations":[{"x":2.5,"y":8.5,"turn":12}]},
     {"kind":"cups","stations":[{"x":32.5,"y":19.5,"turn":9}]},
     {"kind":"piano","stations":[{"x":42.5,"y":2.5,"turn":20}]},
-    {"kind":"champagne","stations":[{"x":3,"y":14}]},
-    {"kind":"masks","stations":[{"x":47.5,"y":2.5,"turn":3}]},
     {"kind":"candelabra","stations":[{"x":18,"y":8,"turn":12}]},
-    {"kind":"oscilloscope","stations":[{"x":12,"y":14}]},
     {"kind":"books","stations":[{"x":47.5,"y":8.5,"turn":9}]},
-    {"kind":"laser","stations":[{"x":18,"y":19,"turn":12}]},
     {"kind":"rings","stations":[{"x":27,"y":14}]},
     {"kind":"morse","stations":[{"x":47.5,"y":13.5}]},
     {"kind":"vials","stations":[{"x":57.5,"y":2.5,"turn":21}]},
     {"kind":"codex","stations":[{"x":18,"y":14}]},
-    {"kind":"robot","stations":[{"x":32.5,"y":8.5,"turn":9}]},
-    {"kind":"levers","stations":[{"x":32.5,"y":2.5,"turn":3}]},
-    {"kind":"delivery","stations":[{"x":12.5,"y":8.5,"turn":12},{"x":42.5,"y":19.5,"turn":15}]},
-    {"kind":"delivery","stations":[{"x":47.5,"y":19.5,"turn":12},{"x":20.5,"y":8.5,"turn":12}]}
+    {"kind":"levers","stations":[{"x":32.5,"y":2.5,"turn":3}]}
   ],
   "passages": [
     [{"x":8,"y":5},{"x":37,"y":2.5},{"x":9.5,"y":14}],

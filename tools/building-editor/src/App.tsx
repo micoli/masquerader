@@ -34,7 +34,7 @@ import { Splitter } from './Splitter'
 import { StructurePanel } from './StructurePanel'
 import { TabbedPane } from './TabbedPane'
 import { Toolbar } from './Toolbar'
-import { TOOL_KEYS, ToolPalette } from './ToolPalette'
+import { TOOL_KEYS, ToolPalette, withFittingKind } from './ToolPalette'
 import type { Cell, Outcome, ToolOptions } from './tools'
 import { useDraft } from './useDraft'
 import { useStoredState } from './useStoredState'
@@ -79,7 +79,8 @@ export const App = () => {
   const [ids, setIds] = useState<string[]>([])
   const [flash, setFlash] = useState<Cell | null>(null)
   const [models, setModels] = useState<string[]>([])
-  const [options, setOptions] = useState<ToolOptions>(INITIAL)
+  const [chosen, setOptions] = useState<ToolOptions>(INITIAL)
+  const options = useMemo(() => withFittingKind(chosen, json?.universe), [chosen, json?.universe])
   const [selection, setSelection] = useState<Selection | null>(null)
   const [vertex, setVertex] = useState<number | null>(null)
   const [doorEnd, setDoorEnd] = useState<DoorEnd | null>(null)
@@ -269,7 +270,7 @@ export const App = () => {
         onUndo={draft.undo}
       />
       <Pane title="Tools" className="palette" collapsed={!!collapsed.palette} onToggle={() => toggle('palette')}>
-        <ToolPalette options={options} models={models} pending={!!pending} onChange={setOptions} />
+        <ToolPalette universe={json.universe} options={options} models={models} pending={!!pending} onChange={setOptions} />
       </Pane>
       {!collapsed.palette && (
         <Splitter axis="x" area="split-l" value={layout.palette} min={140} max={480} onChange={(palette) => patchLayout({ palette })} />

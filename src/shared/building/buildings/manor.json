@@ -71,14 +71,11 @@
     {"kind":"candelabra","stations":[{"x":30.5,"y":30.5,"turn":12}]},
     {"kind":"delivery","stations":[{"x":3,"y":18.5,"turn":12},{"x":25.5,"y":30,"turn":12}]},
     {"kind":"delivery","stations":[{"x":7.5,"y":23.5},{"x":33,"y":30.5,"turn":12}]},
-    {"kind":"oscilloscope","stations":[{"x":38,"y":18.5,"turn":15}]},
     {"kind":"books","stations":[{"x":9,"y":8,"turn":15}]},
-    {"kind":"laser","stations":[{"x":33.5,"y":18.5,"turn":12}]},
     {"kind":"rings","stations":[{"x":31.5,"y":2,"turn":3}]},
     {"kind":"morse","stations":[{"x":15,"y":2}]},
     {"kind":"vials","stations":[{"x":33,"y":23.5}]},
     {"kind":"codex","stations":[{"x":15,"y":12}]},
-    {"kind":"robot","stations":[{"x":17.5,"y":23.5}]},
     {"kind":"levers","stations":[{"x":3.5,"y":23.5}]}
   ],
   "passages": [

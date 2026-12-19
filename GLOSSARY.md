@@ -136,7 +136,7 @@ _Avoid_: Ship
 The second building, whose rooms fit a monastic setting.
 
 **Universe**:
-The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting. The horror universe also brings its monsters and its Terror to every round played there; the other universes never change the rules of a round.
+The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting. The horror universe also brings its monsters and its Terror to every round played there; the other universes never change the rules of a round. Each kind of task belongs to some universes only (the robot to science fiction, not to the historical one), and a building only holds tasks of its own universe.
 _Avoid_: Theme, genre, world
 
 **Station**:

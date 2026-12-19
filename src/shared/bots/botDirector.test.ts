@@ -220,7 +220,7 @@ describe('bots', () => {
   })
 
   it('retorts against whoever falsely accuses it', () => {
-    const { world, put } = startRound('impostor')
+    const { world, put } = startRound('impostor', 2)
     run(world, EMERGENCY_COOLDOWN + 1)
     put('human', DEFAULT_BUILDING.spawn.x, DEFAULT_BUILDING.spawn.y)
     world.act('human', { kind: 'emergency' })
