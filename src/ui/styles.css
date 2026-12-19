@@ -2949,3 +2949,53 @@ kbd {
 .link-button:hover {
   color: var(--text);
 }
+.terror-gauge {
+  position: fixed;
+  top: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(18rem, 60vw);
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgba(10, 6, 20, 0.7);
+  color: #d8c8ff;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.terror-bar {
+  flex: 1;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.terror-bar::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.12);
+}
+.terror-bar::-webkit-progress-value {
+  background: #9b5de5;
+}
+.terror-bar::-moz-progress-bar {
+  background: #9b5de5;
+}
+.viewport.sick canvas {
+  filter: blur(1.5px) saturate(0.7);
+}
+.lost-banner {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgba(40, 10, 60, 0.85);
+  color: #e8d8ff;
+  font-size: 0.9rem;
+  pointer-events: none;
+}

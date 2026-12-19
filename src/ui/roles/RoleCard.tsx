@@ -5,11 +5,12 @@ import { type GlyphId, LOVERS } from './roleGlyphs'
 
 interface Props {
   role: GlyphId
+  hideSideGoal?: boolean
 }
 
 const sideLabel = { crewmate: 'crewmate', impostor: 'impostor', neutral: 'sideNeutral' } as const
 
-export const RoleCard = ({ role }: Props) => {
+export const RoleCard = ({ role, hideSideGoal }: Props) => {
   const { t } = useI18n()
 
   if (role === LOVERS) {
@@ -42,8 +43,12 @@ export const RoleCard = ({ role }: Props) => {
         </div>
       </header>
       <dl>
-        <dt>{t.roleGoal}</dt>
-        <dd>{t.sideGoals[side]}</dd>
+        {!hideSideGoal && (
+          <>
+            <dt>{t.roleGoal}</dt>
+            <dd>{t.sideGoals[side]}</dd>
+          </>
+        )}
         <dt>{t.rolePower}</dt>
         <dd>{texts.power}</dd>
         <dt>{t.roleUse}</dt>

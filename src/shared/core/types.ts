@@ -1,4 +1,5 @@
 import type { Place } from '../building/places'
+import type { MonsterView } from '../monsters/monsters'
 import type { Aim, SpecialRole } from '../roles/roles'
 import type { Outfit, Wardrobe } from './outfit'
 import type { Settings } from './settings'
@@ -7,14 +8,15 @@ export type Point = { x: number; y: number }
 export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
 export type Role = 'crewmate' | 'impostor'
 // A neutral wins alone, ending the round only for the jester.
-export type Winner = Role | 'jester'
-export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler' | 'jester'
+export type Winner = Role | 'jester' | 'nobody'
+export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler' | 'jester' | 'awakening'
 export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted' | 'heartbroken'
 // What a player can try out in the lobby: a special role, or a plain impostor.
 export type PracticeRole = SpecialRole | 'impostor' | null
-export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'victory'
+export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'seals' | 'cures' | 'victory'
 export type ScoreLines = Partial<Record<ScoreLine, number>>
-export type Title = 'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur'
+export type Title =
+  'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur' | 'sealKeeper'
 
 export type Action =
   | { kind: 'kill' }
@@ -24,6 +26,8 @@ export type Action =
   | { kind: 'sabotage'; target: SabotageKind }
   | { kind: 'closeDoors'; room: string }
   | { kind: 'repair' }
+  | { kind: 'seal' }
+  | { kind: 'free'; on: boolean }
   | { kind: 'vent' }
   | { kind: 'crawl'; to: number }
   | { kind: 'emergency' }
@@ -109,6 +113,10 @@ export interface PlayerState {
   ghost: boolean
   vented: boolean
   performing?: Performance
+  // The symptoms others can see on a sick player.
+  glow?: true
+  // Held by a tentacle.
+  held?: true
   // The player whose colour and outfit this one wears.
   disguise?: string
 }
@@ -123,7 +131,7 @@ export interface Body extends Point {
   id: string
 }
 
-export type Remark = 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea' | 'alibi' | 'contradiction'
+export type Remark = 'looksSick' | 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea' | 'alibi' | 'contradiction'
 
 // A room, or a corridor named after the rooms it links.
 export type Spot = { room: string } | { between: string[] }
@@ -202,7 +210,7 @@ export interface PowerView {
 
 // What a player's notebook keeps of the results of their power.
 export type Note =
-  | { kind: 'fortune'; a: string; b: string; same: boolean }
+  | { kind: 'fortune'; a: string; b: string; same: boolean; sick?: boolean }
   | { kind: 'register'; rooms: { room: string; players: string[] }[] }
   | { kind: 'door'; room: string; player: string; enter: boolean; at: number }
   | { kind: 'warning'; victim: string }
@@ -215,6 +223,10 @@ export interface Actions {
   emergency: boolean
   use: string | null
   repair: boolean
+  // Near an elder sign that is ready.
+  seal: boolean
+  // A seized player within reach, who can be freed by holding the action.
+  free: string | null
   vent: boolean
   sabotage: boolean
   sabotageCooldown: number
@@ -233,6 +245,8 @@ export interface PlayerSummary {
   special: SpecialRole | null
   lover: string | null
   uses: number
+  seals: number
+  cures: number
   won: boolean
   fate: Fate
   killer: string | null
@@ -292,6 +306,13 @@ export interface Snapshot {
   actions: Actions
   tasks: TaskView[]
   progress: number
+  monsters: MonsterView[]
+  // Null when there is no Terror in this round, or when communications hide it from the living.
+  terror: number | null
+  // What the player feels of their infection: nothing until the symptoms, then sick, then lost for good.
+  condition: 'healthy' | 'sick' | 'lost'
+  // Held by a tentacle: the player cannot move.
+  seized: boolean
   sight: number
   sabotage: SabotageView | null
   doors: DoorsView | null

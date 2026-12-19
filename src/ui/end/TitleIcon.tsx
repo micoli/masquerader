@@ -9,6 +9,7 @@ const PATHS: Record<Title, string[]> = {
   marathon: ['M5 21V4', 'M5 4h12l-2 4 2 4H5'],
   camper: ['M2 20L12 4l10 16z', 'M10 20l2-5 2 5'],
   serialKiller: ['M19 5l-7 7', 'M9 10l5 5', 'M8 16l-4 4', 'M15 4h5v5'],
+  sealKeeper: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M12 8l3 4-3 4-3-4z'],
   saboteur: ['M11 9a6 6 0 1 0 0 12a6 6 0 1 0 0-12', 'M15 10l3-3', 'M18 4v3', 'M18 7h3'],
 }
 

@@ -3,10 +3,10 @@ import type { Remark, Spot } from '../core/types'
 export const THRESHOLD = 3
 
 // How much a clue weighs when the bot found it itself.
-export const PROOF: Partial<Record<Remark, number>> = { sawKill: 10, sawVent: 8, contradiction: 4, nearBody: 2 }
+export const PROOF: Partial<Record<Remark, number>> = { sawKill: 10, sawVent: 8, contradiction: 4, nearBody: 2, looksSick: 2 }
 
 // How much a clue weighs when another player claims it.
-export const HEARSAY: Partial<Record<Remark, number>> = { sawKill: 3, sawVent: 3, contradiction: 3, nearBody: 1, suspect: 1 }
+export const HEARSAY: Partial<Record<Remark, number>> = { sawKill: 3, sawVent: 3, contradiction: 3, nearBody: 1, suspect: 1, looksSick: 1 }
 
 const LASTING: Remark[] = ['sawKill', 'sawVent']
 

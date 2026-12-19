@@ -24,7 +24,7 @@ export const LobbyRoleRow = ({ role, chance, trying, onChance, onTry }: Props) =
         <span>{name}</span>
         <small>{chance} %</small>
       </summary>
-      <RoleCard role={role} />
+      <RoleCard role={role} hideSideGoal />
       <SettingChoice label={t.roleChance} value={chance} choices={CHANCES} format={(value) => `${value} %`} onChange={onChance} />
       {onTry && (
         <button type="button" aria-pressed={trying} onClick={onTry}>

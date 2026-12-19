@@ -14,7 +14,7 @@ export const EndHeader = ({ winner, summary, won }: Props) => {
   return (
     <header className={`end-header ${winner}`}>
       {won !== undefined && <p className={won ? 'outcome won' : 'outcome lost'}>{won ? t.victory : t.defeat}</p>}
-      <h2>{{ crewmate: t.crewWins, impostor: t.impostorsWin, jester: t.jesterWins }[winner]}</h2>
+      <h2>{{ crewmate: t.crewWins, impostor: t.impostorsWin, jester: t.jesterWins, nobody: t.nobodyWins }[winner]}</h2>
       <p className="cause">{t.victoryCauses[summary.cause]}</p>
       <p className="round-facts">
         <span>{formatDuration(summary.duration)}</span>

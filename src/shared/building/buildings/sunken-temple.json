@@ -88,6 +88,17 @@
     "boiler": [{"x":11,"y":19,"turn":12},{"x":57,"y":8.5,"turn":15}],
     "communications": [{"x":27,"y":19,"turn":12}]
   },
+  "elderSigns": [{"x":23,"y":2.5,"turn":0},{"x":52,"y":2.5,"turn":0},{"x":7,"y":19.5,"turn":12}],
+  "monsters": [
+    {"kind":"prowler","x":4,"y":5},
+    {"kind":"prowler","x":52,"y":16},
+    {"kind":"prowler","x":24,"y":19},
+    {"kind":"madness","x":37,"y":6},
+    {"kind":"madness","x":22,"y":18},
+    {"kind":"tentacle","x":27,"y":7},
+    {"kind":"tentacle","x":9,"y":16},
+    {"kind":"tentacle","x":51,"y":14}
+  ],
   "furnishings": [
     {"kind":"furniture","model":"idol","x":5,"y":5},
     {"kind":"furniture","model":"basin","x":10,"y":5},

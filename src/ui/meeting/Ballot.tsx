@@ -11,13 +11,14 @@ interface Props {
   alive: boolean
   meeting: MeetingView
   spots: Spot[]
+  horror: boolean
   picking: boolean
   canVote: boolean
   onPickingChange: (picking: boolean) => void
   onAct: (action: Action) => void
 }
 
-export const Ballot = ({ roster, selfId, alive, meeting, spots, picking, canVote, onPickingChange, onAct }: Props) => {
+export const Ballot = ({ roster, selfId, alive, meeting, spots, horror, picking, canVote, onPickingChange, onAct }: Props) => {
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -85,6 +86,7 @@ export const Ballot = ({ roster, selfId, alive, meeting, spots, picking, canVote
                 player={player}
                 said={meeting.said}
                 spots={spots}
+                horror={horror}
                 onRemark={(remark, spot) => {
                   onAct({ kind: 'remark', remark, about: player.id, spot })
                   setMenuFor(null)

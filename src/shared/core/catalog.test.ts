@@ -31,7 +31,12 @@ describe.each(UNIVERSES)('the catalogue of %s', (universe) => {
 
   it('offers enough accessories', () => {
     const { masks, hats, gloves, capes } = CATALOGS[universe]
-    expect([masks.length >= 4, hats.length >= 3, gloves.length >= 2, capes.length >= 2]).toEqual([true, true, true, true])
+    expect([
+      masks.length >= (universe === 'horror' ? 0 : 4),
+      hats.length >= 3,
+      gloves.length >= (universe === 'horror' ? 1 : 2),
+      capes.length >= 2,
+    ]).toEqual([true, true, true, true])
   })
 
   it('has a valid ready-made outfit for every bot name', () => {
@@ -51,7 +56,7 @@ describe('accessories of another universe', () => {
   it('are refused', () => {
     const fallback = READY_MADE.horror[0]
     expect(sanitizeOutfit({ ...fallback, mask: 'visor' }, fallback, 'horror').mask).toBe(fallback.mask)
-    expect(sanitizeOutfit({ ...fallback, mask: 'hood' }, wearing('none'), 'horror').mask).toBe('hood')
+    expect(sanitizeOutfit({ ...fallback, mask: 'visor' }, wearing('none'), 'horror').mask).toBeNull()
   })
 })
 

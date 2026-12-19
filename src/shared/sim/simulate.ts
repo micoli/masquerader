@@ -1,6 +1,6 @@
 import { locate } from '../building/locate'
 import type { Player } from '../core/player'
-import type { BotDifficulty } from '../core/settings'
+import type { BotDifficulty, Dread } from '../core/settings'
 import type { Remark, Role, RoundSummary, Spot, VictoryCause } from '../core/types'
 import { World } from '../core/world'
 import { noChances, SPECIAL_ROLES } from '../roles/roles'
@@ -16,6 +16,9 @@ export interface GameSetup {
   impostors: number
   // Every special role and the lovers are drawn for sure.
   specials?: boolean
+  // A building of another universe, and how hard its monsters play.
+  building?: string
+  dread?: Dread
 }
 
 export interface SpokenRemark {
@@ -66,6 +69,8 @@ export const simulate = (setup: GameSetup): GameRecord => {
     const roles = Object.fromEntries(SPECIAL_ROLES.map((role) => [role, 100]))
     world.configure({ roles: { ...noChances(), ...roles }, loversChance: 100 })
   }
+  if (setup.building) (world as unknown as { changeBuilding: (id: string) => void }).changeBuilding(setup.building)
+  if (setup.dread) world.configure({ dread: setup.dread })
   world.start()
   const insight = world as unknown as Insight
   const roles = Object.fromEntries([...insight.players.values()].map((p) => [p.id, p.role!]))

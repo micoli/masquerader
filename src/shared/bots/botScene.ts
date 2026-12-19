@@ -3,6 +3,7 @@ import type { Shut } from '../building/doors'
 import type { Player } from '../core/player'
 import type { BotDifficulty } from '../core/settings'
 import type { Action, Actions, Note, Point, SabotageKind } from '../core/types'
+import type { Monster } from '../monsters/monsters'
 import type { Sabotage } from '../rules/sabotage'
 import type { Bot } from './bot'
 import type { PowerReach } from './difficulty'
@@ -17,6 +18,12 @@ export interface Scene {
   act: (id: string, action: Action) => void
   advance: (player: Player, taskId: string) => void
   watches: (viewer: Player, target: Point) => boolean
+  // The monsters that pass for a player, and whom they copy.
+  // The Terror, null outside a horror round, the monsters on the floor and the elder signs ready to use.
+  terror?: () => number | null
+  monsters?: () => Monster[]
+  readySigns?: () => Point[]
+  mimics?: () => { as: string; x: number; y: number }[]
   performing: (player: Player) => boolean
   random: () => number
   // A directed round: impostor bots wait for orders instead of striking.

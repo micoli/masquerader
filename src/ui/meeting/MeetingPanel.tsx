@@ -119,6 +119,7 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building,
               alive={alive}
               meeting={meeting}
               spots={spots}
+              horror={building?.universe === 'horror'}
               picking={choosing}
               canVote={canVote}
               onPickingChange={setPicking}

@@ -5,7 +5,9 @@ import type { Vent } from '../rules/vents'
 import type { Wardrobe } from './outfit'
 import type { PlayerInfo, PlayerState, Point, Role } from './types'
 
-export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise'> {
+export interface Player
+  extends Omit<PlayerInfo, 'dead'>,
+    Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise' | 'glow' | 'held'> {
   input: Point
   away: number
   brain: Bot | null
@@ -26,6 +28,20 @@ export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'gho
   // The task whose station window the player has open.
   working: string | null
   vent: Vent | null
+  // Seconds since a prowler infected the player, null when healthy; see the stages of the infection.
+  infected: number | null
+  // Seconds spent in the aura of a madness creature, and the false body it shows this player alone.
+  exposure: number
+  phantom: { x: number; y: number; as: string; seconds: number } | null
+  // Seconds a tentacle has held the player, null when free, and how long another player has been freeing them.
+  seized: number | null
+  freed: number
+  // Seconds during which a freed player cannot be seized again.
+  grace: number
+  // Holding the action that frees a seized player nearby.
+  freeing: boolean
+  // Seconds during which a cured player cannot be infected again.
+  immune: number
   voice: boolean
   preferredColor: string | null
   wardrobe: Wardrobe

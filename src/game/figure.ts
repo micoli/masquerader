@@ -12,7 +12,7 @@ const optional = (prefix: string, id: string | null) => (id ? loadAccessory(`${p
 export const loadFigure = async (outfit: Outfit, colour: THREE.Material) => {
   const [{ model, animations }, mask, hat, gloves, cape] = await Promise.all([
     loadCharacter(outfit.silhouette),
-    loadAccessory(`mask-${outfit.mask}`),
+    optional('mask', outfit.mask),
     optional('hat', outfit.hat),
     optional('gloves', outfit.gloves),
     optional('cape', outfit.cape),
@@ -37,7 +37,7 @@ export const loadFigure = async (outfit: Outfit, colour: THREE.Material) => {
       object.material = own((object.material as THREE.Material).clone())
     })
   ;[mask, hat, gloves, cape].forEach((accessory) => accessory && paint(accessory))
-  wear(model, mask, 'head')
+  if (mask) wear(model, mask, 'head')
   if (hat) {
     hat.position.y = HAIR_LIFT[outfit.silhouette] ?? 0
     wear(model, hat, 'head')
