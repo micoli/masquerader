@@ -24,6 +24,7 @@ import { RoomBadge } from '../hud/RoomBadge'
 import { Roster } from '../hud/Roster'
 import { SabotageAlert } from '../hud/SabotageAlert'
 import { TaskList } from '../hud/TaskList'
+import { TerrorGauge } from '../hud/TerrorGauge'
 import { TouchPad } from '../hud/TouchPad'
 import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
@@ -197,6 +198,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && reveal.open && <RoleReveal snapshot={snapshot} onClose={reveal.hide} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
+      {snapshot && <TerrorGauge terror={snapshot.terror} />}
       {snapshot?.phase === 'lobby' && (
         <LobbyPanel
           snapshot={snapshot}

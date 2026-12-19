@@ -43,6 +43,8 @@ import {
   SABOTAGE_COOLDOWN,
   SIGHT_RANGE,
   TASK_RANGE,
+  TERROR_FILL_MINUTES,
+  TERROR_MAX,
   TWO_IMPOSTOR_PLAYERS,
 } from './config'
 import { BOT_NAMES, COLORS, SILHOUETTES } from './identity'
@@ -110,6 +112,7 @@ interface WorldState {
   sabotageCooldown: number
   doors: DoorsView | null
   doorsCooldown: number
+  terror: number
   botCount: number
   host: string
   director: DirectorState
@@ -152,6 +155,7 @@ export class World {
   private sabotageCooldown = 0
   private doors: DoorsView | null = null
   private doorsCooldown = 0
+  private terror = 0
   private botCount = 0
   private readonly director = new BotDirector({
     building: () => this.current,
@@ -226,6 +230,7 @@ export class World {
       sabotageCooldown: this.sabotageCooldown,
       doors: this.doors,
       doorsCooldown: this.doorsCooldown,
+      terror: this.terror,
       botCount: this.botCount,
       host: this.host,
       director: this.director.save(),
@@ -392,6 +397,7 @@ export class World {
       })),
     )
     this.sabotage = null
+    this.terror = 0
     this.gather()
   }
 
@@ -404,6 +410,7 @@ export class World {
     this.summary = null
     this.sabotage = null
     this.doors = null
+    this.terror = 0
     this.bodies = []
     const latecomers = this.all().filter((p) => p.waiting)
     this.players.forEach((player) => {
@@ -480,6 +487,23 @@ export class World {
     if (this.landmarks() !== before) this.revision++
   }
 
+  // The horror universe fills the Terror with time; the tutorial never has one.
+  private hasTerror(): boolean {
+    return this.current.universe === 'horror' && !this.directed
+  }
+
+  private stepTerror(dt: number): void {
+    if (this.phase !== 'playing' || !this.hasTerror()) return
+    this.terror = Math.min(TERROR_MAX, this.terror + (TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60)) * dt)
+    if (this.terror >= TERROR_MAX) this.end('nobody', 'awakening')
+  }
+
+  private terrorFor(self: Player | undefined, omniscient: boolean): number | null {
+    if (!this.hasTerror() || (this.phase !== 'playing' && this.phase !== 'meeting')) return null
+    if (!omniscient && self && this.sabotage?.kind === 'communications') return null
+    return Math.floor(this.terror)
+  }
+
   private landmarks(): string {
     return `${this.phase}|${this.players.size}|${this.sabotage?.kind}|${this.doors?.room}|${this.current.id}|${!!this.buildingVote}|${this.meeting?.stage ?? ''}`
   }
@@ -506,6 +530,7 @@ export class World {
       this.director.act(player as Player & { brain: Bot }, dt)
     })
     this.stepSabotage(dt)
+    this.stepTerror(dt)
     this.powers.tick(dt, this.phase === 'lobby')
   }
 
@@ -562,6 +587,7 @@ export class World {
       actions: this.actionsFor(self),
       tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : (self?.tasks.map(viewOf) ?? []),
       progress: this.progress() ?? 0,
+      terror: this.terrorFor(self, omniscient),
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view(this.current) ?? null,
       doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
@@ -1051,7 +1077,8 @@ export class World {
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null
-    this.summary = this.record?.summarize(cause, this.progress() ?? 0, winner, this.winnersOf(winner, jester)) ?? null
+    const winners = winner === 'nobody' ? new Set<string>() : this.winnersOf(winner, jester)
+    this.summary = this.record?.summarize(cause, this.progress() ?? 0, winner, winners) ?? null
   }
 
   // The winning team, the neutrals who reached their goal, and lovers who are both alive.

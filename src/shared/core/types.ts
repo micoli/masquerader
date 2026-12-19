@@ -7,8 +7,8 @@ export type Point = { x: number; y: number }
 export type Phase = 'lobby' | 'playing' | 'meeting' | 'ended'
 export type Role = 'crewmate' | 'impostor'
 // A neutral wins alone, ending the round only for the jester.
-export type Winner = Role | 'jester'
-export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler' | 'jester'
+export type Winner = Role | 'jester' | 'nobody'
+export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boiler' | 'jester' | 'awakening'
 export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted' | 'heartbroken'
 // What a player can try out in the lobby: a special role, or a plain impostor.
 export type PracticeRole = SpecialRole | 'impostor' | null
@@ -292,6 +292,8 @@ export interface Snapshot {
   actions: Actions
   tasks: TaskView[]
   progress: number
+  // Null when there is no Terror in this round, or when communications hide it from the living.
+  terror: number | null
   sight: number
   sabotage: SabotageView | null
   doors: DoorsView | null

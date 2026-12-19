@@ -29,3 +29,5 @@ export const CHAT_HISTORY = 50
 export const BUILDING_VOTE_SECONDS = 15
 export const VOICE_RANGE = 7
 export const VOICE_FULL_RANGE = 2
+export const TERROR_MAX = 100
+export const TERROR_FILL_MINUTES = { calm: 25, normal: 15, relentless: 10 }

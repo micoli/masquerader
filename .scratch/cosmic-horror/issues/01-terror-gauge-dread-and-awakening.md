@@ -1,6 +1,6 @@
 # 01: Terror gauge, Dread setting and awakening
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** none
 
