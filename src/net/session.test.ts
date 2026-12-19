@@ -356,6 +356,31 @@ describe('saved game', () => {
     expect(second.state.current.snapshot?.phase).toBe('playing')
   })
 
+  it('repeats the announcement of a resumed host to a guest that missed it', async () => {
+    const { hub, second, saved } = await startRound()
+    hub.disconnect('a')
+    hub.disconnect('h')
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS * 2)
+    await settle()
+
+    const lossy = hub.connect('h2')
+    const send = lossy.send
+    let dropped = 0
+    lossy.send = (message, target) => {
+      if (message.type === 'host' && dropped < 2) return void dropped++
+      return send(message, target)
+    }
+    play(lossy, 'h2', 'Host', saved.current!)
+    await settle()
+    expect(second.state.current.error).toBe('hostLeft')
+
+    await vi.advanceTimersByTimeAsync(3000)
+    await settle()
+    expect(second.state.current.error).toBeNull()
+    expect(second.state.current.snapshot?.phase).toBe('playing')
+  })
+
   it('slows the updates of a guest whose snapshots stay undelivered', async () => {
     const hub = new LocalHub()
     const transport = hub.connect('h')
