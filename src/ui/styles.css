@@ -2983,3 +2983,19 @@ kbd {
 .terror-bar::-moz-progress-bar {
   background: #9b5de5;
 }
+.viewport.sick canvas {
+  filter: blur(1.5px) saturate(0.7);
+}
+.lost-banner {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgba(40, 10, 60, 0.85);
+  color: #e8d8ff;
+  font-size: 0.9rem;
+  pointer-events: none;
+}

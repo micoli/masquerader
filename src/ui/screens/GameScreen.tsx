@@ -187,7 +187,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
 
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
-      <div className="viewport" ref={containerRef} />
+      <div className={snapshot?.condition === 'sick' ? 'viewport sick' : 'viewport'} ref={containerRef} />
       <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} outfit={outfitIn(snapshot, act)} onQuit={onQuit} />
       {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && (
         <Roster snapshot={snapshot} outfit={outfitIn(snapshot, act)} onRename={rename} />
@@ -199,6 +199,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot && <TerrorGauge terror={snapshot.terror} />}
+      {snapshot?.condition === 'lost' && <p className="lost-banner">{t.lostBanner}</p>}
       {snapshot?.phase === 'lobby' && (
         <LobbyPanel
           snapshot={snapshot}

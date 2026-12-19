@@ -153,6 +153,7 @@ export const fr = {
   dreads: { calm: 'Calme', normal: 'Normal', relentless: 'Implacable' },
   terror: 'Terreur',
   seal: 'Sceller',
+  lostBanner: 'Vous êtes perdu : plus de tâches, de vote ni de voix.',
   crewmate: 'Invité',
   impostor: 'Imposteur',
   youAre: 'Vous êtes',

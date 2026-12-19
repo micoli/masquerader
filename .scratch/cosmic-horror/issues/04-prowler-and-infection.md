@@ -1,6 +1,6 @@
 # 04: Prowler and infection
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 02, 03
 
@@ -20,3 +20,8 @@ The prowler goes at 70 % of a player's speed, is blocked by shut doors, and is p
 - [ ] Cure at an elder sign, with immunity, and no cure at stage 3
 - [ ] The glow and the blurred sight are only visible as described, and are replicated; host migration keeps the stages
 - [ ] Strings in `en.ts` and `fr.ts`
+
+## Comments
+
+- Done: prowler (70 % speed, doors stop it, hunts by difficulty, infects within 1 cell for 1.5 s, bodyguard foils it), infection stages with the lost state, cure at an elder sign with immunity, Terror feed, fortune teller reads it, glow, blurred view, lost banner, tests.
+- Deferred: the speed boost at 66 is wired (`TERROR_WAKING`); the glow and blur have no story yet.

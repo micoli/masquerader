@@ -1,9 +1,21 @@
-import { describe, expect, it } from 'vitest'
-import { BUILDINGS } from '../building/building'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { BUILDING_IDS, BUILDINGS } from '../building/building'
 import { TERROR_FILL_MINUTES } from './config'
 import { World } from './world'
 
-const horror = Object.values(BUILDINGS).find((building) => building.universe === 'horror')!
+const temple = Object.values(BUILDINGS).find((building) => building.universe === 'horror')!
+// The Terror alone: a horror building without any monster.
+const horror = { ...temple, id: 'quiet-temple', monsters: [] }
+
+beforeAll(() => {
+  BUILDINGS[horror.id] = horror
+  BUILDING_IDS.push(horror.id)
+})
+
+afterAll(() => {
+  delete BUILDINGS[horror.id]
+  BUILDING_IDS.splice(BUILDING_IDS.indexOf(horror.id), 1)
+})
 const manor = Object.values(BUILDINGS).find((building) => building.universe === 'historical')!
 
 const start = (building = horror.id, dread: 'calm' | 'normal' | 'relentless' = 'normal') => {
@@ -85,7 +97,7 @@ describe('the thresholds of the Terror', () => {
     const world = start(horror.id, 'relentless')
     run(world, 10 * 60 * 0.89)
     expect(world.snapshotFor('host').doors).toBeNull()
-    while (world.snapshotFor('host').terror! < 90) run(world, 0.1)
+    while ((world.snapshotFor('host').terror ?? 100) < 90) run(world, 0.1)
     expect(world.snapshotFor('host').doors).not.toBeNull()
   })
 })

@@ -1,9 +1,21 @@
-import { describe, expect, it } from 'vitest'
-import { BUILDINGS } from '../building/building'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { BUILDING_IDS, BUILDINGS } from '../building/building'
 import { ELDER_SIGN_RECHARGE } from './config'
 import { World } from './world'
 
-const horror = Object.values(BUILDINGS).find((building) => building.universe === 'horror')!
+const temple = Object.values(BUILDINGS).find((building) => building.universe === 'horror')!
+// The signs alone: a horror building without any monster.
+const horror = { ...temple, id: 'quiet-temple', monsters: [] }
+
+beforeAll(() => {
+  BUILDINGS[horror.id] = horror
+  BUILDING_IDS.push(horror.id)
+})
+
+afterAll(() => {
+  delete BUILDINGS[horror.id]
+  BUILDING_IDS.splice(BUILDING_IDS.indexOf(horror.id), 1)
+})
 
 const start = () => {
   const world = new World(() => 0.5)

@@ -9,6 +9,7 @@ import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
 import { isCurable, isLost, stageOf } from '../monsters/infection'
 import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
+import { Prowlers } from '../monsters/prowlers'
 import { drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
@@ -191,6 +192,15 @@ export class World {
     notebook: (id) => this.powers.notebook(id),
     trail: (id) => this.powers.trailOf(id),
     reach: () => PROFILES[this.settings.botDifficulty].powers,
+  })
+  private readonly prowlers = new Prowlers({
+    building: () => this.current,
+    shut: () => this.shut(),
+    targets: () => this.all().filter((p) => p.alive && !p.waiting && !p.vent),
+    difficulty: () => this.settings.botDifficulty,
+    boosted: () => this.terror >= TERROR_WAKING,
+    infect: (id) => this.infect(id),
+    random: () => this.random(),
   })
   private readonly powers = new Powers({
     building: () => this.current,
@@ -549,11 +559,13 @@ export class World {
   }
 
   // A prowler's touch: a player who is healthy, not immune and not protected falls ill.
-  infect(id: string): void {
+  // Whether the touch had a chance to take: false when a bodyguard foiled it.
+  infect(id: string): boolean {
     const player = this.players.get(id)
-    if (!player?.alive || player.waiting || player.infected !== null || player.immune > 0) return
-    if (this.powers.foiled(player)) return
+    if (!player?.alive || player.waiting || player.infected !== null || player.immune > 0) return true
+    if (this.powers.foiled(player)) return false
     player.infected = 0
+    return true
   }
 
   // From the doors threshold, the Terror shuts the doors of a room at random from time to time.
@@ -608,6 +620,7 @@ export class World {
     })
     this.stepSabotage(dt)
     this.stepTerror(dt)
+    if (this.phase === 'playing' && this.hasTerror()) this.prowlers.step(this.monsters, dt)
     this.powers.tick(dt, this.phase === 'lobby')
   }
 
@@ -1243,6 +1256,7 @@ export class World {
 
   // The monsters of the horror universe stand on the spawn points the farthest from the players, at the start and after every meeting.
   private placeMonsters(): void {
+    this.prowlers.reset()
     if (!this.hasTerror()) return void (this.monsters = [])
     const players = this.all().filter((player) => player.alive && !player.waiting)
     this.monsters = PLACED_KINDS.flatMap((kind) => {
