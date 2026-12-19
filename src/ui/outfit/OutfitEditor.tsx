@@ -83,15 +83,17 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
         {tab === 'presets' && <OutfitShelf key={universe} universe={universe} look={{ outfit, color: dress.color }} onPick={wear} />}
         {tab === 'accessories' && (
           <>
-            <AccessoryPicker
-              title={t.mask}
-              kind="mask"
-              {...accessory}
-              options={catalog.masks}
-              names={t.masks}
-              value={outfit.mask}
-              onChange={(mask) => mask && restyle({ mask })}
-            />
+            {catalog.masks.length > 0 && (
+              <AccessoryPicker
+                title={t.mask}
+                kind="mask"
+                {...accessory}
+                options={catalog.masks}
+                names={t.masks}
+                value={outfit.mask}
+                onChange={(mask) => mask && restyle({ mask })}
+              />
+            )}
             <AccessoryPicker
               title={t.hat}
               kind="hat"
@@ -119,8 +121,8 @@ export const OutfitEditor = ({ universe: first = 'historical', taken, current, c
               options={catalog.capes}
               names={t.capes}
               value={outfit.cape}
-              optional
-              onChange={(cape) => restyle({ cape })}
+              optional={!catalog.capeRequired}
+              onChange={(cape) => (cape || !catalog.capeRequired) && restyle({ cape })}
             />
           </>
         )}
