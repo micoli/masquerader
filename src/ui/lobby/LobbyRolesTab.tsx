@@ -12,9 +12,9 @@ interface Props {
 }
 
 const GROUPS = [
-  { title: 'crewmate', roles: CREWMATE_ROLES },
-  { title: 'impostor', roles: IMPOSTOR_ROLES },
-  { title: 'sideNeutral', roles: NEUTRAL_ROLES },
+  { title: 'crewmate', side: 'crewmate', roles: CREWMATE_ROLES },
+  { title: 'impostor', side: 'impostor', roles: IMPOSTOR_ROLES },
+  { title: 'sideNeutral', side: 'neutral', roles: NEUTRAL_ROLES },
 ] as const
 
 // Neutrals have nothing to try: their goal is played in a round.
@@ -27,9 +27,10 @@ export const LobbyRolesTab = ({ snapshot, controls, onAct }: Props) => {
   return (
     <>
       <p className="setting-note">{controls ? t.rolesNote : t.settingsHostOnly}</p>
-      {GROUPS.map(({ title, roles }) => (
+      {GROUPS.map(({ title, side, roles }) => (
         <section key={title}>
           <h4>{t[title]}</h4>
+          <p className="setting-note">{t.sideGoals[side]}</p>
           {roles.map((role) => (
             <LobbyRoleRow
               key={role}
