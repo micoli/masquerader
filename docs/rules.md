@@ -43,6 +43,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Bot difficulty | naive, shrewd, devious | shrewd |
 | Chance of each special role | 0, 25, 50, 75, 100 % | 0 % |
 | Chance of the lovers | 0, 25, 50, 75, 100 % | 0 % |
+| Dread (horror universe only) | calm, normal, relentless | normal |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
 
@@ -167,6 +168,42 @@ A neutral plays as a crewmate (tasks, sight, can be killed) but has their own go
 
 Lovers are a link drawn on top of the roles, not a role: two players of any team, each keeping their role and team. When one dies (kill, poison, ejection), so does the other, whose fate is "died of grief"; a body is left unless the death came from a vote. Besides their team's victory, they win if both are alive at the end.
 
+## Cosmic horror
+
+Every building of the horror universe brings monsters and the Terror to its rounds ([ADR 0015](adr/0015-horror-universe-sets-the-rules.md)). The tutorial, the practice and the real-life mode have none. The building lists the spawn points, the tentacles and three elder signs, each in a different room; the host only sets Dread, which scales the speed of the Terror and the number of monsters.
+
+### Terror
+
+- A gauge from 0 to 100 that everyone sees. The communications sabotage hides it like the crew progress. It stands still during a meeting.
+- It rises with time alone: it fills in 25 min when calm, 15 min when normal, 10 min when relentless. It also rises with what the monsters do: +0.1/s per infected player, +2 per player seized by a tentacle, +0.05/s per player inside a madness creature's aura, +3 each time a mimic appears, +5 for a false body that is reported. Deaths and ejections do not move it.
+- It falls by 10 each time a player uses an elder sign, and by 5 more when that cures an infection.
+- At 33, whispers and flickering lights (mood only). At 66, tentacles wake up, everyone's sight shortens by 15 % and prowlers go 20 % faster. At 90, doors shut at random for 10 s at a time. At 100, the awakening.
+
+### Elder signs
+
+A station usable by any living player, impostors included, by tracing the sign for about 3 s. Each sign recharges for 60 s. Using one takes 10 off the Terror and cures the user of an infection at stage 1 or 2, who is then immune for 60 s. It scores 2 points, 3 more when it cures. Ghosts cannot use them.
+
+### Infection
+
+- Only a prowler infects: within 1 cell for 1.5 s, a player is infected, crewmate or impostor alike. A sick player never infects another. A shut door stops a prowler; a bodyguard's protection blocks the infection.
+- Stage 1 (carrier) lasts 60 s and shows nothing. Stage 2 (symptoms) lasts 90 s: the others see a glow on the player, who sees poorly without knowing why. Stage 3 (lost) is permanent for the round and cannot be cured: the player no longer does tasks, votes or speaks. A lost crewmate's remaining task steps leave the crew progress; a lost impostor can still kill, vent and sabotage. The stages stand still during a meeting.
+- The fortune teller also learns whether the player they draw is infected at stage 1 or 2.
+
+### Monsters
+
+Monsters are neither killed nor ejected and have no colour, vote or place in the roster. Ghosts are neither infected nor seized, and always see the monsters.
+
+- **Prowler**: goes at 70 % of a player's speed. It is placed at the spawn point farthest from the players at the start, and again after each meeting.
+- **Madness creature**: slow, with an aura of about 4 cells in which sight shortens, names and colours blur, and a single player may see a false body. Reporting it calls no meeting.
+- **Tentacle**: fixed in a room, asleep while the Terror is below 66 and the lights are on. Awake, it seizes whoever comes within its reach for up to 10 s; another player within 1 cell frees them in 2 s. It never kills. Tasks of its room give more points.
+- **Mimic**: appears out of everyone's sight with the look of a living player who is not in the room, pretends to work, and vanishes as soon as someone gets close or sees the real player at the same time. It is never there during a meeting.
+
+Bots flee a monster they see within 3 cells, suspect a player they see glowing (quick remark "looks sick") and are fooled by a mimic: the mimic enters their sighting log as the player it imitates.
+
+### Score and titles
+
+Awakening gives no victory bonus. The **Seal keeper** title goes to the players who used the most elder signs, at least two.
+
 ## Vents
 
 - An impostor within 1.2 cells of a vent can enter it, and leave it again. Inside, they are invisible and cannot move, kill or report.
@@ -198,6 +235,7 @@ The round is checked after every kill, ejection, task step and departure.
 - The crewmates win when every task is done, or when no impostor is left alive, ejected or gone.
 - The impostors win when they are at least as many as the living crewmates, neutrals not counted, or when a boiler sabotage is not repaired.
 - The jester wins alone when ejected, ending the round.
+- The awakening ends the round when the [Terror](#cosmic-horror) reaches 100: nobody wins.
 - At the end everyone sees the victory cause, the length of the round, the final crew progress, and each player of the round, even one who left: role, fate (survived, killed and by whom, ejected, left), survival time, distance walked and meetings called; for crewmates the task steps done, the votes against an impostor and the lies of an impostor exposed by a contradiction, for impostors the kills, sabotages, vent entries, false alibis and votes. Nothing of it is sent before the end.
 - The host takes everyone back to the lobby; the others wait for them. Anyone can propose another building meanwhile.
 

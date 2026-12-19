@@ -136,7 +136,7 @@ _Avoid_: Ship
 The second building, whose rooms fit a monastic setting.
 
 **Universe**:
-The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting but never the rules of a round.
+The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting. The horror universe also brings its monsters and its Terror to every round played there; the other universes never change the rules of a round.
 _Avoid_: Theme, genre, world
 
 **Station**:
@@ -144,6 +144,50 @@ The science-fiction building, a space station.
 
 **Sunken temple**:
 The horror building, a flooded temple of a cosmic cult.
+
+**Monster**:
+An entity run by the game that is not a player: no colour, no vote, no place in the roster, and it can be neither killed nor ejected. Only in the horror universe.
+_Avoid_: Bot, NPC, creature
+
+**Prowler**:
+A monster that wanders the building and infects the players it touches, impostors as well as crewmates.
+_Avoid_: Zombie, stalker
+
+**Infection**:
+What a prowler leaves on a player, which worsens in stages (carrier, then symptoms, then lost) unless it is cured.
+_Avoid_: Curse, disease
+
+**Lost**:
+The last stage of an infection: the player can no longer do tasks, vote or speak for the rest of the round, but stays alive on their team. A lost impostor can still kill, vent and sabotage.
+_Avoid_: Zombified, turned
+
+**Madness creature**:
+A slow monster whose aura shortens sight, scrambles names and colours, and shows a false body to a single player.
+_Avoid_: Ghost, spirit
+
+**Tentacle**:
+A monster fixed in a room that, once awake, seizes whoever comes close until another player frees them. It never kills.
+_Avoid_: Trap, kraken
+
+**Mimic**:
+A monster that takes the look of a living player out of everyone's sight, walks and pretends to work for a while, then vanishes. It never appears in a meeting.
+_Avoid_: Clone, doppelganger
+
+**Dread**:
+The round setting of the horror universe (calm, normal or relentless) that sets how fast Terror rises and how many monsters a round has.
+_Avoid_: Difficulty, horror level
+
+**Elder sign**:
+A station where any player, impostors included, seals away part of the Terror; each sign needs time to recharge.
+_Avoid_: Ritual, seal
+
+**Terror**:
+The gauge everyone sees, which rises with time and with what the monsters do, never with deaths or ejections. When it is full, the Awakening happens.
+_Avoid_: Fear, panic
+
+**Awakening**:
+The victory cause of a round whose Terror filled up: Cthulhu rises and nobody wins, impostors included.
+_Avoid_: Doom, apocalypse
 
 **Room**:
 A named area of a building, of any shape, bounded by its room outline.
@@ -224,7 +268,7 @@ One play from role assignment to the victory of a side.
 _Avoid_: Match
 
 **Victory cause**:
-Why a round ended: crew progress complete, every impostor ejected, the last impostor deserting, impostors matching the living crewmates, the boiler exploding, or the jester being ejected.
+Why a round ended: crew progress complete, every impostor ejected, the last impostor deserting, impostors matching the living crewmates, the boiler exploding, the jester being ejected, or the awakening.
 
 **Fate**:
 How a player's round ended: survived, killed, ejected, deserted by leaving during the round, or heartbroken when their lover died.
@@ -381,6 +425,9 @@ The title of the crewmates whose every vote named an impostor, at least one vote
 
 **Most reliable witness**:
 The title of the players who made only true quick remarks, at least two, and made them soonest after the discussion began.
+
+**Seal keeper**:
+The title of the players who used the most elder signs, at least two.
 
 **Grand reporter**:
 The title of the players who made the most true quick remarks, at least three.
