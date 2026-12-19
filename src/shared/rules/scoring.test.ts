@@ -11,12 +11,19 @@ const crewmate: Tally = {
   kills: 0,
   sabotages: 0,
   vents: 0,
+  seals: 0,
   crewmates: 3,
   won: false,
 }
 const impostor: Tally = { ...crewmate, role: 'impostor' }
 
 describe('scoring', () => {
+  it('gives 2 points per elder sign to either side, and no line without one', () => {
+    expect(scoreLines({ ...crewmate, seals: 3 }).seals).toBe(6)
+    expect(scoreLines({ ...impostor, seals: 1 }).seals).toBe(2)
+    expect(scoreLines(crewmate)).not.toHaveProperty('seals')
+  })
+
   it('lowers the value of a task step with time, down to half', () => {
     expect(taskValue(0)).toBe(1)
     expect(taskValue(300)).toBe(0.75)

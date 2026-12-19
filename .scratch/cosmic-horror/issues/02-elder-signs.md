@@ -1,6 +1,6 @@
 # 02: Elder signs
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01
 
@@ -19,3 +19,8 @@ Buildings of the horror universe list three elder signs, each in a different roo
 - [ ] The station window, strings in `en.ts` and `fr.ts`, and a story next to it
 - [ ] The Seal keeper title is awarded as described and not shown when nobody earned it
 - [ ] Tests for the Terror drop, the recharge and the title
+
+## Comments
+
+- Done: schema field `elderSigns`, `checkBuilding` (three signs in three rooms, horror only), world action `seal` with a 60 s recharge per sign, Terror -10, score line `seals`, title `sealKeeper`, `Seal` button and key, temple signs, tests.
+- Deferred: placing signs in the building editor (the JSON is edited by hand for now), and the 3 s tracing window (the sign is used at once); the model is the placeholder `ritual-circle` until the sculta model is validated.

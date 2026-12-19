@@ -21,6 +21,7 @@ export interface BuildingDef {
   templates: { kind: TaskKind; stations: Place[] }[]
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
+  elderSigns: Place[]
   furnishings: Prop[]
 }
 
@@ -93,6 +94,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
       boiler: json.sabotage.boiler.map(station),
       communications: (json.sabotage.communications ?? []).map(station),
     },
+    elderSigns: (json.elderSigns ?? []).map(station),
     furnishings: json.furnishings.map((item) => propOfJson(item, json.rooms, strict)),
   }
 }
@@ -118,6 +120,7 @@ export const compile = (def: BuildingDef): Building => {
     ...(Object.keys(def.sabotage) as SabotageKind[]).flatMap((kind) =>
       def.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] })),
     ),
+    ...def.elderSigns.map((station) => ({ station, model: ELDER_SIGN_MODEL })),
   ]
   const stationProps = stations.map(({ station, model }) => {
     const prop = station.prop ?? station
@@ -201,6 +204,8 @@ const TASK_MODELS_OF: Record<Universe, Partial<Record<TaskKind, string>>> = {
 }
 
 export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MODELS_OF[universe][kind] ?? TASK_MODELS[kind]
+
+export const ELDER_SIGN_MODEL = 'ritual-circle'
 
 export const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 

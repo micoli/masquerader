@@ -32,6 +32,7 @@ export const snapshotOf = (overrides: Partial<Snapshot> = {}): Snapshot => ({
     emergency: false,
     use: null,
     repair: false,
+    seal: false,
     vent: false,
     sabotage: false,
     sabotageCooldown: 0,

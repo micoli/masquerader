@@ -152,6 +152,7 @@ export const fr = {
   dread: 'Effroi',
   dreads: { calm: 'Calme', normal: 'Normal', relentless: 'Implacable' },
   terror: 'Terreur',
+  seal: 'Sceller',
   crewmate: 'Invité',
   impostor: 'Imposteur',
   youAre: 'Vous êtes',
@@ -530,6 +531,7 @@ export const fr = {
     kills: 'Meurtres',
     sabotages: 'Sabotages',
     vents: 'Passages secrets',
+    seals: 'Signes anciens',
     victory: 'Victoire',
   },
   titles: {
@@ -542,6 +544,7 @@ export const fr = {
     camper: 'Campeur',
     serialKiller: 'Tueur en série',
     saboteur: 'Saboteur',
+    sealKeeper: 'Gardien du sceau',
   },
   sawKill: (name: string) => `J'ai vu ${name} tuer !`,
   nearBody: (name: string) => `J'ai vu ${name} près du corps.`,

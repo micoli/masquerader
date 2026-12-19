@@ -12,9 +12,10 @@ export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boil
 export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted' | 'heartbroken'
 // What a player can try out in the lobby: a special role, or a plain impostor.
 export type PracticeRole = SpecialRole | 'impostor' | null
-export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'victory'
+export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'seals' | 'victory'
 export type ScoreLines = Partial<Record<ScoreLine, number>>
-export type Title = 'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur'
+export type Title =
+  'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur' | 'sealKeeper'
 
 export type Action =
   | { kind: 'kill' }
@@ -24,6 +25,7 @@ export type Action =
   | { kind: 'sabotage'; target: SabotageKind }
   | { kind: 'closeDoors'; room: string }
   | { kind: 'repair' }
+  | { kind: 'seal' }
   | { kind: 'vent' }
   | { kind: 'crawl'; to: number }
   | { kind: 'emergency' }
@@ -215,6 +217,8 @@ export interface Actions {
   emergency: boolean
   use: string | null
   repair: boolean
+  // Near an elder sign that is ready.
+  seal: boolean
   vent: boolean
   sabotage: boolean
   sabotageCooldown: number
@@ -233,6 +237,7 @@ export interface PlayerSummary {
   special: SpecialRole | null
   lover: string | null
   uses: number
+  seals: number
   won: boolean
   fate: Fate
   killer: string | null

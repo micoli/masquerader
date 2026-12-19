@@ -13,6 +13,8 @@ import { frontOf } from './furnish'
 import { areaOf, cellIn, cellsOf, contains, isPolygonJson, polygonProblems } from './geometry'
 import { closestOnSegment, distanceToSegment, edgesOf, THICK_HALF } from './walls'
 
+const ELDER_SIGNS = 3
+
 const ICON_PREFIX = 'data:image/svg+xml'
 
 const SPAWN_CLEARANCE = 2 + PLAYER_RADIUS
@@ -27,6 +29,7 @@ const standing = (json: BuildingJson): { at: Point; cell: Point }[] => {
     ...json.templates.flatMap((template) => template.stations.map(station)),
     ...json.passages.flat().map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
     ...[...json.sabotage.lights, ...json.sabotage.boiler, ...(json.sabotage.communications ?? [])].map(station),
+    ...(json.elderSigns ?? []).map(station),
   ]
 }
 
@@ -75,6 +78,15 @@ const structure = (json: BuildingJson): string[] => {
       if ([...room.cells].some((cell) => other.cells.has(cell))) issues.push(`Rooms "${room.name}" and "${other.name}" overlap`)
     }),
   )
+  const signs = json.elderSigns ?? []
+  if (json.universe === 'horror' && signs.length !== ELDER_SIGNS)
+    issues.push(`A horror building needs ${ELDER_SIGNS} elder signs, not ${signs.length}`)
+  if (json.universe !== 'horror' && signs.length) issues.push('Only a horror building has elder signs')
+  const signRooms = signs.map(({ x, y, turn }) => {
+    const front = frontOf(turn)
+    return Object.entries(json.rooms).find(([, shape]) => contains(areaOf(shape), x + 0.5 + front.x, y + 0.5 + front.y))?.[0]
+  })
+  if (new Set(signRooms).size !== signRooms.length) issues.push('Two elder signs stand in the same room')
   const doored = new Set((json.doors ?? []).map(({ room }) => room))
   if (Object.keys(json.rooms).length > 1)
     Object.keys(json.rooms)
@@ -138,9 +150,9 @@ export const checkBuilding = (json: BuildingJson): string[] => {
   const floor = cells(building.width, building.height).filter(({ x, y }) => !isWall(building, x, y))
   const inRoom = ({ x, y }: Point) => Object.values(building.rooms).some((area) => cellIn(area, x, y))
   const stations = building.templates.flatMap((template) => template.stations)
-  const destinations = [...stations, ...Object.values(building.sabotage).flat(), ...building.vents]
-  const fronts = stations.map(({ x, y, turn }) => ({ x: x + frontOf(turn).x, y: y + frontOf(turn).y }))
-  const props = stations.map(({ x, y, prop }) => prop ?? { x, y })
+  const destinations = [...stations, ...Object.values(building.sabotage).flat(), ...building.elderSigns, ...building.vents]
+  const fronts = [...stations, ...building.elderSigns].map(({ x, y, turn }) => ({ x: x + frontOf(turn).x, y: y + frontOf(turn).y }))
+  const props = [...stations, ...building.elderSigns].map(({ x, y, prop }) => prop ?? { x, y })
   const lonelyDoors = building.doors.filter((door) => !doorsOf(door.room, { ...building, doors: [door] }).length)
   const doorways = floor
     .filter((cell) => !inRoom(cell))

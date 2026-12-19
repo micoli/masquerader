@@ -30,4 +30,6 @@ export const BUILDING_VOTE_SECONDS = 15
 export const VOICE_RANGE = 7
 export const VOICE_FULL_RANGE = 2
 export const TERROR_MAX = 100
+export const ELDER_SIGN_RECHARGE = 60
+export const ELDER_SIGN_TERROR = 10
 export const TERROR_FILL_MINUTES = { calm: 25, normal: 15, relentless: 10 }

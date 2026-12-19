@@ -26,12 +26,13 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       if (command !== 'use') return
       // Space, when bound, would otherwise click the focused button or scroll the page.
       event.preventDefault()
+      if (actions.seal) return onAct({ kind: 'seal' })
       if (actions.use || actions.repair) return onUse()
       onAct({ kind: 'emergency' })
     }
     window.addEventListener('keydown', press)
     return () => window.removeEventListener('keydown', press)
-  }, [active, actions.use, actions.repair, onAct, onUse])
+  }, [active, actions.use, actions.repair, actions.seal, onAct, onUse])
 
   if (spectating || (phase !== 'playing' && phase !== 'lobby')) return null
 
@@ -68,6 +69,11 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   return (
     <div className="actions">
       {use}
+      {actions.seal && (
+        <button className="primary" onClick={() => onAct({ kind: 'seal' })}>
+          {t.seal} <CommandKey command="use" />
+        </button>
+      )}
       <PowerButton snapshot={snapshot} active={active} onAct={onAct} />
       {actions.vent && (
         <button onClick={() => onAct({ kind: 'vent' })}>

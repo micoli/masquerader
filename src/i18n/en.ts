@@ -143,6 +143,7 @@ export const en: Messages = {
   dread: 'Dread',
   dreads: { calm: 'Calm', normal: 'Normal', relentless: 'Relentless' },
   terror: 'Terror',
+  seal: 'Seal',
   crewmate: 'Guest',
   impostor: 'Impostor',
   youAre: 'You are',
@@ -518,6 +519,7 @@ export const en: Messages = {
     kills: 'Murders',
     sabotages: 'Sabotages',
     vents: 'Secret passages',
+    seals: 'Elder signs',
     victory: 'Victory',
   },
   titles: {
@@ -530,6 +532,7 @@ export const en: Messages = {
     camper: 'Camper',
     serialKiller: 'Serial killer',
     saboteur: 'Saboteur',
+    sealKeeper: 'Seal keeper',
   },
   sawKill: (name: string) => `I saw ${name} kill!`,
   nearBody: (name: string) => `I saw ${name} near the body.`,

@@ -88,5 +88,7 @@ export interface BuildingJson {
   templates: { kind: TaskKind; stations: PlaceJson[] }[]
   passages: PlaceJson[][]
   sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }
+  // The elder signs of a horror building, one per room.
+  elderSigns?: PlaceJson[]
   furnishings: FurnishingJson[]
 }

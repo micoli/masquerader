@@ -28,6 +28,8 @@ import {
   BUTTON_RANGE,
   DARK_SIGHT_RANGE,
   DOORS_SECONDS,
+  ELDER_SIGN_RECHARGE,
+  ELDER_SIGN_TERROR,
   EMERGENCIES_PER_PLAYER,
   EMERGENCY_COOLDOWN,
   IMPOSTOR_SIGHT_RANGE,
@@ -113,6 +115,7 @@ interface WorldState {
   doors: DoorsView | null
   doorsCooldown: number
   terror: number
+  signs: number[]
   botCount: number
   host: string
   director: DirectorState
@@ -156,6 +159,8 @@ export class World {
   private doors: DoorsView | null = null
   private doorsCooldown = 0
   private terror = 0
+  // Seconds before each elder sign of the building can be used again.
+  private signs: number[] = []
   private botCount = 0
   private readonly director = new BotDirector({
     building: () => this.current,
@@ -231,6 +236,7 @@ export class World {
       doors: this.doors,
       doorsCooldown: this.doorsCooldown,
       terror: this.terror,
+      signs: this.signs,
       botCount: this.botCount,
       host: this.host,
       director: this.director.save(),
@@ -398,6 +404,7 @@ export class World {
     )
     this.sabotage = null
     this.terror = 0
+    this.signs = this.current.elderSigns.map(() => 0)
     this.gather()
   }
 
@@ -454,6 +461,7 @@ export class World {
     if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(player, action.target) : undefined
     if (action.kind === 'closeDoors') return actions.doors ? this.closeDoors(player, action.room) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
+    if (action.kind === 'seal') return actions.seal ? this.seal(player) : undefined
     if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
     if (action.kind === 'crawl') return this.crawl(player, action.to)
     if (action.kind === 'completeTask') {
@@ -494,6 +502,7 @@ export class World {
 
   private stepTerror(dt: number): void {
     if (this.phase !== 'playing' || !this.hasTerror()) return
+    this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
     this.terror = Math.min(TERROR_MAX, this.terror + (TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60)) * dt)
     if (this.terror >= TERROR_MAX) this.end('nobody', 'awakening')
   }
@@ -666,6 +675,7 @@ export class World {
       emergency: false,
       use: null,
       repair: false,
+      seal: false,
       vent: false,
       sabotage: false,
       sabotageCooldown: 0,
@@ -698,6 +708,7 @@ export class World {
     return {
       ...remote,
       repair: this.canRepair(player),
+      seal: this.signAt(player) >= 0,
       vent: impostor && !!ventNear(this.current.vents, player),
       kill: player.killCooldown > 0 || player.special === 'valet' ? null : (this.victimOf(player)?.id ?? null),
       killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
@@ -720,6 +731,20 @@ export class World {
       sabotage: !this.sabotage && !this.powers.darkRoom,
       doors: this.settings.doorsSabotage && !this.doors,
     }
+  }
+
+  // The elder sign a player stands at and can use, if any.
+  private signAt(player: Player): number {
+    if (!this.hasTerror() || this.phase !== 'playing') return -1
+    return this.current.elderSigns.findIndex((sign, index) => this.signs[index] === 0 && distance(player, sign) <= TASK_RANGE)
+  }
+
+  private seal(player: Player): void {
+    const index = this.signAt(player)
+    if (index < 0) return
+    this.signs[index] = ELDER_SIGN_RECHARGE
+    this.terror = Math.max(0, this.terror - ELDER_SIGN_TERROR)
+    this.record?.seal(player.id)
   }
 
   private canRepair(player: Player): boolean {
