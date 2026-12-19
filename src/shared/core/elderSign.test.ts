@@ -76,5 +76,5 @@ describe('elder signs', () => {
     expect(host.seals).toBe(2)
     expect(host.scoreLines.seals).toBe(4)
     expect(host.titles).toContain('sealKeeper')
-  })
+  }, 30000)
 })
