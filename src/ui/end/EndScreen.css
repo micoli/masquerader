@@ -1,4 +1,5 @@
 .end {
+  --end-pad: 1.2rem;
   --won: var(--accent);
   position: absolute;
   inset: 3rem 0.5rem 0.5rem;
@@ -6,7 +7,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1.2rem;
+  padding: var(--end-pad) var(--end-pad) 0;
   overflow: auto;
   background:
     radial-gradient(ellipse 70% 40% at 50% 0%, color-mix(in srgb, var(--won) 22%, transparent), transparent 70%), var(--glass-solid);
@@ -281,17 +282,25 @@
   align-items: center;
   gap: 0.3rem;
 }
-.end-footer {
+.end-building {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
   margin-top: auto;
-  padding-top: 0.6rem;
+}
+.end-footer {
+  display: flex;
+  justify-content: center;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 0.6rem 0 var(--end-pad);
+  background: var(--glass-solid);
   border-top: 1px solid var(--border);
 }
-.end-footer .building {
+.end-building .building {
   position: static;
   translate: none;
 }
@@ -357,7 +366,7 @@
 @container (max-width: 600px) {
   .end {
     inset: 3rem 0.25rem 0.25rem;
-    padding: 0.8rem;
+    --end-pad: 0.8rem;
   }
   .summary-head {
     display: none;
@@ -390,7 +399,7 @@
     display: block;
     color: var(--muted);
   }
-  .end-footer .building {
+  .end-building .building {
     white-space: normal;
     flex-wrap: wrap;
     justify-content: center;
