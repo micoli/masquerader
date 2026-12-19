@@ -752,7 +752,7 @@ export class World {
     killer.killCooldown = this.settings.killCooldown
     if (this.powers.foiled(victim)) return
     killer.disguise = null
-    if (killer.special === 'poisoner') return this.powers.poison(killer, victim)
+    if (killer.special === 'poisoner') return this.powers.poison(killer, victim, this.settings.poisonSeconds)
     this.director.witness(killer, 'sawKill', killer, victim)
     this.powers.killed(killer, victim)
     killer.x = victim.x

@@ -79,7 +79,6 @@ export const TEAM_SIZES = { neutralMinPlayers: 6, loversMinPlayers: 6, plainCrew
 
 export const POWER_REACH = 3
 export const PRACTICE_COOLDOWN = 5
-export const POISON_SECONDS = 20
 export const DISGUISE_SECONDS = 15
 export const SCENT_SECONDS = 30
 export const DARK_ROOM_SECONDS = 20

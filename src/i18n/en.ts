@@ -129,6 +129,7 @@ export const en: Messages = {
   needPlayers: 'At least 4 players are needed',
   impostors: 'Impostors',
   killCooldown: 'Kill cooldown (s)',
+  poisonSeconds: 'Poison delay (s)',
   discussionSeconds: 'Discussion (s)',
   votingSeconds: 'Voting (s)',
   confirmEjects: 'Reveal the role of the ejected',

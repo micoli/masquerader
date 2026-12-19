@@ -138,6 +138,7 @@ export const fr = {
   needPlayers: 'Il faut au moins 4 joueurs',
   impostors: 'Imposteurs',
   killCooldown: 'Délai entre meurtres (s)',
+  poisonSeconds: 'Délai du poison (s)',
   discussionSeconds: 'Discussion (s)',
   votingSeconds: 'Vote (s)',
   confirmEjects: "Révéler le rôle de l'éjecté",
