@@ -13,7 +13,7 @@ export type VictoryCause = 'tasks' | 'ejection' | 'desertion' | 'parity' | 'boil
 export type Fate = 'survived' | 'killed' | 'ejected' | 'deserted' | 'heartbroken'
 // What a player can try out in the lobby: a special role, or a plain impostor.
 export type PracticeRole = SpecialRole | 'impostor' | null
-export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'seals' | 'victory'
+export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'seals' | 'cures' | 'victory'
 export type ScoreLines = Partial<Record<ScoreLine, number>>
 export type Title =
   'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur' | 'sealKeeper'
@@ -112,6 +112,8 @@ export interface PlayerState {
   ghost: boolean
   vented: boolean
   performing?: Performance
+  // The symptoms others can see on a sick player.
+  glow?: true
   // The player whose colour and outfit this one wears.
   disguise?: string
 }
@@ -205,7 +207,7 @@ export interface PowerView {
 
 // What a player's notebook keeps of the results of their power.
 export type Note =
-  | { kind: 'fortune'; a: string; b: string; same: boolean }
+  | { kind: 'fortune'; a: string; b: string; same: boolean; sick?: boolean }
   | { kind: 'register'; rooms: { room: string; players: string[] }[] }
   | { kind: 'door'; room: string; player: string; enter: boolean; at: number }
   | { kind: 'warning'; victim: string }
@@ -239,6 +241,7 @@ export interface PlayerSummary {
   lover: string | null
   uses: number
   seals: number
+  cures: number
   won: boolean
   fate: Fate
   killer: string | null
@@ -301,6 +304,8 @@ export interface Snapshot {
   monsters: MonsterView[]
   // Null when there is no Terror in this round, or when communications hide it from the living.
   terror: number | null
+  // What the player feels of their infection: nothing until the symptoms, then sick, then lost for good.
+  condition: 'healthy' | 'sick' | 'lost'
   sight: number
   sabotage: SabotageView | null
   doors: DoorsView | null

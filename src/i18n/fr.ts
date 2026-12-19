@@ -472,6 +472,7 @@ export const fr = {
   notebookEmpty: 'Rien à noter pour le moment.',
   noteFortune: (a: string, b: string, same: boolean) =>
     same ? `${a} et ${b} sont dans la même équipe.` : `${a} et ${b} ne sont pas dans la même équipe.`,
+  noteSick: (name: string) => `${name} est infecté.`,
   noteRegister: 'Registre des invités',
   noteRegisterEmpty: 'Personne dans les pièces.',
   noteDoor: (room: string, name: string, enter: boolean, at: number) => `${at} s · ${name} ${enter ? 'entre dans' : 'sort de'} ${room}`,
@@ -532,6 +533,7 @@ export const fr = {
     sabotages: 'Sabotages',
     vents: 'Passages secrets',
     seals: 'Signes anciens',
+    cures: 'Guérisons',
     victory: 'Victoire',
   },
   titles: {

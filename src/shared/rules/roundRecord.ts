@@ -48,6 +48,7 @@ export class RoundRecord {
         taskBudget: identity.role === 'crewmate' ? points : 0,
         uses: 0,
         seals: 0,
+        cures: 0,
         kills: 0,
         sabotages: 0,
         vents: 0,
@@ -83,6 +84,11 @@ export class RoundRecord {
   power(id: string): void {
     const entry = this.entries.get(id)
     if (entry) entry.uses++
+  }
+
+  cure(id: string): void {
+    const entry = this.entries.get(id)
+    if (entry) entry.cures++
   }
 
   seal(id: string): void {

@@ -12,6 +12,7 @@ const crewmate: Tally = {
   sabotages: 0,
   vents: 0,
   seals: 0,
+  cures: 0,
   crewmates: 3,
   won: false,
 }

@@ -460,6 +460,7 @@ export const en: Messages = {
   notebookEmpty: 'Nothing to note yet.',
   noteFortune: (a: string, b: string, same: boolean) =>
     same ? `${a} and ${b} are on the same team.` : `${a} and ${b} are not on the same team.`,
+  noteSick: (name: string) => `${name} is infected.`,
   noteRegister: 'Guest register',
   noteRegisterEmpty: 'Nobody in the rooms.',
   noteDoor: (room: string, name: string, enter: boolean, at: number) => `${at} s · ${name} ${enter ? 'enters' : 'leaves'} ${room}`,
@@ -520,6 +521,7 @@ export const en: Messages = {
     sabotages: 'Sabotages',
     vents: 'Secret passages',
     seals: 'Elder signs',
+    cures: 'Cures',
     victory: 'Victory',
   },
   titles: {

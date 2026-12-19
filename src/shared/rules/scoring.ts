@@ -12,10 +12,11 @@ const CAPS = {
   sabotages: 20,
   vents: 10,
   seals: 20,
+  cures: 15,
   victory: 10,
 }
 
-const WORTH = { votes: 8, reports: 6, exposures: 2, sabotages: 5, vents: 2, seals: 2 }
+const WORTH = { votes: 8, reports: 6, exposures: 2, sabotages: 5, vents: 2, seals: 2, cures: 3 }
 
 // A task step is worth less the later it is done in the round.
 export const taskValue = (seconds: number): number => Math.max(MIN_TASK_VALUE, 1 - ((1 - MIN_TASK_VALUE) * seconds) / DECAY_SECONDS)
@@ -31,6 +32,7 @@ export interface Tally {
   sabotages: number
   vents: number
   seals: number
+  cures: number
   crewmates: number
   won: boolean
 }
@@ -40,12 +42,14 @@ const capped = (line: ScoreLine, value: number): number => Math.round(Math.min(C
 export const scoreLines = (tally: Tally): ScoreLines => {
   const victory = tally.won ? { victory: CAPS.victory } : {}
   const seals = tally.seals ? { seals: capped('seals', tally.seals * WORTH.seals) } : {}
+  const cures = tally.cures ? { cures: capped('cures', tally.cures * WORTH.cures) } : {}
   if (tally.role === 'impostor') {
     return {
       kills: capped('kills', tally.crewmates ? (tally.kills * CAPS.kills) / tally.crewmates : 0),
       sabotages: capped('sabotages', tally.sabotages * WORTH.sabotages),
       vents: capped('vents', tally.vents * WORTH.vents),
       ...seals,
+      ...cures,
       ...victory,
     }
   }
@@ -55,6 +59,7 @@ export const scoreLines = (tally: Tally): ScoreLines => {
     reports: capped('reports', tally.reports * WORTH.reports),
     exposures: capped('exposures', tally.rightContradictions * WORTH.exposures),
     ...seals,
+    ...cures,
     ...victory,
   }
 }

@@ -5,7 +5,7 @@ import type { Vent } from '../rules/vents'
 import type { Wardrobe } from './outfit'
 import type { PlayerInfo, PlayerState, Point, Role } from './types'
 
-export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise'> {
+export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise' | 'glow'> {
   input: Point
   away: number
   brain: Bot | null
@@ -26,6 +26,10 @@ export interface Player extends Omit<PlayerInfo, 'dead'>, Omit<PlayerState, 'gho
   // The task whose station window the player has open.
   working: string | null
   vent: Vent | null
+  // Seconds since a prowler infected the player, null when healthy; see the stages of the infection.
+  infected: number | null
+  // Seconds during which a cured player cannot be infected again.
+  immune: number
   voice: boolean
   preferredColor: string | null
   wardrobe: Wardrobe

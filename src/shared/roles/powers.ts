@@ -2,6 +2,7 @@ import type { Building } from '../building/building'
 import { locate } from '../building/locate'
 import { distance, type Player } from '../core/player'
 import type { Body, Note, Phase, Point, PowerView, SabotageKind } from '../core/types'
+import { isCurable } from '../monsters/infection'
 import type { Meeting } from '../rules/meeting'
 import { isAt } from '../rules/sabotage'
 import {
@@ -415,7 +416,13 @@ export class Powers {
     const rest = others.filter((p) => p !== target)
     const other = rest[Math.floor(this.host.random() * rest.length)]
     if (!other) return false
-    this.note(player.id, { kind: 'fortune', a: target.id, b: other.id, same: campOf(target) === campOf(other) })
+    this.note(player.id, {
+      kind: 'fortune',
+      a: target.id,
+      b: other.id,
+      same: campOf(target) === campOf(other),
+      ...(isCurable(target) ? { sick: true } : {}),
+    })
     return true
   }
 

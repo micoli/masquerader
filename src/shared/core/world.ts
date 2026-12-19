@@ -7,6 +7,7 @@ import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../bui
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
+import { isCurable, isLost, stageOf } from '../monsters/infection'
 import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
 import { drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
@@ -27,13 +28,16 @@ import { canSee } from '../space/visibility'
 import { decode, encode } from './codec'
 import {
   BUTTON_RANGE,
+  CURE_TERROR,
   DARK_SIGHT_RANGE,
   DOORS_SECONDS,
   ELDER_SIGN_RECHARGE,
   ELDER_SIGN_TERROR,
   EMERGENCIES_PER_PLAYER,
   EMERGENCY_COOLDOWN,
+  IMMUNITY_SECONDS,
   IMPOSTOR_SIGHT_RANGE,
+  INFECTED_TERROR_PER_SECOND,
   KILL_RANGE,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -219,6 +223,8 @@ export class World {
     Object.assign(world, fields)
     world.players.forEach((player) => {
       player.wardrobe ??= startingWardrobe(player.outfit)
+      player.infected ??= null
+      player.immune ??= 0
     })
     world.director.load(director)
     if (powers) world.powers.load(powers)
@@ -305,6 +311,8 @@ export class World {
       tasks: [],
       working: null,
       vent: null,
+      infected: null,
+      immune: 0,
       voice: false,
     }
     this.players.set(id, player)
@@ -395,6 +403,8 @@ export class World {
       player.emergencies = EMERGENCIES_PER_PLAYER
       player.tasks = assignTasks(this.current, budgetOf(this.settings.taskCount), this.random, this.settings.visualTasks)
       player.working = null
+      player.infected = null
+      player.immune = 0
       player.brain?.forget()
     })
     this.record = new RoundRecord(
@@ -457,7 +467,7 @@ export class World {
     if (action.kind === 'dress') return this.dress(player, action.wardrobe, action.color)
     if (action.kind === 'rename') return this.rename(player, action.name)
     if (player.waiting) return
-    if (action.kind === 'work') return void (player.working = action.id)
+    if (action.kind === 'work') return void (player.working = isLost(player) ? null : action.id)
     if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
@@ -513,10 +523,37 @@ export class World {
   private stepTerror(dt: number): void {
     if (this.phase !== 'playing' || !this.hasTerror()) return
     this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
-    this.terror = Math.min(TERROR_MAX, this.terror + (TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60)) * dt)
+    const sick = this.stepInfection(dt)
+    const rising = TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60) + sick * INFECTED_TERROR_PER_SECOND
+    this.terror = Math.min(TERROR_MAX, this.terror + rising * dt)
     if (this.terror >= TERROR_MAX) return this.end('nobody', 'awakening')
     this.terrorDoorsIn = Math.max(0, this.terrorDoorsIn - dt)
     if (this.terror >= TERROR_DOORS && !this.doors && this.terrorDoorsIn === 0) this.slam()
+  }
+
+  // The infection worsens with time; returns how many players are infected.
+  private stepInfection(dt: number): number {
+    let sick = 0
+    let lost = false
+    this.all().forEach((player) => {
+      player.immune = Math.max(0, player.immune - dt)
+      if (!player.alive || player.waiting) player.infected = null
+      if (player.infected === null) return
+      const before = stageOf(player.infected)
+      player.infected += dt
+      sick++
+      if (before < 3 && isLost(player)) lost = true
+    })
+    if (lost) this.checkVictory()
+    return sick
+  }
+
+  // A prowler's touch: a player who is healthy, not immune and not protected falls ill.
+  infect(id: string): void {
+    const player = this.players.get(id)
+    if (!player?.alive || player.waiting || player.infected !== null || player.immune > 0) return
+    if (this.powers.foiled(player)) return
+    player.infected = 0
   }
 
   // From the doors threshold, the Terror shuts the doors of a room at random from time to time.
@@ -524,6 +561,12 @@ export class World {
     this.terrorDoorsIn = TERROR_DOORS_EVERY
     const rooms = Object.keys(this.current.rooms)
     this.shutRoom(rooms[Math.floor(this.random() * rooms.length)]!)
+  }
+
+  private conditionOf(player: Player): 'healthy' | 'sick' | 'lost' {
+    const stage = stageOf(player.infected)
+    if (stage === 3) return 'lost'
+    return stage === 2 ? 'sick' : 'healthy'
   }
 
   private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
@@ -604,6 +647,7 @@ export class World {
         ghost: !player.alive || player.waiting,
         vented: !!player.vent,
         performing: this.performanceOf(player),
+        ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
         ...(player.disguise ? { disguise: player.disguise.as } : {}),
       })),
       bodies: this.bodies
@@ -619,7 +663,8 @@ export class World {
       spectating,
       partners: impostor ? all.filter((p) => p !== self && p.role === 'impostor').map((p) => p.id) : [],
       actions: this.actionsFor(self),
-      tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : (self?.tasks.map(viewOf) ?? []),
+      tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : self && !isLost(self) ? self.tasks.map(viewOf) : [],
+      condition: self ? this.conditionOf(self) : 'healthy',
       progress: this.progress() ?? 0,
       monsters: this.monstersFor(self, omniscient),
       terror: this.terrorFor(self, omniscient),
@@ -638,7 +683,7 @@ export class World {
   // Who hears whom, among the connected humans who turned voice chat on.
   hearing(): Map<string, Map<string, number>> {
     const voices = this.all()
-      .filter((p) => !p.bot && p.connected && p.voice)
+      .filter((p) => !p.bot && p.connected && p.voice && !isLost(p))
       .map(({ id, x, y, alive, waiting, vent }) => ({
         id,
         x,
@@ -723,7 +768,7 @@ export class World {
     const remote = {
       ...none,
       power,
-      use: impostor ? null : (this.taskAt(player)?.id ?? null),
+      use: impostor || isLost(player) ? null : (this.taskAt(player)?.id ?? null),
       sabotage: impostor && !this.sabotage && this.sabotageCooldown === 0 && !this.powers.darkRoom,
       sabotageCooldown: impostor ? Math.ceil(this.sabotageCooldown) : 0,
       doors: impostor && this.settings.doorsSabotage && !this.doors && this.doorsCooldown === 0,
@@ -771,6 +816,11 @@ export class World {
     this.signs[index] = ELDER_SIGN_RECHARGE
     this.terror = Math.max(0, this.terror - ELDER_SIGN_TERROR)
     this.record?.seal(player.id)
+    if (!isCurable(player)) return
+    player.infected = null
+    player.immune = IMMUNITY_SECONDS
+    this.terror = Math.max(0, this.terror - CURE_TERROR)
+    this.record?.cure(player.id)
   }
 
   private canRepair(player: Player): boolean {
@@ -800,6 +850,7 @@ export class World {
   }
 
   private advance(player: Player, taskId: string): void {
+    if (isLost(player)) return
     const task = player.tasks.find((t) => t.id === taskId)
     if (!task || !stationOf(task)) return
     // A lesson must not end by the bots finishing their tasks.
@@ -810,7 +861,12 @@ export class World {
   }
 
   private progress(): number | null {
-    return progressOf(this.all().flatMap((p) => (p.role === 'crewmate' && !p.waiting ? p.tasks : [])))
+    // The steps a lost crewmate has not done any more are left out of the total.
+    const tasks = this.all().flatMap((p) => {
+      if (p.role !== 'crewmate' || p.waiting) return []
+      return isLost(p) ? p.tasks.map((task) => ({ ...task, stations: task.stations.slice(0, task.step) })) : p.tasks
+    })
+    return progressOf(tasks)
   }
 
   private victimOf(killer: Player): Player | undefined {
@@ -975,7 +1031,7 @@ export class World {
     // A meeting stops the countdown of the boiler; the lights stay out.
     if (this.sabotage?.kind === 'boiler') this.repair()
     this.doors = null
-    this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.powers.mutedPlayers())
+    this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.silenced())
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
     this.players.forEach((player) => {
@@ -987,12 +1043,19 @@ export class World {
     this.bodies = []
   }
 
+  // Those who cannot speak in a meeting: whoever a black widow silenced, and the lost.
+  private silenced(): Set<string> {
+    const muted = this.powers.mutedPlayers()
+    this.all().forEach((player) => isLost(player) && muted.add(player.id))
+    return muted
+  }
+
   private stepMeeting(dt: number): void {
     const meeting = this.meeting!
     this.director.deliberate(meeting, dt)
     const done = meeting.step(
       dt,
-      this.all().filter((p) => !p.waiting),
+      this.all().filter((p) => !p.waiting && !isLost(p)),
       (id) => this.players.get(id)?.role ?? null,
       (id) => this.players.get(id)?.special ?? null,
     )
@@ -1020,7 +1083,7 @@ export class World {
   }
 
   private vote(voter: Player, target: string | null): void {
-    if (!this.meeting || !voter.alive) return
+    if (!this.meeting || !voter.alive || isLost(voter)) return
     if (target !== null && !this.players.get(target)?.alive) return
     this.meeting.vote(voter.id, target)
   }
