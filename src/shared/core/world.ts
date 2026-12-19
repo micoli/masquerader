@@ -17,6 +17,7 @@ import {
   HALLUCINATION_AFTER,
   HALLUCINATION_SECONDS,
 } from '../monsters/madness'
+import { MIMIC_APPEARANCE_TERROR, Mimics } from '../monsters/mimics'
 import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
 import { Prowlers } from '../monsters/prowlers'
 import { drawRoles } from '../roles/draw'
@@ -99,6 +100,7 @@ import type {
   IdentityChange,
   Performance,
   Phase,
+  PlayerState,
   Point,
   PracticeRole,
   Remark,
@@ -202,6 +204,7 @@ export class World {
     act: (id, action) => this.act(id, action),
     advance: (player, taskId) => this.advance(player, taskId),
     watches: (viewer, target) => this.watches(viewer, target),
+    mimics: () => this.monsters.flatMap(({ kind, as, x, y }) => (kind === 'mimic' && as ? [{ as, x, y }] : [])),
     performing: (player) => !!this.performanceOf(player),
     random: () => this.random(),
     directed: () => this.directed,
@@ -218,6 +221,14 @@ export class World {
     boosted: () => this.terror >= TERROR_WAKING,
     infect: (id) => this.infect(id),
     random: () => this.random(),
+  })
+  private readonly mimics = new Mimics({
+    building: () => this.current,
+    shut: () => this.shut(),
+    players: () => this.all().filter((p) => p.alive && !p.waiting && !p.vent),
+    watches: (viewer, target) => this.watches(viewer, target),
+    random: () => this.random(),
+    appeared: () => (this.terror = Math.min(TERROR_MAX, this.terror + MIMIC_APPEARANCE_TERROR)),
   })
   private readonly drifters = new Drifters({
     building: () => this.current,
@@ -472,6 +483,7 @@ export class World {
     this.terror = 0
     this.signs = this.current.elderSigns.map(() => 0)
     this.gather()
+    this.resetMimics(true)
   }
 
   backToLobby(): void {
@@ -697,10 +709,18 @@ export class World {
     return stage === 2 ? 'sick' : 'healthy'
   }
 
+  // To the living a mimic is a player like another; only ghosts see it for what it is.
   private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
     return this.monsters
-      .filter((monster) => omniscient || (!!self && !self.waiting && this.watches(self, monster)))
-      .map(({ id, kind, x, y, angle, moving }) => ({ id, kind, x, y, angle, moving }))
+      .filter((monster) => omniscient || (monster.kind !== 'mimic' && !!self && !self.waiting && this.watches(self, monster)))
+      .map(({ id, kind, x, y, angle, moving, as }) => ({ id, kind, x, y, angle, moving, ...(as ? { as } : {}) }))
+  }
+
+  private mimicsFor(self: Player | undefined, omniscient: boolean): PlayerState[] {
+    if (omniscient || !self || self.waiting) return []
+    return this.monsters
+      .filter((monster) => monster.kind === 'mimic' && monster.as && this.watches(self, monster))
+      .map(({ id, x, y, angle, moving, as }) => ({ id, x, y, angle, moving, ghost: false, vented: false, disguise: as! }))
   }
 
   private terrorFor(self: Player | undefined, omniscient: boolean): number | null {
@@ -739,6 +759,7 @@ export class World {
     if (this.phase === 'playing' && this.hasTerror()) {
       this.prowlers.step(this.monsters, dt)
       this.drifters.step(this.monsters, dt)
+      this.monsters = this.mimics.step(this.monsters, dt)
     }
     this.powers.tick(dt, this.phase === 'lobby')
   }
@@ -772,19 +793,22 @@ export class World {
           waiting,
           dead: !alive && (omniscient || announced || this.phase === 'ended'),
         })),
-      players: this.visibleTo(self, all).map((player) => ({
-        id: player.id,
-        x: player.x,
-        y: player.y,
-        angle: player.angle,
-        moving: player.moving,
-        ghost: !player.alive || player.waiting,
-        vented: !!player.vent,
-        performing: this.performanceOf(player),
-        ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
-        ...(player.seized !== null ? { held: true as const } : {}),
-        ...(player.disguise ? { disguise: player.disguise.as } : {}),
-      })),
+      players: [
+        ...this.visibleTo(self, all).map((player) => ({
+          id: player.id,
+          x: player.x,
+          y: player.y,
+          angle: player.angle,
+          moving: player.moving,
+          ghost: !player.alive || player.waiting,
+          vented: !!player.vent,
+          performing: this.performanceOf(player),
+          ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
+          ...(player.seized !== null ? { held: true as const } : {}),
+          ...(player.disguise ? { disguise: player.disguise.as } : {}),
+        })),
+        ...this.mimicsFor(self, omniscient),
+      ],
       bodies: this.bodies
         .filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && this.watches(self, body)))
         .map(({ id, x, y }) => ({ id, x, y }))
@@ -1184,6 +1208,7 @@ export class World {
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
     this.all().forEach((player) => this.release(player, 0))
+    this.monsters = this.monsters.filter(({ kind }) => kind !== 'mimic')
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.input = { x: 0, y: 0 }
@@ -1228,6 +1253,7 @@ export class World {
     this.powers.adjourned()
     this.director.adjourn()
     this.gather()
+    this.resetMimics(false)
     if (ejected?.special === 'jester') return this.end('jester', 'jester', ejected.id)
     this.checkVictory()
   }
@@ -1403,6 +1429,10 @@ export class World {
         .slice(0, DREAD_MONSTERS[this.settings.dread][kind])
         .map(({ x, y }, index) => ({ id: `${kind}-${index}`, kind, x, y, angle: 0, moving: false }))
     })
+  }
+
+  private resetMimics(first: boolean): void {
+    this.mimics.reset(this.hasTerror() ? Math.min(DREAD_MONSTERS[this.settings.dread].mimic, this.current.maxMimics) : 0, first)
   }
 
   private respawn(): void {

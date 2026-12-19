@@ -17,6 +17,8 @@ export interface Scene {
   act: (id: string, action: Action) => void
   advance: (player: Player, taskId: string) => void
   watches: (viewer: Player, target: Point) => boolean
+  // The monsters that pass for a player, and whom they copy.
+  mimics?: () => { as: string; x: number; y: number }[]
   performing: (player: Player) => boolean
   random: () => number
   // A directed round: impostor bots wait for orders instead of striking.

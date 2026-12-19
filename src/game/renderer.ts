@@ -190,7 +190,9 @@ export class GameRenderer {
 
   private syncMeshes(snapshot: Snapshot, { states, infos }: Derived, dt: number): void {
     const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
-    const known = new Set([...infos.keys(), ...bodies.map((b) => b.key)])
+    // A mimic is drawn as the player it copies, under an id of its own.
+    const mimics = snapshot.players.filter((state) => !infos.has(state.id) && state.disguise && infos.has(state.disguise))
+    const known = new Set([...infos.keys(), ...bodies.map((b) => b.key), ...mimics.map(({ id }) => id)])
     this.meshes.forEach((mesh, id) => {
       if (known.has(id)) return
       this.scene.remove(mesh.group)
@@ -205,6 +207,7 @@ export class GameRenderer {
       if (!state) return mesh.hide()
       mesh.apply(state, dt)
     })
+    mimics.forEach((state) => this.dressed(state.id, infos.get(state.disguise!)!).apply(state, dt))
     bodies.forEach((body) => {
       const mesh = this.meshes.get(body.key)
       if (mesh) return mesh.fall(dt)

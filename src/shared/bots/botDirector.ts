@@ -119,6 +119,16 @@ export class BotDirector {
         if (this.scene.performing(p)) bot.brain.suspicion.exonerate(p.id)
         this.note(bot, p)
       })
+    // A mimic is taken for the player it copies.
+    this.scene
+      .mimics?.()
+      .filter((mimic) => this.scene.watches(bot, mimic))
+      .forEach((mimic) => {
+        const copied = this.scene.players().find((p) => p.id === mimic.as)
+        if (!copied || copied === bot) return
+        bot.brain.sightings.set(copied.id, { x: mimic.x, y: mimic.y, time: this.eyes.clock })
+        this.note(bot, { ...copied, x: mimic.x, y: mimic.y })
+      })
   }
 
   private note(bot: Thinker, seen: Player): void {

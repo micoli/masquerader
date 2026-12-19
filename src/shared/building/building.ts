@@ -24,6 +24,7 @@ export interface BuildingDef {
   sabotage: Record<SabotageKind, Place[]>
   elderSigns: Place[]
   monsters: MonsterSpawn[]
+  maxMimics: number
   furnishings: Prop[]
 }
 
@@ -97,6 +98,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
       communications: (json.sabotage.communications ?? []).map(station),
     },
     elderSigns: (json.elderSigns ?? []).map(station),
+    maxMimics: json.maxMimics ?? 2,
     monsters: (json.monsters ?? []).map(({ kind, x, y }) => ({ kind, x: x + 0.5, y: y + 0.5 })),
     furnishings: json.furnishings.map((item) => propOfJson(item, json.rooms, strict)),
   }

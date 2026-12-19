@@ -22,9 +22,12 @@ export interface Monster extends Point {
   kind: MonsterKind
   angle: number
   moving: boolean
+  // A mimic: the player it copies, and the seconds it has left.
+  as?: string
+  life?: number
 }
 
-export type MonsterView = Pick<Monster, 'id' | 'kind' | 'x' | 'y' | 'angle' | 'moving'>
+export type MonsterView = Pick<Monster, 'id' | 'kind' | 'x' | 'y' | 'angle' | 'moving' | 'as'>
 
 // How many of each kind a round plays, whatever the building offers; tentacles are fixed, so all of them stand.
 export const DREAD_MONSTERS: Record<Dread, Record<MonsterKind, number>> = {

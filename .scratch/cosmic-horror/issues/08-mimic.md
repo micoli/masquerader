@@ -1,6 +1,6 @@
 # 08: Mimic
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 03
 
@@ -18,3 +18,8 @@ A mimic appears out of everyone's sight with the look of a living player who is 
 - [ ] It vanishes when approached, when seen with the real player, and at the start of any meeting
 - [ ] A bot's sighting log records it as the imitated player; a test shows an alibi being contradicted
 - [ ] Ghosts see it for what it is; host migration keeps it; strings in `en.ts` and `fr.ts`
+
+## Comments
+
+- Done: mimics appear out of sight (nobody within 6 cells or watching) in another room than the player they copy, walk like a player, live 25 s, vanish when someone is within 2.5 cells or sees them with the real player, and at every meeting; +3 Terror each; the living see them as a copy of that player (renderer draws it under its own id), ghosts see the monster; bots take them for the copied player (sighting log and trail); `maxMimics` in the building caps them; tests.
+- Deferred: the real (non-placeholder) look of a ghost's view of a mimic (sculta, to validate).

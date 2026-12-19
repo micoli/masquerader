@@ -5,7 +5,7 @@ import { World } from './world'
 
 const temple = Object.values(BUILDINGS).find((building) => building.universe === 'horror')!
 // One creature alone, to watch it.
-const horror = { ...temple, id: 'madness-temple', monsters: [temple.monsters.find(({ kind }) => kind === 'madness')!] }
+const horror = { ...temple, id: 'madness-temple', monsters: [temple.monsters.find(({ kind }) => kind === 'madness')!], maxMimics: 0 }
 
 beforeAll(() => {
   BUILDINGS[horror.id] = horror
