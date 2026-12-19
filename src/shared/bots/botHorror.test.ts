@@ -48,6 +48,20 @@ describe('a bot facing the horror', () => {
     expect(distance(bot, inside.monsters[0]!)).toBeGreaterThan(before)
   })
 
+  it('keeps running past the first steps instead of turning back to the prowler', () => {
+    const { world, inside, bot } = start()
+    const nave = middleOf(horror.rooms.nave!)
+    Object.assign(bot, { x: nave.x, y: nave.y })
+    inside.monsters.push({ id: 'prowler-0', kind: 'prowler', x: nave.x + 2, y: nave.y, angle: 0, moving: false })
+    let closest = Infinity
+    for (let i = 0; i < 150; i++) {
+      Object.assign(inside.monsters[0]!, { x: nave.x + 2, y: nave.y })
+      world.step(1 / 30)
+      if (i > 30) closest = Math.min(closest, distance(bot, inside.monsters[0]!))
+    }
+    expect(closest).toBeGreaterThan(2.5)
+  })
+
   it('goes to an elder sign once the symptoms show, and uses it', () => {
     const { world, bot } = start()
     const sign = horror.elderSigns[0]!

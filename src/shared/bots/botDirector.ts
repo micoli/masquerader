@@ -7,6 +7,7 @@ import type { Meeting } from '../rules/meeting'
 import { isAccusation } from '../rules/meeting'
 import { stationOf } from '../rules/tasks'
 import { linkedTo } from '../rules/vents'
+import { findPath } from '../space/path'
 import { towards } from './bot'
 import { BotEyes, SUSPICION_RANGE } from './botEyes'
 import { BotMeeting } from './botMeeting'
@@ -16,6 +17,9 @@ import { spotOf } from './trail'
 
 const CHASE_RANGE = 2
 const FLEE_MONSTER_RANGE = 3
+const SAFE_MONSTER_RANGE = 7
+const FLEE_PASSING_RANGE = 2.5
+const REFUGE_CHECK_SECONDS = 0.5
 const FLEE_VENT_RANGE = 8
 const HIDE_SECONDS = 1.5
 const WANDER_MIN_SECONDS = 5
@@ -175,18 +179,35 @@ export class BotDirector {
 
   private perilGoal(bot: Thinker): Point | null {
     if (!bot.alive || bot.vent) return null
-    const threat = this.scene.monsters?.().find((monster) => monster.kind === 'prowler' && distance(monster, bot) <= FLEE_MONSTER_RANGE)
-    if (threat) return this.farFrom(bot, threat)
-    return this.signGoal(bot)
+    const { brain } = bot
+    const range = brain.refuge ? SAFE_MONSTER_RANGE : FLEE_MONSTER_RANGE
+    const threat = this.scene.monsters?.().find((monster) => monster.kind === 'prowler' && distance(monster, bot) <= range)
+    if (!threat || (brain.refuge && distance(bot, brain.refuge) <= TASK_RANGE)) {
+      brain.refuge = null
+      return threat ? this.farFrom(bot, threat) : this.signGoal(bot)
+    }
+    if (brain.refuge && this.eyes.clock < brain.refugeCheckAt) return brain.refuge
+    brain.refugeCheckAt = this.eyes.clock + REFUGE_CHECK_SECONDS
+    const stillAway = brain.refuge && this.avoids(bot, brain.refuge, threat)
+    brain.refuge = stillAway ? brain.refuge : this.farFrom(bot, threat)
+    return brain.refuge
   }
 
   private farFrom(bot: Thinker, threat: Point): Point {
     const all = Object.values(this.eyes.building.rooms).map(centerOf)
-    // Rooms on the far side of the prowler are no refuge.
+    const score = (center: Point) => distance(center, threat) - 0.3 * distance(bot, center)
+    const byScore = (centers: Point[]) => centers.sort((a, b) => score(b) - score(a))
+    // Rooms on the far side of the prowler are no refuge, nor are those whose way leads past it.
     const away = all.filter((center) => distance(center, threat) > distance(bot, threat) + 3)
-    const centers = away.length ? away : all
-    const score = (center: Point) => distance(center, threat) - 0.3 * distance(center, bot)
-    return centers.sort((a, b) => score(b) - score(a))[0]!
+    const open = byScore(away).find((center) => this.avoids(bot, center, threat))
+    if (open) return open
+    return byScore(all).find((center) => this.avoids(bot, center, threat)) ?? byScore(away.length ? away : all)[0]!
+  }
+
+  private avoids(bot: Thinker, goal: Point, threat: Point): boolean {
+    const way = findPath(this.eyes.building, bot, goal, this.scene.shut())
+    const clearance = Math.min(FLEE_PASSING_RANGE, distance(bot, threat) - 0.5)
+    return way.length > 0 && way.every((step) => distance(step, threat) > clearance)
   }
 
   private signGoal(bot: Thinker): Point | null {
