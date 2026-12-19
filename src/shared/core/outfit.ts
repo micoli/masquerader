@@ -43,7 +43,7 @@ export const CATALOGS: Record<Universe, Catalog> = {
   },
   horror: {
     masks: [],
-    hats: ['horns', 'sou-wester', 'crown'],
+    hats: ['sou-wester', 'cowboy', 'homburg', 'newsboy', 'cloche'],
     gloves: ['claws', 'wraps'],
     capes: ['robe', 'sea-cloak'],
     capeRequired: true,
@@ -116,15 +116,15 @@ const READY_MADE_SCIENCE_FICTION: ReadyMade[] = [
 
 const READY_MADE_HORROR: ReadyMade[] = [
   ['character-male-a', null, null, 'claws', 'robe', 'charcoal', 'scarlet'],
-  ['character-female-a', null, 'crown', null, 'robe', 'plum', 'gold'],
+  ['character-female-a', null, 'cowboy', null, 'robe', 'plum', 'gold'],
   ['character-male-b', null, null, 'wraps', 'sea-cloak', 'olive', 'ivory'],
   ['character-male-c', null, 'sou-wester', 'wraps', 'robe', 'teal', 'charcoal'],
-  ['character-male-d', null, 'horns', 'claws', 'sea-cloak', 'burgundy', 'ivory'],
+  ['character-male-d', null, 'newsboy', 'claws', 'sea-cloak', 'burgundy', 'ivory'],
   ['character-female-b', null, null, 'wraps', 'robe', 'ivory', 'burgundy'],
   ['character-male-e', null, 'sou-wester', null, 'sea-cloak', 'navy', 'amber'],
-  ['character-female-c', null, 'crown', 'claws', 'robe', 'emerald', 'gold'],
+  ['character-female-c', null, 'homburg', 'claws', 'robe', 'emerald', 'gold'],
   ['character-male-f', null, null, 'wraps', 'robe', 'charcoal', 'ivory'],
-  ['character-female-d', null, 'horns', null, 'sea-cloak', 'scarlet', 'charcoal'],
+  ['character-female-d', null, 'cloche', null, 'sea-cloak', 'scarlet', 'charcoal'],
 ]
 
 const outfitOf = ([silhouette, mask, hat, gloves, cape, main, second]: ReadyMade): Outfit => ({

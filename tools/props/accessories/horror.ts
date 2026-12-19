@@ -1,16 +1,10 @@
 import { box, cyl, recoloured } from '../kit.ts'
-import { move, rotate } from '../mesh.ts'
 
 const TOP = 0.8
 const BACK = 0.085
 const SHOULDERS = 0.49
 const HAND_X = 0.135
 const WRIST = 0.3
-
-export const horns = () => [
-  ...recoloured('tint', [box(0, 0, TOP - 0.02, 0.3, 0.3, 0.05, 'white')]),
-  ...[-1, 1].map((side) => move(rotate(box(0, 0, 0, 0.05, 0.05, 0.2, 'white', [0.3, 0.3]), side * 25, 'Y'), side * 0.15, 0, TOP)),
-]
 
 export const souwester = () => [
   ...recoloured('tint', [
@@ -20,16 +14,32 @@ export const souwester = () => [
   ]),
 ]
 
-export const crown = () => [
-  ...recoloured('tint', [cyl(0, 0, TOP - 0.01, 0.17, 0.05, 'white', 10)]),
-  ...[0, 72, 144, 216, 288].map((angle) =>
-    move(
-      rotate(box(0, 0, 0, 0.03, 0.03, 0.14, 'gold', [0.2, 0.2]), angle, 'Z'),
-      0.15 * Math.cos((angle * Math.PI) / 180),
-      0.15 * Math.sin((angle * Math.PI) / 180),
-      TOP + 0.03,
-    ),
-  ),
+export const cowboy = () => [
+  ...recoloured('tint', [
+    cyl(0, 0, TOP - 0.01, 0.3, 0.02, 'white', 14),
+    cyl(0, 0, TOP, 0.15, 0.17, 'white', 12, 0.11),
+    ...[-1, 1].map((side) => box(side * 0.31, 0, TOP + 0.005, 0.05, 0.2, 0.025, 'white')),
+  ]),
+  cyl(0, 0, TOP + 0.01, 0.153, 0.035, 'black', 12),
+]
+
+export const homburg = () => [
+  ...recoloured('tint', [cyl(0, 0, TOP - 0.01, 0.2, 0.025, 'white', 12), cyl(0, 0, TOP, 0.14, 0.15, 'white', 12, 0.12)]),
+  cyl(0, 0, TOP + 0.01, 0.142, 0.04, 'black', 12),
+  box(0, 0, TOP + 0.145, 0.02, 0.2, 0.02, 'black'),
+]
+
+export const newsboy = () => [
+  ...recoloured('tint', [
+    cyl(0, 0, TOP - 0.01, 0.19, 0.09, 'white', 12, 0.14),
+    box(0, -0.17, TOP - 0.01, 0.2, 0.12, 0.02, 'white', [1, 0.7]),
+  ]),
+  box(0, 0, TOP + 0.08, 0.03, 0.03, 0.02, 'iron'),
+]
+
+export const cloche = () => [
+  ...recoloured('tint', [cyl(0, 0, 0.64, 0.19, 0.2, 'white', 12, 0.14), cyl(0, 0, 0.64, 0.23, 0.02, 'white', 12)]),
+  box(0, -0.2, 0.7, 0.04, 0.02, 0.03, 'gold'),
 ]
 
 export const robe = () => [

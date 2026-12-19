@@ -708,9 +708,11 @@ export const fr = {
     headset: 'Micro-casque',
     antenna: 'Antenne',
     'crew-cap': "Casquette d'équipage",
-    horns: 'Cornes',
     'sou-wester': 'Suroît',
-    crown: 'Couronne',
+    cowboy: 'Chapeau de cowboy',
+    homburg: 'Homburg',
+    newsboy: 'Casquette gavroche',
+    cloche: 'Chapeau cloche',
   } as Record<string, string>,
   gloves: 'Gants',
   glovesKinds: {
