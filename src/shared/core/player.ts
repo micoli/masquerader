@@ -30,6 +30,9 @@ export interface Player
   vent: Vent | null
   // Seconds since a prowler infected the player, null when healthy; see the stages of the infection.
   infected: number | null
+  // Seconds spent in the aura of a madness creature, and the false body it shows this player alone.
+  exposure: number
+  phantom: { x: number; y: number; as: string; seconds: number } | null
   // Seconds a tentacle has held the player, null when free, and how long another player has been freeing them.
   seized: number | null
   freed: number

@@ -1,6 +1,6 @@
 # 07: Madness creature
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 03
 
@@ -18,3 +18,8 @@ A slow monster with an aura of about 4 cells. Inside it, a player's sight shorte
 - [ ] A false report calls no meeting and adds 5 to the Terror; a real body is unaffected
 - [ ] Ghosts are not affected but see the creature
 - [ ] Host migration keeps the creature; strings in `en.ts` and `fr.ts`; tests next to the code
+
+## Comments
+
+- Done: slow drifting creature (40 % speed), 4-cell aura: sight x0.6, others' names and colours blurred for the player inside, a false body shown to that player alone after 8 s (20 s lifetime); reporting it calls no meeting and adds 5 to the Terror; +0.05 Terror per second per player in the aura; ghosts and waiting players unaffected; tests.
+- Deferred: the model (sculta, to validate).

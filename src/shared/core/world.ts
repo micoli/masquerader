@@ -8,6 +8,15 @@ import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
 import { isCurable, isLost, stageOf } from '../monsters/infection'
+import {
+  AURA_RANGE,
+  AURA_SIGHT_FACTOR,
+  AURA_TERROR_PER_SECOND,
+  Drifters,
+  FALSE_ALARM_TERROR,
+  HALLUCINATION_AFTER,
+  HALLUCINATION_SECONDS,
+} from '../monsters/madness'
 import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
 import { Prowlers } from '../monsters/prowlers'
 import { drawRoles } from '../roles/draw'
@@ -104,6 +113,8 @@ import type {
 } from './types'
 
 const SPAWN_RADIUS = 2.5
+const BLURRED_NAME = '???'
+const BLURRED_COLOR = '#8a8a8a'
 
 const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
 
@@ -208,6 +219,11 @@ export class World {
     infect: (id) => this.infect(id),
     random: () => this.random(),
   })
+  private readonly drifters = new Drifters({
+    building: () => this.current,
+    shut: () => this.shut(),
+    random: () => this.random(),
+  })
   private readonly powers = new Powers({
     building: () => this.current,
     phase: () => this.phase,
@@ -241,6 +257,8 @@ export class World {
       player.wardrobe ??= startingWardrobe(player.outfit)
       player.infected ??= null
       player.immune ??= 0
+      player.exposure ??= 0
+      player.phantom ??= null
       player.seized ??= null
       player.freed ??= 0
       player.grace ??= 0
@@ -333,6 +351,8 @@ export class World {
       vent: null,
       infected: null,
       immune: 0,
+      exposure: 0,
+      phantom: null,
       seized: null,
       freed: 0,
       grace: 0,
@@ -430,6 +450,8 @@ export class World {
       player.infected = null
       player.immune = 0
       this.release(player, 0)
+      player.exposure = 0
+      player.phantom = null
       player.brain?.forget()
     })
     this.record = new RoundRecord(
@@ -515,7 +537,10 @@ export class World {
       return this.advance(player, action.id)
     }
     if (action.kind === 'kill' && actions.kill) return this.kill(player, this.players.get(actions.kill)!)
-    if (action.kind === 'report' && actions.report) return this.callMeeting(player, this.reportable(player)!)
+    if (action.kind === 'report' && actions.report) {
+      const body = this.reportable(player)
+      return body ? this.callMeeting(player, body) : this.falseAlarm(player)
+    }
     if (action.kind !== 'emergency' || !actions.emergency) return
     player.emergencies--
     this.callMeeting(player, null)
@@ -551,7 +576,9 @@ export class World {
     this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
     const sick = this.stepInfection(dt)
     this.stepTentacles(dt)
-    const rising = TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60) + sick * INFECTED_TERROR_PER_SECOND
+    const dazed = this.stepMadness(dt)
+    const rising =
+      TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60) + sick * INFECTED_TERROR_PER_SECOND + dazed * AURA_TERROR_PER_SECOND
     this.terror = Math.min(TERROR_MAX, this.terror + rising * dt)
     if (this.terror >= TERROR_MAX) return this.end('nobody', 'awakening')
     this.terrorDoorsIn = Math.max(0, this.terrorDoorsIn - dt)
@@ -587,6 +614,40 @@ export class World {
         player.freed = helped ? player.freed + dt : 0
         if (player.freed >= FREEING_SECONDS || player.seized! >= SEIZED_SECONDS) this.release(player, SEIZE_GRACE_SECONDS)
       })
+  }
+
+  // The aura of a madness creature: players inside it end up seeing a body that is not there; returns how many are inside.
+  private stepMadness(dt: number): number {
+    let dazed = 0
+    this.all().forEach((player) => {
+      if (player.phantom && (player.phantom.seconds -= dt) <= 0) player.phantom = null
+      if (!player.alive || player.waiting || !this.inAura(player)) return void (player.exposure = Math.max(0, player.exposure - dt))
+      dazed++
+      player.exposure += dt
+      if (player.phantom || player.exposure < HALLUCINATION_AFTER) return
+      player.exposure = 0
+      player.phantom = this.phantomFor(player)
+    })
+    return dazed
+  }
+
+  private inAura(player: Point): boolean {
+    return this.monsters.some((monster) => monster.kind === 'madness' && distance(monster, player) <= AURA_RANGE)
+  }
+
+  // A body of someone else, lying near the player.
+  private phantomFor(player: Player): Player['phantom'] {
+    const others = this.all().filter((p) => p !== player && !p.waiting)
+    const victim = others[Math.floor(this.random() * others.length)]
+    if (!victim) return null
+    const angle = this.random() * Math.PI * 2
+    const spot = freeNear(this.current, { x: player.x + Math.cos(angle) * 2.5, y: player.y + Math.sin(angle) * 2.5 })
+    return { x: spot.x, y: spot.y, as: victim.id, seconds: HALLUCINATION_SECONDS }
+  }
+
+  private falseAlarm(player: Player): void {
+    player.phantom = null
+    this.terror = Math.min(TERROR_MAX, this.terror + FALSE_ALARM_TERROR)
   }
 
   private release(player: Player, grace: number): void {
@@ -675,7 +736,10 @@ export class World {
     })
     this.stepSabotage(dt)
     this.stepTerror(dt)
-    if (this.phase === 'playing' && this.hasTerror()) this.prowlers.step(this.monsters, dt)
+    if (this.phase === 'playing' && this.hasTerror()) {
+      this.prowlers.step(this.monsters, dt)
+      this.drifters.step(this.monsters, dt)
+    }
     this.powers.tick(dt, this.phase === 'lobby')
   }
 
@@ -686,6 +750,8 @@ export class World {
     const spectating = !!self?.waiting && this.phase !== 'lobby'
     const omniscient = dead || spectating
     const impostor = self?.role === 'impostor'
+    // Inside the aura of a madness creature, nobody else can be told by name or colour.
+    const blurred = !!self && self.alive && !self.waiting && this.hasTerror() && this.inAura(self)
     return {
       phase: this.phase,
       building: this.current.id,
@@ -698,8 +764,8 @@ export class World {
         .filter((p) => !p.waiting || p === self)
         .map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
           id,
-          name,
-          color,
+          name: blurred && id !== selfId ? BLURRED_NAME : name,
+          color: blurred && id !== selfId ? BLURRED_COLOR : color,
           outfit,
           bot,
           connected,
@@ -721,7 +787,8 @@ export class World {
       })),
       bodies: this.bodies
         .filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && this.watches(self, body)))
-        .map(({ id, x, y }) => ({ id, x, y })),
+        .map(({ id, x, y }) => ({ id, x, y }))
+        .concat(self?.phantom ? [{ id: self.phantom.as, x: self.phantom.x, y: self.phantom.y }] : []),
       role: self?.role ?? null,
       special: self?.special ?? null,
       lover: self?.lover ?? null,
@@ -856,7 +923,7 @@ export class World {
       vent: impostor && !!ventNear(this.current.vents, player),
       kill: player.killCooldown > 0 || player.special === 'valet' ? null : (this.victimOf(player)?.id ?? null),
       killCooldown: impostor ? Math.ceil(player.killCooldown) : 0,
-      report: !!this.reportable(player),
+      report: !!this.reportable(player) || this.nearPhantom(player),
       emergency:
         player.emergencies > 0 &&
         this.emergencyCooldown === 0 &&
@@ -954,6 +1021,10 @@ export class World {
       .sort((a, b) => distance(killer, a) - distance(killer, b))[0]
   }
 
+  private nearPhantom(player: Player): boolean {
+    return !!player.phantom && distance(player, player.phantom) <= REPORT_RANGE
+  }
+
   private reportable(player: Player): Body | undefined {
     return this.bodies.find((body) => distance(player, body) <= REPORT_RANGE && this.watches(player, body))
   }
@@ -1002,7 +1073,8 @@ export class World {
   // The Terror shortens everyone's sight from its waking threshold, on top of the darkness.
   private sightOf(player: Player): number {
     const unsettled = this.hasTerror() && this.terror >= TERROR_WAKING
-    return this.plainSightOf(player) * (unsettled ? TERROR_SIGHT_FACTOR : 1)
+    const dazed = this.hasTerror() && player.alive && !player.waiting && this.inAura(player)
+    return this.plainSightOf(player) * (unsettled ? TERROR_SIGHT_FACTOR : 1) * (dazed ? AURA_SIGHT_FACTOR : 1)
   }
 
   private plainSightOf(player: Player): number {
@@ -1322,6 +1394,7 @@ export class World {
   // The monsters of the horror universe stand on the spawn points the farthest from the players, at the start and after every meeting.
   private placeMonsters(): void {
     this.prowlers.reset()
+    this.drifters.reset()
     if (!this.hasTerror()) return void (this.monsters = [])
     const players = this.all().filter((player) => player.alive && !player.waiting)
     this.monsters = PLACED_KINDS.flatMap((kind) => {
