@@ -1,6 +1,6 @@
 # 03: Monsters in the world
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01
 
@@ -19,3 +19,8 @@ A monster is an entity of the `World` that is not a player: no colour, vote or r
 - [ ] Guests see the monsters; host migration keeps them where they were
 - [ ] Their brain state is not replicated (as ADR 0012)
 - [ ] Tests for placement and for the roster and parity exclusion
+
+## Comments
+
+- Done: `src/shared/monsters`, building field `monsters` (spawn points) with checks, temple spawn points, placement farthest from the players at the start and after each meeting, Dread counts, snapshot `monsters` seen within sight (ghosts see all), save and restore, placeholder shapes in `src/game/monsterMeshes.ts`.
+- Deferred: placing spawn points in the building editor; real models (sculta, to validate with the maintainer).

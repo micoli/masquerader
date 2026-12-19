@@ -202,6 +202,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   },
   tasks: [],
   progress: summary.progress,
+  monsters: [],
   terror: null,
   sight: 0,
   sabotage: null,

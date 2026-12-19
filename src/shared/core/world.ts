@@ -7,6 +7,7 @@ import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../bui
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
+import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
 import { drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
@@ -116,6 +117,7 @@ interface WorldState {
   doorsCooldown: number
   terror: number
   signs: number[]
+  monsters: Monster[]
   botCount: number
   host: string
   director: DirectorState
@@ -161,6 +163,7 @@ export class World {
   private terror = 0
   // Seconds before each elder sign of the building can be used again.
   private signs: number[] = []
+  private monsters: Monster[] = []
   private botCount = 0
   private readonly director = new BotDirector({
     building: () => this.current,
@@ -237,6 +240,7 @@ export class World {
       doorsCooldown: this.doorsCooldown,
       terror: this.terror,
       signs: this.signs,
+      monsters: this.monsters,
       botCount: this.botCount,
       host: this.host,
       director: this.director.save(),
@@ -418,6 +422,7 @@ export class World {
     this.sabotage = null
     this.doors = null
     this.terror = 0
+    this.monsters = []
     this.bodies = []
     const latecomers = this.all().filter((p) => p.waiting)
     this.players.forEach((player) => {
@@ -505,6 +510,12 @@ export class World {
     this.signs = this.signs.map((seconds) => Math.max(0, seconds - dt))
     this.terror = Math.min(TERROR_MAX, this.terror + (TERROR_MAX / (TERROR_FILL_MINUTES[this.settings.dread] * 60)) * dt)
     if (this.terror >= TERROR_MAX) this.end('nobody', 'awakening')
+  }
+
+  private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
+    return this.monsters
+      .filter((monster) => omniscient || (!!self && !self.waiting && this.watches(self, monster)))
+      .map(({ id, kind, x, y, angle, moving }) => ({ id, kind, x, y, angle, moving }))
   }
 
   private terrorFor(self: Player | undefined, omniscient: boolean): number | null {
@@ -596,6 +607,7 @@ export class World {
       actions: this.actionsFor(self),
       tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : (self?.tasks.map(viewOf) ?? []),
       progress: this.progress() ?? 0,
+      monsters: this.monstersFor(self, omniscient),
       terror: this.terrorFor(self, omniscient),
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view(this.current) ?? null,
@@ -1138,6 +1150,19 @@ export class World {
     this.doorsCooldown = OPENING_SABOTAGE_COOLDOWN
     this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
     this.respawn()
+    this.placeMonsters()
+  }
+
+  // The monsters of the horror universe stand on the spawn points the farthest from the players, at the start and after every meeting.
+  private placeMonsters(): void {
+    if (!this.hasTerror()) return void (this.monsters = [])
+    const players = this.all().filter((player) => player.alive && !player.waiting)
+    this.monsters = PLACED_KINDS.flatMap((kind) => {
+      const spawns = this.current.monsters.filter((spawn) => spawn.kind === kind)
+      return farthestFirst(spawns, players)
+        .slice(0, DREAD_MONSTERS[this.settings.dread][kind])
+        .map(({ x, y }, index) => ({ id: `${kind}-${index}`, kind, x, y, angle: 0, moving: false }))
+    })
   }
 
   private respawn(): void {

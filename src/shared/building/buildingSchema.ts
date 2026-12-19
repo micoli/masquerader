@@ -90,5 +90,7 @@ export interface BuildingJson {
   sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }
   // The elder signs of a horror building, one per room.
   elderSigns?: PlaceJson[]
+  // Where the monsters of a horror building start: the kind and the cell, in steps of half a cell.
+  monsters?: { kind: 'prowler' | 'madness' | 'tentacle'; x: number; y: number }[]
   furnishings: FurnishingJson[]
 }

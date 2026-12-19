@@ -1,6 +1,7 @@
 import { PLAYER_RADIUS } from '../core/config'
 import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
+import { PLACED_KINDS } from '../monsters/monsters'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
 import { isDecorative } from '../rules/taskKinds'
 import { collides } from '../space/movement'
@@ -30,6 +31,7 @@ const standing = (json: BuildingJson): { at: Point; cell: Point }[] => {
     ...json.passages.flat().map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
     ...[...json.sabotage.lights, ...json.sabotage.boiler, ...(json.sabotage.communications ?? [])].map(station),
     ...(json.elderSigns ?? []).map(station),
+    ...(json.monsters ?? []).map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
   ]
 }
 
@@ -82,6 +84,12 @@ const structure = (json: BuildingJson): string[] => {
   if (json.universe === 'horror' && signs.length !== ELDER_SIGNS)
     issues.push(`A horror building needs ${ELDER_SIGNS} elder signs, not ${signs.length}`)
   if (json.universe !== 'horror' && signs.length) issues.push('Only a horror building has elder signs')
+  const spawns = json.monsters ?? []
+  if (json.universe === 'horror')
+    PLACED_KINDS.filter((kind) => !spawns.some((spawn) => spawn.kind === kind)).forEach((kind) =>
+      issues.push(`A horror building needs a spawn point for a ${kind}`),
+    )
+  if (json.universe !== 'horror' && spawns.length) issues.push('Only a horror building has monster spawn points')
   const signRooms = signs.map(({ x, y, turn }) => {
     const front = frontOf(turn)
     return Object.entries(json.rooms).find(([, shape]) => contains(areaOf(shape), x + 0.5 + front.x, y + 0.5 + front.y))?.[0]
@@ -150,7 +158,13 @@ export const checkBuilding = (json: BuildingJson): string[] => {
   const floor = cells(building.width, building.height).filter(({ x, y }) => !isWall(building, x, y))
   const inRoom = ({ x, y }: Point) => Object.values(building.rooms).some((area) => cellIn(area, x, y))
   const stations = building.templates.flatMap((template) => template.stations)
-  const destinations = [...stations, ...Object.values(building.sabotage).flat(), ...building.elderSigns, ...building.vents]
+  const destinations = [
+    ...stations,
+    ...Object.values(building.sabotage).flat(),
+    ...building.elderSigns,
+    ...building.monsters,
+    ...building.vents,
+  ]
   const fronts = [...stations, ...building.elderSigns].map(({ x, y, turn }) => ({ x: x + frontOf(turn).x, y: y + frontOf(turn).y }))
   const props = [...stations, ...building.elderSigns].map(({ x, y, prop }) => prop ?? { x, y })
   const lonelyDoors = building.doors.filter((door) => !doorsOf(door.room, { ...building, doors: [door] }).length)

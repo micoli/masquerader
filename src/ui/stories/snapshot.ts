@@ -42,6 +42,7 @@ export const snapshotOf = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   },
   tasks: [],
   progress: 0.4,
+  monsters: [],
   terror: null,
   sight: 0,
   sabotage: null,

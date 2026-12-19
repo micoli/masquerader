@@ -5,6 +5,7 @@ import { propOf } from '../shared/building/decor'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { CAMERA_OFFSET, viewSizeAt } from './gameView'
 import { Manor } from './manor'
+import { MonsterMeshes } from './monsterMeshes'
 import { Performances } from './performances'
 import { PlayerMesh } from './playerMesh'
 import { ScentTrail } from './scentTrail'
@@ -39,6 +40,7 @@ export class GameRenderer {
   private readonly performances = new Performances()
   private readonly doors = new ShutDoors()
   private readonly scent = new ScentTrail()
+  private readonly monsters = new MonsterMeshes()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(DEFAULT_BUILDING.spawn.x, 0, DEFAULT_BUILDING.spawn.y)
   private readonly timer = new THREE.Timer()
@@ -80,6 +82,7 @@ export class GameRenderer {
       this.performances.group,
       this.doors.group,
       this.scent.group,
+      this.monsters.group,
     )
     this.light(this.building)
     this.resizeObserver = new ResizeObserver(() => this.resize())
@@ -133,6 +136,7 @@ export class GameRenderer {
     this.performances.dispose()
     this.doors.dispose()
     this.scent.dispose()
+    this.monsters.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -227,6 +231,7 @@ export class GameRenderer {
     this.markers.sync(this.stations, time)
     this.performances.sync(derived?.performers ?? [], time / 1000)
     this.scent.sync(snapshot?.trail ?? [])
+    this.monsters.sync(snapshot?.monsters ?? [], time / 1000)
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)
     const self = derived?.self

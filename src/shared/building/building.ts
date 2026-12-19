@@ -1,4 +1,5 @@
 import type { Point, SabotageKind, TaskKind } from '../core/types'
+import type { MonsterSpawn } from '../monsters/monsters'
 import type { BuildingJson, FurnishingJson, PlaceJson, PlayerRange, Universe, WallSkin } from './buildingSchema'
 import { type Area, frontOf, furniture, ornament, type Place, type Prop, type Room } from './furnish'
 import { areaOf, cellIn, contains, middleOf } from './geometry'
@@ -22,6 +23,7 @@ export interface BuildingDef {
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
   elderSigns: Place[]
+  monsters: MonsterSpawn[]
   furnishings: Prop[]
 }
 
@@ -95,6 +97,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
       communications: (json.sabotage.communications ?? []).map(station),
     },
     elderSigns: (json.elderSigns ?? []).map(station),
+    monsters: (json.monsters ?? []).map(({ kind, x, y }) => ({ kind, x: x + 0.5, y: y + 0.5 })),
     furnishings: json.furnishings.map((item) => propOfJson(item, json.rooms, strict)),
   }
 }

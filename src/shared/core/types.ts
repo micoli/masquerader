@@ -1,4 +1,5 @@
 import type { Place } from '../building/places'
+import type { MonsterView } from '../monsters/monsters'
 import type { Aim, SpecialRole } from '../roles/roles'
 import type { Outfit, Wardrobe } from './outfit'
 import type { Settings } from './settings'
@@ -297,6 +298,7 @@ export interface Snapshot {
   actions: Actions
   tasks: TaskView[]
   progress: number
+  monsters: MonsterView[]
   // Null when there is no Terror in this round, or when communications hide it from the living.
   terror: number | null
   sight: number
