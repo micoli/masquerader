@@ -5,8 +5,10 @@ import { LanguageProvider } from '../i18n/LanguageProvider'
 import './styles.css'
 import { App } from './App'
 import { initHudAlign } from './common/hudAlign'
+import { registerServiceWorker } from './common/registerServiceWorker'
 
 initHudAlign()
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!, {
   onUncaughtError: Sentry.reactErrorHandler(),

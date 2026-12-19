@@ -29,7 +29,8 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-sm);
@@ -41,7 +42,8 @@ select {
     border-color 0.15s,
     transform 0.1s;
 }
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
 }
 :focus,
@@ -249,6 +251,12 @@ a {
 
 .fullscreen {
   height: 100dvh;
+}
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
 }
 .fullscreen .screen {
   height: 100%;
@@ -494,6 +502,9 @@ a {
   pointer-events: none;
 }
 
+dialog {
+  pointer-events: auto;
+}
 .invite-dialog {
   background: var(--surface);
   color: inherit;
@@ -513,6 +524,17 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
+}
+.invite-dialog .inline-field {
+  flex-direction: row;
+  width: 13rem;
+}
+.invite-dialog .inline-field input {
+  padding-right: 2.6rem;
+}
+.invite-dialog .dialog-actions {
+  flex-direction: row;
+  justify-content: center;
 }
 .keybindings-dialog {
   width: min(32rem, 94vw);
@@ -833,11 +855,23 @@ a {
 .outfit-button {
   width: 100%;
 }
-.waiting-outfit {
+.identity-notice {
   position: absolute;
-  top: 6.5rem;
+  top: 9.5rem;
   left: 50%;
   translate: -50% 0;
+  display: grid;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+.identity-notice p {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius);
+  text-align: center;
 }
 .keybindings-dialog::backdrop {
   background: #000a;
@@ -974,7 +1008,8 @@ li.dead {
   top: 0.5rem;
   left: calc(var(--gutter) + 3.6rem);
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem 1rem;
   white-space: nowrap;
   padding: 0.4rem 0.8rem;
   border-radius: var(--radius);
@@ -1545,6 +1580,7 @@ body {
   overscroll-behavior: none;
 }
 input,
+textarea,
 .chat ol {
   user-select: text;
   -webkit-user-select: text;
@@ -1615,6 +1651,11 @@ kbd {
   .role-banner,
   .task-list {
     font-size: 0.75rem;
+  }
+  .role-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
   .task-list {
     top: 3.2rem;
@@ -1883,6 +1924,17 @@ kbd {
   font-size: 0.65rem;
   opacity: 0.8;
 }
+.lobby-panel .building-choices .recommended {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, 0.2);
+  font-size: 0.65rem;
+}
+.lobby-panel .building-warning {
+  display: block;
+  margin-top: 0.4rem;
+  opacity: 0.75;
+}
 .lobby-panel .building-choices button.chosen {
   background: rgba(167, 139, 250, 0.22);
   border-color: var(--accent);
@@ -1939,12 +1991,30 @@ kbd {
 :is(.lobby-panel, .preferences-dialog) .row > span {
   color: var(--text);
 }
+.lobby-tutorial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.lobby-tutorial-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+.lobby-tutorial-buttons button {
+  flex: 1 1 0;
+}
 .lobby-panel .practice-role {
   position: static;
   translate: none;
+  display: flex;
+  gap: 0.4rem;
+}
+.lobby-panel .practice-role button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
 }
 .lobby-panel .practice-role button {
-  width: 100%;
+  flex: 1;
   padding: 0.45rem;
   font-size: 0.8rem;
 }

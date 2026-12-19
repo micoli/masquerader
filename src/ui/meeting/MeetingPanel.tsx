@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { Building } from '../../shared/building/building'
 import type { Action, MeetingView, PlayerInfo, PowerView, Spot } from '../../shared/core/types'
 import type { SpecialRole } from '../../shared/roles/roles'
 import { PlayerTag } from '../hud/PlayerTag'
@@ -9,8 +10,12 @@ import { BetForm } from './BetForm'
 import { Chat } from './Chat'
 import { ForgeForm } from './ForgeForm'
 import { MeetingTimer } from './MeetingTimer'
+import { MinimapToggle } from './MinimapToggle'
+import { PhaseBanner } from './PhaseBanner'
 import { SkipButton } from './SkipButton'
+import { VoteBar } from './VoteBar'
 import { VoteResultView } from './VoteResultView'
+import { VoteStatus } from './VoteStatus'
 import './MeetingPanel.css'
 
 interface Props {
@@ -19,6 +24,7 @@ interface Props {
   alive: boolean
   meeting: MeetingView
   active: boolean
+  building: Building | undefined
   spots: Spot[]
   here: Spot | null
   special: SpecialRole | null
@@ -28,18 +34,25 @@ interface Props {
 
 type Tab = 'vote' | 'discussion'
 
+const REMINDER_SECONDS = 10
+
 const finePointer = () => window.matchMedia('(pointer: fine)').matches
 
-export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, here, special, power, onAct }: Props) => {
+export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building, spots, here, special, power, onAct }: Props) => {
   const { t } = useI18n()
-  const [tab, setTab] = useState<Tab>('vote')
+  const [tab, setTab] = useState<Tab>(meeting.stage === 'discussion' ? 'discussion' : 'vote')
   const [autoFocus] = useState(() => active && finePointer())
   const last = meeting.chat.at(-1)
   const lastSeen = last ? JSON.stringify(last) : ''
   const [seen, setSeen] = useState(lastSeen)
+  const [picking, setPicking] = useState(false)
+  const [voteNow, setVoteNow] = useState(false)
+  const previousStage = useRef(meeting.stage)
   const unread = tab === 'vote' && lastSeen !== seen
   const saidNoIdea = meeting.said.some((entry) => entry.remark === 'noIdea')
-  const canGiveAlibi = alive && !meeting.result && !meeting.said.some((entry) => entry.remark === 'alibi')
+  const alibiGiven = meeting.said.some((entry) => entry.remark === 'alibi')
+  const canVote = alive && meeting.stage === 'voting' && meeting.ownVote === undefined
+  const choosing = picking && canVote
   const canBet = special === 'gambler' && alive && meeting.stage === 'voting' && meeting.ownVote === undefined
   const canSkip = alive && meeting.stage === 'discussion' && meeting.skip.total > 0
   const companions = roster.filter((player) => player.id !== selfId && !player.dead && !player.waiting)
@@ -47,6 +60,26 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
   useEffect(() => {
     if (tab === 'discussion') setSeen(lastSeen)
   }, [tab, lastSeen])
+
+  useEffect(() => {
+    const opened = previousStage.current !== 'voting' && meeting.stage === 'voting'
+    previousStage.current = meeting.stage
+    if (!opened) return
+    setTab('vote')
+    setVoteNow(true)
+    const timeout = setTimeout(() => setVoteNow(false), 4000)
+    return () => clearTimeout(timeout)
+  }, [meeting.stage])
+
+  const pick = () => {
+    setTab('vote')
+    setPicking(!choosing)
+  }
+
+  const skipVote = () => {
+    onAct({ kind: 'vote', target: null })
+    setPicking(false)
+  }
 
   return (
     <>
@@ -57,13 +90,19 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
           <span>
             {t.by} <PlayerTag player={roster.find((p) => p.id === meeting.caller)} />
           </span>
-          <MeetingTimer stage={meeting.stage} seconds={meeting.seconds}>
+          <MeetingTimer
+            stage={meeting.stage}
+            seconds={meeting.seconds}
+            reminder={canVote && meeting.seconds <= REMINDER_SECONDS ? t.voteReminder : undefined}
+          >
             {canSkip && <SkipButton skip={meeting.skip} onSkip={() => onAct({ kind: 'skipDiscussion' })} />}
           </MeetingTimer>
         </header>
+        <PhaseBanner stage={meeting.stage} voteNow={voteNow} />
         <nav className="meeting-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'vote'} onClick={() => setTab('vote')}>
             {t.playersTab}
+            {tab === 'discussion' && canVote && <i className="unread urgent" aria-label={t.voteTodo} />}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'discussion'} onClick={() => setTab('discussion')}>
             {t.discussion}
@@ -74,7 +113,17 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
           {meeting.result ? (
             <VoteResultView result={meeting.result} roster={roster} />
           ) : (
-            <Ballot roster={roster} selfId={selfId} alive={alive} meeting={meeting} spots={spots} onAct={onAct} />
+            <Ballot
+              roster={roster}
+              selfId={selfId}
+              alive={alive}
+              meeting={meeting}
+              spots={spots}
+              picking={choosing}
+              canVote={canVote}
+              onPickingChange={setPicking}
+              onAct={onAct}
+            />
           )}
         </section>
         <Chat
@@ -82,12 +131,14 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
           roster={roster}
           ghost={!alive}
           canSayNoIdea={!saidNoIdea}
+          lead={building && <MinimapToggle building={building} here={here} />}
           autoFocus={autoFocus}
           onSend={(text) => onAct({ kind: 'chat', text })}
           onNoIdea={() => onAct({ kind: 'remark', remark: 'noIdea', about: null })}
         >
-          {canGiveAlibi && (
+          {alive && !meeting.result && (
             <AlibiForm
+              used={alibiGiven}
               spots={spots}
               here={here ?? spots[0]!}
               companions={companions}
@@ -106,6 +157,19 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, spots, he
             <ForgeForm roster={roster} selfId={selfId} onForge={(target, about) => onAct({ kind: 'power', target, about })} />
           )}
         </Chat>
+        {alive && !meeting.result && (
+          <footer className="meeting-actions" data-stage={meeting.stage}>
+            <VoteBar
+              ownVote={meeting.ownVote}
+              stage={meeting.stage}
+              canVote={canVote}
+              choosing={choosing}
+              onPick={pick}
+              onSkip={skipVote}
+            />
+            <VoteStatus roster={roster} meeting={meeting} />
+          </footer>
+        )}
       </div>
     </>
   )

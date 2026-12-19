@@ -6,6 +6,7 @@ import type { Session, SessionState } from '../../net/session'
 import { BUILDINGS, type Building } from '../../shared/building/building'
 import { locate, spots } from '../../shared/building/locate'
 import type { Action, Point, Snapshot, Spot, TaskKind } from '../../shared/core/types'
+import type { LessonId } from '../../shared/tutorial/lesson'
 import { useCues } from '../audio/useCues'
 import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
@@ -15,6 +16,7 @@ import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
 import { HostBar } from '../hud/HostBar'
+import { IdentityNotice } from '../hud/IdentityNotice'
 import { Notebook } from '../hud/Notebook'
 import { Notice } from '../hud/Notice'
 import { RoleBanner } from '../hud/RoleBanner'
@@ -26,7 +28,7 @@ import { TouchPad } from '../hud/TouchPad'
 import { LobbyPanel } from '../lobby/LobbyPanel'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { TopMenu } from '../menu/TopMenu'
-import { OutfitButton } from '../outfit/OutfitButton'
+import { outfitIn } from '../outfit/OutfitButton'
 import { RoleReveal } from '../roles/RoleReveal'
 import { useRoleReveal } from '../roles/useRoleReveal'
 import { RepairModal } from '../tasks/RepairModal'
@@ -50,6 +52,7 @@ interface Props {
   shareable?: boolean
   // Where the tutorial sends the player.
   goal?: Point | null
+  onTutorial?: (lesson: LessonId) => void
   onQuit?: () => void
   onFocus?: () => void
 }
@@ -72,7 +75,7 @@ const hereOf = (snapshot: Snapshot) => {
   return building && self ? locate(building, self) : null
 }
 
-export const GameScreen = ({ session, voice, code, rejoin, active, shareable, goal, onQuit, onFocus }: Props) => {
+export const GameScreen = ({ session, voice, code, rejoin, active, shareable, goal, onTutorial, onQuit, onFocus }: Props) => {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const rendererRef = useRef<GameRenderer | null>(null)
@@ -184,8 +187,10 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
   return (
     <section className={active ? 'screen active' : 'screen'} data-phase={snapshot?.phase} onPointerEnter={onFocus}>
       <div className="viewport" ref={containerRef} />
-      <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} onQuit={onQuit} />
-      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && <Roster snapshot={snapshot} onRename={rename} />}
+      <TopMenu rejoin={rejoin} voice={voice} voiceChat={voiceChat} outfit={outfitIn(snapshot, act)} onQuit={onQuit} />
+      {snapshot && !snapshot.meeting && snapshot.phase !== 'lobby' && (
+        <Roster snapshot={snapshot} outfit={outfitIn(snapshot, act)} onRename={rename} />
+      )}
       {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
       {snapshot && <Notebook snapshot={snapshot} />}
@@ -193,7 +198,15 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot?.phase === 'lobby' && (
-        <LobbyPanel snapshot={snapshot} controls={session.controls} code={code} shareable={shareable} onAct={act} onRename={rename} />
+        <LobbyPanel
+          snapshot={snapshot}
+          controls={session.controls}
+          code={code}
+          shareable={shareable}
+          onTutorial={onTutorial}
+          onAct={act}
+          onRename={rename}
+        />
       )}
       {snapshot && <CarryingBadge snapshot={snapshot} />}
       {(snapshot?.phase === 'playing' || snapshot?.phase === 'lobby') && snapshot.sabotage && (
@@ -230,6 +243,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
           alive={snapshot.alive && !snapshot.spectating}
           meeting={snapshot.meeting}
           active={active}
+          building={BUILDINGS[snapshot.building]}
           spots={spotsOf(snapshot)}
           here={hereOf(snapshot)}
           special={snapshot.special}
@@ -241,11 +255,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
         <EndScreen snapshot={snapshot} winner={snapshot.winner} summary={snapshot.summary} controls={session.controls} onAct={act} />
       )}
       <Notice state={state} />
-      {snapshot?.roster.find((p) => p.id === snapshot.selfId)?.waiting && (
-        <div className="waiting-outfit">
-          <OutfitButton snapshot={snapshot} onAct={act} />
-        </div>
-      )}
+      {snapshot && <IdentityNotice snapshot={snapshot} />}
       {snapshot && voice && voiceChat.enabled && (
         <VoicePanel voice={voice} voiceChat={voiceChat} roster={snapshot.roster} active={active} />
       )}

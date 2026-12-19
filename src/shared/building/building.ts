@@ -1,5 +1,5 @@
 import type { Point, SabotageKind, TaskKind } from '../core/types'
-import type { BuildingJson, FurnishingJson, PlaceJson, Universe, WallSkin } from './buildingSchema'
+import type { BuildingJson, FurnishingJson, PlaceJson, PlayerRange, Universe, WallSkin } from './buildingSchema'
 import { type Area, frontOf, furniture, ornament, type Place, type Prop, type Room } from './furnish'
 import { areaOf, cellIn, contains, middleOf } from './geometry'
 import { HANGING_LIFT, hangingProp } from './hangings'
@@ -17,6 +17,7 @@ export interface BuildingDef {
   universe: Universe
   wallSkin: WallSkin
   icon: string
+  players?: PlayerRange
   templates: { kind: TaskKind; stations: Place[] }[]
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
@@ -84,6 +85,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
     universe: json.universe,
     wallSkin: json.wallSkin,
     icon: json.icon,
+    players: json.players,
     templates: json.templates.map(({ kind, stations }) => ({ kind, stations: stations.map(station) })),
     passages: json.passages.map((places) => places.map(vent)),
     sabotage: {

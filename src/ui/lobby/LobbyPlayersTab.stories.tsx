@@ -16,6 +16,8 @@ type Story = StoryObj<typeof meta>
 
 export const Guest: Story = {}
 
+export const WithTutorial: Story = { args: { onTutorial: () => {} } }
+
 export const Host: Story = {
   args: { controls: { start: () => {}, backToLobby: () => {}, addBot: () => {}, removeBot: () => {}, configure: () => {} } },
 }

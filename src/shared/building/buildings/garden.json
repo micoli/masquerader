@@ -6,6 +6,7 @@
   "universe": "historical",
   "wallSkin": "hedge",
   "icon": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='%232f6b32'/%3E%3Cpath d='M8 8h16v16H12v-8h4v4' fill='none' stroke='%23d9c58a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 8v18M20 12v8' fill='none' stroke='%23d9c58a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23f4f1e0'/%3E%3C/svg%3E",
+  "players": {"min":7,"max":10},
   "rooms": {
     "gazebo": {"points":[[1.5,1.5],[13,1.5],[13,4.5],[8.5,4.5],[8.5,8.5],[8.5,12.5],[5.5,12.5],[5.5,8],[1.5,8]],"floor":"grass"},
     "roseGarden": {"points":[[21.5,1.5],[32.5,1.5],[32.5,8.5],[21.5,8.5]],"floor":"grass"},

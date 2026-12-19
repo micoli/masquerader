@@ -20,6 +20,13 @@ const TUNES: Record<Cue, { wave: OscillatorType; notes: [number, number, number]
       [98, 0.5, 0.6],
     ],
   },
+  voting: {
+    wave: 'square',
+    notes: [
+      [660, 0, 0.12],
+      [880, 0.15, 0.2],
+    ],
+  },
   kill: {
     wave: 'sawtooth',
     notes: [

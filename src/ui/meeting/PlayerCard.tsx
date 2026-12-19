@@ -69,6 +69,11 @@ export const PlayerCard = ({ player, meeting, roster, isSelf, interactive, open,
             </b>
           ))}
         </span>
+        {interactive && (
+          <span className="card-chevron" aria-hidden>
+            ▾
+          </span>
+        )}
       </button>
       {children}
     </li>

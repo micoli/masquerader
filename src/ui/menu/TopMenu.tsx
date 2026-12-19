@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/language'
 import type { VoiceChat } from '../audio/voiceChat'
 import { HelpDialog } from '../help/HelpDialog'
 import { PreferencesDialog } from '../lobby/PreferencesDialog'
+import type { OutfitAccess } from '../outfit/OutfitButton'
 import type { VoiceChatState } from '../voice/useVoiceChat'
 import { VoiceModeSwitch } from '../voice/VoiceModeSwitch'
 import { VoiceToggle } from '../voice/VoiceToggle'
@@ -14,10 +15,11 @@ interface Props {
   rejoin?: string
   voice?: VoiceChat
   voiceChat: VoiceChatState
+  outfit?: OutfitAccess
   onQuit?: () => void
 }
 
-export const TopMenu = ({ rejoin, voice, voiceChat, onQuit }: Props) => {
+export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [rejoining, setRejoining] = useState(false)
@@ -82,7 +84,7 @@ export const TopMenu = ({ rejoin, voice, voiceChat, onQuit }: Props) => {
         </div>
       )}
       {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
-      {preferring && <PreferencesDialog onClose={() => setPreferring(false)} />}
+      {preferring && <PreferencesDialog outfit={outfit} onClose={() => setPreferring(false)} />}
       {helping && <HelpDialog onClose={() => setHelping(false)} />}
     </div>
   )

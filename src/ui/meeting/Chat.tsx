@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, type ReactNode, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { CHAT_LENGTH } from '../../shared/core/config'
 import type { ChatLine, PlayerInfo } from '../../shared/core/types'
@@ -15,14 +15,18 @@ interface Props {
   autoFocus: boolean
   onSend: (text: string) => void
   onNoIdea: () => void
+  // Shown above the first message.
+  lead?: ReactNode
   children?: ReactNode
 }
 
 const continues = (entry: ChatLine, previous: ChatLine | undefined) => previous?.from === entry.from && previous.ghost === entry.ghost
 
-export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, onNoIdea, children }: Props) => {
+export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, onNoIdea, lead, children }: Props) => {
   const { t } = useI18n()
   const [text, setText] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const field = useRef<HTMLTextAreaElement>(null)
   const find = (id: string | null) => roster.find((p) => p.id === id)
 
   const textOf = (entry: ChatLine) => {
@@ -49,15 +53,29 @@ export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, 
       .filter(Boolean)
       .join(' ') || undefined
 
+  const grow = () => {
+    const element = field.current
+    if (!element) return
+    element.style.height = 'auto'
+    element.style.height = `${element.scrollHeight}px`
+  }
+
   const send = (event: FormEvent) => {
     event.preventDefault()
     if (!text.trim()) return
     onSend(text)
     setText('')
+    if (field.current) field.current.style.height = ''
+  }
+
+  const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
   }
 
   return (
-    <div className="chat">
+    <div className="chat" data-menu={menuOpen || undefined}>
       {ghost && <p className="ghost-note">{t.ghostChat}</p>}
       <ol>
         {/* Reversed so that the newest message stays in view. */}
@@ -76,23 +94,51 @@ export const Chat = ({ entries, roster, ghost, canSayNoIdea, autoFocus, onSend, 
             </li>
           ))
           .reverse()}
+        {lead && <li className="lead">{lead}</li>}
       </ol>
-      {children}
+      {(!ghost || children) && (
+        <div className="chat-tools" onClick={(event) => (event.target as HTMLElement).closest('button') && setMenuOpen(false)}>
+          {!ghost && (
+            <button type="button" className="no-idea" disabled={!canSayNoIdea} onClick={onNoIdea}>
+              {t.noIdea}
+            </button>
+          )}
+          {children}
+        </div>
+      )}
       <form onSubmit={send}>
-        {!ghost && (
-          <button type="button" className="no-idea" disabled={!canSayNoIdea} onClick={onNoIdea}>
-            {t.noIdea}
-          </button>
-        )}
-        <input
-          type="text"
+        <textarea
+          ref={field}
+          rows={1}
           aria-label={t.chat}
           value={text}
           maxLength={CHAT_LENGTH}
           autoFocus={autoFocus}
           onChange={(e) => setText(e.target.value)}
+          onInput={grow}
+          onKeyDown={submitOnEnter}
         />
-        <button>{t.send}</button>
+        <button
+          type="button"
+          className="chat-menu-toggle"
+          aria-expanded={menuOpen}
+          aria-label={t.chatActions}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          ☰
+        </button>
+        <button className="send" aria-label={t.send}>
+          <span className="send-label">{t.send}</span>
+          <svg className="send-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+            <path
+              d="M3 11.5 21 3l-5 18-4.5-6.5L3 11.5Zm8.5 3L21 3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </form>
     </div>
   )

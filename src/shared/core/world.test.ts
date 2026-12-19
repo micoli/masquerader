@@ -210,16 +210,35 @@ describe('outfits', () => {
     expect(info(world, 'a').color).toBe(COLORS[3])
   })
 
-  it('locks the outfit during a round, but not for a waiting player', () => {
+  it('lets a player change outfit during a round, never colour, and announces it', () => {
     const world = new World()
     fill(world, ['a', 'b', 'c', 'd'])
     world.start()
     const before = info(world, 'a')
-    world.act('a', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[7])), color: null })
-    expect(info(world, 'a')).toEqual(before)
+    world.act('a', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[7])), color: COLORS[9] })
+    expect(info(world, 'a')).toMatchObject({ outfit: wearing(SILHOUETTES[7]), color: before.color })
+    expect(world.snapshotFor('b').identityChanges).toEqual([{ id: 1, kind: 'outfit', from: 'a', to: 'a' }])
+  })
+
+  it('announces a change of name during a round but not in the lobby', () => {
+    const world = new World()
+    fill(world, ['a', 'b', 'c', 'd'])
+    world.act('a', { kind: 'rename', name: 'lobby' })
+    expect(world.snapshotFor('b').identityChanges).toEqual([])
+    world.start()
+    world.act('a', { kind: 'rename', name: 'alias' })
+    world.act('a', { kind: 'rename', name: 'alias' })
+    expect(world.snapshotFor('b').identityChanges).toEqual([{ id: 1, kind: 'name', from: 'lobby', to: 'alias' }])
+  })
+
+  it('lets a waiting player change outfit and colour freely and silently', () => {
+    const world = new World()
+    fill(world, ['a', 'b', 'c', 'd'])
+    world.start()
     world.add('late', 'late')
     world.act('late', { kind: 'dress', wardrobe: wardrobeOf(wearing(SILHOUETTES[7])), color: null })
     expect(info(world, 'late').outfit.silhouette).toBe(SILHOUETTES[7])
+    expect(world.snapshotFor('a').identityChanges).toEqual([])
   })
 
   it('ignores what it does not know in an outfit', () => {

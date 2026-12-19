@@ -17,6 +17,7 @@ const groupByTarget = (votes: VoteResult['votes']) => {
 export const VoteResultView = ({ result, roster }: Props) => {
   const { t } = useI18n()
   const find = (id: string) => roster.find((p) => p.id === id)
+  const abstainers = roster.filter((player) => !player.dead && !player.waiting && !(player.id in result.votes))
 
   return (
     <div className="vote-result">
@@ -53,6 +54,14 @@ export const VoteResultView = ({ result, roster }: Props) => {
           </li>
         ))}
       </ul>
+      {abstainers.length > 0 && (
+        <p className="abstainers">
+          {t.noVote} :{' '}
+          {abstainers.map((player) => (
+            <PlayerTag key={player.id} player={player} />
+          ))}
+        </p>
+      )}
     </div>
   )
 }

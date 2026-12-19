@@ -13,6 +13,7 @@ export const snapshotOf = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   successor: null,
   settings: DEFAULT_SETTINGS,
   roster: ROSTER,
+  identityChanges: [],
   players: [],
   bodies: [],
   role: 'crewmate',

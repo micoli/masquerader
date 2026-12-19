@@ -7,6 +7,7 @@ export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number]
 export interface Settings {
   impostors: number
   killCooldown: number
+  poisonSeconds: number
   taskCount: number
   discussionSeconds: number
   votingSeconds: number
@@ -23,6 +24,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   impostors: 1,
   killCooldown: 30,
+  poisonSeconds: 20,
   taskCount: 4,
   discussionSeconds: 15,
   votingSeconds: 120,
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export const SETTING_CHOICES = {
   impostors: [1, 2],
   killCooldown: [10, 20, 30, 45, 60],
+  poisonSeconds: [2, 5, 10, 20],
   taskCount: [2, 3, 4, 5, 6],
   discussionSeconds: [0, 15, 30, 60],
   votingSeconds: [30, 60, 120, 180],

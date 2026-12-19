@@ -17,6 +17,7 @@ import {
   shapeAt,
   turnPlace,
   withEnabled,
+  withPlayers,
   withShape,
 } from './edits'
 import { compiled } from './geometry'
@@ -258,6 +259,8 @@ export const App = () => {
         onUniverse={(universe) => draft.change({ ...json, universe })}
         wallSkin={json.wallSkin}
         onWallSkin={(wallSkin) => draft.change({ ...json, wallSkin })}
+        players={json.players}
+        onPlayers={(players) => draft.change(withPlayers(json, players))}
         enabled={json.enabled !== false}
         onEnabled={(enabled) => draft.change(withEnabled(json, enabled))}
         onOpen={(id) => guard() && void open(id)}

@@ -6,6 +6,7 @@
   "universe": "science-fiction",
   "wallSkin": "panel",
   "icon": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23556b8a'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='4' fill='none' stroke='%239ec1e8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23bfe6f2'/%3E%3C/svg%3E",
+  "players": {"min":4,"max":8},
   "rooms": {
     "reactor": {"points":[[4,1],[12,1],[14.5,3.5],[14.5,8],[12,10.5],[4,10.5],[1.5,8],[1.5,3.5]],"floor":"grating"},
     "bridge": {"points":[[15.5,3.5],[18,1],[28,1],[30.5,3.5],[30.5,8],[28,10.5],[18,10.5],[15.5,8]],"floor":"metal"},

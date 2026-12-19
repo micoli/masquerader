@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useI18n } from '../../i18n/language'
 import type { Action, MeetingView, PlayerInfo, Spot } from '../../shared/core/types'
 import { BallotHint } from './BallotHint'
 import { CardMenu } from './CardMenu'
@@ -12,17 +11,21 @@ interface Props {
   alive: boolean
   meeting: MeetingView
   spots: Spot[]
+  picking: boolean
+  canVote: boolean
+  onPickingChange: (picking: boolean) => void
   onAct: (action: Action) => void
 }
 
-export const Ballot = ({ roster, selfId, alive, meeting, spots, onAct }: Props) => {
-  const { t } = useI18n()
+export const Ballot = ({ roster, selfId, alive, meeting, spots, picking, canVote, onPickingChange, onAct }: Props) => {
   const [menuFor, setMenuFor] = useState<string | null>(null)
-  const [picking, setPicking] = useState(false)
   const [confirming, setConfirming] = useState<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
-  const canVote = alive && meeting.stage === 'voting' && meeting.ownVote === undefined
   const choosing = picking && canVote
+
+  useEffect(() => {
+    if (picking) setMenuFor(null)
+  }, [picking])
 
   useEffect(() => {
     if (!menuFor) return
@@ -42,18 +45,13 @@ export const Ballot = ({ roster, selfId, alive, meeting, spots, onAct }: Props) 
   const vote = (target: string | null) => {
     onAct({ kind: 'vote', target })
     setMenuFor(null)
-    setPicking(false)
+    onPickingChange(false)
     setConfirming(null)
   }
 
   const choose = (id: string) => {
     if (choosing) return setConfirming(id)
     setMenuFor(menuFor === id ? null : id)
-  }
-
-  const startPicking = () => {
-    setMenuFor(null)
-    setPicking(!choosing)
   }
 
   const interactive = (player: PlayerInfo) => alive && !player.dead && player.id !== selfId
@@ -67,27 +65,10 @@ export const Ballot = ({ roster, selfId, alive, meeting, spots, onAct }: Props) 
   const ordered = self ? [self, ...others] : others
   const players = choosing ? ordered.filter((player) => player !== self && !player.dead) : ordered
 
-  const voteRow = (
-    <li className="vote-row">
-      <button type="button" className="card-button primary" aria-pressed={choosing} disabled={!canVote} onClick={startPicking}>
-        {choosing ? t.cancel : t.vote}
-      </button>
-      <button
-        type="button"
-        className={meeting.ownVote === null ? 'card-button skip-button voted-for' : 'card-button skip-button'}
-        disabled={!canVote}
-        onClick={() => vote(null)}
-      >
-        {t.skip}
-      </button>
-    </li>
-  )
-
   return (
     <div className="ballot" ref={root}>
       <BallotHint roster={roster} alive={alive} meeting={meeting} picking={choosing} />
       <ul className={choosing ? 'choosing' : undefined}>
-        {alive && voteRow}
         {players.map((player) => (
           <PlayerCard
             key={player.id}

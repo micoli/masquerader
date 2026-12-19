@@ -138,6 +138,14 @@ export type ChatEntry = { from: string } & ({ text: string } | RemarkEntry)
 
 export type ChatLine = ChatEntry & { ghost?: true }
 
+// Announced to everybody when a player changes name or outfit during a round; never carries a colour.
+export interface IdentityChange {
+  id: number
+  kind: 'name' | 'outfit'
+  from: string
+  to: string
+}
+
 export type Stage = 'discussion' | 'voting' | 'result'
 
 export interface VoteResult {
@@ -267,6 +275,7 @@ export interface Snapshot {
   successor: string | null
   settings: Settings
   roster: PlayerInfo[]
+  identityChanges: IdentityChange[]
   players: PlayerState[]
   bodies: Body[]
   role: Role | null

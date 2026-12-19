@@ -11,7 +11,6 @@ import {
   GAMBLER_WINS,
   isNeutral,
   OPENING_POWER_COOLDOWN,
-  POISON_SECONDS,
   POWER_REACH,
   PRACTICE_COOLDOWN,
   REGISTER_DELAY,
@@ -211,8 +210,8 @@ export class Powers {
     return true
   }
 
-  poison(killer: Player, victim: Player): void {
-    this.state.poisons.push({ victim: victim.id, by: killer.id, seconds: POISON_SECONDS })
+  poison(killer: Player, victim: Player, seconds: number): void {
+    this.state.poisons.push({ victim: victim.id, by: killer.id, seconds })
   }
 
   // The nearest witness of a death is silenced during the next meeting.
