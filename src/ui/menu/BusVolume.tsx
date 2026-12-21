@@ -1,18 +1,44 @@
 import { useState } from 'react'
-import { type Bus, busVolume, setBusVolume } from '../audio/engine/audioBus'
+import { useI18n } from '../../i18n/language'
+import { type Bus, busVolume, isBusEnabled, setBusEnabled, setBusVolume } from '../audio/engine/audioBus'
 
 export const BusVolume = ({ bus, label }: { bus: Bus; label: string }) => {
+  const { t } = useI18n()
   const [volume, setVolume] = useState(() => busVolume(bus))
+  const [enabled, setEnabled] = useState(() => isBusEnabled(bus))
 
   const change = (next: number) => {
     setBusVolume(bus, next)
     setVolume(next)
   }
 
+  const toggle = (next: boolean) => {
+    setBusEnabled(bus, next)
+    setEnabled(next)
+  }
+
   return (
-    <label className="voice-volume">
+    <div className="voice-volume">
       {label}
-      <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(event) => change(Number(event.target.value))} />
-    </label>
+      <div className="bus-volume-row">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={enabled}
+          aria-label={t.busEnabled(label)}
+          onChange={(event) => toggle(event.target.checked)}
+        />
+        <input
+          type="range"
+          aria-label={label}
+          min={0}
+          max={1}
+          step={0.05}
+          value={volume}
+          disabled={!enabled}
+          onChange={(event) => change(Number(event.target.value))}
+        />
+      </div>
+    </div>
   )
 }

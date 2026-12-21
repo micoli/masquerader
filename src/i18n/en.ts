@@ -640,6 +640,7 @@ export const en: Messages = {
   keybindingsHint: 'Click a key to change it. Escape cancels, Backspace clears.',
   resetKeys: 'Reset to defaults',
   voiceVolume: 'Voice volume',
+  busEnabled: (label: string) => `${label}: on or off`,
   volumeMusic: 'Music volume',
   volumeAmbience: 'Ambience volume',
   volumeEffects: 'Effects volume',

@@ -42,4 +42,18 @@ describe('audioBus', () => {
     bus.setBusVolume('music', 0.5)
     expect(listener).toHaveBeenCalledTimes(2)
   })
+
+  it('silences a disabled bus whatever its volume', async () => {
+    const bus = await import('./audioBus')
+    const listener = vi.fn()
+    bus.onBusChange(listener)
+    bus.setBusVolume('music', 1)
+    bus.setBusEnabled('music', false)
+    expect(bus.isBusEnabled('music')).toBe(false)
+    expect(bus.playbackVolume('music')).toBe(0)
+    expect(bus.playbackVolume('sfx')).toBeGreaterThan(0)
+    bus.setBusEnabled('music', true)
+    expect(bus.playbackVolume('music')).toBe(1)
+    expect(listener).toHaveBeenCalledTimes(3)
+  })
 })

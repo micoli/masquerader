@@ -1,5 +1,5 @@
 import type { Cue } from './cues'
-import { isMuted } from './engine/audioBus'
+import { isBusEnabled, isMuted } from './engine/audioBus'
 
 const VOLUME = 0.12
 
@@ -132,12 +132,12 @@ const tone = (audio: AudioContext, wave: OscillatorType, frequency: number, star
 }
 
 export const playTune = (cue: Cue) => {
-  if (!context || isMuted()) return
+  if (!context || isMuted() || !isBusEnabled('sfx')) return
   const { wave, notes } = TUNES[cue]
   for (const [frequency, start, duration] of notes) tone(context, wave, frequency, start, duration)
 }
 
 export const playNote = (frequency: number, duration = 0.5) => {
-  if (!context || isMuted()) return
+  if (!context || isMuted() || !isBusEnabled('sfx')) return
   tone(context, 'triangle', frequency, 0, duration)
 }

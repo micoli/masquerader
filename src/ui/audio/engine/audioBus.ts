@@ -38,6 +38,16 @@ export const setBusVolume = (bus: Bus, volume: number) => {
   notify()
 }
 
+const enabledKey = (bus: Bus) => `enabled-${bus}`
+
+export const isBusEnabled = (bus: Bus) => localStorage.getItem(enabledKey(bus)) !== 'false'
+
+// A disabled bus stays silent whatever its volume, ducking or fades.
+export const setBusEnabled = (bus: Bus, enabled: boolean) => {
+  localStorage.setItem(enabledKey(bus), String(enabled))
+  notify()
+}
+
 // Music and ambience step back while someone speaks so the voice stays clear.
 export const setDucked = (next: boolean) => {
   if (next === ducked) return
@@ -45,7 +55,10 @@ export const setDucked = (next: boolean) => {
   notify()
 }
 
-export const playbackVolume = (bus: Bus): number => (ducked && bus !== 'sfx' ? busVolume(bus) * DUCKED_FACTOR : busVolume(bus))
+export const playbackVolume = (bus: Bus): number => {
+  if (!isBusEnabled(bus)) return 0
+  return ducked && bus !== 'sfx' ? busVolume(bus) * DUCKED_FACTOR : busVolume(bus)
+}
 
 // Lets the directors re-apply the volume of their sounds when the player moves a slider or mutes.
 export const onBusChange = (listener: () => void) => {

@@ -652,6 +652,7 @@ export const fr = {
   keybindingsHint: 'Cliquez sur une touche pour la changer. Échap annule, Retour arrière efface.',
   resetKeys: 'Rétablir par défaut',
   voiceVolume: 'Volume des voix',
+  busEnabled: (label: string) => `${label} : activé ou coupé`,
   volumeMusic: 'Volume de la musique',
   volumeAmbience: "Volume de l'ambiance",
   volumeEffects: 'Volume des effets',

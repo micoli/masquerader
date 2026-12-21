@@ -1,7 +1,7 @@
 import { Howl } from 'howler'
 import type { Cue } from '../cues'
 import { playTune } from '../synth'
-import { busVolume, isMuted } from './audioBus'
+import { isBusEnabled, isMuted, playbackVolume } from './audioBus'
 
 const SFX_DIR = `${import.meta.env.BASE_URL}audio/sfx/`
 
@@ -30,10 +30,10 @@ export const preloadSfx = (cues: readonly Sfx[]) => cues.forEach((cue) => sounds
 
 // Plays the recorded file of the cue; the built-in synthesizer stands in while no file exists.
 export const playSfx = (cue: Sfx, gain = 1) => {
-  if (isMuted()) return
+  if (isMuted() || !isBusEnabled('sfx')) return
   const sound = sounds.get(cue) ?? load(cue)
   if (sound === 'missing' || sound.state() !== 'loaded') return cue === 'step' ? undefined : playTune(cue)
   // The volume belongs to this instance: other steps still playing keep theirs.
   const id = sound.play()
-  sound.volume(busVolume('sfx') * gain, id)
+  sound.volume(playbackVolume('sfx') * gain, id)
 }
