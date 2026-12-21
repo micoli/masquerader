@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { collides } from '../space/movement'
 import { BUILDINGS, DEFAULT_BUILDING } from './building'
 import { checkBuilding } from './buildingCheck'
 import type { BuildingJson } from './buildingSchema'
@@ -30,7 +31,8 @@ describe('freeNear', () => {
     const blocked = { x: (cell % building.width) + 0.5, y: Math.floor(cell / building.width) + 0.5 }
     const spot = freeNear(building, blocked)
     expect(isBlocked(building, spot.x, spot.y)).toBe(false)
-    expect(Math.hypot(spot.x - blocked.x, spot.y - blocked.y)).toBeLessThanOrEqual(2)
+    expect(collides(building, spot.x, spot.y)).toBe(false)
+    expect(Math.hypot(spot.x - blocked.x, spot.y - blocked.y)).toBeLessThanOrEqual(3)
   })
 
   it('keeps a free point as it is', () => {

@@ -1,4 +1,5 @@
 import type { Point } from '../core/types'
+import { collides } from '../space/movement'
 import { type Building, isWall } from './building'
 import type { Place, Prop } from './furnish'
 
@@ -25,16 +26,16 @@ export const isCellBlocked = (building: Building, x: number, y: number): boolean
 
 const SEARCH_RADIUS = 6
 
-// The point itself when it is free, otherwise the centre of the closest free cell.
+// The point itself when a player fits there, otherwise the centre of the closest cell where one does.
 export const freeNear = (building: Building, point: Point): Point => {
-  if (!isBlocked(building, point.x, point.y)) return point
+  if (!collides(building, point.x, point.y)) return point
   let best = point
   let bestDistance = Infinity
   for (let dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++) {
     for (let dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
       const spot = { x: Math.floor(point.x) + dx + 0.5, y: Math.floor(point.y) + dy + 0.5 }
       const distance = Math.hypot(spot.x - point.x, spot.y - point.y)
-      if (distance >= bestDistance || isBlocked(building, spot.x, spot.y)) continue
+      if (distance >= bestDistance || collides(building, spot.x, spot.y)) continue
       best = spot
       bestDistance = distance
     }
