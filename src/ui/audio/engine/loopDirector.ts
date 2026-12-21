@@ -1,6 +1,6 @@
 import { Howl } from 'howler'
 import type { Universe } from '../../../shared/building/buildingSchema'
-import { type Bus, onBusChange, playbackVolume } from './audioBus'
+import { type Bus, isBusEnabled, onBusChange, playbackVolume } from './audioBus'
 
 const FADE_MS = 1500
 
@@ -58,6 +58,7 @@ export const createLoopDirector = ({ folder, bus }: Options) => {
   }
 
   const fadeIn = (universe: Universe) => {
+    if (!isBusEnabled(bus)) return
     const loop = loopOf(universe)
     if (loop.stopTimer) clearTimeout(loop.stopTimer)
     loop.stopTimer = null
@@ -69,8 +70,16 @@ export const createLoopDirector = ({ folder, bus }: Options) => {
   }
 
   onBusChange(() => {
-    const loop = current && loops.get(current)
-    if (!loop || loop.id === null) return
+    if (!current) return
+    const loop = loops.get(current)
+    if (!isBusEnabled(bus)) {
+      if (loop && loop.id !== null && !loop.stopTimer) fadeOut(current)
+      return
+    }
+    if (!loop || loop.id === null || loop.stopTimer) {
+      fadeIn(current)
+      return
+    }
     fadeTo(loop.howl, loop.id, playbackVolume(bus), DUCK_FADE_MS)
   })
 

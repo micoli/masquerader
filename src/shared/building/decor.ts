@@ -29,7 +29,7 @@ const SEARCH_RADIUS = 6
 // The point itself when a player fits there, otherwise the centre of the closest cell where one does.
 export const freeNear = (building: Building, point: Point): Point => {
   if (!collides(building, point.x, point.y)) return point
-  let best = point
+  let best: Point | null = null
   let bestDistance = Infinity
   for (let dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++) {
     for (let dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
@@ -40,5 +40,5 @@ export const freeNear = (building: Building, point: Point): Point => {
       bestDistance = distance
     }
   }
-  return best
+  return best ?? building.spawn
 }

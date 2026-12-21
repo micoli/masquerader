@@ -40,10 +40,19 @@ export const setBusVolume = (bus: Bus, volume: number) => {
 
 const enabledKey = (bus: Bus) => `enabled-${bus}`
 
-export const isBusEnabled = (bus: Bus) => localStorage.getItem(enabledKey(bus)) !== 'false'
+const enabledCache = new Map<Bus, boolean>()
+
+export const isBusEnabled = (bus: Bus): boolean => {
+  const cached = enabledCache.get(bus)
+  if (cached !== undefined) return cached
+  const enabled = typeof localStorage === 'undefined' || localStorage.getItem(enabledKey(bus)) !== 'false'
+  enabledCache.set(bus, enabled)
+  return enabled
+}
 
 // A disabled bus stays silent whatever its volume, ducking or fades.
 export const setBusEnabled = (bus: Bus, enabled: boolean) => {
+  enabledCache.set(bus, enabled)
   localStorage.setItem(enabledKey(bus), String(enabled))
   notify()
 }

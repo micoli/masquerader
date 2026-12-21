@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useI18n } from '../../i18n/language'
-import { type Bus, busVolume, isBusEnabled, setBusEnabled, setBusVolume } from '../audio/engine/audioBus'
+import { type Bus, busVolume, isBusEnabled, onBusChange, setBusEnabled, setBusVolume } from '../audio/engine/audioBus'
 
 export const BusVolume = ({ bus, label }: { bus: Bus; label: string }) => {
   const { t } = useI18n()
   const [volume, setVolume] = useState(() => busVolume(bus))
-  const [enabled, setEnabled] = useState(() => isBusEnabled(bus))
+  const enabled = useSyncExternalStore(onBusChange, () => isBusEnabled(bus))
 
   const change = (next: number) => {
     setBusVolume(bus, next)
@@ -14,7 +14,6 @@ export const BusVolume = ({ bus, label }: { bus: Bus; label: string }) => {
 
   const toggle = (next: boolean) => {
     setBusEnabled(bus, next)
-    setEnabled(next)
   }
 
   return (

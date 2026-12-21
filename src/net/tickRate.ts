@@ -17,7 +17,11 @@ export const onTickRateChange = (listener: (rate: TickRate) => void): (() => voi
 }
 
 export const saveTickRate = (rate: TickRate) => {
-  storage()?.setItem(KEY, String(rate))
+  try {
+    storage()?.setItem(KEY, String(rate))
+  } catch {
+    // The rate still applies to this visit when the device refuses to keep it.
+  }
   listeners.forEach((listener) => listener(rate))
 }
 
