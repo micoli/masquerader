@@ -14,6 +14,8 @@ const COVER = 1.5
 const MAX_MITER = 3
 const EPSILON = 1e-6
 const VERTICES_PER_FACE = 4
+// Walls drawn over one another share their top; each one sits a hair higher than the previous so that the last one wins everywhere.
+const TOP_STEP = 0.0001
 
 interface Oblique extends Segment {
   normal: Point
@@ -112,7 +114,8 @@ export class ObliqueWalls {
       else group.push(base, base + 2, base + 1, base, base + 3, base + 2)
     }
 
-    this.walls.forEach(({ a, b, normal, innerA, innerB, outerA, outerB }) => {
+    this.walls.forEach(({ a, b, normal, innerA, innerB, outerA, outerB }, index) => {
+      const topY = this.height + index * TOP_STEP
       const length = Math.hypot(b.x - a.x, b.y - a.y)
       const count = Math.ceil(length)
       for (let i = 0; i < count; i++) {
@@ -129,7 +132,7 @@ export class ObliqueWalls {
         // The outer face of a wall between two rooms takes the skin of the room it faces.
         const beyond = { x: centre.x + normal.x * PROBE, y: centre.y + normal.y * PROBE }
         const outer = building.areas.some((area) => contains(area, beyond.x, beyond.y)) ? skinOn(1) : skin
-        const top = (p: Point): [number, number, number] => [p.x, this.height, p.y]
+        const top = (p: Point): [number, number, number] => [p.x, topY, p.y]
         const foot = (p: Point): [number, number, number] => [p.x, 0, p.y]
         quad(
           null,
