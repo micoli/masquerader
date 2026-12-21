@@ -1,5 +1,5 @@
 export const MIN_PLAYERS = 4
-export const MAX_PLAYERS = 10
+export const MAX_PLAYERS = 16
 export const TWO_IMPOSTOR_PLAYERS = 7
 export const PLAYER_RADIUS = 0.3
 export const PLAYER_SPEED = 7

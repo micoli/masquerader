@@ -99,6 +99,7 @@ import type {
 import { pickColor, wardrobeFor } from './worldIdentity'
 
 const SPAWN_RADIUS = 2.5
+const SPAWN_RING_SIZE = 10
 const BLURRED_NAME = '???'
 const BLURRED_COLOR = '#8a8a8a'
 
@@ -1387,9 +1388,11 @@ export class World {
   }
 
   private spawn(player: Player, index: number): void {
-    const bearing = (index / MAX_PLAYERS) * Math.PI * 2
+    const ring = Math.floor(index / SPAWN_RING_SIZE)
+    const bearing = ((index % SPAWN_RING_SIZE) / SPAWN_RING_SIZE + ring / (2 * SPAWN_RING_SIZE)) * Math.PI * 2
+    const radius = SPAWN_RADIUS * (ring + 1)
     const { x, y } = this.current.spawn
-    const spot = freeNear(this.current, { x: x + Math.cos(bearing) * SPAWN_RADIUS, y: y + Math.sin(bearing) * SPAWN_RADIUS })
+    const spot = freeNear(this.current, { x: x + Math.cos(bearing) * radius, y: y + Math.sin(bearing) * radius })
     player.x = spot.x
     player.y = spot.y
     player.angle = bearing + Math.PI

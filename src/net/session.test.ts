@@ -132,13 +132,13 @@ describe('sessions', () => {
   it('seats a guest in place of a bot when the game is full', () => {
     const hub = new LocalHub()
     const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
-    for (let i = 0; i < 9; i++) host.controls.addBot()
+    for (let i = 0; i < 15; i++) host.controls.addBot()
     const { state } = joinAs(hub, 'g1', 't1')
     flush()
     expect(state.current.error).toBeNull()
     const roster = state.current.snapshot?.roster ?? []
-    expect(roster).toHaveLength(10)
-    expect(roster.filter((p) => p.bot)).toHaveLength(8)
+    expect(roster).toHaveLength(16)
+    expect(roster.filter((p) => p.bot)).toHaveLength(14)
   })
   it('routes voices only between players who turned voice chat on', async () => {
     const hub = new LocalHub()

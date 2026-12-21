@@ -99,6 +99,12 @@ const READY_MADE_HISTORICAL: ReadyMade[] = [
   ['character-female-c', 'feathered', 'tricorn', null, 'short', 'plum', 'gold'],
   ['character-male-f', 'venetian', 'jester', 'short', null, 'ivory', 'charcoal'],
   ['character-female-d', 'feathered', null, 'opera', 'long', 'amber', 'navy'],
+  ['character-female-e', 'domino', 'tricorn', 'short', 'collared', 'royal', 'gold'],
+  ['character-male-a', 'feathered', 'top-hat', null, 'long', 'emerald', 'ivory'],
+  ['character-female-f', 'cat', null, 'opera', 'short', 'scarlet', 'charcoal'],
+  ['character-male-d', 'cat', 'bicorne', 'gauntlet', null, 'navy', 'amber'],
+  ['character-female-e', 'venetian', 'jester', null, 'collared', 'teal', 'plum'],
+  ['character-male-c', 'feathered', 'cavalier', 'short', 'long', 'amber', 'burgundy'],
 ]
 
 const READY_MADE_SCIENCE_FICTION: ReadyMade[] = [
@@ -112,6 +118,12 @@ const READY_MADE_SCIENCE_FICTION: ReadyMade[] = [
   ['character-female-c', 'visor', 'headset', null, 'jetpack', 'plum', 'gold'],
   ['character-male-f', 'respirator', 'antenna', 'power', null, 'amber', 'navy'],
   ['character-female-d', 'goggles', null, 'tech', 'mantle', 'royal', 'ivory'],
+  ['character-female-e', 'visor', 'antenna', 'tech', 'jetpack', 'teal', 'charcoal'],
+  ['character-male-a', 'helmet', 'headset', null, 'mantle', 'amber', 'royal'],
+  ['character-female-f', 'respirator', null, 'power', null, 'scarlet', 'ivory'],
+  ['character-male-d', 'goggles', 'crew-cap', 'tech', 'jetpack', 'olive', 'gold'],
+  ['character-female-e', 'helmet', 'antenna', null, 'mantle', 'burgundy', 'navy'],
+  ['character-male-c', 'visor', null, 'tech', null, 'ivory', 'emerald'],
 ]
 
 const READY_MADE_HORROR: ReadyMade[] = [
@@ -125,6 +137,12 @@ const READY_MADE_HORROR: ReadyMade[] = [
   ['character-female-c', null, 'homburg', 'wraps', 'robe', 'emerald', 'gold'],
   ['character-male-f', null, null, 'wraps', 'robe', 'charcoal', 'ivory'],
   ['character-female-d', null, 'cloche', null, 'sea-cloak', 'scarlet', 'charcoal'],
+  ['character-female-e', null, 'cloche', 'wraps', 'robe', 'plum', 'ivory'],
+  ['character-male-a', null, 'homburg', null, 'sea-cloak', 'olive', 'charcoal'],
+  ['character-female-f', null, null, 'wraps', 'robe', 'burgundy', 'gold'],
+  ['character-male-d', null, 'cowboy', 'wraps', 'sea-cloak', 'teal', 'amber'],
+  ['character-female-e', null, 'newsboy', null, 'robe', 'navy', 'ivory'],
+  ['character-male-c', null, null, 'wraps', 'sea-cloak', 'scarlet', 'charcoal'],
 ]
 
 const outfitOf = ([silhouette, mask, hat, gloves, cape, main, second]: ReadyMade): Outfit => ({
