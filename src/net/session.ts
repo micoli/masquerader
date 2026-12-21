@@ -24,6 +24,7 @@ import {
   type VoiceRoute,
 } from '@micoli/p2p-game'
 import type { Settings } from '../shared/core/settings'
+import { compressedTransport } from './compressedTransport'
 import type { GameProtocol } from './protocol'
 
 export type { Arrival } from './protocol'
@@ -60,4 +61,9 @@ export class LocalHub extends PeerLocalHub<GameProtocol> {}
 
 const APP_ID = 'masquerader'
 
-export const createTrysteroTransport = (code: string): Transport => createTransport<GameProtocol>(APP_ID, code)
+const COMPRESSION_FLAG = 'masquerader.compressSnapshots'
+
+const compressing = () => localStorage.getItem(COMPRESSION_FLAG) !== '0'
+
+export const createTrysteroTransport = (code: string): Transport =>
+  compressedTransport(createTransport<GameProtocol>(APP_ID, code), { send: compressing() })
