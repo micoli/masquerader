@@ -12,6 +12,7 @@ const GHOST_LIFT = 0.35
 const FALL_SECONDS = 0.35
 const LYING_HEIGHT = 0.2
 const GHOST_OPACITY = 0.4
+const FRESH_SECONDS = 0.5
 
 const BLOB_RADIUS = 0.5
 const BLOB_OPACITY = 0.45
@@ -29,6 +30,7 @@ export class PlayerMesh {
   private ghost = false
   private glowing = false
   private disposed = false
+  private lastShown = Number.NEGATIVE_INFINITY
   private readonly color: string
   private readonly outfit: Outfit
   private readonly nameTag: THREE.Sprite
@@ -52,7 +54,13 @@ export class PlayerMesh {
     return color === this.color && sameOutfit(outfit, this.outfit)
   }
 
+  // Whether this player was on screen a moment ago, so a body found now is a fresh death.
+  wasJustShown(): boolean {
+    return performance.now() - this.lastShown < FRESH_SECONDS * 1000
+  }
+
   apply(state: PlayerState, dt: number): void {
+    this.lastShown = performance.now()
     const target = scratch.set(state.x, 0, state.y)
     // A player coming into view must not slide from where they were last seen.
     if (!this.group.visible) this.group.position.copy(target)
@@ -67,10 +75,11 @@ export class PlayerMesh {
     this.mixer?.update(dt)
   }
 
-  lie({ x, y }: Point): void {
+  lie({ x, y }: Point, flat = false): void {
     this.nameTag.visible = false
     this.blob.visible = false
     this.group.position.set(x, 0, y)
+    if (flat) this.fell()
     this.group.visible = true
   }
 
@@ -78,6 +87,11 @@ export class PlayerMesh {
     const progress = Math.min(1, -this.group.rotation.x / (Math.PI / 2) + dt / FALL_SECONDS)
     this.group.rotation.x = (-Math.PI / 2) * progress
     this.group.position.y = LYING_HEIGHT * progress
+  }
+
+  private fell(): void {
+    this.group.rotation.x = -Math.PI / 2
+    this.group.position.y = LYING_HEIGHT
   }
 
   hide(): void {

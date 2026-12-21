@@ -219,7 +219,9 @@ export class GameRenderer {
       const mesh = this.meshes.get(body.key)
       if (mesh) return mesh.fall(dt)
       const info = infos.get(body.id)
-      if (info) this.addMesh(body.key, new PlayerMesh(info)).lie(body)
+      if (!info) return
+      const fresh = !!this.meshes.get(body.id)?.wasJustShown()
+      this.addMesh(body.key, new PlayerMesh(info)).lie(body, !fresh)
     })
   }
 
