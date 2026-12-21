@@ -626,6 +626,8 @@ export const fr = {
   settingsMeetings: 'Réunions',
   settingsSabotages: 'Sabotages',
   settingsHost: 'Hôte',
+  tickRate: 'Fréquence de mise à jour',
+  tickRateNote: "Baisse-la si le jeu lag. Gardée sur cet appareil ; elle s'applique dès que tu héberges, et si tu prends le relais.",
   settingsHostOnly: "Seul l'hôte peut modifier ces réglages.",
   hudAlignHint: "Sur un grand écran, garde les boutons et les listes à 900 px du centre, ou aux bords de l'écran",
   netDebug: 'Surimpression réseau',

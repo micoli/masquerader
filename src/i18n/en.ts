@@ -614,6 +614,8 @@ export const en: Messages = {
   settingsMeetings: 'Meetings',
   settingsSabotages: 'Sabotages',
   settingsHost: 'Host',
+  tickRate: 'Update rate',
+  tickRateNote: 'Lower it if the game lags. Kept on this device; it applies as soon as you host, and if you take over.',
   settingsHostOnly: 'Only the host can change these settings.',
   hudAlignHint: 'On a wide screen, keep the buttons and lists within 900 px of the centre, or at the edges of the screen',
   netDebug: 'Network overlay',

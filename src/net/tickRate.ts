@@ -1,1 +1,27 @@
-export const HOST_TICK_HZ = 20
+export const TICK_RATES = [10, 15, 20, 25, 30] as const
+
+export type TickRate = (typeof TICK_RATES)[number]
+
+export const DEFAULT_TICK_RATE: TickRate = 20
+
+const KEY = 'hostTickRate'
+
+const storage = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage)
+
+const listeners = new Set<(rate: TickRate) => void>()
+
+// The sessions hosting on this device follow the rate at once.
+export const onTickRateChange = (listener: (rate: TickRate) => void): (() => void) => {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
+export const saveTickRate = (rate: TickRate) => {
+  storage()?.setItem(KEY, String(rate))
+  listeners.forEach((listener) => listener(rate))
+}
+
+export const loadTickRate = (): TickRate => {
+  const saved = Number(storage()?.getItem(KEY))
+  return TICK_RATES.find((rate) => rate === saved) ?? DEFAULT_TICK_RATE
+}

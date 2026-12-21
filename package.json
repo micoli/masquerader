@@ -18,7 +18,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@micoli/p2p-game": "git+https://github.com/micoli/p2p-game.git#v0.1.3",
+    "@micoli/p2p-game": "git+https://github.com/micoli/p2p-game.git#v0.1.4",
     "@sentry/react": "^11.26.0",
     "howler": "^2.2.4",
     "qrcode.react": "^4.2.0",
