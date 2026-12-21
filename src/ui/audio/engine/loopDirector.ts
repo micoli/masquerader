@@ -1,6 +1,6 @@
 import { Howl } from 'howler'
 import type { Universe } from '../../../shared/building/buildingSchema'
-import { type Bus, onBusChange, playbackVolume } from './audioBus'
+import { type Bus, isBusEnabled, onBusChange, playbackVolume } from './audioBus'
 
 const FADE_MS = 1500
 
@@ -8,6 +8,15 @@ const FADE_MS = 1500
 const volumeOf = (howl: Howl, id: number) => Number(howl.volume(id))
 
 const DUCK_FADE_MS = 250
+
+// Howler never stops the previous fade of a sound addressed by id, and a fade with equal bounds never ends:
+// the stale timers keep rewriting the old volume, so the music cannot be lowered (seen on Firefox).
+const fadeTo = (howl: Howl, id: number, target: number, duration: number) => {
+  const from = volumeOf(howl, id)
+  howl.volume(from, id)
+  if (from === target) return
+  howl.fade(from, target, duration, id)
+}
 
 interface Options {
   folder: string
@@ -39,7 +48,7 @@ export const createLoopDirector = ({ folder, bus }: Options) => {
     const loop = loops.get(universe)
     if (!loop || loop.id === null) return
     const { howl, id } = loop
-    howl.fade(volumeOf(howl, id), 0, FADE_MS, id)
+    fadeTo(howl, id, 0, FADE_MS)
     // A stopped sound is reusable, a paused one is not: Howler would start a second sound next time.
     loop.stopTimer = setTimeout(() => {
       howl.stop(id)
@@ -49,6 +58,7 @@ export const createLoopDirector = ({ folder, bus }: Options) => {
   }
 
   const fadeIn = (universe: Universe) => {
+    if (!isBusEnabled(bus)) return
     const loop = loopOf(universe)
     if (loop.stopTimer) clearTimeout(loop.stopTimer)
     loop.stopTimer = null
@@ -56,13 +66,21 @@ export const createLoopDirector = ({ folder, bus }: Options) => {
       loop.id = loop.howl.play()
       loop.howl.volume(0, loop.id)
     }
-    loop.howl.fade(volumeOf(loop.howl, loop.id), playbackVolume(bus), FADE_MS, loop.id)
+    fadeTo(loop.howl, loop.id, playbackVolume(bus), FADE_MS)
   }
 
   onBusChange(() => {
-    const loop = current && loops.get(current)
-    if (!loop || loop.id === null) return
-    loop.howl.fade(volumeOf(loop.howl, loop.id), playbackVolume(bus), DUCK_FADE_MS, loop.id)
+    if (!current) return
+    const loop = loops.get(current)
+    if (!isBusEnabled(bus)) {
+      if (loop && loop.id !== null && !loop.stopTimer) fadeOut(current)
+      return
+    }
+    if (!loop || loop.id === null || loop.stopTimer) {
+      fadeIn(current)
+      return
+    }
+    fadeTo(loop.howl, loop.id, playbackVolume(bus), DUCK_FADE_MS)
   })
 
   return (universe: Universe | null) => {

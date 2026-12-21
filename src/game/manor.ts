@@ -15,6 +15,8 @@ import { capColor, floorColor, wallColor, wallMaterial } from './wallSkins'
 const WALL_HEIGHT = 0.9
 const SHADOW = 0.18
 const LID_HEIGHT = 0.004
+// Keeps the lids from flickering against the top of the wall cubes and of the oblique walls.
+const LID_LIFT = 0.01
 const WHITE = new THREE.Color(0xffffff)
 // Sides before corners.
 const NEIGHBOURS = [
@@ -96,7 +98,7 @@ export class Manor {
     })
     const lids = walls.map((cell) => ({ ...cell, color: capColor(wallSkin) }))
     const lidMesh = buildTiles(lids, LID_HEIGHT)
-    lidMesh.position.y = WALL_HEIGHT - LID_HEIGHT / 2
+    lidMesh.position.y = WALL_HEIGHT - LID_HEIGHT / 2 + LID_LIFT
     this.layers = [...floorLayers, ...wallLayers, { tiles: lids, mesh: lidMesh }]
     this.group.add(this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
   }

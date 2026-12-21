@@ -417,6 +417,14 @@ a {
   padding: 0.5rem 0.7rem;
   font-weight: 500;
 }
+.bus-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bus-volume-row input[type="range"] {
+  flex: 1;
+}
 .voice-volume input {
   padding: 0;
 }

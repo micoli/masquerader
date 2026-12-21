@@ -7,7 +7,7 @@ import type { Point } from '../shared/core/types'
 import { capColor } from './wallSkins'
 
 // Keeps the cap from flickering against the top of the walls around it.
-const SINK = 0.002
+const SINK = 0.006
 
 // The part of the top inside one cell, lit like the closest point of the walls around it.
 interface Piece {

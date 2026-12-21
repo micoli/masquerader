@@ -29,6 +29,15 @@ describe.each(Object.values(BUILDINGS))('spawn in $id', (building) => {
     const stuck = world.snapshotFor('bot-1').players.filter(({ x, y }) => isBlocked(building, x, y))
     expect(stuck).toEqual([])
   })
+
+  it.each(Array.from({ length: MAX_PLAYERS - 3 }, (_, i) => i + 4))('never puts the body of any of %i players against a wall', (count) => {
+    const world = new World(() => 0.5)
+    ;(world as unknown as { current: Building }).current = building
+    for (let i = 0; i < count; i++) world.addBot()
+    world.start()
+    const stuck = world.snapshotFor('bot-1').players.filter(({ x, y }) => collides(building, x, y))
+    expect(stuck).toEqual([])
+  })
 })
 
 describe.each(Object.values(BUILDINGS))('rooms of $id', (building) => {
