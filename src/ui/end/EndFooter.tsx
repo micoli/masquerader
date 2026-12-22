@@ -1,6 +1,7 @@
 import { useI18n } from '../../i18n/language'
 import type { HostControls } from '../../net/session'
 import type { Action, Snapshot } from '../../shared/core/types'
+import { BackToLobbyButton } from '../lobby/BackToLobbyButton'
 import { BuildingPicker } from '../lobby/BuildingPicker'
 import { BuildingVotePanel } from '../lobby/BuildingVotePanel'
 
@@ -24,9 +25,7 @@ export const EndFooter = ({ snapshot, controls, onAct }: Props) => {
       </div>
       <footer className="end-footer">
         {controls ? (
-          <button className="primary" onClick={controls.backToLobby}>
-            {t.backToLobby}
-          </button>
+          <BackToLobbyButton className="primary" message={t.confirmBackToLobby} onBack={controls.backToLobby} />
         ) : (
           <p className="waiting-host">{t.waitingHost}</p>
         )}

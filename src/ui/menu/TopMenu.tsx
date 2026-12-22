@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import { useMuted } from '../audio/useMuted'
 import type { VoiceChat } from '../audio/voiceChat'
+import { ConfirmDialog } from '../common/ConfirmDialog'
 import { CreditsDialog } from '../credits/CreditsDialog'
 import { HelpDialog } from '../help/HelpDialog'
 import { PreferencesDialog } from '../lobby/PreferencesDialog'
@@ -30,6 +31,7 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
   const [helping, setHelping] = useState(false)
   const [preferring, setPreferring] = useState(false)
   const [crediting, setCrediting] = useState(false)
+  const [quitting, setQuitting] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -100,13 +102,25 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
             🎵 {t.credits}
           </button>
           <hr />
-          {onQuit && <button onClick={onQuit}>{t.quit}</button>}
+          {onQuit && (
+            <button
+              onClick={() => {
+                setOpen(false)
+                setQuitting(true)
+              }}
+            >
+              {t.quit}
+            </button>
+          )}
         </div>
       )}
       {rejoining && rejoin && <RejoinDialog url={rejoin} onClose={() => setRejoining(false)} />}
       {preferring && <PreferencesDialog outfit={outfit} onClose={() => setPreferring(false)} />}
       {helping && <HelpDialog onClose={() => setHelping(false)} />}
       {crediting && <CreditsDialog onClose={() => setCrediting(false)} />}
+      {quitting && onQuit && (
+        <ConfirmDialog message={t.confirmQuit} action={t.quit} onConfirm={onQuit} onCancel={() => setQuitting(false)} />
+      )}
     </div>
   )
 }

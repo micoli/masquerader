@@ -544,6 +544,10 @@ dialog {
   flex-direction: row;
   justify-content: center;
 }
+.confirm-dialog {
+  max-width: min(24rem, 94vw);
+  white-space: normal;
+}
 .keybindings-dialog {
   width: min(32rem, 94vw);
   max-height: 90dvh;
