@@ -123,5 +123,6 @@ export const keptFloor = (before: BuildingJson, after: BuildingJson): BuildingJs
       return { ...door, from: from!, to: to! }
     }),
     furnishings: after.furnishings.map((item) => (item.kind === 'hanging' ? { ...item, at: follow(item.room, [item.at])[0]! } : item)),
+    ...(after.cameras && { cameras: after.cameras.map((camera) => ({ ...camera, at: follow(camera.room, [camera.at])[0]! })) }),
   }
 }

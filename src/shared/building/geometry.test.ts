@@ -69,7 +69,7 @@ describe('polygonProblems', () => {
 })
 
 describe('a building with an L-shaped room', () => {
-  const json = { ...(blank as unknown as BuildingJson) }
+  const json = { ...(blank as unknown as BuildingJson), screens: [] }
   const building = compile(
     fromJson({
       ...json,

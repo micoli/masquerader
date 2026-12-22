@@ -29,7 +29,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       // Space, when bound, would otherwise click the focused button or scroll the page.
       event.preventDefault()
       if (actions.seal) return onAct({ kind: 'seal' })
-      if (actions.use || actions.repair) return onUse()
+      if (actions.use || actions.repair || actions.screen) return onUse()
       onAct({ kind: 'emergency' })
     }
     const release = (event: KeyboardEvent) => {
@@ -41,13 +41,13 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
       window.removeEventListener('keydown', press)
       window.removeEventListener('keyup', release)
     }
-  }, [active, actions.use, actions.repair, actions.seal, actions.free, onAct, onUse])
+  }, [active, actions.use, actions.repair, actions.screen, actions.seal, actions.free, onAct, onUse])
 
   if (spectating || (phase !== 'playing' && phase !== 'lobby')) return null
 
   const use = (
-    <button className="primary" disabled={!actions.use && !actions.repair} onClick={onUse}>
-      {actions.repair ? t.repair : t.use} <CommandKey command="use" />
+    <button className="primary" disabled={!actions.use && !actions.repair && !actions.screen} onClick={onUse}>
+      {actions.repair ? t.repair : !actions.use && actions.screen ? t.watch : t.use} <CommandKey command="use" />
     </button>
   )
 

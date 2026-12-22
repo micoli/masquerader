@@ -12,6 +12,8 @@ const FOCUS: Partial<Record<Tool, Layer>> = {
   station: 'stations',
   vent: 'vents',
   sabotage: 'sabotage',
+  screen: 'stations',
+  camera: 'stations',
   spawn: 'spawn',
 }
 

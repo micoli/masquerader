@@ -3,11 +3,24 @@ import { BOT_DIFFICULTIES, DREADS, SETTING_CHOICES, type Settings } from '../../
 import { SettingChoice } from './SettingChoice'
 import { SettingToggle } from './SettingToggle'
 
-type Flag = 'confirmEjects' | 'collapsibleMeeting' | 'visualTasks' | 'communicationsSabotage' | 'doorsSabotage' | 'hostMigration'
+type Flag =
+  | 'confirmEjects'
+  | 'collapsibleMeeting'
+  | 'visualTasks'
+  | 'surveillance'
+  | 'cameraSightLimit'
+  | 'cameraTrueColours'
+  | 'communicationsSabotage'
+  | 'doorsSabotage'
+  | 'hostMigration'
 type Choice = keyof typeof SETTING_CHOICES
 
 const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages'; choices: Choice[]; flags: Flag[] }[] = [
-  { title: 'settingsRoles', choices: ['impostors', 'killCooldown', 'taskCount'], flags: ['visualTasks'] },
+  {
+    title: 'settingsRoles',
+    choices: ['impostors', 'killCooldown', 'taskCount'],
+    flags: ['visualTasks', 'surveillance', 'cameraSightLimit', 'cameraTrueColours'],
+  },
   { title: 'settingsMeetings', choices: ['discussionSeconds', 'votingSeconds'], flags: ['confirmEjects', 'collapsibleMeeting'] },
   { title: 'settingsSabotages', choices: [], flags: ['communicationsSabotage', 'doorsSabotage'] },
 ]

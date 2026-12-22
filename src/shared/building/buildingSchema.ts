@@ -65,6 +65,17 @@ export type FurnishingJson =
   | { kind: 'ornament'; model: string; x: number; y: number; turn?: number; lift?: number }
   | HangingJson
 
+// A camera hangs on the inner face of a room outline at `at`; `turn` is where it aims and `sweep` how far it swings each side, in degrees.
+export const CAMERA_SWEEPS = [0, 30, 60, 90]
+
+export interface CameraJson {
+  room: string
+  at: [number, number]
+  turn: number
+  sweep: number
+  index: number
+}
+
 export interface PlayerRange {
   min: number
   max: number
@@ -90,6 +101,9 @@ export interface BuildingJson {
   sabotage: Record<Exclude<SabotageKind, 'communications'>, PlaceJson[]> & { communications?: PlaceJson[] }
   // The elder signs of a horror building, one per room.
   elderSigns?: PlaceJson[]
+  cameras?: CameraJson[]
+  // The screens the cameras are watched at.
+  screens?: PlaceJson[]
   // Where the monsters of a horror building start: the kind and the cell, in steps of half a cell.
   // The most mimics a round may play; absent means two.
   maxMimics?: number

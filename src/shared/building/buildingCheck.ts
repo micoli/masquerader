@@ -7,7 +7,7 @@ import { isDecorative, isFitFor } from '../rules/taskKinds'
 import { collides } from '../space/movement'
 import { reachableFrom } from '../space/path'
 import { type Building, compile, fromJson, isWall } from './building'
-import { type BuildingJson, FLOOR_TEXTURES, type PlaceJson, UNIVERSES, WALL_SKINS } from './buildingSchema'
+import { type BuildingJson, CAMERA_SWEEPS, FLOOR_TEXTURES, type PlaceJson, UNIVERSES, WALL_SKINS } from './buildingSchema'
 import { isCellBlocked, isCovered } from './decor'
 import { doorsOf, shutBy } from './doors'
 import { frontOf } from './furnish'
@@ -31,6 +31,7 @@ const standing = (json: BuildingJson): { at: Point; cell: Point }[] => {
     ...json.passages.flat().map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
     ...[...json.sabotage.lights, ...json.sabotage.boiler, ...(json.sabotage.communications ?? [])].map(station),
     ...(json.elderSigns ?? []).map(station),
+    ...(json.screens ?? []).map(station),
     ...(json.monsters ?? []).map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
   ]
 }
@@ -95,6 +96,15 @@ const structure = (json: BuildingJson): string[] => {
     return Object.entries(json.rooms).find(([, shape]) => contains(areaOf(shape), x + 0.5 + front.x, y + 0.5 + front.y))?.[0]
   })
   if (new Set(signRooms).size !== signRooms.length) issues.push('Two elder signs stand in the same room')
+  const cameras = json.cameras ?? []
+  const screens = json.screens ?? []
+  if (cameras.length && !screens.length) issues.push('Cameras need a screen to be watched at')
+  if (screens.length && !cameras.length) issues.push('A screen needs a camera to watch')
+  if (new Set(cameras.map(({ index }) => index)).size !== cameras.length) issues.push('Two cameras have the same index')
+  cameras.forEach(({ room, sweep, index }) => {
+    if (!json.rooms[room]) issues.push(`Camera ${index} hangs in the unknown room "${room}"`)
+    if (!CAMERA_SWEEPS.includes(sweep)) issues.push(`Camera ${index} must sweep ${CAMERA_SWEEPS.join(', ')} degrees`)
+  })
   const doored = new Set((json.doors ?? []).map(({ room }) => room))
   if (Object.keys(json.rooms).length > 1)
     Object.keys(json.rooms)
@@ -165,11 +175,15 @@ export const checkBuilding = (json: BuildingJson): string[] => {
     ...stations,
     ...Object.values(building.sabotage).flat(),
     ...building.elderSigns,
+    ...building.screens,
     ...building.monsters,
     ...building.vents,
   ]
-  const fronts = [...stations, ...building.elderSigns].map(({ x, y, turn }) => ({ x: x + frontOf(turn).x, y: y + frontOf(turn).y }))
-  const props = [...stations, ...building.elderSigns].map(({ x, y, prop }) => prop ?? { x, y })
+  const fronts = [...stations, ...building.elderSigns, ...building.screens].map(({ x, y, turn }) => ({
+    x: x + frontOf(turn).x,
+    y: y + frontOf(turn).y,
+  }))
+  const props = [...stations, ...building.elderSigns, ...building.screens].map(({ x, y, prop }) => prop ?? { x, y })
   const lonelyDoors = building.doors.filter((door) => !doorsOf(door.room, { ...building, doors: [door] }).length)
   const doorways = floor
     .filter((cell) => !inRoom(cell))

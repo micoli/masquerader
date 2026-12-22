@@ -1,6 +1,6 @@
 import type { BuildingJson, FurnishingJson, PlaceJson } from '../../../src/shared/building/buildingSchema'
-import { isSideways, type Rect } from '../../../src/shared/building/furnish'
-import { isHangable, wallNear } from '../../../src/shared/building/hangings'
+import { isSideways, type Rect, wrapTurn } from '../../../src/shared/building/furnish'
+import { hungOn, isHangable, turnOf, wallNear } from '../../../src/shared/building/hangings'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import { collides } from '../../../src/shared/space/movement'
 import { ornamentSpot } from './doorEdits'
@@ -29,7 +29,8 @@ import {
 import { compiled, isOrnament, MODEL_SIZES, onFloor } from './geometry'
 import { cellsNear, existingPoints } from './magnet'
 
-export type Tool = 'select' | 'room' | 'corridor' | 'door' | 'furniture' | 'station' | 'vent' | 'sabotage' | 'spawn' | 'erase'
+export type Tool =
+  'select' | 'room' | 'corridor' | 'door' | 'furniture' | 'station' | 'vent' | 'sabotage' | 'screen' | 'camera' | 'spawn' | 'erase'
 
 export interface ToolOptions {
   tool: Tool
@@ -105,6 +106,24 @@ const furnishingAt = (model: string, turn: number, cell: Cell, b: BuildingJson, 
   return { kind: 'ornament', model, ...rest, ...(turn && { turn }) }
 }
 
+const DEFAULT_SWEEP = 60
+
+// A camera hangs on the inner face of a wall, aimed into its room, with the next free index.
+const hungCamera = (b: BuildingJson, point: Spot): Outcome => {
+  const wall = wallNear(b.rooms, point, HANG_REACH)
+  if (!wall) return { json: b, status: 'Hang a camera on a wall: click next to one' }
+  const cameras = b.cameras ?? []
+  if (cameras.some(({ room, at }) => room === wall.room && Math.hypot(at[0] - wall.at[0], at[1] - wall.at[1]) < 0.5))
+    return { json: b, status: 'Already a camera here' }
+  const index = Math.max(0, ...cameras.map((camera) => camera.index)) + 1
+  const turn = wrapTurn(Math.round(turnOf(hungOn(b.rooms[wall.room]!, { x: wall.at[0], y: wall.at[1] }, 'in').facing)))
+  return {
+    json: { ...b, cameras: [...cameras, { room: wall.room, at: wall.at, turn, sweep: DEFAULT_SWEEP, index }] },
+    selection: { type: 'camera', index: cameras.length },
+    status: `Camera ${index} hung in ${wall.room}`,
+  }
+}
+
 export const drawRect = (b: BuildingJson, tool: 'room' | 'corridor', rect: Rect): Outcome => {
   if (tool === 'corridor') {
     if (corridorsOf(b).some((c) => contains(c, rect))) return { json: b, status: 'Corridor not added: it already exists' }
@@ -138,7 +157,7 @@ export const click = (
   reach = 0,
 ): Outcome => {
   const first = placed(b, o, cell, pending, point, reach)
-  const places = ['furniture', 'station', 'vent', 'sabotage'].includes(o.tool)
+  const places = ['furniture', 'station', 'vent', 'sabotage', 'screen'].includes(o.tool)
   if (!places || landed(b, first, cell)) return first
   for (const near of cellsNear(cell, point, reach).slice(1)) {
     const outcome = placed(b, o, near, pending, point, reach)
@@ -169,13 +188,20 @@ const placed = (b: BuildingJson, o: ToolOptions, cell: Cell, pending: PlaceJson 
     if (!room) return { json: b, status: 'Click inside a room' }
     return { json: { ...b, spawnRoom: room }, status: `Spawn is now in ${room}` }
   }
-  if (o.tool === 'station' || o.tool === 'vent' || o.tool === 'sabotage') {
+  if (o.tool === 'camera') return hungCamera(b, point)
+  if (o.tool === 'station' || o.tool === 'vent' || o.tool === 'sabotage' || o.tool === 'screen') {
     const place = placeOf(cell, o.tool === 'vent' ? 0 : o.turn)
     const stand = standingCell(place, o.tool !== 'vent')
     if (!roomAt(b, stand.x, stand.y)) return { json: b, status: 'The player stands in front of the prop: that cell must be inside a room' }
     if (placesOf(b).some((other) => samePlace(other, place)))
       return { json: b, status: 'Already something here: select it, or erase it first' }
     if (o.tool === 'vent') return { json: addVent(b, o.passage, place), status: `Vent added to passage ${o.passage}` }
+    if (o.tool === 'screen')
+      return {
+        json: { ...b, screens: [...(b.screens ?? []), place] },
+        selection: { type: 'screen', index: b.screens?.length ?? 0 },
+        status: 'Screen added',
+      }
     if (o.tool === 'sabotage') return { json: addSabotage(b, o.sabotage, place), status: `${o.sabotage} point added` }
     if (o.kind !== 'delivery') return { json: addTemplate(b, o.kind, [place]), status: `${o.kind} station added` }
     if (!pending) return { json: b, pending: place, status: 'Pick up point set: now click where the tray is delivered' }

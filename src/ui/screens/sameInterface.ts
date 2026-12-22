@@ -4,7 +4,7 @@ import { locate, sameSpot } from '../../shared/building/locate'
 import type { Snapshot } from '../../shared/core/types'
 
 // What only the renderer reads: it moves on every snapshot while the interface stays the same.
-const SCENE: ReadonlySet<string> = new Set(['players', 'bodies', 'trail'])
+const SCENE: ReadonlySet<string> = new Set(['players', 'bodies', 'trail', 'surveillance', 'clock'])
 
 const equal = (a: unknown, b: unknown): boolean => {
   if (a === b) return true

@@ -1,9 +1,10 @@
 import type { Point, SabotageKind, TaskKind } from '../core/types'
 import type { MonsterSpawn } from '../monsters/monsters'
-import type { BuildingJson, FurnishingJson, PlaceJson, PlayerRange, Universe, WallSkin } from './buildingSchema'
+import type { BuildingJson, CameraJson, FurnishingJson, PlaceJson, PlayerRange, Universe, WallSkin } from './buildingSchema'
+import type { Camera } from './cameras'
 import { type Area, frontOf, furniture, ornament, type Place, type Prop, type Room } from './furnish'
 import { areaOf, cellIn, contains, middleOf } from './geometry'
-import { HANGING_LIFT, hangingProp } from './hangings'
+import { HANGING_LIFT, hangingProp, hungOn } from './hangings'
 import { standOnRugs } from './rugs'
 import { type Block, blocksOf, indexAreas, indexBlocks, type Segment, type Wall, wallsOf } from './walls'
 
@@ -23,6 +24,9 @@ export interface BuildingDef {
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
   elderSigns: Place[]
+  // In the order they are watched.
+  cameras: Camera[]
+  screens: Place[]
   monsters: MonsterSpawn[]
   maxMimics: number
   furnishings: Prop[]
@@ -64,6 +68,11 @@ const propOfJson = (item: FurnishingJson, rooms: BuildingJson['rooms'], strict: 
   return ornament(item.model, item.x, item.y, item.turn, item.lift)
 }
 
+const cameraOfJson = ({ room, at, turn, sweep, index }: CameraJson, rooms: BuildingJson['rooms']): Camera => {
+  const { x, y } = hungOn(rooms[room]!, { x: at[0], y: at[1] }, 'in')
+  return { room, x, y, turn, sweep, index }
+}
+
 // With `strict` off, a point outside every room gets no room instead of an error, so that an editor can still show it.
 export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
   const rooms = Object.fromEntries(Object.entries(json.rooms).map(([name, shape]) => [name, areaOf(shape)]))
@@ -98,6 +107,11 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
       communications: (json.sabotage.communications ?? []).map(station),
     },
     elderSigns: (json.elderSigns ?? []).map(station),
+    cameras: (json.cameras ?? [])
+      .filter(({ room }) => room in json.rooms)
+      .map((camera) => cameraOfJson(camera, json.rooms))
+      .sort((a, b) => a.index - b.index),
+    screens: (json.screens ?? []).map(station),
     maxMimics: json.maxMimics ?? 2,
     monsters: (json.monsters ?? []).map(({ kind, x, y }) => ({ kind, x: x + 0.5, y: y + 0.5 })),
     furnishings: json.furnishings.map((item) => propOfJson(item, json.rooms, strict)),
@@ -126,6 +140,7 @@ export const compile = (def: BuildingDef): Building => {
       def.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] })),
     ),
     ...def.elderSigns.map((station) => ({ station, model: ELDER_SIGN_MODEL })),
+    ...def.screens.map((station) => ({ station, model: SCREEN_MODELS[def.universe] })),
   ]
   const stationProps = stations.map(({ station, model }) => {
     const prop = station.prop ?? station
@@ -138,6 +153,7 @@ export const compile = (def: BuildingDef): Building => {
     ornament('bell', spawn.x, spawn.y),
     ...vents.map(({ x, y }) => ornament('vent', x, y)),
     ...stationProps,
+    ...def.cameras.map(({ x, y, turn }) => ornament(CAMERA_MODEL, x, y, turn, CAMERA_LIFT)),
     ...def.furnishings,
   ])
   const areas = [...Object.values(def.rooms), ...def.corridors]
@@ -211,6 +227,14 @@ const TASK_MODELS_OF: Record<Universe, Partial<Record<TaskKind, string>>> = {
 export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MODELS_OF[universe][kind] ?? TASK_MODELS[kind]
 
 export const ELDER_SIGN_MODEL = 'elder-sign'
+
+export const SCREEN_MODELS: Record<Universe, string> = {
+  historical: 'screen',
+  'science-fiction': 'screen-flat',
+  horror: 'screen-green',
+}
+export const CAMERA_MODEL = 'camera'
+export const CAMERA_LIFT = 1.1
 
 export const SABOTAGE_MODELS: Record<SabotageKind, string> = { lights: 'fuse-box', boiler: 'valve', communications: 'radio' }
 

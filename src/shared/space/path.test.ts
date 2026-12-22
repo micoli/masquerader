@@ -8,6 +8,7 @@ import { findPath } from './path'
 const building = compile(
   fromJson({
     ...(blank as unknown as BuildingJson),
+    screens: [],
     spawnRoom: 'hall',
     rooms: {
       hall: {
@@ -50,6 +51,7 @@ describe('findPath', () => {
     const narrow = compile(
       fromJson({
         ...(blank as unknown as BuildingJson),
+        screens: [],
         spawnRoom: 'north',
         rooms: { north: rect(2, 2, 6, 4), south: rect(2, 9, 6, 4) },
         corridors: [rect(4, 6, 2, 3)],

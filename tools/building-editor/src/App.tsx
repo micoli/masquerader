@@ -223,7 +223,7 @@ export const App = () => {
       }
       if (event.key.toLowerCase() !== 'r') return
       if (selection?.type === 'furnishing') return draft.change(rotate(json, selection.index))
-      if (selection?.type === 'station' || selection?.type === 'sabotage') return draft.change(turnPlace(json, selection))
+      if (selection && ['station', 'sabotage', 'screen', 'camera'].includes(selection.type)) return draft.change(turnPlace(json, selection))
       setOptions((current) => ({ ...current, turn: wrapTurn(current.turn + QUARTER_TURN) }))
     }
     window.addEventListener('keydown', press)

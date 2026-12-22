@@ -4,7 +4,9 @@ import { BUILDINGS, type Building, DEFAULT_BUILDING } from '../shared/building/b
 import { propOf } from '../shared/building/decor'
 import { TERROR_WHISPERS } from '../shared/core/config'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
+import { FrameLimiter } from './frameLimiter'
 import { CAMERA_OFFSET, viewSizeAt } from './gameView'
+import { HostClock } from './hostClock'
 import { Manor } from './manor'
 import { MonsterMeshes } from './monsterMeshes'
 import { Performances } from './performances'
@@ -16,6 +18,7 @@ import { StationMarkers } from './stationMarkers'
 import { lightingOf } from './universeLighting'
 
 const SHADOW_RANGE = 14
+const BACKGROUND_FRAMES_PER_SECOND = 30
 const SUN_OFFSET = new THREE.Vector3(6, 8, -2)
 
 // What a frame reads of a snapshot, worked out once when the snapshot arrives rather than on every frame.
@@ -57,6 +60,10 @@ export class GameRenderer {
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(DEFAULT_BUILDING.spawn.x, 0, DEFAULT_BUILDING.spawn.y)
   private readonly timer = new THREE.Timer()
+  private readonly clock = new HostClock()
+  private readonly limiter = new FrameLimiter(BACKGROUND_FRAMES_PER_SECOND)
+  private inBackground = false
+  private lastFrame = 0
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
   private derived: Derived | null = null
@@ -109,6 +116,11 @@ export class GameRenderer {
     this.goals = point ? [point] : []
   }
 
+  // Draws less often while the player looks at the cameras, which are a second scene to draw.
+  setInBackground(inBackground: boolean): void {
+    this.inBackground = inBackground
+  }
+
   setTaskLabel(label: (kind: TaskKind, step: number) => string): void {
     this.taskLabel = label
     if (this.snapshot) this.stations = this.stationsOf(this.snapshot)
@@ -116,6 +128,7 @@ export class GameRenderer {
 
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
+    this.clock.sync(snapshot.clock)
     if (snapshot.building !== this.building.id) this.rebuild(snapshot.building)
     const infos = new Map(snapshot.roster.map((info) => [info.id, info]))
     const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
@@ -243,9 +256,11 @@ export class GameRenderer {
   }
 
   private render(time: number): void {
+    recordFrame(time - this.lastFrame)
+    this.lastFrame = time
+    if (this.inBackground && !this.limiter.isDue(time)) return
     this.timer.update(time)
     const dt = this.timer.getDelta()
-    recordFrame(dt * 1000)
     const { snapshot, derived } = this
     if (snapshot && derived) this.syncMeshes(snapshot, derived, dt)
     const playing = snapshot?.phase === 'playing' ? snapshot : null
@@ -257,9 +272,10 @@ export class GameRenderer {
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)
     const self = derived?.self
-    this.manor.animate(time / 1000)
+    this.manor.animate(time / 1000, this.clock.now())
     const room = snapshot?.doors?.room ?? null
     this.doors.sync(this.building, room)
+    this.manor.setWatched(snapshot?.watched ?? [])
     this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room)
     if (self) this.focus.lerp(this.target.set(self.x, 0, self.y), Math.min(1, dt * 10))
     this.sun.target.position.copy(this.focus)

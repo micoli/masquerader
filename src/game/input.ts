@@ -35,7 +35,7 @@ export const toWorld = (right: number, up: number): Point => ({
 })
 
 // Physical key codes, so WASD also covers ZQSD on AZERTY layouts.
-export const readKeyboard = (): Point => {
+export const readKeyboard = ({ sideways = true } = {}): Point => {
   const { left, right, down, up } = getBindings()
-  return toWorld(axis(left, right), axis(down, up))
+  return toWorld(sideways ? axis(left, right) : 0, axis(down, up))
 }

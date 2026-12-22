@@ -35,6 +35,7 @@ import { TopMenu } from '../menu/TopMenu'
 import { outfitIn } from '../outfit/OutfitButton'
 import { RoleReveal } from '../roles/RoleReveal'
 import { useRoleReveal } from '../roles/useRoleReveal'
+import { SurveillanceModal } from '../surveillance/SurveillanceModal'
 import { RepairModal } from '../tasks/RepairModal'
 import { TaskModal } from '../tasks/TaskModal'
 import { taskLabel } from '../tasks/taskLabel'
@@ -45,6 +46,7 @@ import { sameSessionState } from './sameInterface'
 
 const INPUT_MS = 50
 const REPAIR = 'repair'
+const SURVEILLANCE = 'surveillance'
 const STILL: Point = { x: 0, y: 0 }
 
 interface Props {
@@ -112,7 +114,10 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
     [act],
   )
   const [openTask, setOpenTask] = useState<string | null>(null)
-  const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? null)
+  const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? (snapshot?.actions.screen ? SURVEILLANCE : null))
+  const watching = openTask === SURVEILLANCE && use === SURVEILLANCE
+  const watchingRef = useRef(false)
+  const lastCameraRef = useRef<number | null>(null)
   const openUsable = useCallback(() => {
     ignoreHeldKeys()
     const stick = stickRef.current
@@ -125,7 +130,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
   // Walking away or a meeting closes the task.
   const task = openTask === use ? snapshot?.tasks.find((candidate) => candidate.id === use) : undefined
   const repairing = openTask === REPAIR && use === REPAIR
-  const windowOpen = repairing || Boolean(task)
+  const windowOpen = repairing || watching || Boolean(task)
+  watchingRef.current = watching
   const alive = snapshot?.alive
   windowOpenRef.current = windowOpen
   const working = task?.id ?? null
@@ -172,7 +178,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
     const direction = (): Point => {
       const stick = stickRef.current
       if (!stickIgnoredRef.current && (stick.x || stick.y)) return stick
-      return activeRef.current ? readKeyboard() : STILL
+      // While watching, left and right change camera instead of walking away.
+      return activeRef.current ? readKeyboard({ sideways: !watchingRef.current }) : STILL
     }
     const timer = setInterval(() => {
       const next = direction()
@@ -189,6 +196,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
 
   useEffect(() => rendererRef.current?.setTaskLabel(label), [label])
   useEffect(() => rendererRef.current?.setGoal(goal ?? null), [goal])
+  useEffect(() => rendererRef.current?.setInBackground(watching), [watching])
   usePreparedPortraits(snapshot?.roster)
 
   return (
@@ -230,6 +238,18 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
             act({ kind: 'repair' })
             setOpenTask(null)
           }}
+          onClose={closeWindow}
+        />
+      )}
+      {watching && snapshot && (
+        <SurveillanceModal
+          session={session}
+          building={BUILDINGS[snapshot.building]!}
+          active={active}
+          scrambled={snapshot.sabotage?.kind === 'communications'}
+          trueColours={snapshot.settings.cameraTrueColours}
+          initial={lastCameraRef.current}
+          onWatch={(camera) => (lastCameraRef.current = camera)}
           onClose={closeWindow}
         />
       )}

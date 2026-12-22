@@ -1,5 +1,6 @@
 import type {
   BuildingJson,
+  CameraJson,
   DoorJson,
   FurnishingJson,
   PlaceJson,
@@ -9,6 +10,7 @@ import type {
 } from '../../../src/shared/building/buildingSchema'
 import { type Area, frontOf, isSideways, QUARTER_TURN, type Rect, wrapTurn } from '../../../src/shared/building/furnish'
 import { contains as areaContains, areaOf, isPolygonJson } from '../../../src/shared/building/geometry'
+import { wallNear } from '../../../src/shared/building/hangings'
 import { distanceToSegment, edgesOf } from '../../../src/shared/building/walls'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 
@@ -26,6 +28,8 @@ export type Selection =
   | { type: 'vent'; passage: number; index: number }
   | { type: 'sabotage'; kind: SabotageKind; index: number }
   | { type: 'door'; index: number }
+  | { type: 'camera'; index: number }
+  | { type: 'screen'; index: number }
 
 export const sameSelection = (a: Selection | null, b: Selection | null): boolean => !!a && !!b && JSON.stringify(a) === JSON.stringify(b)
 
@@ -121,6 +125,7 @@ export const placesOf = (b: BuildingJson): PlaceJson[] => [
   ...b.templates.flatMap((t) => t.stations),
   ...b.passages.flat(),
   ...Object.values(b.sabotage).flat(),
+  ...(b.screens ?? []),
 ]
 
 // A point of the map; an exact one sits on a point that already exists and is kept as it is, an aligned axis lies on the coordinate of one.
@@ -353,9 +358,12 @@ export const remove = (b: BuildingJson, s: Selection): BuildingJson => {
   if (s.type === 'room') {
     const { [s.name]: _, ...rooms } = b.rooms
     const furnishings = b.furnishings.filter((item) => item.kind !== 'hanging' || item.room !== s.name)
-    return { ...b, rooms, doors: b.doors.filter((door) => door.room !== s.name), furnishings }
+    const cameras = b.cameras?.filter((camera) => camera.room !== s.name)
+    return { ...b, rooms, doors: b.doors.filter((door) => door.room !== s.name), furnishings, ...(cameras && { cameras }) }
   }
   if (s.type === 'door') return { ...b, doors: without(b.doors, s.index) }
+  if (s.type === 'camera') return { ...b, cameras: without(b.cameras ?? [], s.index) }
+  if (s.type === 'screen') return { ...b, screens: without(b.screens ?? [], s.index) }
   if (s.type === 'corridor') return { ...b, corridors: without(b.corridors, s.index) }
   if (s.type === 'furnishing') return { ...b, furnishings: without(b.furnishings, s.index) }
   if (s.type === 'station') {
@@ -386,6 +394,7 @@ export const renameRoom = (b: BuildingJson, from: string, to: string): BuildingJ
     spawnRoom: b.spawnRoom === from ? to : b.spawnRoom,
     doors: b.doors.map((door) => (door.room === from ? { ...door, room: to } : door)),
     furnishings: b.furnishings.map((item) => (item.kind === 'hanging' && item.room === from ? { ...item, room: to } : item)),
+    ...(b.cameras && { cameras: b.cameras.map((camera) => (camera.room === from ? { ...camera, room: to } : camera)) }),
   }
 }
 
@@ -423,6 +432,7 @@ export const replacePlace = (b: BuildingJson, s: Selection, place: PlaceJson): B
   if (s.type === 'vent') {
     return { ...b, passages: b.passages.map((vents, i) => (i === s.passage ? vents.map((p, k) => (k === s.index ? place : p)) : vents)) }
   }
+  if (s.type === 'screen') return { ...b, screens: (b.screens ?? []).map((p, k) => (k === s.index ? place : p)) }
   if (s.type === 'sabotage') {
     return { ...b, sabotage: { ...b.sabotage, [s.kind]: pointsOf(b, s.kind).map((p, k) => (k === s.index ? place : p)) } }
   }
@@ -441,10 +451,25 @@ export const mapPlaces = (b: BuildingJson, fn: (place: PlaceJson, withDirection:
   sabotage: Object.fromEntries(
     Object.entries(b.sabotage).map(([kind, places]) => [kind, places.map((place) => fn(place, true))]),
   ) as BuildingJson['sabotage'],
+  ...(b.screens && { screens: b.screens.map((place) => fn(place, true)) }),
 })
+
+export const updateCamera = (b: BuildingJson, index: number, changes: Partial<CameraJson>): BuildingJson => ({
+  ...b,
+  cameras: (b.cameras ?? []).map((camera, i) => (i === index ? { ...camera, ...changes } : camera)),
+})
+
+// A camera stays on a wall: it goes to the one nearest to where it is moved.
+const movedCamera = (b: BuildingJson, index: number, dx: number, dy: number): BuildingJson => {
+  const camera = b.cameras?.[index]
+  if (!camera) return b
+  const wall = wallNear(b.rooms, { x: camera.at[0] + dx, y: camera.at[1] + dy }, Number.POSITIVE_INFINITY)
+  return wall ? updateCamera(b, index, { room: wall.room, at: wall.at }) : b
+}
 
 // Moves the selection; what a room holds moves by whole cells.
 export const move = (b: BuildingJson, s: Selection, dx: number, dy: number): BuildingJson => {
+  if (s.type === 'camera') return movedCamera(b, s.index, dx, dy)
   if (s.type === 'furnishing') {
     return { ...b, furnishings: b.furnishings.map((item, i) => (i === s.index ? shiftedItem(item, dx, dy) : item)) }
   }
@@ -480,6 +505,14 @@ export const move = (b: BuildingJson, s: Selection, dx: number, dy: number): Bui
       templates: carried.templates,
       passages: carried.passages,
       sabotage: carried.sabotage,
+      ...(carried.screens && { screens: carried.screens }),
+      ...(b.cameras && {
+        cameras: b.cameras.map((camera) =>
+          camera.room === s.name
+            ? { ...camera, at: [hundredth(camera.at[0] + dx), hundredth(camera.at[1] + dy)] as [number, number] }
+            : camera,
+        ),
+      }),
     }
   }
   const place = placeAtSelection(b, s)
@@ -490,11 +523,16 @@ export const placeAtSelection = (b: BuildingJson, s: Selection): PlaceJson | und
   if (s.type === 'station') return b.templates[s.template]?.stations[s.step]
   if (s.type === 'vent') return b.passages[s.passage]?.[s.index]
   if (s.type === 'sabotage') return pointsOf(b, s.kind)[s.index]
+  if (s.type === 'screen') return b.screens?.[s.index]
   return undefined
 }
 
 // A quarter turn of a station or sabotage prop.
 export const turnPlace = (b: BuildingJson, s: Selection): BuildingJson => {
+  if (s.type === 'camera') {
+    const turn = b.cameras?.[s.index]?.turn
+    return turn === undefined ? b : updateCamera(b, s.index, { turn: wrapTurn(turn + QUARTER_TURN) })
+  }
   const place = placeAtSelection(b, s)
   if (!place || s.type === 'vent') return b
   const turn = wrapTurn((place.turn ?? 0) + QUARTER_TURN)

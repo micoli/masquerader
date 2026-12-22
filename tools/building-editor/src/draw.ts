@@ -2,6 +2,7 @@ import { type Building, SABOTAGE_MODELS, taskModel } from '../../../src/shared/b
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { type Area, angleOf, type Rect } from '../../../src/shared/building/furnish'
 import { isPolygonJson } from '../../../src/shared/building/geometry'
+import { coneOf } from './cone'
 import { type DoorEnd, endsOf } from './doorEdits'
 import { corridorsOf, type Handle, rectAt, roomsOf, SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection, sameSelection, shapeAt } from './edits'
 import { alphaOf } from './focus'
@@ -280,6 +281,20 @@ export const draw = (
       ctx.moveTo(station.prop.x * CELL, station.prop.y * CELL)
       ctx.lineTo(station.x * CELL, station.y * CELL)
       ctx.stroke()
+    })
+    built.screens.forEach((s, index) => marker(ctx, s.x, s.y, '#38bdf8', 'TV', glow({ type: 'screen', index })))
+    built.cameras.forEach((camera) => {
+      const index = (json.cameras ?? []).findIndex((other) => other.index === camera.index)
+      const lines = coneOf(camera)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)'
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      lines.forEach(({ x, y }, i) => (i ? ctx.lineTo(x * CELL, y * CELL) : ctx.moveTo(x * CELL, y * CELL)))
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+      marker(ctx, camera.x, camera.y, '#38bdf8', String(camera.index), glow({ type: 'camera', index }))
     })
     built.templates.forEach(({ kind, stations }, template) =>
       stations.forEach((s, step) => marker(ctx, s.x, s.y, '#ffd60a', TASK_LETTER[kind] ?? '?', glow({ type: 'station', template, step }))),

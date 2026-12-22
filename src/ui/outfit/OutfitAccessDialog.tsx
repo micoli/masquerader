@@ -11,7 +11,7 @@ export const OutfitAccessDialog = ({ snapshot, onAct, onClose }: OutfitAccess & 
       universe={BUILDINGS[snapshot.building]?.universe}
       taken={taken}
       current={self?.color}
-      colourLocked={!self?.waiting}
+      colourLocked={snapshot.phase !== 'lobby' && !self?.waiting}
       onDress={(dress) => onAct({ kind: 'dress', ...dress })}
       onClose={onClose}
     />

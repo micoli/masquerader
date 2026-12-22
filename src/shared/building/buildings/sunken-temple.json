@@ -125,5 +125,16 @@
     {"kind":"furniture","model":"barrel","x":57,"y":15},
     {"kind":"furniture","model":"barrel","x":55.5,"y":14},
     {"kind":"furniture","model":"bust","x":55,"y":6}
+  ],
+  "cameras": [
+    {"room":"narthex","at":[8,10.5],"turn":12,"sweep":60,"index":1},
+    {"room":"nave","at":[23,2],"turn":0,"sweep":60,"index":2},
+    {"room":"archive","at":[23,21.5],"turn":12,"sweep":60,"index":3},
+    {"room":"sacristy","at":[38,12.5],"turn":0,"sweep":60,"index":4},
+    {"room":"boathouse","at":[53,21.5],"turn":12,"sweep":60,"index":5}
+  ],
+  "screens": [
+    {"x":7.5,"y":2.5},
+    {"x":47.5,"y":2.5,"turn":3}
   ]
 }

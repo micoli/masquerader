@@ -1,6 +1,7 @@
 import * as THREE from 'three'
-import { type Building, isWall } from '../shared/building/building'
+import { type Building, CAMERA_LIFT, CAMERA_MODEL, isWall } from '../shared/building/building'
 import type { FloorTexture, WallSkin } from '../shared/building/buildingSchema'
+import { headingOf } from '../shared/building/cameras'
 import { shutBy } from '../shared/building/doors'
 import { cellIn } from '../shared/building/geometry'
 import type { Point } from '../shared/core/types'
@@ -35,6 +36,16 @@ interface Tile extends Point {
   color: THREE.Color
 }
 
+interface Layer {
+  tiles: (Tile & { centre: Point; seen?: boolean })[]
+  mesh: THREE.InstancedMesh
+}
+
+const layerOf = (tiles: Tile[], mesh: THREE.InstancedMesh): Layer => ({
+  tiles: tiles.map((tile) => ({ ...tile, centre: { x: tile.x + 0.5, y: tile.y + 0.5 } })),
+  mesh,
+})
+
 const cellsOf = ({ width, height }: Building) =>
   Array.from({ length: width * height }, (_, i) => ({
     x: i % width,
@@ -60,14 +71,20 @@ const buildTiles = (tiles: Tile[], height: number, material = new THREE.MeshStan
 
 export class Manor {
   readonly group = new THREE.Group()
-  private readonly layers: { tiles: Tile[]; mesh: THREE.InstancedMesh }[]
+  private readonly layers: Layer[]
   private viewKey: string | null = null
   private readonly props: Props
   private readonly oblique: ObliqueWalls
   private readonly caps: VoidCaps
+  // The warning light of each camera.
+  private readonly lamps = new THREE.Group()
+  private watched: number[] = []
 
-  constructor(private readonly building: Building) {
-    this.props = new Props(SHADOW, building.props)
+  constructor(
+    private readonly building: Building,
+    private readonly shadow = SHADOW,
+  ) {
+    this.props = new Props(shadow, building.props)
     const cells = cellsOf(building)
     const { wallSkin } = building
     const floors = new Map<FloorTexture | undefined, Tile[]>()
@@ -90,17 +107,31 @@ export class Manor {
       const skin = wallSkinAt(building, { x: beside.x + 0.5, y: beside.y + 0.5 })
       wallTiles.set(skin, [...(wallTiles.get(skin) ?? []), { ...cell, color: wallColor(skin, cell.x, cell.y) }])
     })
-    const wallLayers = [...wallTiles].map(([skin, tiles]) => ({ tiles, mesh: buildTiles(tiles, WALL_HEIGHT, wallMaterial(skin)) }))
+    const wallLayers = [...wallTiles].map(([skin, tiles]) => layerOf(tiles, buildTiles(tiles, WALL_HEIGHT, wallMaterial(skin))))
     const floorLayers = [...floors].map(([texture, tiles]) => {
       const mesh = buildTiles(tiles, 0.1, new THREE.MeshStandardMaterial({ map: texture ? floorTexture(texture) : null }))
       mesh.position.y = -0.1
-      return { tiles, mesh }
+      return layerOf(tiles, mesh)
     })
     const lids = walls.map((cell) => ({ ...cell, color: capColor(wallSkin) }))
     const lidMesh = buildTiles(lids, LID_HEIGHT)
     lidMesh.position.y = WALL_HEIGHT - LID_HEIGHT / 2 + LID_LIFT
-    this.layers = [...floorLayers, ...wallLayers, { tiles: lids, mesh: lidMesh }]
-    this.group.add(this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
+    this.layers = [...floorLayers, ...wallLayers, layerOf(lids, lidMesh)]
+    const lamp = new THREE.SphereGeometry(0.07, 8, 6)
+    const glow = new THREE.MeshBasicMaterial({ color: 0xff2b2b })
+    building.cameras.forEach(({ x, y }) => {
+      const mesh = new THREE.Mesh(lamp, glow)
+      mesh.position.set(x, CAMERA_LIFT + 0.22, y)
+      mesh.visible = false
+      this.lamps.add(mesh)
+    })
+    this.group.add(this.lamps, this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
+  }
+
+  setWatched(watched: number[]): void {
+    if (watched.join() === this.watched.join()) return
+    this.watched = watched
+    this.viewKey = null
   }
 
   // Without a viewer, the whole manor is lit.
@@ -109,27 +140,46 @@ export class Manor {
     if (key === this.viewKey) return
     this.viewKey = key
     const shut = shutBy(shutRoom, this.building)
-    const isSeen = (point: Point) => !viewer || canSee(this.building, viewer, point, range, shut)
+    this.paint((point) => !viewer || canSee(this.building, viewer, point, range, shut))
+  }
+
+  // Lights what `isSeen` accepts; the key tells when that has changed. Each spot is always asked about with the same object.
+  lightWhere(key: string, isSeen: (point: Point) => boolean): void {
+    if (key === this.viewKey) return
+    this.viewKey = key
+    this.paint(isSeen)
+  }
+
+  private paint(isSeen: (point: Point) => boolean): void {
+    this.lamps.children.forEach(
+      (lamp, i) => (lamp.visible = this.watched.includes(this.building.cameras[i]!.index) && isSeen(this.building.cameras[i]!)),
+    )
     this.props.light(isSeen)
-    this.oblique.light(isSeen, SHADOW)
-    this.caps.light(isSeen, SHADOW)
+    this.oblique.light(isSeen, this.shadow)
+    this.caps.light(isSeen, this.shadow)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {
-      if (!tiles.length) return
       tiles.forEach((tile, i) => {
-        const seen = isSeen({ x: tile.x + 0.5, y: tile.y + 0.5 })
-        mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : SHADOW))
+        const seen = isSeen(tile.centre)
+        if (seen === tile.seen) return
+        tile.seen = seen
+        mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : this.shadow))
+        mesh.instanceColor!.needsUpdate = true
       })
-      mesh.instanceColor!.needsUpdate = true
     })
   }
 
-  animate(time: number): void {
+  // The time in seconds drives the props, the host's clock the cameras.
+  animate(time: number, clock: number): void {
+    this.building.cameras.forEach((camera) => this.props.aim(CAMERA_MODEL, camera, headingOf(camera, clock)))
     this.props.animate(time)
   }
 
   dispose(): void {
     this.props.dispose()
+    const lamp = this.lamps.children[0] as THREE.Mesh | undefined
+    lamp?.geometry.dispose()
+    ;(lamp?.material as THREE.Material | undefined)?.dispose()
     this.oblique.dispose()
     this.caps.dispose()
     this.layers.forEach(({ mesh }) => {

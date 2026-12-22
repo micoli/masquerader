@@ -225,6 +225,17 @@ describe('round', () => {
     expect(summary.players.find((p) => p.id === 'a')).toMatchObject({ fate: 'deserted', role: 'impostor' })
   })
 
+  it('sums up players under the name they last took', () => {
+    const world = startRound()
+    world.act('b', { kind: 'rename', name: 'during' })
+    world.disconnect('a')
+    run(world, REJOIN_SECONDS + 1)
+    const nameOf = (id: string) => world.snapshotFor('c').summary!.players.find((p) => p.id === id)!.name
+    expect(nameOf('b')).toBe('during')
+    world.act('c', { kind: 'rename', name: 'after' })
+    expect(nameOf('c')).toBe('after')
+  })
+
   it('sums up a boiler explosion', () => {
     const world = startRound()
     run(world, OPENING_SABOTAGE_COOLDOWN + 1)

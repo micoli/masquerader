@@ -3,9 +3,12 @@ import { type Outfit, sameOutfit } from '../shared/core/outfit'
 import type { PlayerInfo, PlayerState, Point } from '../shared/core/types'
 import { createBlobShadow } from './blobShadow'
 import { loadFigure } from './figure'
-import { createNameTag, disposeNameTag } from './nameTag'
+import { heightInFrame } from './heightInFrame'
+import { createNameTag, disposeNameTag, NAME_WORLD_HEIGHT } from './nameTag'
 
 const NAME_HEIGHT = 1.65
+const NAME_TOP = 0.85
+const NAME_PER_DISTANCE = 0.075
 const SMOOTHING = 15
 const FADE_SECONDS = 0.15
 const GHOST_LIFT = 0.35
@@ -73,6 +76,16 @@ export class PlayerMesh {
     const rest = state.performing ? 'interact-right' : 'idle'
     this.play(state.moving ? 'walk' : rest)
     this.mixer?.update(dt)
+  }
+
+  // A camera looking down would cut a name off the top of its picture, and blow up a close one.
+  keepNameInFrame(view: THREE.PerspectiveCamera): void {
+    const { x, z } = this.group.position
+    this.nameTag.position.y = Math.min(NAME_HEIGHT, heightInFrame(view, x, z, NAME_TOP))
+    const distance = Math.hypot(view.position.x - x, view.position.z - z)
+    const { width, height } = this.nameTag.material.map!.image as HTMLCanvasElement
+    const tall = Math.min(NAME_WORLD_HEIGHT, distance * NAME_PER_DISTANCE)
+    this.nameTag.scale.set((tall * width) / height, tall, 1)
   }
 
   lie({ x, y }: Point, flat = false): void {

@@ -1,0 +1,22 @@
+# 03: Surveillance round setting, warning light and lobby practice
+
+**Status:** done
+
+**Blocked by:** 01
+
+## Parent
+
+[Spec](../spec.md)
+
+## What to build
+
+Surveillance becomes a round setting, off by default. A light is on on each camera someone is watching. Screens work in lobby practice whatever the setting.
+
+## Acceptance criteria
+
+- [x] Off by default; screens and cameras then stay as decor and the host refuses to watch
+- [x] The setting is kept with the other host settings and survives host migration
+- [x] The snapshot carries one flag, never who nor which camera
+- [x] The light turns off when the last watcher leaves
+- [x] Screens work in the lobby with the setting off
+- [x] Strings in English and French; rules document updated

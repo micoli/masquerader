@@ -38,6 +38,9 @@ Only the listed values can be chosen, and only in the lobby.
 | Reveal the role of the ejected | yes, no | yes |
 | Collapsible meeting window | yes, no | no |
 | Visual tasks | yes, no | no |
+| Surveillance | yes, no | no |
+| Camera sight range | yes, no | yes |
+| Cameras in true colours | yes, no | no |
 | Communications sabotage | yes, no | no |
 | Doors sabotage | yes, no | no |
 | Host takeover | yes, no | no |
@@ -84,6 +87,15 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - While the communications are jammed, nobody shows anything: the task can be done, but proves nothing.
 - In the lobby, practising a visual task shows it too.
 - When the setting is off, nothing shows and the candelabra is not handed out.
+
+## Surveillance
+
+- A screen of the building shows its cameras, one at a time, with previous and next buttons (or the left and right keys). Living players and ghosts can watch; lost players cannot.
+- Each camera sweeps from side to side and shows the players, bodies and monsters in front of it, as far as a crewmate sees; walls and shut doors block it. Ghosts and players hidden in vents are never filmed.
+- The picture is tinted after the universe (black and white in a historical building, green in the horror one) unless the host asks for true colours.
+- The communications sabotage turns the picture to static. The lights sabotage, a darkened room and the Terror shorten how far a camera sees, the same for every watcher. With the camera sight range setting off, a camera sees as far as walls and shut doors let it, dark or not. Its picture then stays lit everywhere walls and doors let it reach, instead of following its sweep. Mimics and the madness creature fool the camera too.
+- A light is on on each camera someone is watching, without telling who watches.
+- Screens only work when the host turns surveillance on; in the lobby they always work.
 
 ## Station window
 

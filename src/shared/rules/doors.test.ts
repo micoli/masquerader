@@ -56,6 +56,7 @@ describe('doors', () => {
         passages: [],
         sabotage: { lights: [], boiler: [], communications: [] },
         furnishings: [],
+        screens: [],
       }),
     )
     const south = { x: 5, y: 11 }

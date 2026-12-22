@@ -210,6 +210,18 @@ _Avoid_: Perimeter, border
 A walkable link between rooms, named after the rooms it links.
 _Avoid_: Hallway
 
+**Camera**:
+A device hung on a wall of a room, sweeping from side to side, that shows what is in front of it on every screen. It is named after its room.
+_Avoid_: CCTV, painting, mirror
+
+**Screen**:
+A television of the building at which a living player or a ghost watches the cameras; its look and picture follow the universe.
+_Avoid_: Monitor, TV, admin table
+
+**Surveillance**:
+Watching the cameras at a screen, one at a time, in their order. A round setting, off unless the host turns it on.
+_Avoid_: Spying, security, camera mini-game
+
 **Lobby**:
 The waiting phase before a round, where the host sets the rules and anyone can practise.
 

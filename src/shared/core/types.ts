@@ -29,6 +29,7 @@ export type Action =
   | { kind: 'seal' }
   | { kind: 'free'; on: boolean }
   | { kind: 'vent' }
+  | { kind: 'watch'; camera: number | null }
   | { kind: 'crawl'; to: number }
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
@@ -228,6 +229,8 @@ export interface Actions {
   // A seized player within reach, who can be freed by holding the action.
   free: string | null
   vent: boolean
+  // At a screen, able to watch the cameras.
+  screen: boolean
   sabotage: boolean
   sabotageCooldown: number
   doors: boolean
@@ -281,6 +284,16 @@ export interface RoundSummary {
   players: PlayerSummary[]
 }
 
+// What the watched camera sees, kept apart from what the watcher sees themself.
+export interface SurveillanceView {
+  camera: number
+  // How far the camera sees now.
+  range: number
+  players: PlayerState[]
+  bodies: Body[]
+  monsters: MonsterView[]
+}
+
 export interface Snapshot {
   phase: Phase
   building: string
@@ -317,6 +330,11 @@ export interface Snapshot {
   sabotage: SabotageView | null
   doors: DoorsView | null
   vent: VentView | null
+  surveillance: SurveillanceView | null
+  // The host's time in seconds, which the cameras sweep by.
+  clock: number
+  // Whether anyone is watching a screen, never who nor which camera.
+  watched: number[]
   meeting: MeetingView | null
   winner: Winner | null
   roles: Record<string, Role> | null

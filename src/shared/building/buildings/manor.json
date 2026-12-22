@@ -75,7 +75,7 @@
     {"kind":"rings","stations":[{"x":31.5,"y":2,"turn":3}]},
     {"kind":"morse","stations":[{"x":15,"y":2}]},
     {"kind":"vials","stations":[{"x":33,"y":23.5}]},
-    {"kind":"codex","stations":[{"x":15,"y":12}]},
+    {"kind":"codex","stations":[{"x":15.5,"y":12}]},
     {"kind":"levers","stations":[{"x":3.5,"y":23.5}]}
   ],
   "passages": [
@@ -214,5 +214,16 @@
     {"kind":"furniture","model":"candelabra","x":22.5,"y":18,"turn":15,"width":1,"height":1},
     {"kind":"furniture","model":"plant","x":30.5,"y":7},
     {"kind":"furniture","model":"plant","x":32.5,"y":8.5}
+  ],
+  "cameras": [
+    {"room":"library","at":[4.5,1],"turn":1,"sweep":30,"index":1},
+    {"room":"gallery","at":[20.5,1.5],"turn":0,"sweep":30,"index":2},
+    {"room":"ballroom","at":[22,11.5],"turn":23,"sweep":60,"index":3},
+    {"room":"diningRoom","at":[20.5,31.5],"turn":12,"sweep":60,"index":4},
+    {"room":"chapel","at":[35.5,32],"turn":12,"sweep":60,"index":5},
+    {"room":"boilerRoom","at":[9.5,23],"turn":21,"sweep":30,"index":6}
+  ],
+  "screens": [
+    {"x":21.5,"y":12.5,"turn":0}
   ]
 }

@@ -43,7 +43,7 @@ const dim = (material: THREE.Material, shadow: number) => {
 
 export class Props {
   readonly group = new THREE.Group()
-  private readonly items: { spot: Prop; seen: boolean; parts: Part[]; steam: THREE.Object3D[] }[]
+  private readonly items: { spot: Prop; seen: boolean; parts: Part[]; steam: THREE.Object3D[]; object?: THREE.Object3D }[]
   private readonly motions: Motion[] = []
   private readonly materials: THREE.Material[] = []
 
@@ -57,9 +57,17 @@ export class Props {
 
   light(isSeen: (point: Point) => boolean): void {
     this.items.forEach((item) => {
-      item.seen = isSeen(item.spot)
+      const seen = isSeen(item.spot)
+      if (seen === item.seen) return
+      item.seen = seen
       this.paint(item)
     })
+  }
+
+  // Turns the prop of that model standing there.
+  aim(model: string, { x, y }: Point, angle: number): void {
+    const item = this.items.find(({ spot }) => spot.model === model && spot.x === x && spot.y === y)
+    if (item?.object) item.object.rotation.y = angle
   }
 
   animate(time: number): void {
@@ -92,6 +100,7 @@ export class Props {
       this.group.add(blob)
     }
     this.paint(item)
+    item.object = object
     this.group.add(object)
   }
 

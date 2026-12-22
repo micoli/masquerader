@@ -68,7 +68,7 @@ export class ManorStage {
       this.lastTime = time
       if (this.inGame) this.followAvatar(dt)
       else this.freeControls.update()
-      this.manor?.animate(time / 1000)
+      this.manor?.animate(time / 1000, time / 1000)
       this.renderer.render(this.scene, this.camera)
     })
   }
