@@ -4,7 +4,7 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 
 ## Recommended order
 
-1. Surveillance, to give the Butler and the Doorman company.
+1. The guest register, to give the cameras, the Butler and the Doorman company.
 
 ## Real life
 
@@ -19,7 +19,7 @@ The [real-life mode](real-life.md) is designed but not built. Left for later:
 ### Surveillance
 
 - **Guest register**: an admin table showing how many players are in each room.
-- **Paintings and mirrors**: cameras that show a room, watched from one station.
+- **Bots and cameras**: bots that watch screens, or avoid the cameras.
 
 ### Round settings
 

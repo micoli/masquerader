@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_BUILDING } from '../building/building'
+import { angleOf } from '../building/furnish'
 import { Sabotage } from '../rules/sabotage'
 import type { Player } from './player'
 import { World } from './world'
 
 const SCREEN = DEFAULT_BUILDING.screens[0]!
 const CAMERA = DEFAULT_BUILDING.cameras[0]!
-const FILMED = { x: CAMERA.x, y: CAMERA.y + 3 }
+// A point that far from the camera, at that angle of the direction it hangs in.
+const ahead = (distance: number, degrees = 0) => {
+  const angle = angleOf(CAMERA.turn) + (degrees * Math.PI) / 180
+  return { x: CAMERA.x + Math.sin(angle) * distance, y: CAMERA.y + Math.cos(angle) * distance }
+}
+const FILMED = ahead(3.5)
 
 const startRound = () => {
   const world = new World(() => 0.5)
@@ -88,7 +94,7 @@ describe('surveillance', () => {
   it('loses and finds a player as the camera sweeps', () => {
     const { world, players } = startRound()
     watch(world)
-    Object.assign(players.get('bob')!, { x: CAMERA.x + 3, y: CAMERA.y + 2 })
+    Object.assign(players.get('bob')!, ahead(2, 55))
     const seen = new Set<boolean>()
     for (let second = 0; second < 8; second++) {
       ;(world as unknown as { clock: number }).clock = second

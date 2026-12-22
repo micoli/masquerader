@@ -194,5 +194,15 @@
     {"kind":"furniture","model":"sofa","x":39,"y":26.5,"width":2,"turn":12,"height":1},
     {"kind":"furniture","model":"plant","x":38,"y":26.5},
     {"kind":"furniture","model":"plant","x":47,"y":26.5}
+  ],
+  "cameras": [
+    {"room":"kitchen","at":[1.5,21.5],"turn":6,"sweep":60,"index":1},
+    {"room":"room101","at":[6.25,1.5],"turn":0,"sweep":60,"index":2},
+    {"room":"restaurant","at":[24.5,28],"turn":12,"sweep":60,"index":3},
+    {"room":"room105","at":[46.75,1.5],"turn":0,"sweep":60,"index":4},
+    {"room":"lobby","at":[51.5,21.5],"turn":18,"sweep":60,"index":5}
+  ],
+  "screens": [
+    {"x":7.5,"y":2.5}
   ]
 }

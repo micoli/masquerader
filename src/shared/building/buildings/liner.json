@@ -242,5 +242,15 @@
     {"kind":"furniture","model":"plant","x":59,"y":11},
     {"kind":"furniture","model":"plant","x":52.5,"y":14},
     {"kind":"furniture","model":"plant","x":59,"y":14}
+  ],
+  "cameras": [
+    {"room":"engineRoom","at":[7.5,10],"turn":12,"sweep":60,"index":1},
+    {"room":"galley","at":[17.75,24.5],"turn":12,"sweep":60,"index":2},
+    {"room":"ballroom","at":[30.5,1.5],"turn":0,"sweep":60,"index":3},
+    {"room":"diningSaloon","at":[30.5,24.5],"turn":12,"sweep":60,"index":4},
+    {"room":"foreDeck","at":[52.75,10.5],"turn":0,"sweep":60,"index":5}
+  ],
+  "screens": [
+    {"x":6.5,"y":2.5}
   ]
 }

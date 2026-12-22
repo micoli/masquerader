@@ -184,5 +184,15 @@
     {"kind":"furniture","model":"barrel","x":36,"y":28},
     {"kind":"furniture","model":"barrel","x":36,"y":30},
     {"kind":"furniture","model":"boiler","x":30,"y":26}
+  ],
+  "cameras": [
+    {"room":"scriptorium","at":[7,9.5],"turn":12,"sweep":60,"index":1},
+    {"room":"belfry","at":[19.5,1.5],"turn":0,"sweep":60,"index":2},
+    {"room":"cloister","at":[19.5,21.5],"turn":12,"sweep":60,"index":3},
+    {"room":"crypt","at":[19.5,24.5],"turn":0,"sweep":60,"index":4},
+    {"room":"brewery","at":[32,31.5],"turn":12,"sweep":60,"index":5}
+  ],
+  "screens": [
+    {"x":6.5,"y":2.5}
   ]
 }

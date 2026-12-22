@@ -227,5 +227,15 @@
     {"kind":"furniture","model":"makeup-mirror","x":45,"y":2},
     {"kind":"furniture","model":"makeup-mirror","x":46,"y":2},
     {"kind":"furniture","model":"makeup-mirror","x":44,"y":2}
+  ],
+  "cameras": [
+    {"room":"cloakroom","at":[7.5,28.5],"turn":0,"sweep":60,"index":1},
+    {"room":"foyer","at":[23.25,36.5],"turn":12,"sweep":60,"index":2},
+    {"room":"stage","at":[27.5,12.5],"turn":12,"sweep":60,"index":3},
+    {"room":"dressingRoom","at":[47.5,12.5],"turn":12,"sweep":60,"index":4},
+    {"room":"greenRoom","at":[53.5,20.5],"turn":18,"sweep":60,"index":5}
+  ],
+  "screens": [
+    {"x":7.5,"y":2.5}
   ]
 }

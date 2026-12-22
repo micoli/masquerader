@@ -19,7 +19,7 @@ Open-source game in the browser reproducing Among Us mechanics with an original 
 - Sound played by Howler from the snapshot, in three buses with ducking while players speak: see [ADR 0016](adr/0016-sound-played-by-howler-from-the-snapshot.md).
 - Host migration to a successor kept up to date by the host, and rejoin links to take a place back from another device: see [ADR 0009](adr/0009-host-migration-to-a-replicated-successor.md).
 
-Out of scope: special roles, cameras and admin table, cosmetics.
+Out of scope: special roles, admin table, cosmetics. Cameras came later, see [.scratch/cameras](../.scratch/cameras/spec.md).
 
 ## Rules
 

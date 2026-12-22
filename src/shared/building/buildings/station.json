@@ -112,5 +112,15 @@
     {"kind":"furniture","model":"plant","x":41,"y":27},
     {"kind":"furniture","model":"plant","x":41,"y":28},
     {"kind":"furniture","model":"plant","x":40,"y":28}
+  ],
+  "cameras": [
+    {"room":"hangar","at":[8,33.5],"turn":12,"sweep":60,"index":1},
+    {"room":"bridge","at":[23,10.5],"turn":12,"sweep":60,"index":2},
+    {"room":"commons","at":[23,11.5],"turn":0,"sweep":60,"index":3},
+    {"room":"cryobay","at":[23,33.5],"turn":12,"sweep":60,"index":4},
+    {"room":"medbay","at":[38,10.5],"turn":12,"sweep":60,"index":5}
+  ],
+  "screens": [
+    {"x":7.5,"y":1.5}
   ]
 }

@@ -216,11 +216,13 @@
     {"kind":"furniture","model":"plant","x":32.5,"y":8.5}
   ],
   "cameras": [
-    {"room":"ballroom","at":[24,11.5],"turn":0,"sweep":60,"index":1},
-    {"room":"diningRoom","at":[20,31.5],"turn":12,"sweep":60,"index":2},
-    {"room":"library","at":[6,1],"turn":0,"sweep":30,"index":3}
+    {"room":"library","at":[4.5,1],"turn":1,"sweep":30,"index":1},
+    {"room":"gallery","at":[20.5,1.5],"turn":0,"sweep":30,"index":2},
+    {"room":"ballroom","at":[21.5,11.5],"turn":0,"sweep":60,"index":3},
+    {"room":"diningRoom","at":[20.5,31.5],"turn":12,"sweep":60,"index":4},
+    {"room":"chapel","at":[35,23],"turn":0,"sweep":60,"index":5}
   ],
   "screens": [
-    {"x":37,"y":12.5}
+    {"x":11.5,"y":3.5}
   ]
 }
