@@ -5,6 +5,7 @@ import { shutBy } from '../shared/building/doors'
 import { UNLIMITED_SIGHT_RANGE } from '../shared/core/config'
 import type { PlayerInfo, Point, Snapshot, SurveillanceView } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
+import { FrameLimiter } from './frameLimiter'
 import { HostClock } from './hostClock'
 import { Manor } from './manor'
 import { MonsterMeshes } from './monsterMeshes'
@@ -19,6 +20,7 @@ const HEIGHT = CAMERA_LIFT + 0.5
 const AIM = 3.5
 // The picture is lit again for every step of this angle the camera sweeps.
 const RELIGHT_ANGLE = Math.PI / 180
+const FRAMES_PER_SECOND = 30
 
 // The second view of the building, from the watched camera, showing only what the host says it films.
 export class SurveillanceRenderer {
@@ -33,8 +35,9 @@ export class SurveillanceRenderer {
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly timer = new THREE.Timer()
   private readonly clock = new HostClock()
+  private readonly limiter = new FrameLimiter(FRAMES_PER_SECOND)
   // Whether walls and range let the watched camera see a point, whichever way it aims.
-  private readonly reached = new Map<string, boolean>()
+  private readonly reached = new Map<Point, boolean>()
   private reachedFrom = ''
   private readonly resizeObserver: ResizeObserver
   private building: Building | null = null
@@ -103,17 +106,16 @@ export class SurveillanceRenderer {
     this.reachedFrom = from
     const shut = shutBy(room, building)
     const reaches = (point: Point) => {
-      const key = `${point.x},${point.y}`
-      const known = this.reached.get(key)
+      const known = this.reached.get(point)
       if (known !== undefined) return known
       const found = canSee(building, camera, point, range, shut)
-      this.reached.set(key, found)
+      this.reached.set(point, found)
       return found
     }
     // Without a range limit the floor stays still: a sweeping cone would make the tiles at its edges blink.
     if (range === UNLIMITED_SIGHT_RANGE) return manor.lightWhere(from, reaches)
     const step = Math.round(headingOf(camera, clock) / RELIGHT_ANGLE)
-    manor.lightWhere(`${from},${step}`, (point) => aimsAt(camera, clock, point) && reaches(point))
+    manor.lightWhere(`${from},${step}`, (point) => reaches(point) && aimsAt(camera, clock, point))
   }
 
   private aim(camera: Camera, clock: number): void {
@@ -163,8 +165,11 @@ export class SurveillanceRenderer {
   }
 
   private render(time: number): void {
-    this.timer.update(time)
     const { snapshot, building, manor } = this
+    // Static covers the whole picture.
+    if (snapshot?.sabotage?.kind === 'communications') return
+    if (!this.limiter.isDue(time)) return
+    this.timer.update(time)
     const feed = snapshot?.surveillance
     const camera = building?.cameras.find(({ index }) => index === feed?.camera)
     if (!snapshot || !building || !manor || !feed || !camera) return

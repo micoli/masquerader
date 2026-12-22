@@ -27,6 +27,7 @@ interface Oblique extends Segment {
 
 interface Piece {
   centre: Point
+  seen?: boolean
   color: THREE.Color
   first: number
 }
@@ -197,10 +198,13 @@ export class ObliqueWalls {
 
   private paint(isSeen: (point: Point) => boolean, shadow: number): void {
     const color = new THREE.Color()
-    this.pieces.forEach(({ centre, color: base, first }) => {
-      color.copy(base).multiplyScalar(isSeen(centre) ? 1 : shadow)
-      for (let i = 0; i < VERTICES_PER_FACE; i++) this.colors.setXYZ(first + i, color.r, color.g, color.b)
+    this.pieces.forEach((piece) => {
+      const seen = isSeen(piece.centre)
+      if (seen === piece.seen) return
+      piece.seen = seen
+      color.copy(piece.color).multiplyScalar(seen ? 1 : shadow)
+      for (let i = 0; i < VERTICES_PER_FACE; i++) this.colors.setXYZ(piece.first + i, color.r, color.g, color.b)
+      this.colors.needsUpdate = true
     })
-    this.colors.needsUpdate = true
   }
 }

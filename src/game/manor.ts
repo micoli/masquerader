@@ -36,6 +36,16 @@ interface Tile extends Point {
   color: THREE.Color
 }
 
+interface Layer {
+  tiles: (Tile & { centre: Point; seen?: boolean })[]
+  mesh: THREE.InstancedMesh
+}
+
+const layerOf = (tiles: Tile[], mesh: THREE.InstancedMesh): Layer => ({
+  tiles: tiles.map((tile) => ({ ...tile, centre: { x: tile.x + 0.5, y: tile.y + 0.5 } })),
+  mesh,
+})
+
 const cellsOf = ({ width, height }: Building) =>
   Array.from({ length: width * height }, (_, i) => ({
     x: i % width,
@@ -61,7 +71,7 @@ const buildTiles = (tiles: Tile[], height: number, material = new THREE.MeshStan
 
 export class Manor {
   readonly group = new THREE.Group()
-  private readonly layers: { tiles: Tile[]; mesh: THREE.InstancedMesh }[]
+  private readonly layers: Layer[]
   private viewKey: string | null = null
   private readonly props: Props
   private readonly oblique: ObliqueWalls
@@ -97,16 +107,16 @@ export class Manor {
       const skin = wallSkinAt(building, { x: beside.x + 0.5, y: beside.y + 0.5 })
       wallTiles.set(skin, [...(wallTiles.get(skin) ?? []), { ...cell, color: wallColor(skin, cell.x, cell.y) }])
     })
-    const wallLayers = [...wallTiles].map(([skin, tiles]) => ({ tiles, mesh: buildTiles(tiles, WALL_HEIGHT, wallMaterial(skin)) }))
+    const wallLayers = [...wallTiles].map(([skin, tiles]) => layerOf(tiles, buildTiles(tiles, WALL_HEIGHT, wallMaterial(skin))))
     const floorLayers = [...floors].map(([texture, tiles]) => {
       const mesh = buildTiles(tiles, 0.1, new THREE.MeshStandardMaterial({ map: texture ? floorTexture(texture) : null }))
       mesh.position.y = -0.1
-      return { tiles, mesh }
+      return layerOf(tiles, mesh)
     })
     const lids = walls.map((cell) => ({ ...cell, color: capColor(wallSkin) }))
     const lidMesh = buildTiles(lids, LID_HEIGHT)
     lidMesh.position.y = WALL_HEIGHT - LID_HEIGHT / 2 + LID_LIFT
-    this.layers = [...floorLayers, ...wallLayers, { tiles: lids, mesh: lidMesh }]
+    this.layers = [...floorLayers, ...wallLayers, layerOf(lids, lidMesh)]
     const lamp = new THREE.SphereGeometry(0.07, 8, 6)
     const glow = new THREE.MeshBasicMaterial({ color: 0xff2b2b })
     building.cameras.forEach(({ x, y }) => {
@@ -133,7 +143,7 @@ export class Manor {
     this.paint((point) => !viewer || canSee(this.building, viewer, point, range, shut))
   }
 
-  // Lights what `isSeen` accepts; the key tells when that has changed.
+  // Lights what `isSeen` accepts; the key tells when that has changed. Each spot is always asked about with the same object.
   lightWhere(key: string, isSeen: (point: Point) => boolean): void {
     if (key === this.viewKey) return
     this.viewKey = key
@@ -149,12 +159,13 @@ export class Manor {
     this.caps.light(isSeen, this.shadow)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {
-      if (!tiles.length) return
       tiles.forEach((tile, i) => {
-        const seen = isSeen({ x: tile.x + 0.5, y: tile.y + 0.5 })
+        const seen = isSeen(tile.centre)
+        if (seen === tile.seen) return
+        tile.seen = seen
         mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : this.shadow))
+        mesh.instanceColor!.needsUpdate = true
       })
-      mesh.instanceColor!.needsUpdate = true
     })
   }
 

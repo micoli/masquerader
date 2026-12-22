@@ -12,6 +12,7 @@ const SINK = 0.006
 // The part of the top inside one cell, lit like the closest point of the walls around it.
 interface Piece {
   rim: Point
+  seen?: boolean
   color: THREE.Color
   first: number
   count: number
@@ -110,11 +111,14 @@ export class VoidCaps {
 
   light(isSeen: (point: Point) => boolean, shadow: number): void {
     const color = new THREE.Color()
-    this.pieces.forEach(({ rim, color: base, first, count }) => {
-      color.copy(base).multiplyScalar(isSeen(rim) ? 1 : shadow)
-      for (let i = first; i < first + count; i++) this.colors.setXYZ(i, color.r, color.g, color.b)
+    this.pieces.forEach((piece) => {
+      const seen = isSeen(piece.rim)
+      if (seen === piece.seen) return
+      piece.seen = seen
+      color.copy(piece.color).multiplyScalar(seen ? 1 : shadow)
+      for (let i = piece.first; i < piece.first + piece.count; i++) this.colors.setXYZ(i, color.r, color.g, color.b)
+      this.colors.needsUpdate = true
     })
-    this.colors.needsUpdate = true
   }
 
   dispose(): void {

@@ -57,7 +57,9 @@ export class Props {
 
   light(isSeen: (point: Point) => boolean): void {
     this.items.forEach((item) => {
-      item.seen = isSeen(item.spot)
+      const seen = isSeen(item.spot)
+      if (seen === item.seen) return
+      item.seen = seen
       this.paint(item)
     })
   }
