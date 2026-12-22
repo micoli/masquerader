@@ -122,6 +122,14 @@ export const GLYPHS: Record<GlyphId, ReactNode> = {
       <path d="M11 12h10M18 12v3M21 12v2" />
     </>
   ),
+  sprinter: (
+    <>
+      <circle cx="15.5" cy="4.5" r="1.8" />
+      <path d="M8 9l4-2 3 2-3 5 3 3-1 5" />
+      <path d="M15 9l2 3h3M11 15l-2 3H5" />
+      <path d="M2 8h3M2 12h4" />
+    </>
+  ),
   jester: (
     <>
       <path d="M3 17 5 7l5 5 2-8 2 8 5-5 2 10z" />

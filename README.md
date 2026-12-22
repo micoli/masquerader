@@ -14,6 +14,8 @@ Work in progress: roles, kills, meetings, votes, tasks, sabotages, secret passag
 
 `npm run lan` serves the game over HTTPS on port 4173 of the local network, reloading on every change; accept the self-signed certificate on the phone.
 
+The game installs as an app: on an iPhone, open it in Safari, then Share > Add to Home Screen. The smallest supported screen is the iPhone SE (375 × 667 points), in both orientations. Reopening the app within three hours goes back to the game it was in, since iOS often closes apps left in the background.
+
 ## Development
 
 Requires Node.js 24 or later.

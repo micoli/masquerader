@@ -84,7 +84,7 @@ a {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -250,7 +250,7 @@ a {
 }
 
 .fullscreen {
-  height: 100dvh;
+  height: var(--visible-height, 100dvh);
 }
 .tutorial-overlay {
   position: fixed;
@@ -275,6 +275,7 @@ a {
 .viewport {
   position: absolute;
   inset: 0;
+  touch-action: none;
 }
 .top-menu {
   position: absolute;
@@ -1587,6 +1588,8 @@ span.recorded {
 }
 
 body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
   overscroll-behavior: none;
@@ -1598,7 +1601,7 @@ textarea,
   -webkit-user-select: text;
 }
 button {
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
 }
 kbd {
   font:
@@ -2512,6 +2515,28 @@ kbd {
 .notice.resume p {
   margin: 0;
 }
+.notice.resume button {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+.notice.resume button:disabled {
+  opacity: 1;
+}
+.search-progress {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: search-progress linear both;
+}
+@keyframes search-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
 @media (max-width: 480px) {
   .home-card h3 {
     font-size: 0.8rem;
@@ -2761,6 +2786,31 @@ kbd {
 .winner-mark {
   margin-left: 0.3rem;
   color: #fbbf24;
+}
+.role-index {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+}
+.role-index > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.role-index small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.role-index button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+.role-guide [id] {
+  scroll-margin-top: 0.8rem;
 }
 .role-guide {
   display: grid;

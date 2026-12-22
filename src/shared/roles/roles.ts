@@ -17,6 +17,7 @@ export const IMPOSTOR_ROLES = [
   'illusionist',
   'falseWitness',
   'valet',
+  'sprinter',
 ] as const
 export const NEUTRAL_ROLES = ['jester', 'blackmailer', 'gambler'] as const
 export const SPECIAL_ROLES = [...CREWMATE_ROLES, ...IMPOSTOR_ROLES, ...NEUTRAL_ROLES] as const
@@ -54,6 +55,7 @@ export const SPECS: Record<SpecialRole, RoleSpec> = {
   illusionist: { side: 'impostor', aim: 'none', rhythm: 'round' },
   falseWitness: { side: 'impostor', aim: 'player', rhythm: 'round' },
   valet: { side: 'impostor', aim: 'none', rhythm: 'round' },
+  sprinter: { side: 'impostor', aim: 'none', rhythm: 'passive' },
   jester: { side: 'neutral', aim: 'none', rhythm: 'passive' },
   blackmailer: { side: 'neutral', aim: 'none', rhythm: 'passive' },
   gambler: { side: 'neutral', aim: 'none', rhythm: 'passive' },

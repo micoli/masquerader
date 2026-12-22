@@ -1,13 +1,7 @@
 import { useI18n } from '../../i18n/language'
-import { CREWMATE_ROLES, IMPOSTOR_ROLES, NEUTRAL_ROLES } from '../../shared/roles/roles'
 import { RoleCard } from '../roles/RoleCard'
 import { LOVERS } from '../roles/roleGlyphs'
-
-const GROUPS = [
-  { title: 'crewmate', roles: CREWMATE_ROLES },
-  { title: 'impostor', roles: IMPOSTOR_ROLES },
-  { title: 'sideNeutral', roles: NEUTRAL_ROLES },
-] as const
+import { ROLE_GROUPS, roleAnchor } from './roleGroups'
 
 // Every special role as a card, for the help.
 export const RoleGuide = () => {
@@ -15,17 +9,21 @@ export const RoleGuide = () => {
 
   return (
     <div className="role-guide">
-      {GROUPS.map(({ title, roles }) => (
+      {ROLE_GROUPS.map(({ title, roles }) => (
         <section key={title}>
           <h3>{t[title]}</h3>
           {roles.map((role) => (
-            <RoleCard key={role} role={role} />
+            <div key={role} id={roleAnchor(role)}>
+              <RoleCard role={role} />
+            </div>
           ))}
         </section>
       ))}
       <section>
         <h3>{t.lovers.name}</h3>
-        <RoleCard role={LOVERS} />
+        <div id={roleAnchor(LOVERS)}>
+          <RoleCard role={LOVERS} />
+        </div>
       </section>
     </div>
   )

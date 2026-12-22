@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_BUILDING } from '../building/building'
 import { OPENING_KILL_COOLDOWN } from '../core/config'
 import type { Player } from '../core/player'
+import { SETTING_CHOICES, sanitize } from '../core/settings'
 import { World } from '../core/world'
 import { seeded } from '../sim/simulate'
 import { noChances, SPECIAL_ROLES, type SpecialRole } from './roles'
@@ -209,6 +210,23 @@ describe('special roles', () => {
     world.act('a', { kind: 'kill' })
     expect(world.snapshotFor('c').roster.find((p) => p.id === 'd')).toBeDefined()
     expect(players(world).get('e')!.alive).toBe(false)
+  })
+
+  it.each(SETTING_CHOICES.sprinterBoost)('makes the sprinter %i %% faster than the others, until they die', (sprinterBoost) => {
+    const world = round({ a: 'sprinter' })
+    world.settings = sanitize(world.settings, { sprinterBoost })
+    const spot = { ...players(world).get('b')! }
+    const stride = (id: string) => {
+      put(world, id, spot.x, spot.y)
+      world.setInput(id, { x: 1, y: 0 })
+      world.step(0.05)
+      return players(world).get(id)!.x - spot.x
+    }
+    const pace = stride('b')
+    expect(pace).toBeGreaterThan(0)
+    expect(stride('a')).toBeCloseTo(pace * (1 + sprinterBoost / 100))
+    players(world).get('a')!.alive = false
+    expect(stride('a')).toBeCloseTo(pace)
   })
 
   it('plays whole rounds between bots with every role on, and survives a save', () => {

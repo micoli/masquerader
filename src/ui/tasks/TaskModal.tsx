@@ -69,6 +69,8 @@ export const TaskModal = ({ task, practice, universe, onDone, onClose }: Props) 
   const touch = useIsTouch()
   const hint = taskHint(t, task.kind)
   const [helping, setHelping] = useState(() => touch && Boolean(hint) && !loadTaskHelpSeen(task.kind))
+  // A game that plays on its own must not start behind the help.
+  const [started, setStarted] = useState(!helping)
   // The parent passes a new callback on every snapshot.
   const finish = useRef(practice ? () => setSucceeded(true) : onDone)
   finish.current = practice ? () => setSucceeded(true) : onDone
@@ -89,6 +91,7 @@ export const TaskModal = ({ task, practice, universe, onDone, onClose }: Props) 
   const understood = () => {
     saveTaskHelpSeen(task.kind)
     setHelping(false)
+    setStarted(true)
   }
 
   const game = () => {
@@ -136,7 +139,7 @@ export const TaskModal = ({ task, practice, universe, onDone, onClose }: Props) 
           </>
         )}
         {!touch && hint && !succeeded && <p className="manor-hint">{hint}</p>}
-        <div hidden={helping}>{game()}</div>
+        {started && <div hidden={helping}>{game()}</div>}
       </div>
     </div>
   )

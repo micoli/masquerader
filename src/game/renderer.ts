@@ -116,7 +116,7 @@ export class GameRenderer {
     this.goals = point ? [point] : []
   }
 
-  // Draws less often while the player looks at the cameras, which are a second scene to draw.
+  // Draws less often while a window covers the scene: the cameras are a second scene to draw, the minigames have their own animations.
   setInBackground(inBackground: boolean): void {
     this.inBackground = inBackground
   }

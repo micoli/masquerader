@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { Session } from '../../net/session'
+import { SearchProgress } from './SearchProgress'
 
 // Finding a peer through the signaling relays can take a few seconds; offering to resume too early could start a second host.
 export const HOST_SEARCH_MS = 8000
@@ -35,6 +36,7 @@ export const ResumePrompt = ({ session, onResume, onDiscard, searchMs = HOST_SEA
     <div className="notice resume">
       <p>{t.resumePrompt}</p>
       <button type="button" disabled={!searched} onClick={onResume}>
+        {!searched && <SearchProgress durationMs={searchMs} />}
         {searched ? t.resumeGame : t.resumeSearching}
       </button>
     </div>
