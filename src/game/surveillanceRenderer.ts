@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { BUILDINGS, type Building, CAMERA_LIFT } from '../shared/building/building'
 import { aimsAt, CAMERA_FOV, type Camera, headingOf } from '../shared/building/cameras'
 import { shutBy } from '../shared/building/doors'
+import { UNLIMITED_SIGHT_RANGE } from '../shared/core/config'
 import type { PlayerInfo, Point, Snapshot, SurveillanceView } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
 import { HostClock } from './hostClock'
@@ -23,7 +24,7 @@ const RELIGHT_ANGLE = Math.PI / 180
 export class SurveillanceRenderer {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true })
   private readonly scene = new THREE.Scene()
-  private readonly view = new THREE.PerspectiveCamera(45, 1, 0.35, 40)
+  private readonly view = new THREE.PerspectiveCamera(45, 1, 0.35, 200)
   private readonly ambient = new THREE.AmbientLight()
   private readonly sun = new THREE.DirectionalLight()
   private readonly performances = new Performances()
@@ -109,6 +110,8 @@ export class SurveillanceRenderer {
       this.reached.set(key, found)
       return found
     }
+    // Without a range limit the floor stays still: a sweeping cone would make the tiles at its edges blink.
+    if (range === UNLIMITED_SIGHT_RANGE) return manor.lightWhere(from, reaches)
     const step = Math.round(headingOf(camera, clock) / RELIGHT_ANGLE)
     manor.lightWhere(`${from},${step}`, (point) => aimsAt(camera, clock, point) && reaches(point))
   }

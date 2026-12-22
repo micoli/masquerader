@@ -6,6 +6,8 @@ export const PLAYER_SPEED = 7
 export const SIGHT_RANGE = 6
 export const IMPOSTOR_SIGHT_RANGE = 8
 export const DARK_SIGHT_RANGE = 2.5
+// Finite, so that it survives the JSON of a snapshot.
+export const UNLIMITED_SIGHT_RANGE = 1000
 export const VENT_RANGE = 1.2
 export const BOILER_SECONDS = 45
 export const OPENING_SABOTAGE_COOLDOWN = 15

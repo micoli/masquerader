@@ -136,6 +136,7 @@ export const en: Messages = {
   confirmEjects: 'Reveal the role of the ejected',
   collapsibleMeeting: 'The meeting window can be collapsed',
   visualTasks: 'Visual tasks',
+  cameraSightLimit: 'Cameras limited by sight range',
   communicationsSabotage: 'Communications sabotage',
   doorsSabotage: 'Doors sabotage',
   hostMigration: 'Host takeover',

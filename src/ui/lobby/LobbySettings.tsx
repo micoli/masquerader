@@ -4,11 +4,22 @@ import { SettingChoice } from './SettingChoice'
 import { SettingToggle } from './SettingToggle'
 
 type Flag =
-  'confirmEjects' | 'collapsibleMeeting' | 'visualTasks' | 'surveillance' | 'communicationsSabotage' | 'doorsSabotage' | 'hostMigration'
+  | 'confirmEjects'
+  | 'collapsibleMeeting'
+  | 'visualTasks'
+  | 'surveillance'
+  | 'cameraSightLimit'
+  | 'communicationsSabotage'
+  | 'doorsSabotage'
+  | 'hostMigration'
 type Choice = keyof typeof SETTING_CHOICES
 
 const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages'; choices: Choice[]; flags: Flag[] }[] = [
-  { title: 'settingsRoles', choices: ['impostors', 'killCooldown', 'taskCount'], flags: ['visualTasks', 'surveillance'] },
+  {
+    title: 'settingsRoles',
+    choices: ['impostors', 'killCooldown', 'taskCount'],
+    flags: ['visualTasks', 'surveillance', 'cameraSightLimit'],
+  },
   { title: 'settingsMeetings', choices: ['discussionSeconds', 'votingSeconds'], flags: ['confirmEjects', 'collapsibleMeeting'] },
   { title: 'settingsSabotages', choices: [], flags: ['communicationsSabotage', 'doorsSabotage'] },
 ]

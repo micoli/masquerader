@@ -145,6 +145,7 @@ export const fr = {
   confirmEjects: "Révéler le rôle de l'éjecté",
   collapsibleMeeting: 'La fenêtre de réunion est repliable',
   visualTasks: 'Tâches visibles',
+  cameraSightLimit: 'Portée de vision des caméras',
   communicationsSabotage: 'Sabotage des communications',
   doorsSabotage: 'Sabotage des portes',
   hostMigration: "Reprise de l'hôte",

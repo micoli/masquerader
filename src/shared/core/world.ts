@@ -71,6 +71,7 @@ import {
   TERROR_SIGHT_FACTOR,
   TERROR_WAKING,
   TWO_IMPOSTOR_PLAYERS,
+  UNLIMITED_SIGHT_RANGE,
 } from './config'
 import { BOT_NAMES } from './identity'
 import { type Dress, sanitizeColor, sanitizeWardrobe, startingWardrobe, type Wardrobe } from './outfit'
@@ -848,8 +849,9 @@ export class World {
     }
   }
 
-  // Cameras see as far as a crewmate would, whoever is watching.
+  // Unless unlimited, cameras see as far as a crewmate would, whoever is watching.
   private cameraRange({ room }: Camera): number {
+    if (!this.settings.cameraSightLimit) return UNLIMITED_SIGHT_RANGE
     const unsettled = this.hasTerror() && this.terror >= TERROR_WAKING
     const dark = this.sabotage?.kind === 'lights' || this.powers.darkRoom === room
     return (dark ? DARK_SIGHT_RANGE : SIGHT_RANGE) * (unsettled ? TERROR_SIGHT_FACTOR : 1)

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_BUILDING } from '../building/building'
 import { angleOf } from '../building/furnish'
 import { Sabotage } from '../rules/sabotage'
+import { UNLIMITED_SIGHT_RANGE } from './config'
 import type { Player } from './player'
+import type { Settings } from './settings'
 import { World } from './world'
 
 const SCREEN = DEFAULT_BUILDING.screens[0]!
@@ -14,11 +16,11 @@ const ahead = (distance: number, degrees = 0) => {
 }
 const FILMED = ahead(3.5)
 
-const startRound = () => {
+const startRound = (changes: Partial<Settings> = {}) => {
   const world = new World(() => 0.5)
   for (const id of ['ann', 'bob', 'cat', 'dan']) world.add(id, id)
   world.forcedRoles.set('dan', 'impostor')
-  world.configure({ surveillance: true })
+  world.configure({ surveillance: true, ...changes })
   world.start()
   const players = (world as unknown as { players: Map<string, Player> }).players
   Object.assign(players.get('ann')!, { x: SCREEN.x, y: SCREEN.y })
@@ -145,5 +147,12 @@ describe('surveillance', () => {
     players.get('ann')!.role = 'impostor'
     expect(world.snapshotFor('ann').surveillance!.range).toBeLessThan(lit)
     expect(filmed(world)).not.toContain('bob')
+  })
+
+  it('sees without range limit when the host lifts it, even in the dark', () => {
+    const { world } = startRound({ cameraSightLimit: false })
+    watch(world)
+    sabotage(world, 'lights')
+    expect(world.snapshotFor('ann').surveillance!.range).toBe(UNLIMITED_SIGHT_RANGE)
   })
 })
