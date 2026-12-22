@@ -1,6 +1,6 @@
 # 02: Cameras sweep from side to side
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -14,8 +14,8 @@ Each camera oscillates around its direction by its amplitude, a full back-and-fo
 
 ## Acceptance criteria
 
-- [ ] Amplitudes of 0, 30, 60 and 90 degrees on each side
-- [ ] Two players watching the same camera see the same heading
-- [ ] A player enters and leaves the snapshot as the sweep passes over them
-- [ ] The prop in the building turns with the heading
-- [ ] Heading function tested
+- [x] Amplitudes of 0, 30, 60 and 90 degrees on each side
+- [x] Two players watching the same camera see the same heading
+- [x] A player enters and leaves the snapshot as the sweep passes over them
+- [x] The prop in the building turns with the heading
+- [x] Heading function tested

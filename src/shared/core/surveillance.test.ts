@@ -82,4 +82,16 @@ describe('surveillance', () => {
     watch(world)
     expect(filmed(World.restore(world.save()))).toContain('bob')
   })
+
+  it('loses and finds a player as the camera sweeps', () => {
+    const { world, players } = startRound()
+    watch(world)
+    Object.assign(players.get('bob')!, { x: CAMERA.x + 3, y: CAMERA.y + 2 })
+    const seen = new Set<boolean>()
+    for (let second = 0; second < 8; second++) {
+      ;(world as unknown as { clock: number }).clock = second
+      seen.add(filmed(world)!.includes('bob'))
+    }
+    expect([...seen].sort()).toEqual([false, true])
+  })
 })

@@ -1,9 +1,11 @@
 import * as THREE from 'three'
 import { BUILDINGS, type Building, CAMERA_LIFT } from '../shared/building/building'
-import { CAMERA_FOV, type Camera, films, headingOf } from '../shared/building/cameras'
+import { aimsAt, CAMERA_FOV, type Camera, headingOf } from '../shared/building/cameras'
 import { shutBy } from '../shared/building/doors'
 import { SIGHT_RANGE } from '../shared/core/config'
-import type { PlayerInfo, Snapshot, SurveillanceView } from '../shared/core/types'
+import type { PlayerInfo, Point, Snapshot, SurveillanceView } from '../shared/core/types'
+import { canSee } from '../shared/space/visibility'
+import { HostClock } from './hostClock'
 import { Manor } from './manor'
 import { MonsterMeshes } from './monsterMeshes'
 import { Performances } from './performances'
@@ -15,6 +17,8 @@ import { lightingOf } from './universeLighting'
 const UNFILMED = 0.04
 const HEIGHT = CAMERA_LIFT + 0.5
 const AIM = 3.5
+// The picture is lit again for every step of this angle the camera sweeps.
+const RELIGHT_ANGLE = Math.PI / 180
 
 // The second view of the building, from the watched camera, showing only what the host says it films.
 export class SurveillanceRenderer {
@@ -28,6 +32,10 @@ export class SurveillanceRenderer {
   private readonly monsters = new MonsterMeshes()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly timer = new THREE.Timer()
+  private readonly clock = new HostClock()
+  // Whether walls and range let the watched camera see a point, whichever way it aims.
+  private readonly reached = new Map<string, boolean>()
+  private reachedFrom = ''
   private readonly resizeObserver: ResizeObserver
   private building: Building | null = null
   private manor: Manor | null = null
@@ -45,6 +53,7 @@ export class SurveillanceRenderer {
 
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
+    this.clock.sync(snapshot.clock)
     if (snapshot.building !== this.building?.id) this.rebuild(snapshot.building)
   }
 
@@ -88,8 +97,25 @@ export class SurveillanceRenderer {
     this.view.updateProjectionMatrix()
   }
 
-  private aim(camera: Camera): void {
-    const heading = headingOf(camera)
+  private light(building: Building, manor: Manor, camera: Camera, room: string | null, clock: number): void {
+    const from = `${building.id},${camera.index},${room}`
+    if (from !== this.reachedFrom) this.reached.clear()
+    this.reachedFrom = from
+    const shut = shutBy(room, building)
+    const reaches = (point: Point) => {
+      const key = `${point.x},${point.y}`
+      const known = this.reached.get(key)
+      if (known !== undefined) return known
+      const found = canSee(building, camera, point, SIGHT_RANGE, shut)
+      this.reached.set(key, found)
+      return found
+    }
+    const step = Math.round(headingOf(camera, clock) / RELIGHT_ANGLE)
+    manor.lightWhere(`${from},${step}`, (point) => aimsAt(camera, clock, point) && reaches(point))
+  }
+
+  private aim(camera: Camera, clock: number): void {
+    const heading = headingOf(camera, clock)
     this.view.position.set(camera.x, HEIGHT, camera.y)
     this.view.lookAt(camera.x + Math.sin(heading) * AIM, 0, camera.y + Math.cos(heading) * AIM)
   }
@@ -142,11 +168,11 @@ export class SurveillanceRenderer {
     if (!snapshot || !building || !manor || !feed || !camera) return
     this.show(snapshot, feed, this.timer.getDelta())
     const room = snapshot.doors?.room ?? null
-    const shut = shutBy(room, building)
+    const clock = this.clock.now()
     this.doors.sync(building, room)
-    manor.lightWhere(`${camera.index},${room}`, (point) => films(building, camera, point, SIGHT_RANGE, shut))
-    manor.animate(time / 1000)
-    this.aim(camera)
+    this.light(building, manor, camera, room, clock)
+    manor.animate(time / 1000, clock)
+    this.aim(camera, clock)
     this.renderer.render(this.scene, this.view)
   }
 }

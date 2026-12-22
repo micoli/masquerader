@@ -329,6 +329,8 @@ export interface Snapshot {
   doors: DoorsView | null
   vent: VentView | null
   surveillance: SurveillanceView | null
+  // The host's time in seconds, which the cameras sweep by.
+  clock: number
   meeting: MeetingView | null
   winner: Winner | null
   roles: Record<string, Role> | null

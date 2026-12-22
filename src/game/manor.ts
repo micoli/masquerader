@@ -1,6 +1,7 @@
 import * as THREE from 'three'
-import { type Building, isWall } from '../shared/building/building'
+import { type Building, CAMERA_MODEL, isWall } from '../shared/building/building'
 import type { FloorTexture, WallSkin } from '../shared/building/buildingSchema'
+import { headingOf } from '../shared/building/cameras'
 import { shutBy } from '../shared/building/doors'
 import { cellIn } from '../shared/building/geometry'
 import type { Point } from '../shared/core/types'
@@ -137,7 +138,9 @@ export class Manor {
     })
   }
 
-  animate(time: number): void {
+  // The time in seconds drives the props, the host's clock the cameras.
+  animate(time: number, clock: number): void {
+    this.building.cameras.forEach((camera) => this.props.aim(CAMERA_MODEL, camera, headingOf(camera, clock)))
     this.props.animate(time)
   }
 

@@ -158,6 +158,7 @@ interface WorldState {
   monsters: Monster[]
   botCount: number
   host: string
+  clock: number
   director: DirectorState
   powers: PowersState
 }
@@ -202,6 +203,7 @@ export class World {
   // Seconds before each elder sign of the building can be used again.
   private signs: number[] = []
   private terrorDoorsIn = 0
+  private clock = 0
   private monsters: Monster[] = []
   private botCount = 0
   private readonly director = new BotDirector({
@@ -314,6 +316,7 @@ export class World {
       monsters: this.monsters,
       botCount: this.botCount,
       host: this.host,
+      clock: this.clock,
       director: this.director.save(),
       powers: this.powers.save(),
     }
@@ -593,6 +596,7 @@ export class World {
 
   step(dt: number): void {
     const before = this.landmarks()
+    this.clock += dt
     this.advanceTime(dt)
     if (this.landmarks() !== before) this.revision++
   }
@@ -792,6 +796,7 @@ export class World {
       doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
       vent: this.ventView(self),
       surveillance: this.surveillanceFor(self),
+      clock: this.clock,
       meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
@@ -820,7 +825,7 @@ export class World {
   private surveillanceFor(self: Player | undefined): SurveillanceView | null {
     const camera = self && this.current.cameras.find(({ index }) => index === self.watching)
     if (!camera) return null
-    const filmed = (point: Point) => films(this.current, camera, point, SIGHT_RANGE, this.shut())
+    const filmed = (point: Point) => films(this.current, camera, this.clock, point, SIGHT_RANGE, this.shut())
     return {
       camera: camera.index,
       players: [

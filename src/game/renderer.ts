@@ -5,6 +5,7 @@ import { propOf } from '../shared/building/decor'
 import { TERROR_WHISPERS } from '../shared/core/config'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { CAMERA_OFFSET, viewSizeAt } from './gameView'
+import { HostClock } from './hostClock'
 import { Manor } from './manor'
 import { MonsterMeshes } from './monsterMeshes'
 import { Performances } from './performances'
@@ -57,6 +58,7 @@ export class GameRenderer {
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(DEFAULT_BUILDING.spawn.x, 0, DEFAULT_BUILDING.spawn.y)
   private readonly timer = new THREE.Timer()
+  private readonly clock = new HostClock()
   private readonly resizeObserver: ResizeObserver
   private snapshot: Snapshot | null = null
   private derived: Derived | null = null
@@ -116,6 +118,7 @@ export class GameRenderer {
 
   update(snapshot: Snapshot): void {
     this.snapshot = snapshot
+    this.clock.sync(snapshot.clock)
     if (snapshot.building !== this.building.id) this.rebuild(snapshot.building)
     const infos = new Map(snapshot.roster.map((info) => [info.id, info]))
     const bodies = snapshot.bodies.map((body) => ({ ...body, key: `body-${body.id}` }))
@@ -257,7 +260,7 @@ export class GameRenderer {
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)
     const self = derived?.self
-    this.manor.animate(time / 1000)
+    this.manor.animate(time / 1000, this.clock.now())
     const room = snapshot?.doors?.room ?? null
     this.doors.sync(this.building, room)
     this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room)

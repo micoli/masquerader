@@ -12,12 +12,23 @@ export interface Camera extends Point {
 }
 
 export const CAMERA_FOV = Math.PI / 3
+// Seconds of a full swing to one side, to the other and back.
+export const SWEEP_SECONDS = 8
 
-// Where the camera aims, as the angle whose sine and cosine are the x and y of the direction.
-export const headingOf = ({ turn }: Camera): number => angleOf(turn)
+// Where the camera aims at a time, as the angle whose sine and cosine are the x and y of the direction.
+export const headingOf = ({ turn, sweep }: Camera, clock: number): number =>
+  angleOf(turn) + ((sweep * Math.PI) / 180) * Math.sin((2 * Math.PI * clock) / SWEEP_SECONDS)
 
 const angleBetween = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
 
-export const films = (building: Building, camera: Camera, point: Point, range = SIGHT_RANGE, shut?: Parameters<typeof canSee>[4]) =>
-  angleBetween(Math.atan2(point.x - camera.x, point.y - camera.y), headingOf(camera)) <= CAMERA_FOV / 2 &&
-  canSee(building, camera, point, range, shut)
+export const aimsAt = (camera: Camera, clock: number, point: Point): boolean =>
+  angleBetween(Math.atan2(point.x - camera.x, point.y - camera.y), headingOf(camera, clock)) <= CAMERA_FOV / 2
+
+export const films = (
+  building: Building,
+  camera: Camera,
+  clock: number,
+  point: Point,
+  range = SIGHT_RANGE,
+  shut?: Parameters<typeof canSee>[4],
+): boolean => aimsAt(camera, clock, point) && canSee(building, camera, point, range, shut)
