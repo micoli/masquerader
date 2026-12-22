@@ -287,6 +287,8 @@ export interface RoundSummary {
 // What the watched camera sees, kept apart from what the watcher sees themself.
 export interface SurveillanceView {
   camera: number
+  // How far the camera sees now.
+  range: number
   players: PlayerState[]
   bodies: Body[]
   monsters: MonsterView[]

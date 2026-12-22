@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_BUILDING } from '../building/building'
+import { Sabotage } from '../rules/sabotage'
 import type { Player } from './player'
 import { World } from './world'
 
@@ -117,5 +118,26 @@ describe('surveillance', () => {
     expect(world.snapshotFor('bob').watched).toBe(true)
     watch(world, null)
     expect(world.snapshotFor('bob').watched).toBe(false)
+  })
+
+  const sabotage = (world: World, kind: 'communications' | 'lights') => {
+    ;(world as unknown as { sabotage: Sabotage }).sabotage = new Sabotage(kind)
+  }
+
+  it('sends nothing filmed during the communications sabotage', () => {
+    const { world } = startRound()
+    watch(world)
+    sabotage(world, 'communications')
+    expect(filmed(world)).toEqual([])
+  })
+
+  it('sees less far in the dark, for impostors too', () => {
+    const { world, players } = startRound()
+    watch(world)
+    const lit = world.snapshotFor('ann').surveillance!.range
+    sabotage(world, 'lights')
+    players.get('ann')!.role = 'impostor'
+    expect(world.snapshotFor('ann').surveillance!.range).toBeLessThan(lit)
+    expect(filmed(world)).not.toContain('bob')
   })
 })

@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import { BUILDINGS, type Building, CAMERA_LIFT } from '../shared/building/building'
 import { aimsAt, CAMERA_FOV, type Camera, headingOf } from '../shared/building/cameras'
 import { shutBy } from '../shared/building/doors'
-import { SIGHT_RANGE } from '../shared/core/config'
 import type { PlayerInfo, Point, Snapshot, SurveillanceView } from '../shared/core/types'
 import { canSee } from '../shared/space/visibility'
 import { HostClock } from './hostClock'
@@ -97,8 +96,8 @@ export class SurveillanceRenderer {
     this.view.updateProjectionMatrix()
   }
 
-  private light(building: Building, manor: Manor, camera: Camera, room: string | null, clock: number): void {
-    const from = `${building.id},${camera.index},${room}`
+  private light(building: Building, manor: Manor, camera: Camera, range: number, room: string | null, clock: number): void {
+    const from = `${building.id},${camera.index},${range},${room}`
     if (from !== this.reachedFrom) this.reached.clear()
     this.reachedFrom = from
     const shut = shutBy(room, building)
@@ -106,7 +105,7 @@ export class SurveillanceRenderer {
       const key = `${point.x},${point.y}`
       const known = this.reached.get(key)
       if (known !== undefined) return known
-      const found = canSee(building, camera, point, SIGHT_RANGE, shut)
+      const found = canSee(building, camera, point, range, shut)
       this.reached.set(key, found)
       return found
     }
@@ -170,7 +169,7 @@ export class SurveillanceRenderer {
     const room = snapshot.doors?.room ?? null
     const clock = this.clock.now()
     this.doors.sync(building, room)
-    this.light(building, manor, camera, room, clock)
+    this.light(building, manor, camera, feed.range, room, clock)
     manor.animate(time / 1000, clock)
     this.aim(camera, clock)
     this.renderer.render(this.scene, this.view)

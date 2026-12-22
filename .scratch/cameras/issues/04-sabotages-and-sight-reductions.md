@@ -1,6 +1,6 @@
 # 04: Sabotages and sight reductions affect the cameras
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -14,7 +14,7 @@ The communications sabotage turns the picture to static and the host sends nothi
 
 ## Acceptance criteria
 
-- [ ] Static during communications, and no filmed data in the snapshot
-- [ ] Range shortened by lights, darkened room and Terror, the same for crewmate and impostor watchers
-- [ ] Mimics are filmed; names and colours stay blurred for a watcher inside the madness aura
-- [ ] Tested on the world
+- [x] Static during communications, and no filmed data in the snapshot
+- [x] Range shortened by lights, darkened room and Terror, the same for crewmate and impostor watchers
+- [x] Mimics are filmed; names and colours stay blurred for a watcher inside the madness aura
+- [x] Tested on the world

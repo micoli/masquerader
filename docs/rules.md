@@ -90,6 +90,7 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 
 - A screen of the building shows its cameras, one at a time, with previous and next buttons (or the left and right keys). Living players and ghosts can watch; lost players cannot.
 - Each camera sweeps from side to side and shows the players, bodies and monsters in front of it, as far as a crewmate sees; walls and shut doors block it. Ghosts and players hidden in vents are never filmed.
+- The communications sabotage turns the picture to static. The lights sabotage, a darkened room and the Terror shorten how far a camera sees, the same for every watcher. Mimics and the madness creature fool the camera too.
 - While anyone watches, a light is on on every camera, without telling who watches nor which camera.
 - Screens only work when the host turns surveillance on; in the lobby they always work.
 

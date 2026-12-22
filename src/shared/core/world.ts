@@ -4,7 +4,7 @@ import { PROFILES } from '../bots/difficulty'
 import { Suspicion } from '../bots/suspicion'
 import { Trail } from '../bots/trail'
 import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../building/building'
-import { films } from '../building/cameras'
+import { type Camera, films } from '../building/cameras'
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
@@ -826,9 +826,13 @@ export class World {
   private surveillanceFor(self: Player | undefined): SurveillanceView | null {
     const camera = self && this.current.cameras.find(({ index }) => index === self.watching)
     if (!camera) return null
-    const filmed = (point: Point) => films(this.current, camera, this.clock, point, SIGHT_RANGE, this.shut())
+    const range = this.cameraRange(camera)
+    // The communications sabotage cuts the picture.
+    if (this.sabotage?.kind === 'communications') return { camera: camera.index, range, players: [], bodies: [], monsters: [] }
+    const filmed = (point: Point) => films(this.current, camera, this.clock, point, range, this.shut())
     return {
       camera: camera.index,
+      range,
       players: [
         ...this.all()
           .filter((p) => !p.waiting && p.alive && !p.vent && filmed(p))
@@ -838,6 +842,13 @@ export class World {
       bodies: this.bodies.filter(filmed).map(({ id, x, y }) => ({ id, x, y })),
       monsters: this.monsters.filter((monster) => monster.kind !== 'mimic' && filmed(monster)).map(viewOfMonster),
     }
+  }
+
+  // Cameras see as far as a crewmate would, whoever is watching.
+  private cameraRange({ room }: Camera): number {
+    const unsettled = this.hasTerror() && this.terror >= TERROR_WAKING
+    const dark = this.sabotage?.kind === 'lights' || this.powers.darkRoom === room
+    return (dark ? DARK_SIGHT_RANGE : SIGHT_RANGE) * (unsettled ? TERROR_SIGHT_FACTOR : 1)
   }
 
   // Who hears whom, among the connected humans who turned voice chat on.

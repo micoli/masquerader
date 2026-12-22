@@ -245,6 +245,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
           session={session}
           building={BUILDINGS[snapshot.building]!}
           active={active}
+          scrambled={snapshot.sabotage?.kind === 'communications'}
           initial={lastCameraRef.current}
           onWatch={(camera) => (lastCameraRef.current = camera)}
           onClose={closeWindow}

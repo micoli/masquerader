@@ -7,10 +7,12 @@ interface Props {
   count: number
   onStep: (step: number) => void
   onClose: () => void
+  // The picture is lost to static.
+  scrambled?: boolean
   children?: ReactNode
 }
 
-export const SurveillanceWindow = ({ room, position, count, onStep, onClose, children }: Props) => {
+export const SurveillanceWindow = ({ room, position, count, onStep, onClose, scrambled, children }: Props) => {
   const { t } = useI18n()
   return (
     <div className="task-modal surveillance" role="dialog" aria-label={t.surveillance}>
@@ -20,7 +22,7 @@ export const SurveillanceWindow = ({ room, position, count, onStep, onClose, chi
         </button>
         <h3>{t.surveillance}</h3>
       </header>
-      <div className="surveillance-screen">{children}</div>
+      <div className={scrambled ? 'surveillance-screen scrambled' : 'surveillance-screen'}>{children}</div>
       <p className="surveillance-caption" role="status">
         {t.rooms[room] ?? room} · {position}/{count}
       </p>
