@@ -233,9 +233,11 @@
     {"room":"foyer","at":[23.25,36.5],"turn":12,"sweep":60,"index":2},
     {"room":"stage","at":[27.5,12.5],"turn":12,"sweep":60,"index":3},
     {"room":"dressingRoom","at":[47.5,12.5],"turn":12,"sweep":60,"index":4},
-    {"room":"greenRoom","at":[53.5,20.5],"turn":18,"sweep":60,"index":5}
+    {"room":"greenRoom","at":[53.5,20.5],"turn":18,"sweep":60,"index":5},
+    {"room":"auditorium","at":[27.97,27.5],"turn":12,"sweep":60,"index":6}
   ],
   "screens": [
-    {"x":7.5,"y":2.5}
+    {"x":7.5,"y":2.5},
+    {"x":15,"y":26,"turn":9}
   ]
 }

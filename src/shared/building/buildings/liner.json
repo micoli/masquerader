@@ -248,9 +248,12 @@
     {"room":"galley","at":[17.75,24.5],"turn":12,"sweep":60,"index":2},
     {"room":"ballroom","at":[30.5,1.5],"turn":0,"sweep":60,"index":3},
     {"room":"diningSaloon","at":[30.5,24.5],"turn":12,"sweep":60,"index":4},
-    {"room":"foreDeck","at":[52.75,10.5],"turn":0,"sweep":60,"index":5}
+    {"room":"foreDeck","at":[52.75,10.5],"turn":0,"sweep":60,"index":5},
+    {"room":"promenade","at":[42.5,12.09],"turn":20,"sweep":0,"index":6},
+    {"room":"stateroom","at":[53.15,24.5],"turn":15,"sweep":30,"index":7}
   ],
   "screens": [
-    {"x":6.5,"y":2.5}
+    {"x":6.5,"y":2.5},
+    {"x":53,"y":2,"turn":22}
   ]
 }

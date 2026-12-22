@@ -161,9 +161,12 @@
     {"room":"fountain","at":[23.5,22.5],"turn":9,"sweep":60,"index":2},
     {"room":"roseGarden","at":[27,8.5],"turn":12,"sweep":60,"index":3},
     {"room":"bandstand","at":[27,29.5],"turn":0,"sweep":60,"index":4},
-    {"room":"orangery","at":[52.5,19],"turn":18,"sweep":60,"index":5}
+    {"room":"orangery","at":[52.5,19],"turn":18,"sweep":60,"index":5},
+    {"room":"teaHouse","at":[44.5,10.56],"turn":18,"sweep":60,"index":6},
+    {"room":"statueCourt","at":[51.7,36.5],"turn":15,"sweep":30,"index":7}
   ],
   "screens": [
-    {"x":7.5,"y":5.5}
+    {"x":7.5,"y":5.5},
+    {"x":32.5,"y":14.5,"turn":6}
   ]
 }

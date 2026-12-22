@@ -153,7 +153,7 @@
     {"kind":"furniture","model":"chair","x":23.5,"y":17.5,"turn":6},
     {"kind":"furniture","model":"chair","x":25.5,"y":17.5,"turn":18},
     {"kind":"furniture","model":"table","x":30,"y":17.5},
-    {"kind":"furniture","model":"chair","x":29,"y":17.5,"turn":6},
+    {"kind":"furniture","model":"chair","x":29,"y":17.5,"turn":6,"width":1,"height":1},
     {"kind":"furniture","model":"chair","x":31,"y":17.5,"turn":18},
     {"kind":"furniture","model":"table","x":19,"y":24.5},
     {"kind":"furniture","model":"chair","x":18,"y":24.5,"turn":6},
@@ -200,9 +200,13 @@
     {"room":"room101","at":[6.25,1.5],"turn":0,"sweep":60,"index":2},
     {"room":"restaurant","at":[24.5,28],"turn":12,"sweep":60,"index":3},
     {"room":"room105","at":[46.75,1.5],"turn":0,"sweep":60,"index":4},
-    {"room":"lobby","at":[51.5,21.5],"turn":18,"sweep":60,"index":5}
+    {"room":"lobby","at":[51.5,21.5],"turn":18,"sweep":60,"index":5},
+    {"room":"hallway","at":[29.77,10],"turn":0,"sweep":60,"index":6},
+    {"room":"hallway","at":[51.5,11],"turn":19,"sweep":0,"index":7},
+    {"room":"hallway","at":[1.5,13.14],"turn":8,"sweep":0,"index":8}
   ],
   "screens": [
-    {"x":7.5,"y":2.5}
+    {"x":7.5,"y":2.5},
+    {"x":21.5,"y":15.5}
   ]
 }
