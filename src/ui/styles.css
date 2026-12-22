@@ -1971,7 +1971,7 @@ kbd {
 }
 .lobby-tabs {
   position: sticky;
-  top: -0.9rem;
+  top: -0.4rem;
   z-index: 2;
   display: flex;
   gap: 0.2rem;
@@ -2054,7 +2054,7 @@ kbd {
 }
 .outfit-inline .outfit-stage {
   position: sticky;
-  top: 2rem;
+  top: 2.5rem;
   z-index: 1;
   height: 6rem;
   flex: none;
@@ -2063,16 +2063,16 @@ kbd {
 }
 .outfit-inline .outfit-tabs {
   position: sticky;
-  top: 8.6rem;
+  top: 9.1rem;
   z-index: 1;
   flex: none;
-  box-shadow: 0 -0.6rem 0 #201b2e;
+  box-shadow: 0 -0.75rem 0 #201b2e;
 }
 .outfit-inline .outfit-tabs.outfit-universes {
-  top: 8.6rem;
+  top: 9.1rem;
 }
 .outfit-inline .outfit-tabs:not(.outfit-universes) {
-  top: 11.6rem;
+  top: 12.1rem;
 }
 .outfit-inline .outfit-tabs button {
   flex: 1 1 auto;
