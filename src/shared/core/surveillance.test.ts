@@ -117,13 +117,13 @@ describe('surveillance', () => {
     expect(world.snapshotFor('ann').actions.screen).toBe(false)
   })
 
-  it('tells everyone someone is watching, until they stop', () => {
+  it('tells everyone which cameras are watched, until they stop', () => {
     const { world } = startRound()
-    expect(world.snapshotFor('bob').watched).toBe(false)
+    expect(world.snapshotFor('bob').watched).toEqual([])
     watch(world)
-    expect(world.snapshotFor('bob').watched).toBe(true)
+    expect(world.snapshotFor('bob').watched).toEqual([CAMERA.index])
     watch(world, null)
-    expect(world.snapshotFor('bob').watched).toBe(false)
+    expect(world.snapshotFor('bob').watched).toEqual([])
   })
 
   const sabotage = (world: World, kind: 'communications' | 'lights') => {

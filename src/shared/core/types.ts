@@ -334,7 +334,7 @@ export interface Snapshot {
   // The host's time in seconds, which the cameras sweep by.
   clock: number
   // Whether anyone is watching a screen, never who nor which camera.
-  watched: boolean
+  watched: number[]
   meeting: MeetingView | null
   winner: Winner | null
   roles: Record<string, Role> | null

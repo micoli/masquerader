@@ -68,7 +68,7 @@ export class Manor {
   private readonly caps: VoidCaps
   // The warning light of each camera.
   private readonly lamps = new THREE.Group()
-  private watched = false
+  private watched: number[] = []
 
   constructor(
     private readonly building: Building,
@@ -118,8 +118,8 @@ export class Manor {
     this.group.add(this.lamps, this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
   }
 
-  setWatched(watched: boolean): void {
-    if (watched === this.watched) return
+  setWatched(watched: number[]): void {
+    if (watched.join() === this.watched.join()) return
     this.watched = watched
     this.viewKey = null
   }
@@ -141,7 +141,9 @@ export class Manor {
   }
 
   private paint(isSeen: (point: Point) => boolean): void {
-    this.lamps.children.forEach((lamp, i) => (lamp.visible = this.watched && isSeen(this.building.cameras[i]!)))
+    this.lamps.children.forEach(
+      (lamp, i) => (lamp.visible = this.watched.includes(this.building.cameras[i]!.index) && isSeen(this.building.cameras[i]!)),
+    )
     this.props.light(isSeen)
     this.oblique.light(isSeen, this.shadow)
     this.caps.light(isSeen, this.shadow)

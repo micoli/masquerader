@@ -797,7 +797,7 @@ export class World {
       vent: this.ventView(self),
       surveillance: this.surveillanceFor(self),
       clock: this.clock,
-      watched: this.all().some((p) => p.watching !== null),
+      watched: this.all().flatMap((p) => p.watching ?? []),
       meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,

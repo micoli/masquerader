@@ -10,7 +10,7 @@
 
 ## What to build
 
-Surveillance becomes a round setting, off by default. While anyone watches a screen, a light is on on every camera. Screens work in lobby practice whatever the setting.
+Surveillance becomes a round setting, off by default. A light is on on each camera someone is watching. Screens work in lobby practice whatever the setting.
 
 ## Acceptance criteria
 

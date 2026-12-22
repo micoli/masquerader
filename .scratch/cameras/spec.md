@@ -8,7 +8,7 @@ A player only knows what happened in front of their own eyes. Staying alive and 
 
 ## Solution
 
-**Cameras** hung on the walls of rooms sweep from side to side. A television-like **screen** in the building lets a living player or a ghost watch them, one at a time, with previous and next buttons: this is **surveillance**. Watching costs time and keeps the watcher away from their tasks, and a light on every camera warns that someone may be looking. The host turns surveillance on in the round settings; it is off by default.
+**Cameras** hung on the walls of rooms sweep from side to side. A television-like **screen** in the building lets a living player or a ghost watch them, one at a time, with previous and next buttons: this is **surveillance**. Watching costs time and keeps the watcher away from their tasks, and a light on the watched camera warns that someone is looking. The host turns surveillance on in the round settings; it is off by default.
 
 The terms are in the glossary and the replication choice in ADR 0017.
 
@@ -24,7 +24,7 @@ The terms are in the glossary and the replication choice in ADR 0017.
 8. As a player, I want the camera to sweep from side to side, the same way for everyone, so that timing matters.
 9. As a player, I want the picture black and white in the historical universe, in colour in science fiction, and green and white in horror.
 10. As a player, I want the screen to look like a cathode-ray set, a flat screen or a green cathode-ray set according to the universe.
-11. As a player, I want a light on every camera while anyone watches a screen, so that I know I may be filmed without knowing by which one.
+11. As a player, I want a light on each camera someone is watching, so that I know I am filmed without knowing by whom.
 12. As a player, I want the window closed by Escape, by moving or by a meeting, like other station windows.
 13. As a ghost, I want to use screens too.
 14. As a lost player, I cannot use screens.
@@ -48,7 +48,7 @@ The terms are in the glossary and the replication choice in ADR 0017.
 - **What a camera sees**: a pure function of camera, time and world state: inside the field of view, within range, not behind a wall or a shut door. Range is the normal crew sight, shortened by the lights sabotage and by a darkened room. It does not depend on who is watching.
 - **Replication** (ADR 0017): a new action tells the host which camera a player watches, or none. The host adds to that player's snapshot only the players, mimics, monsters and bodies that camera sees; vented players and ghosts are never filmed. The host refuses the action if the player is not at a screen, is lost, or surveillance is off outside the lobby. It stops the watching on a meeting, on leaving the screen and at the end of the round. The watched camera survives host migration.
 - **Filmed against seen**: what a camera shows must not leak into the watcher's own view of the building, minimap, sighting or trail memory.
-- **Watching light**: the snapshot carries a single flag, true while anyone watches, never who nor which camera.
+- **Watching light**: the snapshot carries the indexes of the watched cameras, never who watches them.
 - **Rendering**: a second perspective view of the same scene from the camera's place, high on the wall and tilted down, shown in the surveillance window. Walls that the isometric view cuts must hold up from any angle. A colour filter per universe applies to the picture only. Phones are a constraint: render the second view only while the window is open.
 - **Models**: screen and camera are new props of the Node props script; the screen has one variant per universe, chosen from the building's universe.
 - **Surveillance window**: a station window, with the existing rules for opening and closing. Left and right keys change camera and therefore do not close it; other movement does. It does not count as working on a task and shows no visual task.
