@@ -11,6 +11,7 @@ const startRound = () => {
   const world = new World(() => 0.5)
   for (const id of ['ann', 'bob', 'cat', 'dan']) world.add(id, id)
   world.forcedRoles.set('dan', 'impostor')
+  world.configure({ surveillance: true })
   world.start()
   const players = (world as unknown as { players: Map<string, Player> }).players
   Object.assign(players.get('ann')!, { x: SCREEN.x, y: SCREEN.y })
@@ -93,5 +94,28 @@ describe('surveillance', () => {
       seen.add(filmed(world)!.includes('bob'))
     }
     expect([...seen].sort()).toEqual([false, true])
+  })
+
+  it('does nothing unless the host turns it on, except in the lobby', () => {
+    const { world, players } = startRound()
+    world.backToLobby()
+    world.configure({ surveillance: false })
+    Object.assign(players.get('ann')!, { x: SCREEN.x, y: SCREEN.y })
+    watch(world)
+    expect(world.snapshotFor('ann').surveillance).not.toBeNull()
+    world.start()
+    Object.assign(players.get('ann')!, { x: SCREEN.x, y: SCREEN.y })
+    watch(world)
+    expect(world.snapshotFor('ann').surveillance).toBeNull()
+    expect(world.snapshotFor('ann').actions.screen).toBe(false)
+  })
+
+  it('tells everyone someone is watching, until they stop', () => {
+    const { world } = startRound()
+    expect(world.snapshotFor('bob').watched).toBe(false)
+    watch(world)
+    expect(world.snapshotFor('bob').watched).toBe(true)
+    watch(world, null)
+    expect(world.snapshotFor('bob').watched).toBe(false)
   })
 })

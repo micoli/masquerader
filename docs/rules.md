@@ -38,6 +38,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Reveal the role of the ejected | yes, no | yes |
 | Collapsible meeting window | yes, no | no |
 | Visual tasks | yes, no | no |
+| Surveillance | yes, no | no |
 | Communications sabotage | yes, no | no |
 | Doors sabotage | yes, no | no |
 | Host takeover | yes, no | no |
@@ -84,6 +85,13 @@ Two impostors need at least 7 players; below that, there is one whatever the set
 - While the communications are jammed, nobody shows anything: the task can be done, but proves nothing.
 - In the lobby, practising a visual task shows it too.
 - When the setting is off, nothing shows and the candelabra is not handed out.
+
+## Surveillance
+
+- A screen of the building shows its cameras, one at a time, with previous and next buttons (or the left and right keys). Living players and ghosts can watch; lost players cannot.
+- Each camera sweeps from side to side and shows the players, bodies and monsters in front of it, as far as a crewmate sees; walls and shut doors block it. Ghosts and players hidden in vents are never filmed.
+- While anyone watches, a light is on on every camera, without telling who watches nor which camera.
+- Screens only work when the host turns surveillance on; in the lobby they always work.
 
 ## Station window
 

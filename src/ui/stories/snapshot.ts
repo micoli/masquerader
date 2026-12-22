@@ -54,6 +54,7 @@ export const snapshotOf = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   vent: null,
   surveillance: null,
   clock: 0,
+  watched: false,
   meeting: null,
   winner: null,
   roles: null,

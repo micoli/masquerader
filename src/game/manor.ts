@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { type Building, CAMERA_MODEL, isWall } from '../shared/building/building'
+import { type Building, CAMERA_LIFT, CAMERA_MODEL, isWall } from '../shared/building/building'
 import type { FloorTexture, WallSkin } from '../shared/building/buildingSchema'
 import { headingOf } from '../shared/building/cameras'
 import { shutBy } from '../shared/building/doors'
@@ -66,6 +66,9 @@ export class Manor {
   private readonly props: Props
   private readonly oblique: ObliqueWalls
   private readonly caps: VoidCaps
+  // The warning light of each camera.
+  private readonly lamps = new THREE.Group()
+  private watched = false
 
   constructor(
     private readonly building: Building,
@@ -104,7 +107,21 @@ export class Manor {
     const lidMesh = buildTiles(lids, LID_HEIGHT)
     lidMesh.position.y = WALL_HEIGHT - LID_HEIGHT / 2 + LID_LIFT
     this.layers = [...floorLayers, ...wallLayers, { tiles: lids, mesh: lidMesh }]
-    this.group.add(this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
+    const lamp = new THREE.SphereGeometry(0.07, 8, 6)
+    const glow = new THREE.MeshBasicMaterial({ color: 0xff2b2b })
+    building.cameras.forEach(({ x, y }) => {
+      const mesh = new THREE.Mesh(lamp, glow)
+      mesh.position.set(x, CAMERA_LIFT + 0.22, y)
+      mesh.visible = false
+      this.lamps.add(mesh)
+    })
+    this.group.add(this.lamps, this.props.group, this.oblique.mesh, this.caps.mesh, ...this.layers.map((layer) => layer.mesh))
+  }
+
+  setWatched(watched: boolean): void {
+    if (watched === this.watched) return
+    this.watched = watched
+    this.viewKey = null
   }
 
   // Without a viewer, the whole manor is lit.
@@ -124,6 +141,7 @@ export class Manor {
   }
 
   private paint(isSeen: (point: Point) => boolean): void {
+    this.lamps.children.forEach((lamp, i) => (lamp.visible = this.watched && isSeen(this.building.cameras[i]!)))
     this.props.light(isSeen)
     this.oblique.light(isSeen, this.shadow)
     this.caps.light(isSeen, this.shadow)
@@ -146,6 +164,9 @@ export class Manor {
 
   dispose(): void {
     this.props.dispose()
+    const lamp = this.lamps.children[0] as THREE.Mesh | undefined
+    lamp?.geometry.dispose()
+    ;(lamp?.material as THREE.Material | undefined)?.dispose()
     this.oblique.dispose()
     this.caps.dispose()
     this.layers.forEach(({ mesh }) => {

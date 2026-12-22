@@ -215,6 +215,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   vent: null,
   surveillance: null,
   clock: 0,
+  watched: false,
   meeting: null,
   winner,
   roles: Object.fromEntries(summary.players.map((player) => [player.id, player.role])),

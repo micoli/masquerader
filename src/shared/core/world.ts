@@ -797,6 +797,7 @@ export class World {
       vent: this.ventView(self),
       surveillance: this.surveillanceFor(self),
       clock: this.clock,
+      watched: this.all().some((p) => p.watching !== null),
       meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
@@ -969,8 +970,10 @@ export class World {
     }
   }
 
+  // The lobby lets anyone try the screens, whatever the settings.
   private atScreen(player: Player): boolean {
-    return !isLost(player) && this.current.screens.some((screen) => distance(player, screen) <= TASK_RANGE)
+    const offered = this.phase === 'lobby' || this.settings.surveillance
+    return offered && !isLost(player) && this.current.screens.some((screen) => distance(player, screen) <= TASK_RANGE)
   }
 
   private stopWatching(): void {

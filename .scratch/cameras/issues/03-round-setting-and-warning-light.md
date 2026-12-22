@@ -1,6 +1,6 @@
 # 03: Surveillance round setting, warning light and lobby practice
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -14,9 +14,9 @@ Surveillance becomes a round setting, off by default. While anyone watches a scr
 
 ## Acceptance criteria
 
-- [ ] Off by default; screens and cameras then stay as decor and the host refuses to watch
-- [ ] The setting is kept with the other host settings and survives host migration
-- [ ] The snapshot carries one flag, never who nor which camera
-- [ ] The light turns off when the last watcher leaves
-- [ ] Screens work in the lobby with the setting off
-- [ ] Strings in English and French; rules document updated
+- [x] Off by default; screens and cameras then stay as decor and the host refuses to watch
+- [x] The setting is kept with the other host settings and survives host migration
+- [x] The snapshot carries one flag, never who nor which camera
+- [x] The light turns off when the last watcher leaves
+- [x] Screens work in the lobby with the setting off
+- [x] Strings in English and French; rules document updated

@@ -18,6 +18,7 @@ export interface Settings {
   confirmEjects: boolean
   collapsibleMeeting: boolean
   visualTasks: boolean
+  surveillance: boolean
   communicationsSabotage: boolean
   doorsSabotage: boolean
   hostMigration: boolean
@@ -37,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   confirmEjects: true,
   collapsibleMeeting: false,
   visualTasks: false,
+  surveillance: false,
   communicationsSabotage: false,
   doorsSabotage: false,
   hostMigration: false,
@@ -65,6 +67,7 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
   }
   if (typeof changes.confirmEjects === 'boolean') next.confirmEjects = changes.confirmEjects
   if (typeof changes.collapsibleMeeting === 'boolean') next.collapsibleMeeting = changes.collapsibleMeeting
+  if (typeof changes.surveillance === 'boolean') next.surveillance = changes.surveillance
   if (typeof changes.visualTasks === 'boolean') next.visualTasks = changes.visualTasks
   if (typeof changes.communicationsSabotage === 'boolean') next.communicationsSabotage = changes.communicationsSabotage
   if (typeof changes.doorsSabotage === 'boolean') next.doorsSabotage = changes.doorsSabotage
