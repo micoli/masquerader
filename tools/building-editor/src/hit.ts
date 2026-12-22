@@ -15,6 +15,10 @@ export const pick = (
   point = { x: x + 0.5, y: y + 0.5 },
 ): Selection | null => {
   if (built) {
+    const camera = built.cameras.find((c) => near(c, point))
+    if (camera) return { type: 'camera', index: (b.cameras ?? []).findIndex(({ index }) => index === camera.index) }
+    const screen = built.screens.findIndex((s) => near(s, point) || (!!s.prop && near(s.prop, point)))
+    if (screen >= 0) return { type: 'screen', index: screen }
     const furnishing = b.furnishings.findLastIndex((_item, i) => {
       const prop = built.props.find((p) => p === built.furnishings[i])
       if (prop?.cells.length) return prop.cells.some((c) => point.x >= c.x && point.x < c.x + 1 && point.y >= c.y && point.y < c.y + 1)

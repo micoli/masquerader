@@ -1,6 +1,7 @@
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { isPolygonJson } from '../../../src/shared/building/geometry'
 import { HANGING_LIFT } from '../../../src/shared/building/hangings'
+import { CameraFields } from './CameraFields'
 import { DoorTest } from './DoorTest'
 import { spanOf, withDoorSpan } from './doorEdits'
 import {
@@ -189,6 +190,7 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
         </>
       )}
       {selection?.type === 'furnishing' && <button onClick={() => onChange(rotate(json, selection.index))}>Rotate ↻ (R)</button>}
+      {selection?.type === 'camera' && <CameraFields json={json} index={selection.index} onChange={onChange} />}
       {place && selection && (
         <>
           <NumberField label="x" value={place.x} onChange={(x) => onChange(replacePlace(json, selection, { ...place, x: snapHalf(x) }))} />

@@ -1,6 +1,6 @@
 # 06: Place cameras and screens in the building editor
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 
@@ -14,8 +14,8 @@ The building editor hangs a camera on the inner face of a room wall, with direct
 
 ## Acceptance criteria
 
-- [ ] A new camera takes the next free index, which can be edited
-- [ ] A camera follows its wall when the room is moved or reshaped, as hangings do
-- [ ] The swept cone is drawn on the plan
-- [ ] Refused: cameras without a screen, a screen without cameras, duplicate indexes, a camera outside a room, an unreachable screen
-- [ ] Tests for the edits and each refusal
+- [x] A new camera takes the next free index, which can be edited
+- [x] A camera follows its wall when the room is moved or reshaped, as hangings do
+- [x] The swept cone is drawn on the plan
+- [x] Refused: cameras without a screen, a screen without cameras, duplicate indexes, a camera outside a room, an unreachable screen
+- [x] Tests for the edits and each refusal

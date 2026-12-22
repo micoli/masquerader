@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Building } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
+import { coneOf } from './cone'
 import { endsOf } from './doorEdits'
 import { corridorsOf, roomsOf, SABOTAGE_KINDS, SABOTAGE_MARKS, type Selection, sameSelection } from './edits'
 import { alphaOf, type Layer } from './focus'
@@ -185,6 +186,12 @@ export const buildOverlay = ({ json, built, selection, target, tool, hover, drag
       if (!lit({ type: 'furnishing', index })) return
       if (prop.cells.length) prop.cells.forEach((c) => add('furniture', frame(c.x, c.y, 1, 1, 1.1, ink({ type: 'furnishing', index }))))
       else add('furniture', frame(prop.x - 0.4, prop.y - 0.4, 0.8, 0.8, 0.6, ink({ type: 'furnishing', index })))
+    })
+    built.screens.forEach((s, index) => add('stations', ...pin(s.x, s.y, 0x38bdf8, 'TV', glow({ type: 'screen', index }))))
+    built.cameras.forEach((camera) => {
+      const index = (json.cameras ?? []).findIndex((other) => other.index === camera.index)
+      add('stations', loop(coneOf(camera), 0.08, 0x38bdf8))
+      add('stations', ...pin(camera.x, camera.y, 0x38bdf8, String(camera.index), glow({ type: 'camera', index })))
     })
     built.templates.forEach(({ kind, stations }, template) =>
       stations.forEach((s, step) =>

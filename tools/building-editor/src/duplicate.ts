@@ -113,7 +113,7 @@ const problems = (b: BuildingJson): number => {
 }
 
 const copied = (b: BuildingJson, s: Selection): Outcome | null => {
-  if (s.type === 'room' || s.type === 'corridor') return null
+  if (s.type === 'room' || s.type === 'corridor' || s.type === 'camera') return null
   if (s.type === 'door') return doorCopy(b, s.index)
   // A spot that brings no new problem is preferred, else the closest one that fits.
   const known = problems(b)

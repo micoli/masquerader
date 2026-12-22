@@ -66,6 +66,8 @@ export type FurnishingJson =
   | HangingJson
 
 // A camera hangs on the inner face of a room outline at `at`; `turn` is where it aims and `sweep` how far it swings each side, in degrees.
+export const CAMERA_SWEEPS = [0, 30, 60, 90]
+
 export interface CameraJson {
   room: string
   at: [number, number]

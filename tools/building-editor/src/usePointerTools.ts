@@ -27,7 +27,7 @@ import { pick } from './hit'
 import { cellsNear, magnetic, magneticCorner, magneticLine } from './magnet'
 import { anchorOf, type Cell, click, drawRect, erase, type Outcome, type ToolOptions } from './tools'
 
-const PROPS = ['furniture', 'station', 'vent', 'sabotage']
+const PROPS = ['furniture', 'station', 'vent', 'sabotage', 'screen', 'camera']
 
 // Where the pointer is: its cell, and the exact point of the map.
 export interface At {
@@ -255,7 +255,7 @@ export const usePointerTools = ({
     return rect ? handleAt(rect, hover) : null
   })()
 
-  const placing = ['furniture', 'station', 'vent', 'sabotage', 'spawn', 'erase'].includes(options.tool)
+  const placing = ['furniture', 'station', 'vent', 'sabotage', 'screen', 'camera', 'spawn', 'erase'].includes(options.tool)
   const movingItem = options.tool === 'select' && !!drag && !drag.resize && !drag.vertex && !drag.doorEnd
   const anchored = PROPS.includes(options.tool) || movingItem
   const cursor = !(placing || movingItem) ? null : anchored && pointed && hover ? anchorOf(pointed) : hover

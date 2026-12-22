@@ -102,6 +102,18 @@ const GROUPS: { title: string; tools: ToolInfo[] }[] = [
         icon: '★',
         hint: 'Click in the room where players start.',
       },
+      {
+        tool: 'screen',
+        label: 'Screen',
+        icon: '📺',
+        hint: 'Click the cell of the screen. It faces the chosen direction (R turns it) and players watch the cameras from the cell in front.',
+      },
+      {
+        tool: 'camera',
+        label: 'Camera',
+        icon: '◉',
+        hint: 'Click next to a wall of a room: the camera hangs on it and takes the next index. Select it to set its direction, sweep and index.',
+      },
     ],
   },
 ]
@@ -169,7 +181,7 @@ export const ToolPalette = ({ universe, options, models, pending, onChange }: Pr
           <input type="number" min={0} value={options.passage} onChange={(e) => set({ passage: Math.max(0, Number(e.target.value)) })} />
         </label>
       )}
-      {(options.tool === 'furniture' || options.tool === 'station' || options.tool === 'sabotage') && (
+      {(options.tool === 'furniture' || options.tool === 'station' || options.tool === 'sabotage' || options.tool === 'screen') && (
         <TurnDial turn={options.turn} withLabel={false} onChange={(turn) => set({ turn })} />
       )}
       {options.tool === 'furniture' && (
@@ -190,7 +202,7 @@ export const ToolPalette = ({ universe, options, models, pending, onChange }: Pr
                 <button className={tool === options.tool ? 'on' : undefined} onClick={() => set({ tool })}>
                   <span className="icon">{icon}</span>
                   {label}
-                  <kbd>{'1234567890'[TOOL_KEYS.indexOf(tool)]}</kbd>
+                  {'1234567890'[TOOL_KEYS.indexOf(tool)] && <kbd>{'1234567890'[TOOL_KEYS.indexOf(tool)]}</kbd>}
                 </button>
                 {tool === options.tool && toolFields()}
               </Fragment>
