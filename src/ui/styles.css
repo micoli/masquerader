@@ -2515,6 +2515,28 @@ kbd {
 .notice.resume p {
   margin: 0;
 }
+.notice.resume button {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+.notice.resume button:disabled {
+  opacity: 1;
+}
+.search-progress {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: search-progress linear both;
+}
+@keyframes search-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
 @media (max-width: 480px) {
   .home-card h3 {
     font-size: 0.8rem;
