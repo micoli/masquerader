@@ -7,6 +7,7 @@ import { sortRoster } from '../common/sortRoster'
 import { loadDress, saveDress } from '../common/storage'
 import { InviteShare } from '../menu/InviteShare'
 import { RenameButton } from '../menu/RenameButton'
+import { LobbyActiveRoles } from './LobbyActiveRoles'
 import { LobbyTutorialButtons } from './LobbyTutorialButtons'
 import { PracticeRoleToggle } from './PracticeRoleToggle'
 
@@ -74,6 +75,8 @@ export const LobbyPlayersTab = ({ snapshot, controls, code, onTutorial, onCollap
           )
         })}
       </ul>
+
+      <LobbyActiveRoles settings={snapshot.settings} />
 
       {onTutorial && <LobbyTutorialButtons onStart={onTutorial} />}
 

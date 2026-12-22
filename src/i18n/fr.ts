@@ -450,6 +450,7 @@ export const fr = {
     power: 'Quand l’un meurt, l’autre meurt aussi.',
   },
   loversWith: (name: string) => `Vous aimez ${name}.`,
+  activeRoles: 'Rôles activés',
   roleHeading: 'Rôles spéciaux',
   roleChance: 'Chance',
   roleChanceFor: (role: string) => `Chance : ${role}`,

@@ -438,6 +438,7 @@ export const en: Messages = {
     power: 'When one dies, so does the other.',
   },
   loversWith: (name: string) => `You love ${name}.`,
+  activeRoles: 'Active roles',
   roleHeading: 'Special roles',
   roleChance: 'Chance',
   roleChanceFor: (role: string) => `Chance: ${role}`,

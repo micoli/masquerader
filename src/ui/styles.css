@@ -1808,6 +1808,27 @@ kbd {
   color: var(--muted);
   font-size: 0.7rem;
 }
+.lobby-panel .active-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lobby-panel .active-roles li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  padding: 0.2rem;
+}
+.lobby-panel .active-roles small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.lobby-panel .active-roles .detail {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: calc(18px + 0.5rem);
+}
 .lobby-panel .start {
   width: 100%;
   flex: none;
