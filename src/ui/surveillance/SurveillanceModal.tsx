@@ -64,6 +64,7 @@ export const SurveillanceModal = ({ session, building, active, scrambled, initia
 
   return (
     <SurveillanceWindow
+      universe={building.universe}
       room={camera.room}
       position={position + 1}
       count={cameras.length}

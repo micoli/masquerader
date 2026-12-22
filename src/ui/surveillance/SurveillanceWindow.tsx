@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../../i18n/language'
+import type { Universe } from '../../shared/building/buildingSchema'
 
 interface Props {
+  universe: Universe
   room: string
   position: number
   count: number
@@ -12,10 +14,10 @@ interface Props {
   children?: ReactNode
 }
 
-export const SurveillanceWindow = ({ room, position, count, onStep, onClose, scrambled, children }: Props) => {
+export const SurveillanceWindow = ({ universe, room, position, count, onStep, onClose, scrambled, children }: Props) => {
   const { t } = useI18n()
   return (
-    <div className="task-modal surveillance" role="dialog" aria-label={t.surveillance}>
+    <div className="task-modal surveillance" data-universe={universe} role="dialog" aria-label={t.surveillance}>
       <header>
         <button aria-label={t.close} onClick={onClose}>
           ✕

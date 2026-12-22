@@ -140,7 +140,7 @@ export const compile = (def: BuildingDef): Building => {
       def.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] })),
     ),
     ...def.elderSigns.map((station) => ({ station, model: ELDER_SIGN_MODEL })),
-    ...def.screens.map((station) => ({ station, model: SCREEN_MODEL })),
+    ...def.screens.map((station) => ({ station, model: SCREEN_MODELS[def.universe] })),
   ]
   const stationProps = stations.map(({ station, model }) => {
     const prop = station.prop ?? station
@@ -228,7 +228,11 @@ export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MO
 
 export const ELDER_SIGN_MODEL = 'elder-sign'
 
-export const SCREEN_MODEL = 'screen'
+export const SCREEN_MODELS: Record<Universe, string> = {
+  historical: 'screen',
+  'science-fiction': 'screen-flat',
+  horror: 'screen-green',
+}
 export const CAMERA_MODEL = 'camera'
 export const CAMERA_LIFT = 1.1
 
