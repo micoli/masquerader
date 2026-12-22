@@ -196,7 +196,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
 
   useEffect(() => rendererRef.current?.setTaskLabel(label), [label])
   useEffect(() => rendererRef.current?.setGoal(goal ?? null), [goal])
-  useEffect(() => rendererRef.current?.setInBackground(watching), [watching])
+  useEffect(() => rendererRef.current?.setInBackground(windowOpen), [windowOpen])
   usePreparedPortraits(snapshot?.roster)
 
   return (
