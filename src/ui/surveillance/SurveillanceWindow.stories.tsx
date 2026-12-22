@@ -24,3 +24,4 @@ export const Historical: Story = {}
 export const ScienceFiction: Story = { args: { universe: 'science-fiction' } }
 export const Horror: Story = { args: { universe: 'horror' } }
 export const Scrambled: Story = { args: { scrambled: true } }
+export const TrueColours: Story = { args: { universe: 'horror', trueColours: true } }

@@ -137,6 +137,7 @@ export const en: Messages = {
   collapsibleMeeting: 'The meeting window can be collapsed',
   visualTasks: 'Visual tasks',
   cameraSightLimit: 'Cameras limited by sight range',
+  cameraTrueColours: 'Cameras in true colours',
   communicationsSabotage: 'Communications sabotage',
   doorsSabotage: 'Doors sabotage',
   hostMigration: 'Host takeover',

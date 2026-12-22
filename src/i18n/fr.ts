@@ -146,6 +146,7 @@ export const fr = {
   collapsibleMeeting: 'La fenêtre de réunion est repliable',
   visualTasks: 'Tâches visibles',
   cameraSightLimit: 'Portée de vision des caméras',
+  cameraTrueColours: 'Caméras en couleurs réelles',
   communicationsSabotage: 'Sabotage des communications',
   doorsSabotage: 'Sabotage des portes',
   hostMigration: "Reprise de l'hôte",

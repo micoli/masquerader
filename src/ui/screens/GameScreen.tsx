@@ -246,6 +246,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
           building={BUILDINGS[snapshot.building]!}
           active={active}
           scrambled={snapshot.sabotage?.kind === 'communications'}
+          trueColours={snapshot.settings.cameraTrueColours}
           initial={lastCameraRef.current}
           onWatch={(camera) => (lastCameraRef.current = camera)}
           onClose={closeWindow}

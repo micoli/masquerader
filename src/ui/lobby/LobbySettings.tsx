@@ -9,6 +9,7 @@ type Flag =
   | 'visualTasks'
   | 'surveillance'
   | 'cameraSightLimit'
+  | 'cameraTrueColours'
   | 'communicationsSabotage'
   | 'doorsSabotage'
   | 'hostMigration'
@@ -18,7 +19,7 @@ const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages
   {
     title: 'settingsRoles',
     choices: ['impostors', 'killCooldown', 'taskCount'],
-    flags: ['visualTasks', 'surveillance', 'cameraSightLimit'],
+    flags: ['visualTasks', 'surveillance', 'cameraSightLimit', 'cameraTrueColours'],
   },
   { title: 'settingsMeetings', choices: ['discussionSeconds', 'votingSeconds'], flags: ['confirmEjects', 'collapsibleMeeting'] },
   { title: 'settingsSabotages', choices: [], flags: ['communicationsSabotage', 'doorsSabotage'] },

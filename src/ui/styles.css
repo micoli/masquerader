@@ -3103,20 +3103,20 @@ kbd {
 }
 
 /* The picture follows the universe: black and white, colour, or green and white. */
-.surveillance[data-universe="historical"] .surveillance-screen > * {
+.surveillance[data-universe="historical"]:not([data-true-colours]) .surveillance-screen > * {
   filter: grayscale(1) contrast(1.15);
 }
 
-.surveillance[data-universe="horror"] .surveillance-screen {
+.surveillance[data-universe="horror"]:not([data-true-colours]) .surveillance-screen {
   position: relative;
   isolation: isolate;
 }
 
-.surveillance[data-universe="horror"] .surveillance-screen > * {
+.surveillance[data-universe="horror"]:not([data-true-colours]) .surveillance-screen > * {
   filter: grayscale(1) brightness(1.3);
 }
 
-.surveillance[data-universe="horror"] .surveillance-screen::before {
+.surveillance[data-universe="horror"]:not([data-true-colours]) .surveillance-screen::before {
   content: "";
   position: absolute;
   inset: 0;

@@ -12,13 +12,14 @@ interface Props {
   building: Building
   active: boolean
   scrambled: boolean
+  trueColours: boolean
   // The camera watched last time.
   initial: number | null
   onWatch: (camera: number) => void
   onClose: () => void
 }
 
-export const SurveillanceModal = ({ session, building, active, scrambled, initial, onWatch, onClose }: Props) => {
+export const SurveillanceModal = ({ session, building, active, scrambled, trueColours, initial, onWatch, onClose }: Props) => {
   const { cameras } = building
   const [position, setPosition] = useState(() =>
     Math.max(
@@ -71,6 +72,7 @@ export const SurveillanceModal = ({ session, building, active, scrambled, initia
       onStep={step}
       onClose={onClose}
       scrambled={scrambled}
+      trueColours={trueColours}
     >
       <div className="surveillance-feed" ref={containerRef} />
     </SurveillanceWindow>
