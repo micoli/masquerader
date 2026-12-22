@@ -143,6 +143,7 @@ export const fr = {
   impostors: 'Imposteurs',
   killCooldown: 'Délai entre meurtres (s)',
   poisonSeconds: 'Délai du poison (s)',
+  sprinterBoost: 'Vitesse en plus (%)',
   discussionSeconds: 'Discussion (s)',
   votingSeconds: 'Vote (s)',
   confirmEjects: "Révéler le rôle de l'éjecté",

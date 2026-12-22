@@ -163,6 +163,7 @@ Every role is off by default: a round with none plays as before. A power is used
 | Illusionist | Leaves a fake body that vanishes when reported, calling a meeting with no victim. | Once a round | Looks like the body of a living guest. |
 | False witness | In a meeting, posts a suspicion in another player's name, against any living player. | Once a round | The player sees it and can deny it. |
 | Valet | Cannot kill; brings an ejected impostor back to life at the spawn point. | Once a round | Useless until an impostor is ejected. |
+| Sprinter | Walks 10, 15, 20 or 25 % faster than everyone else while alive (host setting, 20 by default). | Passive | An attentive player can notice the pace. |
 
 ### Neutrals
 

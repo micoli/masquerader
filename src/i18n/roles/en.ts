@@ -113,6 +113,13 @@ export const enRoles: RoleTable = {
     use: 'Once a round',
     limit: 'Useless until an impostor is ejected.',
   },
+  sprinter: {
+    name: 'Sprinter',
+    action: 'Sprint',
+    power: 'Walks faster than everyone else, by the extra speed set by the host.',
+    use: 'Passive',
+    limit: 'An attentive player can notice the pace.',
+  },
   jester: {
     name: 'Jester',
     action: 'Jest',

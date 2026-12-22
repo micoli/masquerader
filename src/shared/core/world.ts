@@ -912,7 +912,9 @@ export class World {
     player.angle = Math.atan2(y, x)
     const step = player.alive && !player.waiting ? move : float
     const from = { x: player.x, y: player.y }
-    Object.assign(player, step(this.current, player, x * PLAYER_SPEED * dt, y * PLAYER_SPEED * dt, this.shut()))
+    const boost = player.alive && player.special === 'sprinter' ? this.settings.sprinterBoost : 0
+    const speed = PLAYER_SPEED * (1 + boost / 100)
+    Object.assign(player, step(this.current, player, x * speed * dt, y * speed * dt, this.shut()))
     if (this.phase === 'playing') this.record?.walk(player.id, distance(from, player))
   }
 

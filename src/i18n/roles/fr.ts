@@ -114,6 +114,13 @@ export const frRoles: RoleTable = {
     use: 'Une fois par manche',
     limit: 'Inutile tant qu’aucun imposteur n’a été éjecté.',
   },
+  sprinter: {
+    name: 'Sprinter',
+    action: 'Sprinter',
+    power: 'Se déplace plus vite que tous les autres, selon le bonus de vitesse réglé par l’hôte.',
+    use: 'Passif',
+    limit: 'Un joueur attentif peut remarquer son allure.',
+  },
   jester: {
     name: 'Bouffon',
     action: 'Bouffonnerie',

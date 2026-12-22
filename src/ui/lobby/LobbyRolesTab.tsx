@@ -58,6 +58,14 @@ export const LobbyRolesTab = ({ snapshot, controls, onAct, onTried }: Props) => 
                   onChange={controls && ((poisonSeconds: number) => controls.configure({ poisonSeconds }))}
                 />
               )}
+              {role === 'sprinter' && (
+                <SettingChoice
+                  label={t.sprinterBoost}
+                  value={settings.sprinterBoost}
+                  choices={SETTING_CHOICES.sprinterBoost}
+                  onChange={controls && ((sprinterBoost: number) => controls.configure({ sprinterBoost }))}
+                />
+              )}
             </LobbyRoleRow>
           ))}
         </section>

@@ -134,6 +134,7 @@ export const en: Messages = {
   impostors: 'Impostors',
   killCooldown: 'Kill cooldown (s)',
   poisonSeconds: 'Poison delay (s)',
+  sprinterBoost: 'Extra speed (%)',
   discussionSeconds: 'Discussion (s)',
   votingSeconds: 'Voting (s)',
   confirmEjects: 'Reveal the role of the ejected',

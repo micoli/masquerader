@@ -12,6 +12,7 @@ export const LobbyActiveRoles = ({ settings }: Props) => {
   const { t } = useI18n()
   const details: Partial<Record<SpecialRole, string>> = {
     poisoner: `${t.poisonSeconds} · ${settings.poisonSeconds}`,
+    sprinter: `${t.sprinterBoost} · ${settings.sprinterBoost}`,
   }
   const active: { id: GlyphId; name: string; chance: number; detail?: string }[] = SPECIAL_ROLES.filter(
     (role) => settings.roles[role] > 0,

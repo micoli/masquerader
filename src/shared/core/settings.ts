@@ -12,6 +12,7 @@ export interface Settings {
   impostors: number
   killCooldown: number
   poisonSeconds: number
+  sprinterBoost: number
   taskCount: number
   discussionSeconds: number
   votingSeconds: number
@@ -34,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   impostors: 1,
   killCooldown: 30,
   poisonSeconds: 20,
+  sprinterBoost: 20,
   taskCount: 4,
   discussionSeconds: 15,
   votingSeconds: 120,
@@ -56,6 +58,7 @@ export const SETTING_CHOICES = {
   impostors: [1, 2],
   killCooldown: [10, 20, 30, 45, 60],
   poisonSeconds: [5, 10, 15, 20],
+  sprinterBoost: [10, 15, 20, 25],
   taskCount: [2, 3, 4, 5, 6],
   discussionSeconds: [0, 15, 30, 60],
   votingSeconds: [30, 60, 120, 180],
