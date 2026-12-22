@@ -65,7 +65,12 @@ export const LobbyPlayersTab = ({ snapshot, controls, code, onTutorial, onCollap
           return (
             <li key={id} className={bot ? 'bot' : undefined}>
               {id === snapshot.selfId ? (
-                <RenameButton name={name} colour={{ value: color, taken, onChange: pickColour }} onRename={onRename}>
+                <RenameButton
+                  name={name}
+                  colour={{ value: color, taken, onChange: pickColour }}
+                  outfit={{ snapshot, onAct }}
+                  onRename={onRename}
+                >
                   {entry}
                 </RenameButton>
               ) : (
