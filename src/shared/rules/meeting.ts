@@ -1,7 +1,8 @@
 import { CHAT_HISTORY, CHAT_LENGTH, RESULT_SECONDS } from '../core/config'
 import type { Settings } from '../core/settings'
-import type { ChatEntry, MeetingView, Remark, RemarkEntry, Role, Stage, VoteResult } from '../core/types'
+import type { ChatEntry, ChatLine, MeetingView, Remark, RemarkEntry, Role, Stage, VoteResult } from '../core/types'
 import type { SpecialRole } from '../roles/roles'
+import type { TimedLine } from './ghostChat'
 
 // The quick remarks a human can post: noIdea names nobody, an alibi may name a companion, the others a suspect.
 export const QUICK_REMARKS: Remark[] = [
@@ -44,7 +45,8 @@ export class Meeting {
   private readonly votes = new Map<string, string | null>()
   private readonly skips = new Set<string>()
   private skippers: string[] = []
-  private readonly chat: (ChatEntry & { dead: boolean })[] = []
+  private readonly chat: (ChatEntry & { dead: boolean; at?: number })[] = []
+  private clock = 0
   // Unlike the chat, never trimmed: limits and counts last the whole meeting.
   private readonly remarks: Said[] = []
   // What each gambler bets on: a player, or null for nobody.
@@ -59,6 +61,11 @@ export class Meeting {
   ) {
     this.stage = settings.discussionSeconds ? 'discussion' : 'voting'
     this.remaining = settings.discussionSeconds || settings.votingSeconds
+  }
+
+  // Seconds since the meeting was called; a meeting saved by an older version had no clock.
+  get elapsed(): number {
+    return this.clock ?? 0
   }
 
   hasVoted(id: string): boolean {
@@ -96,7 +103,8 @@ export class Meeting {
     if (this.muted.has(entry.from)) return false
     if ('remark' in entry && !this.admits(entry.from, entry)) return false
     if ('remark' in entry) this.remarks.push({ ...entry, dead })
-    this.chat.push('text' in entry ? { ...entry, dead, text: entry.text.slice(0, CHAT_LENGTH) } : { ...entry, dead })
+    const line = { ...entry, dead, at: this.elapsed }
+    this.chat.push('text' in line ? { ...line, text: line.text.slice(0, CHAT_LENGTH) } : line)
     if (this.chat.length > CHAT_HISTORY) this.chat.shift()
     return true
   }
@@ -126,6 +134,7 @@ export class Meeting {
     specialOf: (id: string) => SpecialRole | null = () => null,
     exists: (id: string) => boolean = () => true,
   ): boolean {
+    this.clock = this.elapsed + dt
     this.remaining -= dt
     const expected = voters.filter((v) => v.alive && v.connected)
     this.skippers = expected.filter((v) => !v.bot).map((v) => v.id)
@@ -157,7 +166,15 @@ export class Meeting {
     return [...this.votes].find(([voter, voted]) => voted === target && roleOf(voter) === 'impostor')?.[0] ?? null
   }
 
-  viewFor(id: string, dead: boolean, archivist = false): MeetingView {
+  private chatFor(dead: boolean, thread: readonly TimedLine[]): ChatLine[] {
+    const heard = this.chat
+      .filter((entry) => dead || !entry.dead)
+      .map(({ dead: ghost, at = 0, ...entry }): TimedLine => (ghost ? { ...entry, at, ghost } : { ...entry, at }))
+    return [...thread, ...heard].sort((a, b) => a.at - b.at).map(({ at: _, ...line }) => line)
+  }
+
+  // The thread is the ghosts' own, mixed in for those allowed to read it.
+  viewFor(id: string, dead: boolean, archivist = false, thread: readonly TimedLine[] = []): MeetingView {
     return {
       caller: this.caller,
       body: this.body,
@@ -170,7 +187,7 @@ export class Meeting {
       },
       voted: [...this.votes.keys()],
       ownVote: this.votes.get(id),
-      chat: this.chat.filter((entry) => dead || !entry.dead).map(({ dead: ghost, ...entry }) => (ghost ? { ...entry, ghost } : entry)),
+      chat: this.chatFor(dead, dead ? thread : []),
       remarksAbout: this.remarksAbout(),
       said: this.remarks
         .filter((said) => said.from === id)

@@ -58,8 +58,16 @@ A hidden player who wins by killing or sabotaging the crew.
 _Avoid_: Traitor, killer
 
 **Ghost**:
-A dead or ejected player, who no longer votes and can only talk to other ghosts.
+A dead or ejected player, who no longer votes and can only talk to other ghosts and to waiting players.
 _Avoid_: Spectator
+
+**Prediction**:
+A ghost's guess at the next victim or the next ejected player, seen only by the ghosts until the end of the round.
+_Avoid_: Bet (the Gambler's power), wager
+
+**Follow**:
+A ghost's view centred on a living player instead of on themselves, their own place in the building unchanged.
+_Avoid_: Spectate, possess, stalk
 
 **Special role**:
 A role drawn on top of a player's team, giving a power or a goal of its own: a plain crewmate or impostor becomes, for instance, a Fortune teller or a Poisoner. Off unless the host gives it a chance.
@@ -443,6 +451,9 @@ The title of the players who used the most elder signs, at least two.
 
 **Grand reporter**:
 The title of the players who made the most true quick remarks, at least three.
+
+**Oracle**:
+The title of the ghosts who made the most right predictions, at least two.
 
 ### Sound
 

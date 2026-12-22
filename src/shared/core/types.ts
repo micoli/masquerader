@@ -147,6 +147,12 @@ export type ChatEntry = { from: string } & ({ text: string } | RemarkEntry)
 
 export type ChatLine = ChatEntry & { ghost?: true }
 
+export interface GhostChatView {
+  // Messages written since the start of the round, those no longer kept included.
+  total: number
+  lines: ChatLine[]
+}
+
 // Announced to everybody when a player changes name or outfit during a round; never carries a colour.
 export interface IdentityChange {
   id: number
@@ -335,6 +341,8 @@ export interface Snapshot {
   clock: number
   // Whether anyone is watching a screen, never who nor which camera.
   watched: number[]
+  // Between meetings, for ghosts and waiting players only; a meeting shows them the thread in its own chat.
+  ghostChat: GhostChatView | null
   meeting: MeetingView | null
   winner: Winner | null
   roles: Record<string, Role> | null

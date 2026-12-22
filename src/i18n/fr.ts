@@ -219,6 +219,8 @@ export const fr = {
   seenNearBody: 'Vu près du corps',
   ghostChat: 'Vous êtes un fantôme : seuls les fantômes vous lisent.',
   newMessages: 'Nouveaux messages',
+  ghostPanel: 'Fantômes',
+  unreadMessages: (count: number) => (count > 1 ? `${count} nouveaux messages` : '1 nouveau message'),
   taskCount: 'Charge de travail',
   use: 'Utiliser',
   spaceKey: 'Espace',

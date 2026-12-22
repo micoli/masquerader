@@ -1,0 +1,56 @@
+.ghost-panel {
+  position: absolute;
+  z-index: 6;
+  bottom: 6.5rem;
+  left: calc(var(--gutter) + 0.5rem);
+  width: min(19rem, calc(100% - 1rem));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+.ghost-panel > * {
+  pointer-events: auto;
+}
+.ghost-unread {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-left: 0.4rem;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.8em;
+  text-align: center;
+}
+.ghost-panel-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.ghost-panel .chat {
+  display: flex;
+  height: 12rem;
+  padding-left: 0;
+  border-left: 0;
+}
+.ghost-panel .chat ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ghost-panel .chat-menu-toggle {
+  display: none;
+}
+@container (max-height: 480px) {
+  .ghost-panel .chat {
+    height: 7rem;
+  }
+}

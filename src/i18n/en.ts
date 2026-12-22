@@ -210,6 +210,8 @@ export const en: Messages = {
   seenNearBody: 'Seen near the body',
   ghostChat: 'You are a ghost: only ghosts can read you.',
   newMessages: 'New messages',
+  ghostPanel: 'Ghosts',
+  unreadMessages: (count: number) => (count > 1 ? `${count} new messages` : '1 new message'),
   taskCount: 'Workload',
   use: 'Use',
   spaceKey: 'Space',

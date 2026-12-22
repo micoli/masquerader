@@ -27,6 +27,7 @@ import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
 import { BuildingVote } from '../rules/buildingVote'
 import { type Graveyard, heartbreak, slay } from '../rules/death'
+import { GhostChat } from '../rules/ghostChat'
 import { Meeting } from '../rules/meeting'
 import { postRemark } from '../rules/remarks'
 import { RoundRecord } from '../rules/roundRecord'
@@ -129,7 +130,7 @@ const viewOfMonster = ({ id, kind, x, y, angle, moving, as }: Monster): MonsterV
   ...(as ? { as } : {}),
 })
 
-const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
+const CLASSES = { Bot, BuildingVote, GhostChat, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
 
 // What a successor needs to resume the game, building objects included by reference.
 export interface WorldSave {
@@ -145,6 +146,7 @@ interface WorldState {
   players: Map<string, Player>
   bodies: Corpse[]
   meeting: Meeting | null
+  ghostChat: GhostChat
   buildingVote: BuildingVote | null
   winner: Winner | null
   record: RoundRecord | null
@@ -190,6 +192,7 @@ export class World {
   private identityCount = 0
   private bodies: Corpse[] = []
   private meeting: Meeting | null = null
+  private ghostChat = new GhostChat()
   private current: Building = DEFAULT_BUILDING
   private buildingVote: BuildingVote | null = null
   private winner: Winner | null = null
@@ -307,6 +310,7 @@ export class World {
       players: this.players,
       bodies: this.bodies,
       meeting: this.meeting,
+      ghostChat: this.ghostChat,
       buildingVote: this.buildingVote,
       winner: this.winner,
       record: this.record,
@@ -501,6 +505,7 @@ export class World {
         points: tasks.reduce((sum, task) => sum + task.stations.length * pointsOf(task), 0),
       })),
     )
+    this.ghostChat = new GhostChat()
     this.sabotage = null
     this.terror = 0
     this.signs = this.current.elderSigns.map(() => 0)
@@ -548,10 +553,10 @@ export class World {
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (action.kind === 'dress') return this.dress(player, action.wardrobe, action.color)
     if (action.kind === 'rename') return this.rename(player, action.name)
+    if (action.kind === 'chat') return this.chat(player, action.text)
     if (player.waiting) return
     if (action.kind === 'free') return void (player.freeing = !!action.on && player.alive && player.seized === null)
     if (action.kind === 'work') return void (player.working = isLost(player) ? null : action.id)
-    if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
     if (action.kind === 'skipDiscussion') return this.skipDiscussion(player)
@@ -764,7 +769,7 @@ export class World {
       settings: this.settings,
       identityChanges: this.identityChanges,
       roster: all
-        .filter((p) => !p.waiting || p === self)
+        .filter((p) => !p.waiting || p === self || omniscient)
         .map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
           id,
           name: blurred && id !== selfId ? BLURRED_NAME : name,
@@ -803,7 +808,8 @@ export class World {
       surveillance: this.surveillanceFor(self),
       clock: this.clock,
       watched: this.all().flatMap((p) => p.watching ?? []),
-      meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
+      ghostChat: omniscient && this.phase === 'playing' ? this.ghostChat.view() : null,
+      meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist', this.ghostChat.history()) ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
       specials: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.special ? [[p.id, p.special]] : []))) : null,
@@ -1239,6 +1245,7 @@ export class World {
     this.doors = null
     this.players.forEach((player) => (player.watching = null))
     this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.silenced())
+    this.ghostChat.settle()
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
     this.all().forEach((player) => this.release(player, 0))
@@ -1373,8 +1380,9 @@ export class World {
 
   private chat(player: Player, text: string): void {
     const trimmed = String(text).trim()
-    if (!this.meeting || !trimmed) return
-    this.meeting.say({ from: player.id, text: trimmed }, !player.alive)
+    if (!trimmed || (this.phase !== 'playing' && this.phase !== 'meeting')) return
+    if (!player.alive || player.waiting) return this.ghostChat.say(player.id, trimmed, this.meeting?.elapsed ?? 0)
+    this.meeting?.say({ from: player.id, text: trimmed }, false)
   }
 
   private remark(player: Player, remark: Remark, about: string | null, spot?: Spot): void {

@@ -226,11 +226,15 @@ Awakening gives no victory bonus. The **Seal keeper** title goes to the players 
 ## Meetings
 
 - A meeting starts with a discussion (skipped when set to 0 s), then a vote, then 6 s of result. It ends early when every living, connected player has voted.
-- Living players chat, up to 200 characters a message, and the last 50 messages are kept. Ghosts chat among themselves and only ghosts read them.
+- Living players chat, up to 200 characters a message, and the last 50 messages are kept. Ghosts read them too.
 - Living players can also post quick remarks: suspecting a player, having seen them near the body, an accusation (having seen them kill or use a vent, once per meeting), an alibi (the room or corridor where they were when the meeting was called, possibly with a companion, once per meeting), or a contradiction (another player's alibi is false: they were seen elsewhere). An alibi can be a lie.
 - Votes are secret until the vote closes. A vote cannot be changed. A vote can target a living player or skip.
 - The most voted target is ejected. A tie, or a skip in the lead, ejects nobody. The ejected player becomes a ghost, and their role is shown when it is set to be revealed. A special role is never shown.
 - A meeting removes all the bodies.
+
+## Ghosts
+
+- Ghosts and waiting players share one chat for the whole round, open between meetings as during them: up to 200 characters a message, the last 50 kept apart from those of the living. The living never receive it. A new ghost reads the earlier messages, and a meeting shows the thread mixed with what the living say.
 
 ## Voice
 

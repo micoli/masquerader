@@ -15,6 +15,7 @@ import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
 import { usePreparedPortraits } from '../common/usePreparedPortraits'
 import { EndScreen } from '../end/EndScreen'
+import { GhostPanel } from '../ghost/GhostPanel'
 import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
 import { DeathFlash } from '../hud/DeathFlash'
@@ -43,6 +44,8 @@ import { useVoiceChat } from '../voice/useVoiceChat'
 import { useVoiceRoute } from '../voice/useVoiceRoute'
 import { VoicePanel } from '../voice/VoicePanel'
 import { sameSessionState } from './sameInterface'
+
+const isPhone = () => window.matchMedia('(pointer: coarse), (max-width: 600px)').matches
 
 const INPUT_MS = 50
 const REPAIR = 'repair'
@@ -113,6 +116,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
     },
     [act],
   )
+  const [ghostPanelOpen, setGhostPanelOpen] = useState(() => !isPhone())
   const [openTask, setOpenTask] = useState<string | null>(null)
   const use = snapshot?.actions.repair ? REPAIR : (snapshot?.actions.use ?? (snapshot?.actions.screen ? SURVEILLANCE : null))
   const watching = openTask === SURVEILLANCE && use === SURVEILLANCE
@@ -209,6 +213,9 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && <RoomBadge snapshot={snapshot} />}
       {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
       {snapshot && <Notebook snapshot={snapshot} />}
+      {snapshot?.ghostChat && (
+        <GhostPanel chat={snapshot.ghostChat} roster={snapshot.roster} open={ghostPanelOpen} onToggle={setGhostPanelOpen} onAct={act} />
+      )}
       {snapshot && reveal.open && <RoleReveal snapshot={snapshot} onClose={reveal.hide} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
