@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/language'
-import type { Action, GhostChatView, PlayerInfo } from '../../shared/core/types'
+import type { Action, GhostChatView, PlayerInfo, Prediction } from '../../shared/core/types'
 import { Chat } from '../meeting/Chat'
+import { OthersPredictions } from './OthersPredictions'
+import { PredictionField } from './PredictionField'
 import './GhostPanel.css'
 
 interface Props {
   chat: GhostChatView
   roster: PlayerInfo[]
+  selfId: string
+  predictions: Record<string, Prediction>
+  // Waiting players only read the predictions.
+  canPredict: boolean
   open: boolean
   onToggle: (open: boolean) => void
   onAct: (action: Action) => void
 }
 
-export const GhostPanel = ({ chat, roster, open, onToggle, onAct }: Props) => {
+export const GhostPanel = ({ chat, roster, selfId, predictions, canPredict, open, onToggle, onAct }: Props) => {
   const { t } = useI18n()
   const [seen, setSeen] = useState(chat.total)
   const unread = open ? 0 : chat.total - seen
@@ -33,6 +39,13 @@ export const GhostPanel = ({ chat, roster, open, onToggle, onAct }: Props) => {
       </button>
       {open && (
         <div className="ghost-panel-body">
+          {canPredict && (
+            <>
+              <PredictionField about="victim" roster={roster} prediction={predictions[selfId]} onAct={onAct} />
+              <PredictionField about="ejected" roster={roster} prediction={predictions[selfId]} onAct={onAct} />
+            </>
+          )}
+          <OthersPredictions predictions={predictions} roster={roster} selfId={selfId} />
           <Chat
             entries={chat.lines}
             roster={roster}

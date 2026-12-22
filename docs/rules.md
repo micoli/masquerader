@@ -236,6 +236,11 @@ Awakening gives no victory bonus. The **Seal keeper** title goes to the players 
 
 - Ghosts and waiting players share one chat for the whole round, open between meetings as during them: up to 200 characters a message, the last 50 kept apart from those of the living. The living never receive it. A new ghost reads the earlier messages, and a meeting shows the thread mixed with what the living say.
 - A ghost can follow a living player, bots and players hidden in a secret passage included: the view and the ears go to that player, not the ghost itself. Two rebindable keys (Q and T by default) or buttons go to the previous or next one. Moving or a meeting stops it. When the followed player dies or leaves, the view stays there for 3 s, then returns. Nobody is told they are followed, and waiting players cannot follow.
+- A ghost can predict the next victim and the next ejected player, or that nobody will be ejected. The other ghosts and the waiting players see it at once, the living never do. Bots and waiting players do not predict.
+  - The victim can be changed at any time, and counts when named at least 10 s before the murder, poison included. A lover dying of heartbreak is no murder.
+  - The ejected can be changed until voting opens, or until the meeting starts when there is no discussion. A tie or a skip in the lead makes "nobody" right.
+  - A prediction goes away once resolved, right or wrong, or when the player it names dies otherwise or leaves. One still open at the end of the round is ignored.
+  - The score does not change. The end screen shows how many predictions were right, and the **Oracle** title goes to the players who made the most, at least two.
 
 ## Voice
 

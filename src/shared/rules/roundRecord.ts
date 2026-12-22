@@ -61,6 +61,7 @@ export class RoundRecord {
         remarks: 0,
         trueRemarks: 0,
         delays: 0,
+        rightPredictions: 0,
       }),
     )
   }
@@ -101,6 +102,12 @@ export class RoundRecord {
   seal(id: string): void {
     const entry = this.entries.get(id)
     if (entry) entry.seals++
+  }
+
+  // A record saved by an older version has no such count.
+  predicted(id: string): void {
+    const entry = this.entries.get(id)
+    if (entry) entry.rightPredictions = (entry.rightPredictions ?? 0) + 1
   }
 
   heartbreak(id: string): void {

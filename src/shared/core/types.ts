@@ -16,7 +16,17 @@ export type PracticeRole = SpecialRole | 'impostor' | null
 export type ScoreLine = 'tasks' | 'votes' | 'reports' | 'exposures' | 'kills' | 'sabotages' | 'vents' | 'seals' | 'cures' | 'victory'
 export type ScoreLines = Partial<Record<ScoreLine, number>>
 export type Title =
-  'worker' | 'detective' | 'witness' | 'reporter' | 'survivor' | 'marathon' | 'camper' | 'serialKiller' | 'saboteur' | 'sealKeeper'
+  | 'worker'
+  | 'detective'
+  | 'witness'
+  | 'reporter'
+  | 'survivor'
+  | 'marathon'
+  | 'camper'
+  | 'serialKiller'
+  | 'saboteur'
+  | 'sealKeeper'
+  | 'oracle'
 
 export type Action =
   | { kind: 'kill' }
@@ -32,6 +42,8 @@ export type Action =
   | { kind: 'watch'; camera: number | null }
   | { kind: 'crawl'; to: number }
   | { kind: 'follow'; target: string | null }
+  // Without a target, the prediction is withdrawn; null predicts that nobody is ejected.
+  | { kind: 'predict'; about: 'victim' | 'ejected'; target?: string | null }
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
   | { kind: 'skipDiscussion' }
@@ -147,6 +159,12 @@ export interface RemarkEntry {
 export type ChatEntry = { from: string } & ({ text: string } | RemarkEntry)
 
 export type ChatLine = ChatEntry & { ghost?: true }
+
+// A missing field is not predicted; nobody being ejected is null.
+export interface Prediction {
+  victim?: string
+  ejected?: string | null
+}
 
 export interface GhostChatView {
   // Messages written since the start of the round, those no longer kept included.
@@ -281,6 +299,7 @@ export interface PlayerSummary {
   trueRemarks: number
   // Average seconds between the start of a meeting and a checkable remark; null without any.
   remarkDelay: number | null
+  rightPredictions: number
   titles: Title[]
 }
 
@@ -345,6 +364,8 @@ export interface Snapshot {
   // Whom a ghost follows, and the place the view and the ears are then at.
   following: string | null
   viewpoint: Point | null
+  // By ghost, for ghosts and waiting players only.
+  predictions: Record<string, Prediction> | null
   // Between meetings, for ghosts and waiting players only; a meeting shows them the thread in its own chat.
   ghostChat: GhostChatView | null
   meeting: MeetingView | null

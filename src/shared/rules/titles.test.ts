@@ -32,6 +32,18 @@ describe('titles', () => {
     expect(titlesOf([player('d', { seals: 1 })], 'd')).not.toContain('sealKeeper')
   })
 
+  it('gives the oracle title to the most right predictions, at least two, whatever the team', () => {
+    const players = [
+      player('a', { rightPredictions: 3 }),
+      player('b', { rightPredictions: 3, role: 'impostor' }),
+      player('c', { rightPredictions: 2 }),
+    ]
+    expect(titlesOf(players, 'a')).toContain('oracle')
+    expect(titlesOf(players, 'b')).toContain('oracle')
+    expect(titlesOf(players, 'c')).not.toContain('oracle')
+    expect(titlesOf([player('d', { rightPredictions: 1 })], 'd')).not.toContain('oracle')
+  })
+
   it('gives the best worker title to every crewmate who finished their steps', () => {
     const players = [player('a', { steps: 3 }), player('b', { steps: 3 }), player('c', { steps: 2 })]
     expect(titlesOf(players, 'a')).toContain('worker')

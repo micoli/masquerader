@@ -1,6 +1,6 @@
 # Ghosts: something to do until the end of the round
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Problem Statement
 

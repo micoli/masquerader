@@ -57,6 +57,7 @@ export const snapshotOf = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   watched: [],
   following: null,
   viewpoint: null,
+  predictions: null,
   ghostChat: null,
   meeting: null,
   winner: null,

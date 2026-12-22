@@ -215,7 +215,16 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && <RoleBanner snapshot={snapshot} onCard={reveal.show} />}
       {snapshot && <Notebook snapshot={snapshot} />}
       {snapshot?.ghostChat && (
-        <GhostPanel chat={snapshot.ghostChat} roster={snapshot.roster} open={ghostPanelOpen} onToggle={setGhostPanelOpen} onAct={act} />
+        <GhostPanel
+          chat={snapshot.ghostChat}
+          roster={snapshot.roster}
+          selfId={snapshot.selfId}
+          predictions={snapshot.predictions ?? {}}
+          canPredict={!snapshot.alive}
+          open={ghostPanelOpen}
+          onToggle={setGhostPanelOpen}
+          onAct={act}
+        />
       )}
       {snapshot?.phase === 'playing' && !snapshot.alive && (
         <FollowBar roster={snapshot.roster} following={snapshot.following} active={active} onAct={act} />
@@ -290,6 +299,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
           here={hereOf(snapshot)}
           special={snapshot.special}
           power={snapshot.actions.power}
+          predictions={snapshot.alive ? null : snapshot.predictions}
           onAct={act}
         />
       )}

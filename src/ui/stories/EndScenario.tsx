@@ -134,7 +134,8 @@ const playerSummary = (id: string, index: number, outcome: Outcome, impostors: s
     remarks: 2 + (index % 3),
     trueRemarks: 2,
     remarkDelay: 3 + index,
-    titles: TITLES_OF[index] ?? [],
+    rightPredictions: fate === 'killed' ? 2 : 0,
+    titles: [...(TITLES_OF[index] ?? []), ...(fate === 'killed' ? (['oracle'] as const) : [])],
   }
 }
 
@@ -218,6 +219,7 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   watched: [],
   following: null,
   viewpoint: null,
+  predictions: null,
   ghostChat: null,
   meeting: null,
   winner,

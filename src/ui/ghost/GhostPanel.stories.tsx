@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import type { GhostChatView } from '../../shared/core/types'
+import type { Action, GhostChatView, Prediction } from '../../shared/core/types'
 import { SELF } from '../stories/players'
 import { snapshotOf } from '../stories/snapshot'
 import { GhostPanel } from './GhostPanel'
@@ -17,6 +17,11 @@ const FIRST: GhostChatView = {
 const Demo = ({ initiallyOpen }: { initiallyOpen: boolean }) => {
   const [open, setOpen] = useState(initiallyOpen)
   const [chat, setChat] = useState(FIRST)
+  const [own, setOwn] = useState<Prediction>({})
+  const act = (action: Action) => {
+    if (action.kind === 'chat') say(SELF, action.text)
+    if (action.kind === 'predict') setOwn({ ...own, [action.about]: action.target })
+  }
   const say = (from: string, text: string) =>
     setChat(({ total, lines }) => ({ total: total + 1, lines: [...lines, { from, text, ghost: true }] }))
 
@@ -26,9 +31,12 @@ const Demo = ({ initiallyOpen }: { initiallyOpen: boolean }) => {
       <GhostPanel
         chat={chat}
         roster={snapshotOf().roster}
+        selfId={SELF}
+        predictions={{ [SELF]: own, 'bot-1': { victim: 'bot-3', ejected: null } }}
+        canPredict
         open={open}
         onToggle={setOpen}
-        onAct={(action) => action.kind === 'chat' && say(SELF, action.text)}
+        onAct={act}
       />
     </>
   )

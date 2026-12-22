@@ -169,3 +169,101 @@ describe('follow', () => {
     expect(following(throughTheWire(world))).toBe('bob')
   })
 })
+
+describe('predictions', () => {
+  const predictionOf = (world: World, id = 'ann') => world.snapshotFor(id).predictions?.ann
+  const right = (world: World) => {
+    const { entries } = (world as unknown as { record: { entries: Map<string, { rightPredictions: number }> } }).record
+    return entries.get('ann')!.rightPredictions
+  }
+  const hold = (world: World, seconds: number) => {
+    playersOf(world).forEach((player) => player.id !== 'dan' && Object.assign(player, { emergencies: 0 }))
+    run(world, seconds)
+  }
+
+  it('is made by human ghosts, seen by ghosts and waiting players, and never by the living', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.add('late', 'late')
+    world.act('ann', { kind: 'predict', about: 'victim', target: 'bob' })
+    world.act('ann', { kind: 'predict', about: 'ejected', target: null })
+    world.act('cat', { kind: 'predict', about: 'victim', target: 'bob' })
+    world.act('late', { kind: 'predict', about: 'victim', target: 'bob' })
+    expect(world.snapshotFor('late').predictions).toEqual({ ann: { victim: 'bob', ejected: null } })
+    expect(world.snapshotFor('bob').predictions).toBeNull()
+    world.act('ann', { kind: 'predict', about: 'ejected' })
+    expect(predictionOf(world)).toEqual({ victim: 'bob' })
+  })
+
+  it('counts the next victim only when named 10 s before the murder', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.act('ann', { kind: 'predict', about: 'victim', target: 'bob' })
+    hold(world, 9)
+    kill(world, 'bob')
+    expect(right(world)).toBe(0)
+    expect(predictionOf(world)).toEqual({})
+    world.act('ann', { kind: 'predict', about: 'victim', target: 'cat' })
+    hold(world, 6)
+    world.act('ann', { kind: 'predict', about: 'victim', target: 'cat' })
+    hold(world, 5)
+    kill(world, 'cat')
+    expect(right(world)).toBe(1)
+  })
+
+  it('drops a wrong victim, and one who dies of heartbreak without judging it', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    playersOf(world).get('bob')!.lover = 'cat'
+    playersOf(world).get('cat')!.lover = 'bob'
+    world.act('ann', { kind: 'predict', about: 'victim', target: 'cat' })
+    world.act('ann', { kind: 'predict', about: 'ejected', target: 'cat' })
+    hold(world, 11)
+    kill(world, 'bob')
+    hold(world, 0.2)
+    expect(playersOf(world).get('cat')!.alive).toBe(false)
+    expect(right(world)).toBe(0)
+    expect(predictionOf(world)).toEqual({})
+  })
+
+  it('judges the ejected at the end of the meeting, locked once voting opens', () => {
+    const world = startRound({ discussionSeconds: 30, votingSeconds: 30 })
+    kill(world, 'ann')
+    world.act('dan', { kind: 'report' })
+    world.act('ann', { kind: 'predict', about: 'ejected', target: 'bob' })
+    run(world, 31)
+    expect(world.snapshotFor('ann').meeting!.stage).toBe('voting')
+    world.act('ann', { kind: 'predict', about: 'ejected', target: 'cat' })
+    expect(predictionOf(world)).toEqual({ ejected: 'bob' })
+    for (const id of ['cat', 'dan', 'eve']) world.act(id, { kind: 'vote', target: 'bob' })
+    run(world, 38)
+    expect(playersOf(world).get('bob')!.alive).toBe(false)
+    expect(right(world)).toBe(1)
+    expect(predictionOf(world)).toEqual({})
+  })
+
+  it('makes nobody right on a skipped vote, and locks at once without a discussion', () => {
+    const world = startRound({ discussionSeconds: 0, votingSeconds: 30 })
+    kill(world, 'ann')
+    world.act('ann', { kind: 'predict', about: 'ejected', target: null })
+    world.act('dan', { kind: 'report' })
+    world.act('ann', { kind: 'predict', about: 'ejected', target: 'bob' })
+    expect(predictionOf(world)).toEqual({ ejected: null })
+    run(world, 40)
+    expect(world.phase).toBe('playing')
+    expect(right(world)).toBe(1)
+  })
+
+  it('survives a host migration, held time and count included, and a game saved without it', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.act('ann', { kind: 'predict', about: 'victim', target: 'bob' })
+    hold(world, 11)
+    const copy = throughTheWire(world)
+    kill(copy, 'bob')
+    expect(right(throughTheWire(copy))).toBe(1)
+    const save = JSON.parse(JSON.stringify(world.save()))
+    delete save.state.$fields.predictions
+    expect(World.restore(save).snapshotFor('ann').predictions).toEqual({})
+  })
+})

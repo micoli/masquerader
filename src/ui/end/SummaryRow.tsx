@@ -37,6 +37,7 @@ export const SummaryRow = ({ player, killer, self, order }: Props) => {
       <span className="summary-fate">
         <em>{t.fates[player.fate]}</em>
         {killer && <small>{t.killedBy(killer.name)}</small>}
+        {player.rightPredictions > 0 && <small title={t.rightPredictions(player.rightPredictions)}>🔮 {player.rightPredictions}</small>}
       </span>
       {COLUMNS[player.role].map((stat) => (
         <span

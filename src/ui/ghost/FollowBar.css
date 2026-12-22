@@ -22,3 +22,12 @@
   min-width: 6rem;
   text-align: center;
 }
+/* Above the touch pad and the button of the host. */
+@container (max-width: 600px) {
+  .follow-bar {
+    bottom: 9.8rem;
+    left: auto;
+    right: calc(var(--gutter) + 0.5rem);
+    translate: none;
+  }
+}

@@ -49,8 +49,32 @@
 .ghost-panel .chat-menu-toggle {
   display: none;
 }
+/* Clear of the touch pad, the follow bar and the notebook. */
+@media (pointer: coarse), (max-width: 600px) {
+  .ghost-panel {
+    bottom: 13.2rem;
+  }
+  .notebook ~ .ghost-panel {
+    bottom: 16.2rem;
+  }
+}
 @container (max-height: 480px) {
+  .ghost-panel {
+    left: calc(var(--gutter) + 10rem);
+    bottom: 3.5rem;
+  }
+  .notebook ~ .ghost-panel {
+    bottom: 6.3rem;
+  }
+  .ghost-panel-body {
+    max-height: calc(100cqh - 7.5rem);
+    overflow: auto;
+  }
   .ghost-panel .chat {
-    height: 7rem;
+    flex: none;
+    height: 5rem;
+  }
+  .ghost-panel .ghost-note {
+    display: none;
   }
 }
