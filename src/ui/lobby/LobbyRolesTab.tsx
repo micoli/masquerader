@@ -1,9 +1,11 @@
 import { useI18n } from '../../i18n/language'
 import type { HostControls } from '../../net/session'
+import { SETTING_CHOICES } from '../../shared/core/settings'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { CREWMATE_ROLES, IMPOSTOR_ROLES, NEUTRAL_ROLES, type SpecialRole } from '../../shared/roles/roles'
 import { LOVERS } from '../roles/roleGlyphs'
 import { LobbyRoleRow } from './LobbyRoleRow'
+import { SettingChoice } from './SettingChoice'
 
 interface Props {
   snapshot: Snapshot
@@ -47,7 +49,16 @@ export const LobbyRolesTab = ({ snapshot, controls, onAct, onTried }: Props) => 
               trying={special === role}
               onChance={controls && ((chance) => controls.configure({ roles: { ...settings.roles, [role]: chance } }))}
               onTry={NOT_PRACTICABLE.includes(role) ? undefined : () => toggleTrial(role)}
-            />
+            >
+              {role === 'poisoner' && (
+                <SettingChoice
+                  label={t.poisonSeconds}
+                  value={settings.poisonSeconds}
+                  choices={SETTING_CHOICES.poisonSeconds}
+                  onChange={controls && ((poisonSeconds: number) => controls.configure({ poisonSeconds }))}
+                />
+              )}
+            </LobbyRoleRow>
           ))}
         </section>
       ))}

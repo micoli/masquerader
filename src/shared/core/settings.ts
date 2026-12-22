@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export const SETTING_CHOICES = {
   impostors: [1, 2],
   killCooldown: [10, 20, 30, 45, 60],
-  poisonSeconds: [2, 5, 10, 20],
+  poisonSeconds: [5, 10, 15, 20],
   taskCount: [2, 3, 4, 5, 6],
   discussionSeconds: [0, 15, 30, 60],
   votingSeconds: [30, 60, 120, 180],

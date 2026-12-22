@@ -7,7 +7,7 @@ type Flag = 'confirmEjects' | 'collapsibleMeeting' | 'visualTasks' | 'communicat
 type Choice = keyof typeof SETTING_CHOICES
 
 const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages'; choices: Choice[]; flags: Flag[] }[] = [
-  { title: 'settingsRoles', choices: ['impostors', 'killCooldown', 'poisonSeconds', 'taskCount'], flags: ['visualTasks'] },
+  { title: 'settingsRoles', choices: ['impostors', 'killCooldown', 'taskCount'], flags: ['visualTasks'] },
   { title: 'settingsMeetings', choices: ['discussionSeconds', 'votingSeconds'], flags: ['confirmEjects', 'collapsibleMeeting'] },
   { title: 'settingsSabotages', choices: [], flags: ['communicationsSabotage', 'doorsSabotage'] },
 ]

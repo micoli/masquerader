@@ -60,7 +60,7 @@ export const enRoles: RoleTable = {
   poisoner: {
     name: 'Poisoner',
     action: 'Poison',
-    power: 'In place of the kill: the victim dies 20 s later, wherever they are.',
+    power: 'In place of the kill: the victim dies after the poison delay set by the host, wherever they are.',
     use: 'Kill cooldown',
     limit: 'The victim can still talk in voice chat meanwhile.',
   },

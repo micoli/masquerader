@@ -143,7 +143,7 @@ Every role is off by default: a round with none plays as before. A power is used
 
 | Role | Power | Use | Limit |
 | --- | --- | --- | --- |
-| Poisoner | In place of the kill: the victim dies 20 s later, wherever they are, and the body appears there. The countdown only runs during a round, not during a meeting. | Kill cooldown | The victim can still talk and vote meanwhile. |
+| Poisoner | In place of the kill: the victim dies 5, 10, 15 or 20 s later (host setting, 20 by default), wherever they are, and the body appears there. The countdown only runs during a round, not during a meeting. | Kill cooldown | The victim can still talk and vote meanwhile. |
 | Pickpocket | Steals the task step a nearby crewmate is doing: their window closes and they must start again. | Cooldown 30 s | Can be seen doing it; steps already done stay done. |
 | Forger | Takes the colour and outfit of a nearby non-impostor for 15 s. The roster, meetings and bodies stay true. It ends on entering a vent, on killing and at a meeting. | Cooldown 45 s | Two copies walk around; the real one may have an alibi. |
 | Black widow | The nearest witness of a kill is muted during the next meeting, in voice and chat, and can only vote. Everyone sees who is muted. | Passive, at each kill | The silence is itself a clue. |

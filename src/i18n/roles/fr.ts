@@ -61,7 +61,7 @@ export const frRoles: RoleTable = {
   poisoner: {
     name: 'Empoisonneur',
     action: 'Empoisonner',
-    power: 'À la place du meurtre : la victime meurt 20 s plus tard, où qu’elle soit.',
+    power: 'À la place du meurtre : la victime meurt après le délai du poison réglé par l’hôte, où qu’elle soit.',
     use: 'Délai du meurtre',
     limit: 'La victime peut encore parler en vocal.',
   },
