@@ -84,7 +84,7 @@ a {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -250,7 +250,7 @@ a {
 }
 
 .fullscreen {
-  height: 100dvh;
+  height: var(--visible-height, 100dvh);
 }
 .tutorial-overlay {
   position: fixed;
@@ -275,6 +275,7 @@ a {
 .viewport {
   position: absolute;
   inset: 0;
+  touch-action: none;
 }
 .top-menu {
   position: absolute;
@@ -1587,6 +1588,8 @@ span.recorded {
 }
 
 body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
   overscroll-behavior: none;
@@ -1598,7 +1601,7 @@ textarea,
   -webkit-user-select: text;
 }
 button {
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
 }
 kbd {
   font:

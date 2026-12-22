@@ -57,6 +57,8 @@ export class VoiceChat {
   constructor(private readonly media: MediaChannel) {
     media.onStream((stream, peerId) => this.receive(stream, peerId))
     window.addEventListener('pointerdown', this.unblock)
+    // Safari does not count the start of a touch as a gesture.
+    window.addEventListener('pointerup', this.unblock)
     window.addEventListener('keydown', this.unblock)
   }
 
@@ -139,6 +141,7 @@ export class VoiceChat {
     this.incoming.clear()
     void this.context?.close()
     window.removeEventListener('pointerdown', this.unblock)
+    window.removeEventListener('pointerup', this.unblock)
     window.removeEventListener('keydown', this.unblock)
   }
 

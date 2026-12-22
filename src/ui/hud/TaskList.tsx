@@ -10,6 +10,9 @@ const stateOf = ({ station, step }: TaskView) => {
   return step > 0 ? 'started' : 'todo'
 }
 
+// Matches the short screens of phone.css, where the open list would cover the view.
+const SHORT_SCREEN = '(max-height: 480px)'
+
 interface Props {
   snapshot: Snapshot
   onAct: (action: Action) => void
@@ -18,7 +21,7 @@ interface Props {
 export const TaskList = ({ snapshot, onAct }: Props) => {
   const { t } = useI18n()
   const { tasks, role, progress, phase } = snapshot
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(() => !matchMedia(SHORT_SCREEN).matches)
 
   const sabotage = <SabotageButtons snapshot={snapshot} onAct={onAct} />
 

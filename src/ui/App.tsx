@@ -11,7 +11,9 @@ import type { LessonId } from '../shared/tutorial/lesson'
 import { VoiceChat } from './audio/voiceChat'
 import { savedGameCode } from './common/hostedGame'
 import { invitedCode, inviteUrl, isAutoJoin, rejoinToken, rejoinUrl, rememberCode } from './common/invite'
+import { forgetLastGame, saveLastGame } from './common/lastGame'
 import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './common/storage'
+import { useWakeLock } from './common/useWakeLock'
 import { DebugGrid } from './debug/DebugGrid'
 import { debugParams } from './debug/debugParams'
 import { GameScreen } from './screens/GameScreen'
@@ -53,12 +55,14 @@ const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame): Ga
 const hostGame = (code: string, name: string): Game => {
   void savedGames.clear(code)
   rememberCode(code)
+  saveLastGame()
   return play(code, name, 'host')
 }
 
 const joinGame = (code: string, name: string): Game => {
   // A reload then takes the player straight back to their place.
   history.replaceState(null, '', inviteUrl(code))
+  saveLastGame()
   return play(code, name, 'join')
 }
 
@@ -83,6 +87,7 @@ export const App = () => {
   const netLabels = { title: t.netOverlayTitle, none: t.netNone, direct: t.netDirect, relayed: t.netRelayed, hops: t.netHops }
   const [resumable, setResumable] = useState<SavedGame | null>(null)
   const [lesson, setLesson] = useState<LessonId | null>(null)
+  useWakeLock(Boolean(game || lesson))
   // Bumped to play the same lesson again from the start.
   const [attempt, setAttempt] = useState(0)
 
@@ -144,6 +149,7 @@ export const App = () => {
 
   const quit = () => {
     close()
+    forgetLastGame()
     rememberCode(game.code)
     setGame(null)
   }

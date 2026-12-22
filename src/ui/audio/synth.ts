@@ -115,6 +115,8 @@ const unlock = () => {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', unlock)
+  // Safari does not count the start of a touch as a gesture.
+  window.addEventListener('pointerup', unlock)
   window.addEventListener('keydown', unlock)
 }
 
