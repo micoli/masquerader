@@ -303,6 +303,7 @@
 .end-building .building {
   position: static;
   translate: none;
+  z-index: auto;
 }
 .end-footer .waiting-host {
   margin: 0;

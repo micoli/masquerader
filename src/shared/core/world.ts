@@ -27,7 +27,10 @@ import { type Corpse, Powers, type PowersState } from '../roles/powers'
 import { isNeutral, teamOf } from '../roles/roles'
 import { BuildingVote } from '../rules/buildingVote'
 import { type Graveyard, heartbreak, slay } from '../rules/death'
+import { follow, stepFollowing } from '../rules/follow'
+import { GhostChat } from '../rules/ghostChat'
 import { Meeting } from '../rules/meeting'
+import { Predictions } from '../rules/predictions'
 import { postRemark } from '../rules/remarks'
 import { RoundRecord } from '../rules/roundRecord'
 import { isAt, offeredSabotages, Sabotage } from '../rules/sabotage'
@@ -117,6 +120,7 @@ const SAVED_PLAYER_DEFAULTS: Partial<Player> = {
   grace: 0,
   freeing: false,
   watching: null,
+  following: null,
 }
 
 const viewOfMonster = ({ id, kind, x, y, angle, moving, as }: Monster): MonsterView => ({
@@ -129,7 +133,7 @@ const viewOfMonster = ({ id, kind, x, y, angle, moving, as }: Monster): MonsterV
   ...(as ? { as } : {}),
 })
 
-const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
+const CLASSES = { Bot, BuildingVote, GhostChat, Meeting, Predictions, RoundRecord, Sabotage, Suspicion, Trail }
 
 // What a successor needs to resume the game, building objects included by reference.
 export interface WorldSave {
@@ -145,6 +149,8 @@ interface WorldState {
   players: Map<string, Player>
   bodies: Corpse[]
   meeting: Meeting | null
+  ghostChat: GhostChat
+  predictions: Predictions
   buildingVote: BuildingVote | null
   winner: Winner | null
   record: RoundRecord | null
@@ -190,6 +196,8 @@ export class World {
   private identityCount = 0
   private bodies: Corpse[] = []
   private meeting: Meeting | null = null
+  private ghostChat = new GhostChat()
+  private predictions = new Predictions()
   private current: Building = DEFAULT_BUILDING
   private buildingVote: BuildingVote | null = null
   private winner: Winner | null = null
@@ -307,6 +315,8 @@ export class World {
       players: this.players,
       bodies: this.bodies,
       meeting: this.meeting,
+      ghostChat: this.ghostChat,
+      predictions: this.predictions,
       buildingVote: this.buildingVote,
       winner: this.winner,
       record: this.record,
@@ -389,6 +399,7 @@ export class World {
       freeing: false,
       voice: false,
       watching: null,
+      following: null,
     }
     this.players.set(id, player)
     this.spawn(player, this.players.size - 1)
@@ -439,6 +450,7 @@ export class World {
     player.away = 0
     player.working = null
     player.watching = null
+    player.following = null
   }
 
   reconnect(id: string): void {
@@ -463,6 +475,7 @@ export class World {
     if (!player || !Number.isFinite(x) || !Number.isFinite(y)) return
     const length = Math.max(1, Math.hypot(x, y))
     player.input = { x: x / length, y: y / length }
+    if (x || y) player.following = null
   }
 
   start(): void {
@@ -480,6 +493,7 @@ export class World {
       player.tasks = assignTasks(this.current, budgetOf(this.settings.taskCount), this.random, this.settings.visualTasks)
       player.working = null
       player.watching = null
+      player.following = null
       player.infected = null
       player.immune = 0
       this.release(player, 0)
@@ -501,6 +515,8 @@ export class World {
         points: tasks.reduce((sum, task) => sum + task.stations.length * pointsOf(task), 0),
       })),
     )
+    this.ghostChat = new GhostChat()
+    this.predictions = new Predictions()
     this.sabotage = null
     this.terror = 0
     this.signs = this.current.elderSigns.map(() => 0)
@@ -534,6 +550,7 @@ export class World {
       player.tasks = []
       player.working = null
       player.watching = null
+      player.following = null
     })
     this.powers.begin(this.all())
     for (let excess = this.players.size - MAX_PLAYERS; excess > 0; excess--) this.ejectBot()
@@ -548,10 +565,10 @@ export class World {
     if (action.kind === 'voice') return void (player.voice = !!action.enabled)
     if (action.kind === 'dress') return this.dress(player, action.wardrobe, action.color)
     if (action.kind === 'rename') return this.rename(player, action.name)
+    if (action.kind === 'chat') return this.chat(player, action.text)
     if (player.waiting) return
     if (action.kind === 'free') return void (player.freeing = !!action.on && player.alive && player.seized === null)
     if (action.kind === 'work') return void (player.working = isLost(player) ? null : action.id)
-    if (action.kind === 'chat') return this.chat(player, action.text)
     if (action.kind === 'remark') return this.remark(player, action.remark, action.about, action.spot)
     if (action.kind === 'vote') return this.vote(player, action.target)
     if (action.kind === 'skipDiscussion') return this.skipDiscussion(player)
@@ -560,6 +577,8 @@ export class World {
     if (action.kind === 'practiceRole') return this.practiceRole(player, action.role)
     if (action.kind === 'power') return this.usePower(player, action)
     if (action.kind === 'bet') return this.bet(player, action.target)
+    if (action.kind === 'predict') return this.predict(player, action.about, action.target)
+    if (action.kind === 'follow') return this.follow(player, action.target)
     const actions = this.actionsFor(player)
     if (action.kind === 'watch') {
       const known = this.current.cameras.some(({ index }) => index === action.camera)
@@ -717,7 +736,10 @@ export class World {
   private advanceTime(dt: number): void {
     this.expire(dt)
     this.stepBuildingVote(dt)
-    if (this.phase === 'playing' || this.phase === 'meeting') this.record?.tick(dt)
+    if (this.phase === 'playing' || this.phase === 'meeting') {
+      this.record?.tick(dt)
+      this.stepPredictions(dt)
+    }
     if (this.phase === 'meeting') return this.stepMeeting(dt)
     if (this.phase === 'ended') return
     this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
@@ -732,6 +754,7 @@ export class World {
       this.walk(player, dt)
     })
     this.stopWatching()
+    this.stepFollowing(dt)
     this.players.forEach((player) => {
       if (this.phase !== 'playing' || !player.connected || !player.brain) return
       this.director.act(player as Player & { brain: Bot }, dt)
@@ -764,7 +787,7 @@ export class World {
       settings: this.settings,
       identityChanges: this.identityChanges,
       roster: all
-        .filter((p) => !p.waiting || p === self)
+        .filter((p) => !p.waiting || p === self || omniscient)
         .map(({ id, name, color, outfit, bot, connected, waiting, alive, announced }) => ({
           id,
           name: blurred && id !== selfId ? BLURRED_NAME : name,
@@ -803,7 +826,11 @@ export class World {
       surveillance: this.surveillanceFor(self),
       clock: this.clock,
       watched: this.all().flatMap((p) => p.watching ?? []),
-      meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
+      following: self?.following?.id ?? null,
+      viewpoint: self?.following ? { x: self.following.x, y: self.following.y } : null,
+      predictions: omniscient && (this.phase === 'playing' || this.phase === 'meeting') ? this.predictions.view() : null,
+      ghostChat: omniscient && this.phase === 'playing' ? this.ghostChat.view() : null,
+      meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist', this.ghostChat.history()) ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
       specials: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.special ? [[p.id, p.special]] : []))) : null,
@@ -861,10 +888,11 @@ export class World {
   hearing(): Map<string, Map<string, number>> {
     const voices = this.all()
       .filter((p) => !p.bot && p.connected && p.voice && !isLost(p))
-      .map(({ id, x, y, alive, waiting, vent }) => ({
+      .map(({ id, x, y, alive, waiting, vent, following }) => ({
         id,
-        x,
-        y,
+        // A ghost speaks everywhere but listens from the place it looks at.
+        x: following?.x ?? x,
+        y: following?.y ?? y,
         ghost: !alive || waiting,
         vented: !!vent,
         muted: this.phase === 'meeting' && this.meeting?.muted.has(id),
@@ -995,6 +1023,47 @@ export class World {
     return offered && !isLost(player) && this.current.screens.some((screen) => distance(player, screen) <= TASK_RANGE)
   }
 
+  private releaseViews(): void {
+    this.players.forEach((player) => {
+      player.watching = null
+      player.following = null
+    })
+  }
+
+  private follow(ghost: Player, id: string | null): void {
+    if (this.phase !== 'playing' || ghost.alive) return
+    const target = this.livingOf(id)
+    ghost.following = target ? follow(target.id, target) : null
+  }
+
+  private stepFollowing(dt: number): void {
+    this.players.forEach((player) => {
+      if (player.following) player.following = stepFollowing(player.following, this.livingOf(player.following.id), dt)
+    })
+  }
+
+  private stepPredictions(dt: number): void {
+    this.predictions.tick(dt)
+    this.predictions.prune(
+      (id) => this.players.get(id)?.alive === false,
+      (id) => !!this.livingOf(id),
+    )
+  }
+
+  private predict(ghost: Player, about: 'victim' | 'ejected', target: string | null | undefined): void {
+    if (ghost.alive || ghost.bot || (this.phase !== 'playing' && this.phase !== 'meeting')) return
+    if (target && !this.livingOf(target)) return
+    if (about === 'victim') return this.predictions.predictVictim(ghost.id, target ?? undefined)
+    // Once voting opens, the votes cast would give the answer away.
+    if (this.meeting && this.meeting.stage !== 'discussion') return
+    this.predictions.predictEjected(ghost.id, target)
+  }
+
+  private livingOf(id: string | null): Player | undefined {
+    const player = id === null ? undefined : this.players.get(id)
+    return player?.alive && !player.waiting ? player : undefined
+  }
+
   private stopWatching(): void {
     this.players.forEach((player) => {
       if (player.watching !== null && !this.actionsFor(player).screen) player.watching = null
@@ -1095,7 +1164,7 @@ export class World {
     this.powers.killed(killer, victim)
     killer.x = victim.x
     killer.y = victim.y
-    slay(this.graveyard(), killer.id, victim)
+    this.slay(killer.id, victim)
     this.checkVictory()
   }
 
@@ -1103,8 +1172,13 @@ export class World {
   private murder(killerId: string, victim: Player): void {
     const killer = this.players.get(killerId)
     if (killer) this.powers.killed(killer, victim)
-    slay(this.graveyard(), killerId, victim)
+    this.slay(killerId, victim)
     this.checkVictory()
+  }
+
+  private slay(killerId: string, victim: Player): void {
+    slay(this.graveyard(), killerId, victim)
+    this.predictions.murdered(victim.id).forEach((id) => this.record?.predicted(id))
   }
 
   private graveyard(): Graveyard {
@@ -1119,6 +1193,7 @@ export class World {
 
   private revive(player: Player): void {
     player.alive = true
+    player.following = null
     player.ejected = false
     player.announced = false
     player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)
@@ -1237,8 +1312,9 @@ export class World {
     // A meeting stops the countdown of the boiler; the lights stay out.
     if (this.sabotage?.kind === 'boiler') this.repair()
     this.doors = null
-    this.players.forEach((player) => (player.watching = null))
+    this.releaseViews()
     this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.silenced())
+    this.ghostChat.settle()
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
     this.all().forEach((player) => this.release(player, 0))
@@ -1273,6 +1349,7 @@ export class World {
     if (meeting.result) {
       this.record?.votes(meeting.result.votes, (id) => this.players.get(id)?.role ?? null)
       this.powers.evaluate(meeting, meeting.result.ejected)
+      this.predictions.voted(meeting.result.ejected).forEach((id) => this.record?.predicted(id))
     }
     const ejected = meeting.result?.ejected ? this.players.get(meeting.result.ejected) : undefined
     if (ejected) {
@@ -1373,8 +1450,9 @@ export class World {
 
   private chat(player: Player, text: string): void {
     const trimmed = String(text).trim()
-    if (!this.meeting || !trimmed) return
-    this.meeting.say({ from: player.id, text: trimmed }, !player.alive)
+    if (!trimmed || (this.phase !== 'playing' && this.phase !== 'meeting')) return
+    if (!player.alive || player.waiting) return this.ghostChat.say(player.id, trimmed, this.meeting?.elapsed ?? 0)
+    this.meeting?.say({ from: player.id, text: trimmed }, false)
   }
 
   private remark(player: Player, remark: Remark, about: string | null, spot?: Spot): void {
@@ -1411,7 +1489,7 @@ export class World {
   }
 
   private end(winner: Winner, cause: VictoryCause, jester?: string): void {
-    this.players.forEach((player) => (player.watching = null))
+    this.releaseViews()
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null

@@ -8,6 +8,13 @@ describe('keybindings', () => {
     expect(parseBindings('{"kill":["KeyK"],"vent":42}')).toEqual({ ...DEFAULT_BINDINGS, kill: ['KeyK', ''] })
   })
 
+  it('does not give a command added since the save a key already chosen for another', () => {
+    const bindings = parseBindings('{"use":["KeyT",""]}')
+    expect(bindings.use).toEqual(['KeyT', ''])
+    expect(bindings.followNext).toEqual(['', ''])
+    expect(bindings.followPrevious).toEqual(['KeyQ', ''])
+  })
+
   it('never keeps Escape', () => {
     expect(parseBindings('{"use":["Escape","KeyE"]}').use).toEqual(['', 'KeyE'])
     expect(bind(DEFAULT_BINDINGS, 'use', 0, 'Escape')).toBe(DEFAULT_BINDINGS)

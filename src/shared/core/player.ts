@@ -1,5 +1,6 @@
 import type { Bot } from '../bots/bot'
 import type { SpecialRole } from '../roles/roles'
+import type { Following } from '../rules/follow'
 import type { Task } from '../rules/tasks'
 import type { Vent } from '../rules/vents'
 import type { Wardrobe } from './outfit'
@@ -29,6 +30,7 @@ export interface Player
   working: string | null
   // The index of the camera being watched at a screen.
   watching: number | null
+  following: Following | null
   vent: Vent | null
   // Seconds since a prowler infected the player, null when healthy; see the stages of the infection.
   infected: number | null

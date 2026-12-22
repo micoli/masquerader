@@ -11,6 +11,7 @@ export const TITLES: Title[] = [
   'serialKiller',
   'saboteur',
   'sealKeeper',
+  'oracle',
 ]
 
 type Candidate = Omit<PlayerSummary, 'titles'>
@@ -18,6 +19,7 @@ type Candidate = Omit<PlayerSummary, 'titles'>
 const MIN_WITNESS_REMARKS = 2
 const MIN_REPORTER_REMARKS = 3
 const MIN_KEEPER_SEALS = 2
+const MIN_ORACLE_PREDICTIONS = 2
 const WITNESS_TIE_SECONDS = 1
 
 const everyone = (players: Candidate[], qualifies: (player: Candidate) => boolean): string[] =>
@@ -41,6 +43,7 @@ const winners = (players: Candidate[]): Record<Title, string[]> => {
   const killers = impostors.filter(({ kills }) => kills > 0)
   const saboteurs = impostors.filter(({ sabotages }) => sabotages > 0)
   const keepers = players.filter(({ seals }) => seals >= MIN_KEEPER_SEALS)
+  const oracles = players.filter(({ rightPredictions }) => rightPredictions >= MIN_ORACLE_PREDICTIONS)
   const walkers = players.filter(({ distance }) => distance > 0)
   const stayers = players.filter(({ fate }) => fate === 'survived')
   const anyoneLost = players.some(({ fate }) => fate !== 'survived')
@@ -55,6 +58,7 @@ const winners = (players: Candidate[]): Record<Title, string[]> => {
     serialKiller: bests(killers, ({ kills }) => kills, 'highest'),
     saboteur: bests(saboteurs, ({ sabotages }) => sabotages, 'highest'),
     sealKeeper: bests(keepers, ({ seals }) => seals, 'highest'),
+    oracle: bests(oracles, ({ rightPredictions }) => rightPredictions, 'highest'),
   }
 }
 

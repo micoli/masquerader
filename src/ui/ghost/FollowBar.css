@@ -1,0 +1,33 @@
+.follow-bar {
+  position: absolute;
+  z-index: 4;
+  bottom: 0.5rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+.follow-bar button {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+.follow-bar > span {
+  min-width: 6rem;
+  text-align: center;
+}
+/* Above the touch pad and the button of the host. */
+@container (max-width: 600px) {
+  .follow-bar {
+    bottom: 9.8rem;
+    left: auto;
+    right: calc(var(--gutter) + 0.5rem);
+    translate: none;
+  }
+}

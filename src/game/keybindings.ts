@@ -1,4 +1,17 @@
-export const COMMANDS = ['up', 'down', 'left', 'right', 'use', 'kill', 'report', 'vent', 'power', 'mic'] as const
+export const COMMANDS = [
+  'up',
+  'down',
+  'left',
+  'right',
+  'use',
+  'kill',
+  'report',
+  'vent',
+  'power',
+  'mic',
+  'followPrevious',
+  'followNext',
+] as const
 
 export type Command = (typeof COMMANDS)[number]
 
@@ -18,6 +31,8 @@ export const DEFAULT_BINDINGS: Bindings = {
   vent: ['KeyV', ''],
   power: ['KeyE', ''],
   mic: ['KeyM', ''],
+  followPrevious: ['KeyQ', ''],
+  followNext: ['KeyT', ''],
 }
 
 // Escape always closes windows and menus, so it cannot be bound.
@@ -38,7 +53,10 @@ export const parseBindings = (json: string | null): Bindings => {
   } catch {
     saved = {}
   }
-  return Object.fromEntries(COMMANDS.map((command) => [command, slotsOf(saved[command], DEFAULT_BINDINGS[command])])) as Bindings
+  // A command added since the save leaves alone the keys the player had already given to others.
+  const chosen = new Set(COMMANDS.flatMap((command) => (Array.isArray(saved[command]) ? slotsOf(saved[command], []) : [])))
+  const defaultsOf = (command: Command) => DEFAULT_BINDINGS[command].map((code) => (chosen.has(code) ? '' : code))
+  return Object.fromEntries(COMMANDS.map((command) => [command, slotsOf(saved[command], defaultsOf(command))])) as Bindings
 }
 
 // A key does one thing only: binding it takes it away from any other slot.

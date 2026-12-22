@@ -8,6 +8,7 @@ export const useFootsteps = (snapshot: Snapshot | null, audible: boolean) => {
 
   useEffect(() => {
     if (!snapshot || !audible || snapshot.phase !== 'playing') return
-    for (const { gain } of stepsDue(snapshot.players, snapshot.selfId, lastStep.current, performance.now())) playSfx('step', gain)
+    const { players, selfId, viewpoint } = snapshot
+    for (const { gain } of stepsDue(players, selfId, lastStep.current, performance.now(), viewpoint)) playSfx('step', gain)
   }, [snapshot, audible])
 }

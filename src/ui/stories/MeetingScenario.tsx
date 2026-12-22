@@ -3,7 +3,7 @@ import { BUILDINGS } from '../../shared/building/building'
 import { spots } from '../../shared/building/locate'
 import { BOT_NAMES, COLORS } from '../../shared/core/identity'
 import { DEFAULT_SETTINGS } from '../../shared/core/settings'
-import type { Action, PlayerInfo } from '../../shared/core/types'
+import type { Action, PlayerInfo, Prediction } from '../../shared/core/types'
 import { Meeting, type Voter } from '../../shared/rules/meeting'
 import { MeetingPanel } from '../meeting/MeetingPanel'
 import { player, SELF } from './players'
@@ -52,6 +52,7 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
   const [meeting, setMeeting] = useState(() => createMeeting(scenario, roster))
   const [round, setRound] = useState(0)
   const [, setTick] = useState(0)
+  const [prediction, setPrediction] = useState<Prediction>({})
   const ghost = roster[0].dead
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
   const act = (action: Action) => {
     if (action.kind === 'vote') meeting.vote(SELF, action.target)
     if (action.kind === 'skipDiscussion') meeting.skipDiscussion(SELF)
+    if (action.kind === 'predict') setPrediction({ [action.about]: action.target })
     if (action.kind === 'chat') meeting.say({ from: SELF, text: action.text }, ghost)
     if (action.kind === 'remark') meeting.say({ from: SELF, remark: action.remark, about: action.about, spot: action.spot }, ghost)
     setTick((count) => count + 1)
@@ -88,6 +90,7 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
       here={SPOTS[0]!}
       special={null}
       power={null}
+      predictions={ghost ? { [SELF]: prediction } : null}
       onAct={act}
     />
   )

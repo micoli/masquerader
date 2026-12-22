@@ -50,6 +50,7 @@ const summary: RoundSummary = {
       remarks: 0,
       trueRemarks: 0,
       remarkDelay: null,
+      rightPredictions: 0,
       titles: [],
     },
     {
@@ -82,6 +83,7 @@ const summary: RoundSummary = {
       remarks: 1,
       trueRemarks: 0,
       remarkDelay: 3,
+      rightPredictions: 0,
       titles: [],
     },
   ],

@@ -277,7 +277,8 @@ export class GameRenderer {
     this.doors.sync(this.building, room)
     this.manor.setWatched(snapshot?.watched ?? [])
     this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room)
-    if (self) this.focus.lerp(this.target.set(self.x, 0, self.y), Math.min(1, dt * 10))
+    const centre = snapshot?.viewpoint ?? self
+    if (centre) this.focus.lerp(this.target.set(centre.x, 0, centre.y), Math.min(1, dt * 10))
     this.sun.target.position.copy(this.focus)
     this.sun.position.copy(this.focus).add(SUN_OFFSET)
     this.camera.position.copy(this.focus).add(CAMERA_OFFSET)

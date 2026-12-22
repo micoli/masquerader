@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { Building } from '../../shared/building/building'
-import type { Action, MeetingView, PlayerInfo, PowerView, Spot } from '../../shared/core/types'
+import type { Action, MeetingView, PlayerInfo, PowerView, Prediction, Spot } from '../../shared/core/types'
 import type { SpecialRole } from '../../shared/roles/roles'
+import { PredictionField } from '../ghost/PredictionField'
 import { PlayerTag } from '../hud/PlayerTag'
 import { AlibiForm } from './AlibiForm'
 import { Ballot } from './Ballot'
@@ -30,6 +31,8 @@ interface Props {
   here: Spot | null
   special: SpecialRole | null
   power: PowerView | null
+  // For a ghost only.
+  predictions?: Record<string, Prediction> | null
   onAct: (action: Action) => void
 }
 
@@ -51,6 +54,7 @@ export const MeetingPanel = ({
   here,
   special,
   power,
+  predictions,
   onAct,
 }: Props) => {
   const { t } = useI18n()
@@ -141,6 +145,15 @@ export const MeetingPanel = ({
           </button>
         </nav>
         <section className="meeting-board">
+          {predictions && !meeting.result && (
+            <PredictionField
+              about="ejected"
+              roster={roster}
+              prediction={predictions[selfId]}
+              locked={meeting.stage !== 'discussion'}
+              onAct={onAct}
+            />
+          )}
           {meeting.result ? (
             <VoteResultView result={meeting.result} roster={roster} />
           ) : (
