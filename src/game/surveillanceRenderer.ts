@@ -172,6 +172,8 @@ export class SurveillanceRenderer {
     this.light(building, manor, camera, feed.range, room, clock)
     manor.animate(time / 1000, clock)
     this.aim(camera, clock)
+    this.view.updateMatrixWorld()
+    this.meshes.forEach((mesh) => mesh.keepNameInFrame(this.view))
     this.renderer.render(this.scene, this.view)
   }
 }
