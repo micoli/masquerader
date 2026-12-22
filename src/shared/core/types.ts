@@ -131,7 +131,7 @@ export interface Body extends Point {
   id: string
 }
 
-export type Remark = 'looksSick' | 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'noIdea' | 'alibi' | 'contradiction'
+export type Remark = 'looksSick' | 'sawKill' | 'sawVent' | 'nearBody' | 'suspect' | 'doubt' | 'noIdea' | 'alibi' | 'contradiction'
 
 // A room, or a corridor named after the rooms it links.
 export type Spot = { room: string } | { between: string[] }

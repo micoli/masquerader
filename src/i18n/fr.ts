@@ -557,6 +557,7 @@ export const fr = {
   nearBody: (name: string) => `J'ai vu ${name} près du corps.`,
   looksSick: (name: string) => `${name} a l'air malade.`,
   suspect: (name: string) => `Je pense que c'est ${name}.`,
+  doubt: (name: string) => `Je ne pense pas que ce soit ${name}.`,
   noIdea: "Je n'ai rien vu.",
   sawVent: (name: string) => `J'ai vu ${name} prendre un passage secret !`,
   alibi: (place: string, name?: string) => (name ? `Mon alibi : ${place}, avec ${name}.` : `Mon alibi : ${place}.`),
