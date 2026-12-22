@@ -1228,7 +1228,7 @@ export class World {
     player.special = special
     if (player.role !== 'impostor') player.vent = null
     this.bodies = []
-    this.powers.ready(player)
+    this.powers.ready(player, true)
   }
 
   private usePower(player: Player, action: Extract<Action, { kind: 'power' }>): void {
@@ -1280,6 +1280,7 @@ export class World {
     })
     this.sabotage = null
     this.doors = null
+    this.powers.buildingChanged()
     this.respawn()
   }
 

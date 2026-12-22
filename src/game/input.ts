@@ -1,18 +1,15 @@
 import type { Point } from '../shared/core/types'
 import { getBindings } from './bindingStore'
+import { isTyping } from './typing'
 
 const pressed = new Set<string>()
 const ignored = new Set<string>()
-
-const TEXT_INPUTS = new Set(['text', 'search'])
-
-const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement && TEXT_INPUTS.has(target.type)
 
 const isSliderArrow = ({ target, code }: KeyboardEvent) =>
   target instanceof HTMLInputElement && target.type === 'range' && code.startsWith('Arrow')
 
 window.addEventListener('keydown', (event) => {
-  if (!event.code || isTextField(event.target) || isSliderArrow(event)) return
+  if (!event.code || isTyping(event.target) || isSliderArrow(event)) return
   pressed.add(event.code)
 })
 window.addEventListener('keyup', (event) => {

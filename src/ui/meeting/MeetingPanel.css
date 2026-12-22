@@ -14,6 +14,25 @@
   backdrop-filter: blur(12px);
   box-shadow: 0 20px 60px #000a;
 }
+.meeting[data-collapsed] {
+  bottom: auto;
+  grid-template: "head" auto / 1fr;
+}
+.meeting[data-collapsed] > :not(header) {
+  display: none;
+}
+.meeting-collapse {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  padding: 0.3rem;
+}
+.meeting-collapse svg {
+  transition: rotate 0.15s;
+}
+.meeting-collapse[aria-expanded="false"] svg {
+  rotate: 180deg;
+}
 .meeting-veil {
   position: absolute;
   inset: 0;
@@ -558,6 +577,10 @@
     padding: 0.7rem;
     grid-template: "head" auto "phase" auto "tabs" auto "main" minmax(0, 1fr) "actions" auto / 1fr;
     gap: 0.5rem;
+  }
+  .meeting[data-collapsed] {
+    bottom: auto;
+    grid-template: "head" auto / 1fr;
   }
   .meeting-tabs {
     grid-area: tabs;

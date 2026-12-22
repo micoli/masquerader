@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { getBindings } from '../../game/bindingStore'
 import { commandOf } from '../../game/keybindings'
+import { isTyping } from '../../game/typing'
 import { useI18n } from '../../i18n/language'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { CommandKey } from '../keys/CommandKey'
@@ -20,7 +21,7 @@ export const ActionButtons = ({ snapshot, active, onAct, onUse }: Props) => {
   useEffect(() => {
     if (!active) return
     const press = (event: KeyboardEvent) => {
-      if (event.repeat || event.target instanceof HTMLInputElement) return
+      if (event.repeat || isTyping(event.target)) return
       const command = commandOf(getBindings(), event.code)
       if (command === 'kill' || command === 'report' || command === 'vent') return onAct({ kind: command })
       if (command !== 'use') return

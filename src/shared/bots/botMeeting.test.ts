@@ -67,6 +67,16 @@ describe('bot meeting', () => {
     expect(first && 'spot' in first && first.spot).toHaveProperty('room')
   })
 
+  it('does not have an impostor pile on a player someone defended', () => {
+    const cat = player('cat', 'impostor')
+    const { acts, meeting, talk } = setup([player('ann'), player('bob'), cat])
+    meeting.say({ from: 'dan', remark: 'doubt', about: 'ann' }, false)
+    talk.recall(undefined)
+    talk.deliberate(meeting, 100)
+    talk.deliberate(meeting, 100)
+    expect(said(acts, 'cat')).toContainEqual({ kind: 'remark', remark: 'suspect', about: 'bob' })
+  })
+
   it('votes for the player it caught in the act', () => {
     const ann = player('ann')
     ann.brain.suspicion.witness('bob', 'sawKill')

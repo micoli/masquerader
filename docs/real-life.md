@@ -53,7 +53,7 @@ A way of playing where the players walk through a real house; the phone scans co
 ## Kills and powers
 
 - An impostor kills by scanning the back code of a living non-impostor, once the kill cooldown is over. The victim's phone says they are dead at once.
-- The Poisoner scans in the same way; the victim dies 20 s later, as in the 3D game.
+- The Poisoner scans in the same way; the victim dies after the delay set by the host, as in the 3D game.
 - Every player has the scan button and gets the same message when it does nothing, impostor or not.
 - A power aimed at a player is a scan of their back code. Only the powers that need neither a position nor a sight are kept: Bodyguard, Poisoner, Fortune teller, Jester, Lovers and the like. The others are greyed in the lobby.
 

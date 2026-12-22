@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { PlayerInfo, Remark, RemarkEntry, Spot } from '../../shared/core/types'
 import { isAccusation } from '../../shared/rules/meeting'
+import { REMARK_ICONS } from './remarkIcons'
 import { SpotSelect } from './SpotSelect'
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   onRemark: (remark: Remark, spot?: Spot) => void
 }
 
-const TARGETED = ['suspect', 'nearBody', 'sawKill', 'sawVent'] as const
+const TARGETED = ['suspect', 'doubt', 'nearBody', 'sawKill', 'sawVent'] as const
 const TARGETED_IN_HORROR = [...TARGETED, 'looksSick'] as const
 
 export const CardMenu = ({ player, said, spots, horror, onRemark }: Props) => {
@@ -51,10 +52,12 @@ export const CardMenu = ({ player, said, spots, horror, onRemark }: Props) => {
           disabled={used(remark)}
           onClick={() => onRemark(remark)}
         >
+          <span aria-hidden>{REMARK_ICONS[remark]} </span>
           {t[remark](player.name)}
         </button>
       ))}
       <button type="button" role="menuitem" disabled={used('contradiction') || !spots.length} onClick={() => setContradicting(true)}>
+        <span aria-hidden>{REMARK_ICONS.contradiction} </span>
         {t.contradict(player.name)}
       </button>
     </div>

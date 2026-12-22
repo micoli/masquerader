@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isTyping } from '../../game/typing'
 import { HostSession } from '../../net/hostSession'
 import type { Session } from '../../net/session'
 import { GuestSession, LocalHub } from '../../net/session'
@@ -30,7 +31,7 @@ export const DebugGrid = ({ count }: { count: number }) => {
 
   useEffect(() => {
     const select = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement) return
+      if (isTyping(event.target)) return
       const index = Number(event.code.replace(/^(Digit|Numpad)/, '')) - 1
       if (index >= 0 && index < count) setActive(index)
     }

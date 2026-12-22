@@ -16,6 +16,7 @@ export interface Settings {
   discussionSeconds: number
   votingSeconds: number
   confirmEjects: boolean
+  collapsibleMeeting: boolean
   visualTasks: boolean
   communicationsSabotage: boolean
   doorsSabotage: boolean
@@ -34,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   discussionSeconds: 15,
   votingSeconds: 120,
   confirmEjects: true,
+  collapsibleMeeting: false,
   visualTasks: false,
   communicationsSabotage: false,
   doorsSabotage: false,
@@ -47,7 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export const SETTING_CHOICES = {
   impostors: [1, 2],
   killCooldown: [10, 20, 30, 45, 60],
-  poisonSeconds: [2, 5, 10, 20],
+  poisonSeconds: [5, 10, 15, 20],
   taskCount: [2, 3, 4, 5, 6],
   discussionSeconds: [0, 15, 30, 60],
   votingSeconds: [30, 60, 120, 180],
@@ -62,6 +64,7 @@ export const sanitize = (settings: Settings, changes: Partial<Settings>): Settin
     if (value !== undefined && SETTING_CHOICES[key].includes(value)) next[key] = value
   }
   if (typeof changes.confirmEjects === 'boolean') next.confirmEjects = changes.confirmEjects
+  if (typeof changes.collapsibleMeeting === 'boolean') next.collapsibleMeeting = changes.collapsibleMeeting
   if (typeof changes.visualTasks === 'boolean') next.visualTasks = changes.visualTasks
   if (typeof changes.communicationsSabotage === 'boolean') next.communicationsSabotage = changes.communicationsSabotage
   if (typeof changes.doorsSabotage === 'boolean') next.doorsSabotage = changes.doorsSabotage

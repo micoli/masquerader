@@ -82,6 +82,7 @@ export const MeetingScenario = ({ scenario }: { scenario: Scenario }) => {
       alive={!ghost}
       meeting={meeting.viewFor(SELF, ghost)}
       active
+      collapsible
       building={BUILDING}
       spots={SPOTS}
       here={SPOTS[0]!}

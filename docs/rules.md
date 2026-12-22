@@ -36,6 +36,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Discussion (s) | 0, 15, 30, 60 | 15 |
 | Vote (s) | 30, 60, 120, 180 | 120 |
 | Reveal the role of the ejected | yes, no | yes |
+| Collapsible meeting window | yes, no | no |
 | Visual tasks | yes, no | no |
 | Communications sabotage | yes, no | no |
 | Doors sabotage | yes, no | no |
@@ -122,7 +123,7 @@ Every role is off by default: a round with none plays as before. A power is used
 - A card opens at the start of the round, with the role's icon, goal, power, use and limit; the role banner opens it again.
 - The power button sits next to use and report, with a key that can be rebound (E by default). It stays greyed during the cooldown, or until the end of the meeting, and lights up when a target is in range. It picks its target as the nearest player in sight within 3 cells, from a list of players, from a list of rooms, or needs none. No power is used in a vent, by a ghost or during a meeting, except the False witness's.
 - Results are private and kept in a notebook, readable during meetings.
-- In the lobby, each role card can be tried: the power works against the other players and bots with a 5 s cooldown, and nothing counts. The tried role is forgotten when a round starts. Neutrals and the lovers only show their card.
+- In the lobby, each role card can be tried: trying a role folds the lobby panel away, and the power works at once against the other players and bots, then with a 5 s cooldown; nothing counts. The tried role is forgotten when a round starts. Neutrals and the lovers only show their card.
 - The end screen shows each player's role, a heart for the lovers and a star for each winner.
 
 ### Crewmates
@@ -142,7 +143,7 @@ Every role is off by default: a round with none plays as before. A power is used
 
 | Role | Power | Use | Limit |
 | --- | --- | --- | --- |
-| Poisoner | In place of the kill: the victim dies 20 s later, wherever they are, and the body appears there. The countdown only runs during a round, not during a meeting. | Kill cooldown | The victim can still talk and vote meanwhile. |
+| Poisoner | In place of the kill: the victim dies 5, 10, 15 or 20 s later (host setting, 20 by default), wherever they are, and the body appears there. The countdown only runs during a round, not during a meeting. | Kill cooldown | The victim can still talk and vote meanwhile. |
 | Pickpocket | Steals the task step a nearby crewmate is doing: their window closes and they must start again. | Cooldown 30 s | Can be seen doing it; steps already done stay done. |
 | Forger | Takes the colour and outfit of a nearby non-impostor for 15 s. The roster, meetings and bodies stay true. It ends on entering a vent, on killing and at a meeting. | Cooldown 45 s | Two copies walk around; the real one may have an alibi. |
 | Black widow | The nearest witness of a kill is muted during the next meeting, in voice and chat, and can only vote. Everyone sees who is muted. | Passive, at each kill | The silence is itself a clue. |

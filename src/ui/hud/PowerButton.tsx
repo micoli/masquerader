@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getBindings } from '../../game/bindingStore'
 import { commandOf } from '../../game/keybindings'
+import { isTyping } from '../../game/typing'
 import { useI18n } from '../../i18n/language'
 import type { Action, Snapshot } from '../../shared/core/types'
 import { SPECS } from '../../shared/roles/roles'
@@ -32,7 +33,7 @@ export const PowerButton = ({ snapshot, active, onAct }: Props) => {
   useEffect(() => {
     if (!active) return
     const press = (event: KeyboardEvent) => {
-      if (event.repeat || event.target instanceof HTMLInputElement) return
+      if (event.repeat || isTyping(event.target)) return
       if (commandOf(getBindings(), event.code) === 'power') trigger()
     }
     window.addEventListener('keydown', press)

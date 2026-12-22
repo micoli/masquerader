@@ -24,6 +24,7 @@ interface Props {
   alive: boolean
   meeting: MeetingView
   active: boolean
+  collapsible: boolean
   building: Building | undefined
   spots: Spot[]
   here: Spot | null
@@ -38,7 +39,20 @@ const REMINDER_SECONDS = 10
 
 const finePointer = () => window.matchMedia('(pointer: fine)').matches
 
-export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building, spots, here, special, power, onAct }: Props) => {
+export const MeetingPanel = ({
+  roster,
+  selfId,
+  alive,
+  meeting,
+  active,
+  collapsible,
+  building,
+  spots,
+  here,
+  special,
+  power,
+  onAct,
+}: Props) => {
   const { t } = useI18n()
   const [tab, setTab] = useState<Tab>(meeting.stage === 'discussion' ? 'discussion' : 'vote')
   const [autoFocus] = useState(() => active && finePointer())
@@ -47,6 +61,7 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building,
   const [seen, setSeen] = useState(lastSeen)
   const [picking, setPicking] = useState(false)
   const [voteNow, setVoteNow] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const previousStage = useRef(meeting.stage)
   const unread = tab === 'vote' && lastSeen !== seen
   const saidNoIdea = meeting.said.some((entry) => entry.remark === 'noIdea')
@@ -62,9 +77,11 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building,
   }, [tab, lastSeen])
 
   useEffect(() => {
-    const opened = previousStage.current !== 'voting' && meeting.stage === 'voting'
+    const changed = previousStage.current !== meeting.stage
     previousStage.current = meeting.stage
-    if (!opened) return
+    if (!changed) return
+    setCollapsed(false)
+    if (meeting.stage !== 'voting') return
     setTab('vote')
     setVoteNow(true)
     const timeout = setTimeout(() => setVoteNow(false), 4000)
@@ -83,8 +100,8 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building,
 
   return (
     <>
-      <div className="meeting-veil" />
-      <div className="meeting" data-tab={tab}>
+      {!collapsed && <div className="meeting-veil" />}
+      <div className="meeting" data-tab={tab} data-collapsed={collapsed || undefined}>
         <header>
           <h2>{meeting.body ? t.bodyReported : t.emergencyCalled}</h2>
           <span>
@@ -97,6 +114,20 @@ export const MeetingPanel = ({ roster, selfId, alive, meeting, active, building,
           >
             {canSkip && <SkipButton skip={meeting.skip} onSkip={() => onAct({ kind: 'skipDiscussion' })} />}
           </MeetingTimer>
+          {collapsible && (
+            <button
+              type="button"
+              className="meeting-collapse"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? t.expandMeeting : t.collapseMeeting}
+              title={collapsed ? t.expandMeeting : t.collapseMeeting}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                <path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
         </header>
         <PhaseBanner stage={meeting.stage} voteNow={voteNow} />
         <nav className="meeting-tabs" role="tablist">

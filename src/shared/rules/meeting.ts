@@ -4,7 +4,17 @@ import type { ChatEntry, MeetingView, Remark, RemarkEntry, Role, Stage, VoteResu
 import type { SpecialRole } from '../roles/roles'
 
 // The quick remarks a human can post: noIdea names nobody, an alibi may name a companion, the others a suspect.
-export const QUICK_REMARKS: Remark[] = ['noIdea', 'suspect', 'nearBody', 'sawKill', 'sawVent', 'alibi', 'contradiction', 'looksSick']
+export const QUICK_REMARKS: Remark[] = [
+  'noIdea',
+  'suspect',
+  'doubt',
+  'nearBody',
+  'sawKill',
+  'sawVent',
+  'alibi',
+  'contradiction',
+  'looksSick',
+]
 
 export const SPOTTED: Remark[] = ['alibi', 'contradiction']
 
