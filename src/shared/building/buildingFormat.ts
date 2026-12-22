@@ -25,7 +25,7 @@ export const formatBuilding = (b: BuildingJson): string => {
     "boiler": ${line(b.sabotage.boiler)},
     "communications": ${line(b.sabotage.communications ?? [])}
   },
-  "furnishings": ${block(b.furnishings.map(line))}
+  "furnishings": ${block(b.furnishings.map(line))}${b.cameras?.length ? `,\n  "cameras": ${block(b.cameras.map(line))}` : ''}${b.screens?.length ? `,\n  "screens": ${block(b.screens.map(line))}` : ''}
 }
 `
 }

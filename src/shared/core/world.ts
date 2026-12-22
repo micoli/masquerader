@@ -4,6 +4,7 @@ import { PROFILES } from '../bots/difficulty'
 import { Suspicion } from '../bots/suspicion'
 import { Trail } from '../bots/trail'
 import { BUILDING_IDS, BUILDINGS, type Building, DEFAULT_BUILDING } from '../building/building'
+import { films } from '../building/cameras'
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
@@ -92,6 +93,7 @@ import type {
   SabotageKind,
   Snapshot,
   Spot,
+  SurveillanceView,
   VentView,
   VictoryCause,
   Winner,
@@ -113,7 +115,18 @@ const SAVED_PLAYER_DEFAULTS: Partial<Player> = {
   freed: 0,
   grace: 0,
   freeing: false,
+  watching: null,
 }
+
+const viewOfMonster = ({ id, kind, x, y, angle, moving, as }: Monster): MonsterView => ({
+  id,
+  kind,
+  x,
+  y,
+  angle,
+  moving,
+  ...(as ? { as } : {}),
+})
 
 const CLASSES = { Bot, BuildingVote, Meeting, RoundRecord, Sabotage, Suspicion, Trail }
 
@@ -367,6 +380,7 @@ export class World {
       grace: 0,
       freeing: false,
       voice: false,
+      watching: null,
     }
     this.players.set(id, player)
     this.spawn(player, this.players.size - 1)
@@ -416,6 +430,7 @@ export class World {
     player.input = { x: 0, y: 0 }
     player.away = 0
     player.working = null
+    player.watching = null
   }
 
   reconnect(id: string): void {
@@ -456,6 +471,7 @@ export class World {
       player.emergencies = EMERGENCIES_PER_PLAYER
       player.tasks = assignTasks(this.current, budgetOf(this.settings.taskCount), this.random, this.settings.visualTasks)
       player.working = null
+      player.watching = null
       player.infected = null
       player.immune = 0
       this.release(player, 0)
@@ -509,6 +525,7 @@ export class World {
       player.ejected = false
       player.tasks = []
       player.working = null
+      player.watching = null
     })
     this.powers.begin(this.all())
     for (let excess = this.players.size - MAX_PLAYERS; excess > 0; excess--) this.ejectBot()
@@ -536,6 +553,10 @@ export class World {
     if (action.kind === 'power') return this.usePower(player, action)
     if (action.kind === 'bet') return this.bet(player, action.target)
     const actions = this.actionsFor(player)
+    if (action.kind === 'watch') {
+      const known = this.current.cameras.some(({ index }) => index === action.camera)
+      return void (player.watching = actions.screen && known ? action.camera : null)
+    }
     if (action.kind === 'sabotage') return actions.sabotage ? this.startSabotage(player, action.target) : undefined
     if (action.kind === 'closeDoors') return actions.doors ? this.closeDoors(player, action.room) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
@@ -660,13 +681,17 @@ export class World {
   private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
     return this.monsters
       .filter((monster) => omniscient || (monster.kind !== 'mimic' && !!self && !self.waiting && this.watches(self, monster)))
-      .map(({ id, kind, x, y, angle, moving, as }) => ({ id, kind, x, y, angle, moving, ...(as ? { as } : {}) }))
+      .map(viewOfMonster)
   }
 
   private mimicsFor(self: Player | undefined, omniscient: boolean): PlayerState[] {
     if (omniscient || !self || self.waiting) return []
+    return this.mimicStates((monster) => this.watches(self, monster))
+  }
+
+  private mimicStates(seen: (point: Point) => boolean): PlayerState[] {
     return this.monsters
-      .filter((monster) => monster.kind === 'mimic' && monster.as && this.watches(self, monster))
+      .filter((monster) => monster.kind === 'mimic' && monster.as && seen(monster))
       .map(({ id, x, y, angle, moving, as }) => ({ id, x, y, angle, moving, ghost: false, vented: false, disguise: as! }))
   }
 
@@ -697,6 +722,7 @@ export class World {
       if (player.brain) player.input = this.director.steer(player as Player & { brain: Bot }, dt)
       this.walk(player, dt)
     })
+    this.stopWatching()
     this.players.forEach((player) => {
       if (this.phase !== 'playing' || !player.connected || !player.brain) return
       this.director.act(player as Player & { brain: Bot }, dt)
@@ -740,22 +766,7 @@ export class World {
           waiting,
           dead: !alive && (omniscient || announced || this.phase === 'ended'),
         })),
-      players: [
-        ...this.visibleTo(self, all).map((player) => ({
-          id: player.id,
-          x: player.x,
-          y: player.y,
-          angle: player.angle,
-          moving: player.moving,
-          ghost: !player.alive || player.waiting,
-          vented: !!player.vent,
-          performing: this.performanceOf(player),
-          ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
-          ...(player.seized !== null ? { held: true as const } : {}),
-          ...(player.disguise ? { disguise: player.disguise.as } : {}),
-        })),
-        ...this.mimicsFor(self, omniscient),
-      ],
+      players: [...this.visibleTo(self, all).map((player) => this.stateOf(player, self)), ...this.mimicsFor(self, omniscient)],
       bodies: this.bodies
         .filter((body) => this.revealAll || omniscient || (!!self && !self.waiting && this.watches(self, body)))
         .map(({ id, x, y }) => ({ id, x, y }))
@@ -780,11 +791,46 @@ export class World {
       sabotage: this.sabotage?.view(this.current) ?? null,
       doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
       vent: this.ventView(self),
+      surveillance: this.surveillanceFor(self),
       meeting: this.meeting?.viewFor(selfId, omniscient, self?.special === 'archivist') ?? null,
       winner: this.winner,
       roles: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.role ? [[p.id, p.role]] : []))) : null,
       specials: this.phase === 'ended' ? Object.fromEntries(all.flatMap((p) => (p.special ? [[p.id, p.special]] : []))) : null,
       summary: this.phase === 'ended' ? this.summary : null,
+    }
+  }
+
+  private stateOf(player: Player, self: Player | undefined): PlayerState {
+    return {
+      id: player.id,
+      x: player.x,
+      y: player.y,
+      angle: player.angle,
+      moving: player.moving,
+      ghost: !player.alive || player.waiting,
+      vented: !!player.vent,
+      performing: this.performanceOf(player),
+      ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
+      ...(player.seized !== null ? { held: true as const } : {}),
+      ...(player.disguise ? { disguise: player.disguise.as } : {}),
+    }
+  }
+
+  // Ghosts and hidden players are never filmed.
+  private surveillanceFor(self: Player | undefined): SurveillanceView | null {
+    const camera = self && this.current.cameras.find(({ index }) => index === self.watching)
+    if (!camera) return null
+    const filmed = (point: Point) => films(this.current, camera, point, SIGHT_RANGE, this.shut())
+    return {
+      camera: camera.index,
+      players: [
+        ...this.all()
+          .filter((p) => !p.waiting && p.alive && !p.vent && filmed(p))
+          .map((player) => this.stateOf(player, self)),
+        ...this.mimicStates(filmed),
+      ],
+      bodies: this.bodies.filter(filmed).map(({ id, x, y }) => ({ id, x, y })),
+      monsters: this.monsters.filter((monster) => monster.kind !== 'mimic' && filmed(monster)).map(viewOfMonster),
     }
   }
 
@@ -858,6 +904,7 @@ export class World {
       seal: false,
       free: null,
       vent: false,
+      screen: false,
       sabotage: false,
       sabotageCooldown: 0,
       doors: false,
@@ -868,8 +915,9 @@ export class World {
     const power = this.powers.view(player, this.phase === 'lobby')
     if (this.phase === 'lobby') {
       const use = this.taskAt(player, practice(this.current))?.id ?? null
-      if (player.role !== 'impostor') return { ...none, use, power }
-      return this.impostorActions({ ...none, use, power }, player)
+      const base = { ...none, use, power, screen: this.atScreen(player) }
+      if (player.role !== 'impostor') return base
+      return this.impostorActions(base, player)
     }
     if (this.phase === 'meeting') return { ...none, power }
     if (this.phase !== 'playing') return none
@@ -878,6 +926,7 @@ export class World {
     const remote = {
       ...none,
       power,
+      screen: this.atScreen(player),
       use: impostor || isLost(player) ? null : (this.taskAt(player)?.id ?? null),
       sabotage: impostor && !this.sabotage && this.sabotageCooldown === 0 && !this.powers.darkRoom,
       sabotageCooldown: impostor ? Math.ceil(this.sabotageCooldown) : 0,
@@ -885,7 +934,7 @@ export class World {
       doorsCooldown: impostor ? Math.ceil(this.doorsCooldown) : 0,
     }
     if (!player.alive) return remote
-    if (player.vent) return { ...remote, vent: true, killCooldown: Math.ceil(player.killCooldown) }
+    if (player.vent) return { ...remote, screen: false, vent: true, killCooldown: Math.ceil(player.killCooldown) }
     return {
       ...remote,
       repair: this.canRepair(player),
@@ -913,6 +962,16 @@ export class World {
       sabotage: !this.sabotage && !this.powers.darkRoom,
       doors: this.settings.doorsSabotage && !this.doors,
     }
+  }
+
+  private atScreen(player: Player): boolean {
+    return !isLost(player) && this.current.screens.some((screen) => distance(player, screen) <= TASK_RANGE)
+  }
+
+  private stopWatching(): void {
+    this.players.forEach((player) => {
+      if (player.watching !== null && !this.actionsFor(player).screen) player.watching = null
+    })
   }
 
   private seizedNear(player: Player): Player | undefined {
@@ -1151,6 +1210,7 @@ export class World {
     // A meeting stops the countdown of the boiler; the lights stay out.
     if (this.sabotage?.kind === 'boiler') this.repair()
     this.doors = null
+    this.players.forEach((player) => (player.watching = null))
     this.meeting = new Meeting(caller.id, body?.id ?? null, this.settings, this.silenced())
     this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
@@ -1324,6 +1384,7 @@ export class World {
   }
 
   private end(winner: Winner, cause: VictoryCause, jester?: string): void {
+    this.players.forEach((player) => (player.watching = null))
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null

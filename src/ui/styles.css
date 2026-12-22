@@ -3056,3 +3056,28 @@ kbd {
   font-size: 0.9rem;
   pointer-events: none;
 }
+
+.task-modal.surveillance {
+  width: min(36rem, calc(100% - 1rem));
+  height: auto;
+  max-height: calc(100% - 1rem);
+}
+
+.task-modal.surveillance > .surveillance-screen {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #000;
+}
+
+.task-modal > .surveillance-screen > .surveillance-feed {
+  width: 100%;
+  height: 100%;
+}
+
+.task-modal.surveillance > .surveillance-buttons {
+  flex: none;
+  width: 100%;
+  flex-direction: row;
+}

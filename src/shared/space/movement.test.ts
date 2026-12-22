@@ -6,7 +6,7 @@ import { PLAYER_RADIUS } from '../core/config'
 import { collides, move } from './movement'
 import { findPath } from './path'
 
-const base = manor as unknown as BuildingJson
+const base = { ...(manor as unknown as BuildingJson), screens: [] }
 
 const building = (rooms: BuildingJson['rooms']) =>
   compile(

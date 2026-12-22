@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react'
+import { useI18n } from '../../i18n/language'
+
+interface Props {
+  room: string
+  position: number
+  count: number
+  onStep: (step: number) => void
+  onClose: () => void
+  children?: ReactNode
+}
+
+export const SurveillanceWindow = ({ room, position, count, onStep, onClose, children }: Props) => {
+  const { t } = useI18n()
+  return (
+    <div className="task-modal surveillance" role="dialog" aria-label={t.surveillance}>
+      <header>
+        <button aria-label={t.close} onClick={onClose}>
+          ✕
+        </button>
+        <h3>{t.surveillance}</h3>
+      </header>
+      <div className="surveillance-screen">{children}</div>
+      <p className="surveillance-caption" role="status">
+        {t.rooms[room] ?? room} · {position}/{count}
+      </p>
+      <div className="surveillance-buttons">
+        <button className="brass-button" onClick={() => onStep(-1)}>
+          ◀ {t.previousCamera}
+        </button>
+        <button className="brass-button" onClick={() => onStep(1)}>
+          {t.nextCamera} ▶
+        </button>
+      </div>
+    </div>
+  )
+}

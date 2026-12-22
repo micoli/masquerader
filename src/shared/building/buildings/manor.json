@@ -214,5 +214,13 @@
     {"kind":"furniture","model":"candelabra","x":22.5,"y":18,"turn":15,"width":1,"height":1},
     {"kind":"furniture","model":"plant","x":30.5,"y":7},
     {"kind":"furniture","model":"plant","x":32.5,"y":8.5}
+  ],
+  "cameras": [
+    {"room":"ballroom","at":[24,11.5],"turn":0,"sweep":60,"index":1},
+    {"room":"diningRoom","at":[20,31.5],"turn":12,"sweep":60,"index":2},
+    {"room":"library","at":[6,1],"turn":0,"sweep":30,"index":3}
+  ],
+  "screens": [
+    {"x":37,"y":12.5}
   ]
 }

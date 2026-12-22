@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_BUILDING } from '../building/building'
+import type { Player } from './player'
+import { World } from './world'
+
+const SCREEN = DEFAULT_BUILDING.screens[0]!
+const CAMERA = DEFAULT_BUILDING.cameras[0]!
+const FILMED = { x: CAMERA.x, y: CAMERA.y + 3 }
+
+const startRound = () => {
+  const world = new World(() => 0.5)
+  for (const id of ['ann', 'bob', 'cat', 'dan']) world.add(id, id)
+  world.forcedRoles.set('dan', 'impostor')
+  world.start()
+  const players = (world as unknown as { players: Map<string, Player> }).players
+  Object.assign(players.get('ann')!, { x: SCREEN.x, y: SCREEN.y })
+  Object.assign(players.get('bob')!, FILMED)
+  return { world, players }
+}
+
+const watch = (world: World, camera: number | null = CAMERA.index) => world.act('ann', { kind: 'watch', camera })
+
+const filmed = (world: World) => world.snapshotFor('ann').surveillance?.players.map(({ id }) => id)
+
+describe('surveillance', () => {
+  it('sends what the watched camera sees, apart from what the watcher sees', () => {
+    const { world } = startRound()
+    expect(world.snapshotFor('ann').surveillance).toBeNull()
+    watch(world)
+    expect(filmed(world)).toContain('bob')
+    expect(world.snapshotFor('ann').players.map(({ id }) => id)).not.toContain('bob')
+  })
+
+  it('never films a ghost or a hidden player', () => {
+    const { world, players } = startRound()
+    watch(world)
+    players.get('bob')!.alive = false
+    expect(filmed(world)).not.toContain('bob')
+    Object.assign(players.get('bob')!, { alive: true, vent: DEFAULT_BUILDING.vents[0] })
+    expect(filmed(world)).not.toContain('bob')
+  })
+
+  it('lets ghosts watch, but not the lost', () => {
+    const { world, players } = startRound()
+    players.get('ann')!.alive = false
+    watch(world)
+    expect(filmed(world)).toContain('bob')
+    Object.assign(players.get('ann')!, { alive: true, infected: 1e6 })
+    watch(world)
+    expect(world.snapshotFor('ann').surveillance).toBeNull()
+  })
+
+  it('refuses to watch away from a screen or an unknown camera', () => {
+    const { world, players } = startRound()
+    watch(world, 99)
+    expect(filmed(world)).toBeUndefined()
+    Object.assign(players.get('ann')!, FILMED)
+    watch(world)
+    expect(filmed(world)).toBeUndefined()
+  })
+
+  it('stops on leaving the screen', () => {
+    const { world, players } = startRound()
+    watch(world)
+    Object.assign(players.get('ann')!, FILMED)
+    world.step(1 / 30)
+    expect(players.get('ann')!.watching).toBeNull()
+  })
+
+  it('stops on a meeting', () => {
+    const { world, players } = startRound()
+    watch(world)
+    Object.assign(players.get('cat')!, DEFAULT_BUILDING.spawn)
+    for (let i = 0; i < 20 * 30; i++) world.step(1 / 30)
+    world.act('cat', { kind: 'emergency' })
+    expect(world.snapshotFor('ann').phase).toBe('meeting')
+    expect(players.get('ann')!.watching).toBeNull()
+  })
+
+  it('survives a host migration', () => {
+    const { world } = startRound()
+    watch(world)
+    expect(filmed(World.restore(world.save()))).toContain('bob')
+  })
+})

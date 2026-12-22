@@ -1,6 +1,6 @@
 # 01: Watch the cameras of one building from a screen
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None
 
@@ -16,14 +16,14 @@ Demoable on its own: from the manor screen, watch another room and see a bot wal
 
 ## Acceptance criteria
 
-- [ ] Buildings with and without cameras and screens load and format back identically
-- [ ] The window opens at a screen only; previous and next wrap in index order; it reopens on the last camera
-- [ ] The caption shows the room name and position, such as Library · 2/5
-- [ ] Field of view 60 degrees, range of crew sight, walls and shut doors blocking; vented players and ghosts never filmed
-- [ ] What the camera shows does not appear in the watcher's own view, minimap, sighting or trail memory
-- [ ] The host refuses to watch away from a screen or for a lost player, and stops on a meeting, on leaving and at the end of the round
-- [ ] Left and right keys change camera; Escape, a meeting or other movement close the window
-- [ ] The second view is rendered only while the window is open
-- [ ] Watching survives host migration
-- [ ] World, session and camera function tests; a story for the window
-- [ ] Strings in English and French
+- [x] Buildings with and without cameras and screens load and format back identically
+- [x] The window opens at a screen only; previous and next wrap in index order; it reopens on the last camera
+- [x] The caption shows the room name and position, such as Library · 2/5
+- [x] Field of view 60 degrees, range of crew sight, walls and shut doors blocking; vented players and ghosts never filmed
+- [x] What the camera shows does not appear in the watcher's own view, minimap, sighting or trail memory
+- [x] The host refuses to watch away from a screen or for a lost player, and stops on a meeting, on leaving and at the end of the round
+- [x] Left and right keys change camera; Escape, a meeting or other movement close the window
+- [x] The second view is rendered only while the window is open
+- [x] Watching survives host migration
+- [x] World, session and camera function tests; a story for the window
+- [x] Strings in English and French

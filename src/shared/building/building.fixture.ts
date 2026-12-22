@@ -44,5 +44,7 @@ export const FIXTURE = compile(
       communications: [],
     },
     furnishings: [],
+    cameras: [],
+    screens: [],
   }),
 )

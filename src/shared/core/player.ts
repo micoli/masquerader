@@ -27,6 +27,8 @@ export interface Player
   tasks: Task[]
   // The task whose station window the player has open.
   working: string | null
+  // The index of the camera being watched at a screen.
+  watching: number | null
   vent: Vent | null
   // Seconds since a prowler infected the player, null when healthy; see the stages of the infection.
   infected: number | null

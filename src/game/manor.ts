@@ -66,8 +66,11 @@ export class Manor {
   private readonly oblique: ObliqueWalls
   private readonly caps: VoidCaps
 
-  constructor(private readonly building: Building) {
-    this.props = new Props(SHADOW, building.props)
+  constructor(
+    private readonly building: Building,
+    private readonly shadow = SHADOW,
+  ) {
+    this.props = new Props(shadow, building.props)
     const cells = cellsOf(building)
     const { wallSkin } = building
     const floors = new Map<FloorTexture | undefined, Tile[]>()
@@ -109,16 +112,26 @@ export class Manor {
     if (key === this.viewKey) return
     this.viewKey = key
     const shut = shutBy(shutRoom, this.building)
-    const isSeen = (point: Point) => !viewer || canSee(this.building, viewer, point, range, shut)
+    this.paint((point) => !viewer || canSee(this.building, viewer, point, range, shut))
+  }
+
+  // Lights what `isSeen` accepts; the key tells when that has changed.
+  lightWhere(key: string, isSeen: (point: Point) => boolean): void {
+    if (key === this.viewKey) return
+    this.viewKey = key
+    this.paint(isSeen)
+  }
+
+  private paint(isSeen: (point: Point) => boolean): void {
     this.props.light(isSeen)
-    this.oblique.light(isSeen, SHADOW)
-    this.caps.light(isSeen, SHADOW)
+    this.oblique.light(isSeen, this.shadow)
+    this.caps.light(isSeen, this.shadow)
     const color = new THREE.Color()
     this.layers.forEach(({ tiles, mesh }) => {
       if (!tiles.length) return
       tiles.forEach((tile, i) => {
         const seen = isSeen({ x: tile.x + 0.5, y: tile.y + 0.5 })
-        mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : SHADOW))
+        mesh.setColorAt(i, color.copy(tile.color).multiplyScalar(seen ? 1 : this.shadow))
       })
       mesh.instanceColor!.needsUpdate = true
     })

@@ -49,6 +49,7 @@ import { stageFlat } from './models/stage-flat.ts'
 import * as station from './models/station.ts'
 import { stove } from './models/stove.ts'
 import * as temple from './models/sunken-temple.ts'
+import { camera, screen } from './models/surveillance.ts'
 import { candleTable } from './models/table.ts'
 import { telegraph } from './models/telegraph.ts'
 import { trayTable } from './models/tray-table.ts'
@@ -72,6 +73,8 @@ export const MODELS: Record<string, () => Part[]> = {
   'champagne-tower': champagneTower,
   'mask-stand': maskStand,
   'fuse-box': fuseBox,
+  screen,
+  camera,
   valve,
   radio,
   oscilloscope,
