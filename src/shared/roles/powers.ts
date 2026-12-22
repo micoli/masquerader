@@ -82,7 +82,7 @@ export interface PowersState {
 
 const HISTORY_SAMPLES = 16
 const TRAIL_STEP = 0.4
-const TRAIL_POINTS = 60
+export const TRAIL_POINTS = 60
 
 const emptyState = (): PowersState => ({
   clock: 0,
@@ -153,9 +153,9 @@ export class Powers {
   }
 
   // A fresh round, or a new role tried in the lobby.
-  ready(player: Player): void {
+  ready(player: Player, practice = false): void {
     const spec = player.special && SPECS[player.special]
-    const opening = spec?.rhythm === 'cooldown' ? Math.min(spec.cooldown ?? 0, OPENING_POWER_COOLDOWN) : 0
+    const opening = !practice && spec?.rhythm === 'cooldown' ? Math.min(spec.cooldown ?? 0, OPENING_POWER_COOLDOWN) : 0
     player.power = { cooldown: opening, spent: false, uses: 0 }
     player.disguise = null
     player.disruptions = 0
@@ -251,8 +251,8 @@ export class Powers {
       if (player.disguise.seconds <= 0) player.disguise = null
     })
     this.sample(players)
-    if (practice) return
     this.pursue(dt, players)
+    if (practice) return
     this.ripen(dt)
     this.hold(dt, players)
     if (!state.dark || (state.dark.seconds -= dt) > 0) return

@@ -123,7 +123,7 @@ Every role is off by default: a round with none plays as before. A power is used
 - A card opens at the start of the round, with the role's icon, goal, power, use and limit; the role banner opens it again.
 - The power button sits next to use and report, with a key that can be rebound (E by default). It stays greyed during the cooldown, or until the end of the meeting, and lights up when a target is in range. It picks its target as the nearest player in sight within 3 cells, from a list of players, from a list of rooms, or needs none. No power is used in a vent, by a ghost or during a meeting, except the False witness's.
 - Results are private and kept in a notebook, readable during meetings.
-- In the lobby, each role card can be tried: the power works against the other players and bots with a 5 s cooldown, and nothing counts. The tried role is forgotten when a round starts. Neutrals and the lovers only show their card.
+- In the lobby, each role card can be tried: trying a role folds the lobby panel away, and the power works at once against the other players and bots, then with a 5 s cooldown; nothing counts. The tried role is forgotten when a round starts. Neutrals and the lovers only show their card.
 - The end screen shows each player's role, a heart for the lovers and a star for each winner.
 
 ### Crewmates

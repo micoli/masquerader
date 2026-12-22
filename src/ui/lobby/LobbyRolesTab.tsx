@@ -9,6 +9,8 @@ interface Props {
   snapshot: Snapshot
   controls?: HostControls
   onAct: (action: Action) => void
+  // A trial is played on the floor, behind the panel.
+  onTried?: () => void
 }
 
 const GROUPS = [
@@ -20,9 +22,15 @@ const GROUPS = [
 // Neutrals have nothing to try: their goal is played in a round.
 const NOT_PRACTICABLE: SpecialRole[] = [...NEUTRAL_ROLES]
 
-export const LobbyRolesTab = ({ snapshot, controls, onAct }: Props) => {
+export const LobbyRolesTab = ({ snapshot, controls, onAct, onTried }: Props) => {
   const { t } = useI18n()
   const { settings, special } = snapshot
+
+  const toggleTrial = (role: SpecialRole) => {
+    if (special === role) return onAct({ kind: 'practiceRole', role: null })
+    onAct({ kind: 'practiceRole', role })
+    onTried?.()
+  }
 
   return (
     <>
@@ -38,9 +46,7 @@ export const LobbyRolesTab = ({ snapshot, controls, onAct }: Props) => {
               chance={settings.roles[role]}
               trying={special === role}
               onChance={controls && ((chance) => controls.configure({ roles: { ...settings.roles, [role]: chance } }))}
-              onTry={
-                NOT_PRACTICABLE.includes(role) ? undefined : () => onAct({ kind: 'practiceRole', role: special === role ? null : role })
-              }
+              onTry={NOT_PRACTICABLE.includes(role) ? undefined : () => toggleTrial(role)}
             />
           ))}
         </section>

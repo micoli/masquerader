@@ -56,7 +56,7 @@ export const LobbyPanel = ({ snapshot, controls, code, shareable, initialTab = '
         )}
         {tab === 'outfit' && <LobbyOutfitTab snapshot={snapshot} onAct={onAct} />}
         {tab === 'game' && <LobbyGameTab snapshot={snapshot} controls={controls} onAct={onAct} />}
-        {tab === 'roles' && <LobbyRolesTab snapshot={snapshot} controls={controls} onAct={onAct} />}
+        {tab === 'roles' && <LobbyRolesTab snapshot={snapshot} controls={controls} onAct={onAct} onTried={() => setOpen(false)} />}
         {tab === 'preferences' && <PreferencesTab />}
       </div>
 

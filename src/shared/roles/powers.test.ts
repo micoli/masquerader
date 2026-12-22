@@ -157,6 +157,16 @@ describe('special roles', () => {
     expect(world.snapshotFor('b').special).toBeNull()
   })
 
+  it('lets the perfumer try the trail in the lobby at once', () => {
+    const world = new World()
+    IDS.forEach((id) => world.add(id, id))
+    world.act('b', { kind: 'practiceRole', role: 'perfumer' })
+    world.act('b', { kind: 'power', target: 'a' })
+    run(world, 1)
+    expect(world.snapshotFor('b').trail.length).toBeGreaterThan(0)
+    expect(world.snapshotFor('a').trail).toEqual([])
+  })
+
   it('clears the notebooks when the round is over', () => {
     const world = round({ b: 'fortuneTeller' })
     together(world, 'a', 'b')
