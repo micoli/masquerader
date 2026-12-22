@@ -11,7 +11,7 @@ interface Props {
 
 export const MinimapToggle = ({ building, here }: Props) => {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
 
   return (
     <div className="minimap-box">

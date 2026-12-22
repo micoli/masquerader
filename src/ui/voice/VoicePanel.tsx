@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { getBindings } from '../../game/bindingStore'
 import { commandOf } from '../../game/keybindings'
+import { isTyping } from '../../game/typing'
 import { useI18n } from '../../i18n/language'
 import type { PlayerInfo } from '../../shared/core/types'
 import type { VoiceChat } from '../audio/voiceChat'
@@ -10,8 +11,6 @@ import { useSpeaking } from './useSpeaking'
 import type { VoiceChatState } from './useVoiceChat'
 
 const isMicKey = (code: string) => commandOf(getBindings(), code) === 'mic'
-
-const isTextField = (target: EventTarget | null) => target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
 
 interface Props {
   voice: VoiceChat
@@ -29,7 +28,7 @@ export const VoicePanel = ({ voice, voiceChat, roster, active }: Props) => {
   useEffect(() => {
     if (!active) return
     const onDown = (event: KeyboardEvent) => {
-      if (!isMicKey(event.code) || event.repeat || isTextField(event.target)) return
+      if (!isMicKey(event.code) || event.repeat || isTyping(event.target)) return
       if (pushToTalk) return push(true)
       toggleMic()
     }
