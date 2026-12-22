@@ -287,6 +287,10 @@ export class World {
     })
     // The saved positions belong to a building that no longer exists.
     if (!known) world.respawn()
+    // The building may have been edited since: nobody can walk out of a piece of furniture.
+    world.players.forEach((player) => {
+      if (player.alive && !player.waiting && !player.vent) Object.assign(player, freeNear(world.current, player))
+    })
     if (world.phase === 'playing') world.resetMimics(false)
     world.director.load(director)
     if (powers) world.powers.load(powers)
