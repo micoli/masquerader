@@ -165,6 +165,13 @@ export class Powers {
     this.state.notes.delete(player.id)
   }
 
+  // Positions and rooms remembered from the previous building mean nothing in the new one.
+  buildingChanged(): void {
+    this.state.scents = []
+    this.state.places.clear()
+    this.state.history = []
+  }
+
   notebook(id: string): Note[] {
     return this.state.notes.get(id) ?? []
   }

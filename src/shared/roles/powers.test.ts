@@ -167,6 +167,21 @@ describe('special roles', () => {
     expect(world.snapshotFor('a').trail).toEqual([])
   })
 
+  it('drops the trail tried in the lobby when the building changes', () => {
+    const world = new World()
+    world.add('b', 'b')
+    world.addBot()
+    const target = [...players(world).keys()].find((id) => id !== 'b')!
+    world.act('b', { kind: 'practiceRole', role: 'perfumer' })
+    world.act('b', { kind: 'power', target })
+    run(world, 1)
+    expect(world.snapshotFor('b').trail.length).toBeGreaterThan(0)
+    world.act('b', { kind: 'proposeBuilding', id: 'abbey' })
+    run(world, 1)
+    expect(world.snapshotFor('b').building).toBe('abbey')
+    expect(world.snapshotFor('b').trail).toEqual([])
+  })
+
   it('clears the notebooks when the round is over', () => {
     const world = round({ b: 'fortuneTeller' })
     together(world, 'a', 'b')

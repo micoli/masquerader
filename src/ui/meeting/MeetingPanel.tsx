@@ -77,10 +77,11 @@ export const MeetingPanel = ({
   }, [tab, lastSeen])
 
   useEffect(() => {
-    const opened = previousStage.current !== 'voting' && meeting.stage === 'voting'
+    const changed = previousStage.current !== meeting.stage
     previousStage.current = meeting.stage
-    if (!opened) return
+    if (!changed) return
     setCollapsed(false)
+    if (meeting.stage !== 'voting') return
     setTab('vote')
     setVoteNow(true)
     const timeout = setTimeout(() => setVoteNow(false), 4000)

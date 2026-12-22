@@ -1280,6 +1280,7 @@ export class World {
     })
     this.sabotage = null
     this.doors = null
+    this.powers.buildingChanged()
     this.respawn()
   }
 

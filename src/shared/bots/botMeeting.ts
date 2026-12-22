@@ -132,7 +132,7 @@ export class BotMeeting {
   // Piles on a crewmate already suspected, or names one seen near the body.
   private slander(bot: Thinker, meeting: Meeting): RemarkEntry | null {
     const crew = this.eyes.crew()
-    const said = meeting.remarksSince(0).filter((s) => s.from !== bot.id && !s.dead && s.remark !== 'alibi')
+    const said = meeting.remarksSince(0).filter((s) => s.from !== bot.id && !s.dead && s.remark !== 'alibi' && s.remark !== 'doubt')
     const mentions = (id: string) => said.filter((s) => s.about === id).length
     const [suspected] = [...crew].filter((p) => mentions(p.id)).sort((a, b) => mentions(b.id) - mentions(a.id))
     const seen = this.body && this.eyes.closestTo(bot, this.body, crew)
