@@ -15,6 +15,7 @@ import type { VoiceChat } from '../audio/voiceChat'
 import { savePlayerName } from '../common/storage'
 import { usePreparedPortraits } from '../common/usePreparedPortraits'
 import { EndScreen } from '../end/EndScreen'
+import { FollowBar } from '../ghost/FollowBar'
 import { GhostPanel } from '../ghost/GhostPanel'
 import { ActionButtons } from '../hud/ActionButtons'
 import { CarryingBadge } from '../hud/CarryingBadge'
@@ -215,6 +216,9 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && <Notebook snapshot={snapshot} />}
       {snapshot?.ghostChat && (
         <GhostPanel chat={snapshot.ghostChat} roster={snapshot.roster} open={ghostPanelOpen} onToggle={setGhostPanelOpen} onAct={act} />
+      )}
+      {snapshot?.phase === 'playing' && !snapshot.alive && (
+        <FollowBar roster={snapshot.roster} following={snapshot.following} active={active} onAct={act} />
       )}
       {snapshot && reveal.open && <RoleReveal snapshot={snapshot} onClose={reveal.hide} />}
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}

@@ -216,6 +216,8 @@ const snapshotFor = (summary: RoundSummary, winner: Role, buildingVote: Building
   surveillance: null,
   clock: 0,
   watched: [],
+  following: null,
+  viewpoint: null,
   ghostChat: null,
   meeting: null,
   winner,

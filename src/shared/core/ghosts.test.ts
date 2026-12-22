@@ -92,3 +92,80 @@ describe('ghost chat', () => {
     expect(texts(older, 'ann')).toEqual(['again'])
   })
 })
+
+describe('follow', () => {
+  const step = (world: World) => world.step(0.1)
+  const following = (world: World, id = 'ann') => world.snapshotFor(id).following
+
+  it('centres a ghost on a living player, hidden or not, without moving the ghost', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    const { x, y } = playersOf(world).get('ann')!
+    world.act('ann', { kind: 'follow', target: 'bob' })
+    const bob = Object.assign(playersOf(world).get('bob')!, { x: 12, y: 9, vent: world.building.vents[0]! })
+    step(world)
+    expect(following(world)).toBe('bob')
+    expect(world.snapshotFor('ann').viewpoint).toEqual({ x: bob.x, y: bob.y })
+    expect(playersOf(world).get('ann')).toMatchObject({ x, y })
+    expect(following(world, 'bob')).toBeNull()
+  })
+
+  it('is refused to the living, to waiting players and towards the dead', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.add('late', 'late')
+    world.act('bob', { kind: 'follow', target: 'cat' })
+    world.act('late', { kind: 'follow', target: 'cat' })
+    world.act('ann', { kind: 'follow', target: 'late' })
+    expect(following(world, 'bob')).toBeNull()
+    expect(following(world, 'late')).toBeNull()
+    expect(following(world)).toBeNull()
+  })
+
+  it('stops when the ghost moves and when a meeting is called', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.act('ann', { kind: 'follow', target: 'bob' })
+    world.setInput('ann', { x: 0, y: 0 })
+    expect(following(world)).toBe('bob')
+    world.setInput('ann', { x: 1, y: 0 })
+    expect(following(world)).toBeNull()
+    world.act('ann', { kind: 'follow', target: 'bob' })
+    world.act('dan', { kind: 'report' })
+    expect(world.phase).toBe('meeting')
+    expect(following(world)).toBeNull()
+  })
+
+  it('holds the view for 3 s where the followed player died', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.act('ann', { kind: 'follow', target: 'bob' })
+    kill(world, 'bob')
+    const place = world.snapshotFor('ann').viewpoint
+    Object.assign(playersOf(world).get('bob')!, { x: 1, y: 1 })
+    run(world, 2)
+    expect(world.snapshotFor('ann').viewpoint).toEqual(place)
+    run(world, 2)
+    expect(following(world)).toBeNull()
+  })
+
+  it('lets the ghost hear the living around the followed player', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    for (const id of ['ann', 'bob', 'cat']) world.act(id, { kind: 'voice', enabled: true })
+    const { x, y } = world.building.spawn
+    Object.assign(playersOf(world).get('ann')!, { x: x + 100, y })
+    Object.assign(playersOf(world).get('bob')!, { x, y })
+    expect(world.hearing().get('ann')?.has('bob')).toBe(false)
+    world.act('ann', { kind: 'follow', target: 'bob' })
+    expect(world.hearing().get('ann')?.get('bob')).toBe(1)
+    expect(world.hearing().get('bob')?.has('ann')).toBe(false)
+  })
+
+  it('survives a host migration', () => {
+    const world = startRound()
+    kill(world, 'ann')
+    world.act('ann', { kind: 'follow', target: 'bob' })
+    expect(following(throughTheWire(world))).toBe('bob')
+  })
+})

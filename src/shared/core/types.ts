@@ -31,6 +31,7 @@ export type Action =
   | { kind: 'vent' }
   | { kind: 'watch'; camera: number | null }
   | { kind: 'crawl'; to: number }
+  | { kind: 'follow'; target: string | null }
   | { kind: 'emergency' }
   | { kind: 'vote'; target: string | null }
   | { kind: 'skipDiscussion' }
@@ -341,6 +342,9 @@ export interface Snapshot {
   clock: number
   // Whether anyone is watching a screen, never who nor which camera.
   watched: number[]
+  // Whom a ghost follows, and the place the view and the ears are then at.
+  following: string | null
+  viewpoint: Point | null
   // Between meetings, for ghosts and waiting players only; a meeting shows them the thread in its own chat.
   ghostChat: GhostChatView | null
   meeting: MeetingView | null

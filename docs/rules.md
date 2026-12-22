@@ -235,6 +235,7 @@ Awakening gives no victory bonus. The **Seal keeper** title goes to the players 
 ## Ghosts
 
 - Ghosts and waiting players share one chat for the whole round, open between meetings as during them: up to 200 characters a message, the last 50 kept apart from those of the living. The living never receive it. A new ghost reads the earlier messages, and a meeting shows the thread mixed with what the living say.
+- A ghost can follow a living player, bots and players hidden in a secret passage included: the view and the ears go to that player, not the ghost itself. Two rebindable keys (Q and T by default) or buttons go to the previous or next one. Moving or a meeting stops it. When the followed player dies or leaves, the view stays there for 3 s, then returns. Nobody is told they are followed, and waiting players cannot follow.
 
 ## Voice
 
@@ -243,7 +244,7 @@ Awakening gives no victory bonus. The **Seal keeper** title goes to the players 
 - In the lobby and after a round, everyone hears everyone.
 - During a round, the living hear each other within 7 cells, at full volume within 2 cells and fading beyond; walls stop voices. An impostor inside a vent is not heard by the living.
 - In a meeting, every living player is heard by everyone.
-- Ghosts and waiting players hear each other everywhere. They hear the living within 7 cells during the round, through walls, and all of them in a meeting. The living never hear them.
+- Ghosts and waiting players hear each other everywhere. They hear the living within 7 cells, or within 7 cells of the player they follow, during the round, through walls, and all of them in a meeting. The living never hear them.
 - A disconnected player neither speaks nor hears.
 
 ## Victory
