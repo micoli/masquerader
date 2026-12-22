@@ -2787,6 +2787,31 @@ kbd {
   margin-left: 0.3rem;
   color: #fbbf24;
 }
+.role-index {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+}
+.role-index > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.role-index small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.role-index button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+.role-guide [id] {
+  scroll-margin-top: 0.8rem;
+}
 .role-guide {
   display: grid;
   gap: 0.5rem;

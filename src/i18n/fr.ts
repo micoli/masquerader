@@ -628,6 +628,7 @@ export const fr = {
   creditsMusic: 'Musique',
   creditsFrom: "Morceaux de l'album",
   helpContents: 'Sommaire',
+  helpRoleIndex: 'Aller à un rôle',
   hudCentered: 'Interface : centrée',
   hudWide: 'Interface : pleine largeur',
   hudLayout: 'Interface',

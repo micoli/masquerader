@@ -616,6 +616,7 @@ export const en: Messages = {
   creditsMusic: 'Music',
   creditsFrom: 'Tracks from the album',
   helpContents: 'Contents',
+  helpRoleIndex: 'Go to a role',
   hudCentered: 'Interface: centred',
   hudWide: 'Interface: full width',
   hudLayout: 'Interface',
