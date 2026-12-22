@@ -2,6 +2,7 @@ import { NetOverlay, useNetDebug } from '@micoli/p2p-game'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/language'
 import { watchSession } from '../monitoring/watchSession'
+import { claimName } from '../net/claimName'
 import { GameSession } from '../net/gameSession'
 import type { Replica, Session, Transport } from '../net/session'
 import { createTrysteroTransport, loadSavedGame, type SavedGame, savedGames } from '../net/session'
@@ -59,6 +60,12 @@ const joinGame = (code: string, name: string): Game => {
   // A reload then takes the player straight back to their place.
   history.replaceState(null, '', inviteUrl(code))
   return play(code, name, 'join')
+}
+
+const joinTypedGame = (code: string, name: string): Game => {
+  const game = joinGame(code, name)
+  claimName(game.session, name)
+  return game
 }
 
 const joinInvitedGame = () => {
@@ -123,7 +130,7 @@ export const App = () => {
     return (
       <Home
         onCreate={(name, code) => setGame(hostGame(code, name))}
-        onJoin={(name, code) => setGame(joinGame(code, name))}
+        onJoin={(name, code) => setGame(joinTypedGame(code, name))}
         onTutorial={setLesson}
       />
     )

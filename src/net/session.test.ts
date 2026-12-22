@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { wardrobeOf } from '../shared/core/outfit'
 import { wearing } from '../shared/core/outfit.fixture'
 import { World } from '../shared/core/world'
+import { claimName } from './claimName'
 import { GameSession, type Persist } from './gameSession'
 import { HostSession } from './hostSession'
 import type { SessionState, Transport, VoiceRoute } from './session'
@@ -116,6 +117,20 @@ describe('sessions', () => {
     const snapshot = second.state.current.snapshot!
     const self = snapshot.roster.find((player) => player.id === snapshot.selfId)
     expect(self).toMatchObject({ name: 'Alice', waiting: true })
+  })
+
+  it('gives a guest coming back the name they typed since', () => {
+    const hub = new LocalHub()
+    const host = new HostSession(hub.connect('host'), { name: 'Host', token: 'host-token' })
+    const first = joinAs(hub, 'g1', 't1', 'Alice')
+    flush()
+    first.guest.leave()
+    flush()
+    const second = joinAs(hub, 'g2', 't1', 'Alicia')
+    claimName(second.guest, 'Alicia')
+    flush()
+    flush()
+    expect(host.world.snapshotFor('host').roster.map((player) => player.name)).toEqual(['Host', 'Alicia'])
   })
 
   it('tells a guest that another tab took their place', () => {

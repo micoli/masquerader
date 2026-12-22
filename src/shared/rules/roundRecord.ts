@@ -65,6 +65,13 @@ export class RoundRecord {
     )
   }
 
+  identify(id: string, name: string, outfit: Outfit): void {
+    const entry = this.entries.get(id)
+    if (!entry) return
+    entry.name = name
+    entry.outfit = outfit
+  }
+
   tick(dt: number): void {
     this.clock += dt
   }

@@ -1496,7 +1496,14 @@ export class World {
     if (!kept || kept === player.name) return
     const from = player.name
     player.name = kept
+    this.recordIdentity(player)
     if (this.inRound(player)) this.announce({ kind: 'name', from, to: kept })
+  }
+
+  private recordIdentity({ id, name, outfit }: Player): void {
+    this.record?.identify(id, name, outfit)
+    if (!this.summary) return
+    this.summary = { ...this.summary, players: this.summary.players.map((entry) => (entry.id === id ? { ...entry, name, outfit } : entry)) }
   }
 
   private inRound(player: Player): boolean {
@@ -1520,6 +1527,7 @@ export class World {
     const before = JSON.stringify(player.outfit)
     player.wardrobe = sanitizeWardrobe(wardrobe, player.wardrobe)
     player.outfit = player.wardrobe[this.current.universe]
+    this.recordIdentity(player)
     if (JSON.stringify(player.outfit) !== before) this.announce({ kind: 'outfit', from: player.name, to: player.name })
   }
 
