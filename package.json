@@ -30,6 +30,7 @@
     "@biomejs/biome": "2.6.11",
     "@gltf-transform/core": "^4.5.1",
     "@mdx-js/rollup": "^3.1.1",
+    "@micoli/glb-viewer": "github:micoli/glb-viewer#v0.1.1",
     "@storybook/react-vite": "^11.0.5",
     "@types/howler": "^2.2.13",
     "@types/mdx": "^2.0.14",
