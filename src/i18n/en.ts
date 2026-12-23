@@ -3,15 +3,17 @@ import { enRoles } from './roles/en'
 
 export const en: Messages = {
   title: 'Masquerader',
-  tagline: 'At the masked ball, everyone lies.',
+  home: {
+    historical: { tagline: 'At the masked ball, everyone lies.', createGame: 'Open the ball', joinGame: 'Join the ball' },
+    'science-fiction': { tagline: 'Aboard the station, everyone lies.', createGame: 'New mission', joinGame: 'Join a mission' },
+    horror: { tagline: 'Under dead stars, everyone lies.', createGame: 'New ritual', joinGame: 'Join the ritual' },
+  },
   language: 'Language',
   nickname: 'Nickname',
   changeNickname: 'Change nickname',
-  createGame: 'New game',
   createButton: 'Create',
   playerSection: 'Player',
   gameSection: 'Game',
-  joinGame: 'Join a game',
   gameCode: 'Game code',
   code: 'CODE',
   join: 'Join',

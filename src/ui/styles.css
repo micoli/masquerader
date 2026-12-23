@@ -103,9 +103,15 @@ a {
   inset: -1.5rem;
   background:
     linear-gradient(rgba(13, 11, 20, 0.35), rgba(13, 11, 20, 0.75)),
-    url(/splash.png) center / cover no-repeat;
+    url(/splash-historical.png) center / cover no-repeat;
   translate: calc((0.5 - var(--pointer-x)) * 1.5rem) calc((0.5 - var(--pointer-y)) * 1.5rem);
   transition: translate 0.8s ease-out;
+}
+.home[data-universe="science-fiction"]::before {
+  background-image: linear-gradient(rgba(13, 11, 20, 0.35), rgba(13, 11, 20, 0.75)), url(/splash-science-fiction.png);
+}
+.home[data-universe="horror"]::before {
+  background-image: linear-gradient(rgba(13, 11, 20, 0.35), rgba(13, 11, 20, 0.75)), url(/splash-cosmic-horror.png);
 }
 .home::after {
   inset: 0;

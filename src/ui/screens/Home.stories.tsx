@@ -11,4 +11,8 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
+export const Historical: Story = { args: { universe: 'historical' } }
+
+export const ScienceFiction: Story = { args: { universe: 'science-fiction' } }
+
+export const Horror: Story = { args: { universe: 'horror' } }

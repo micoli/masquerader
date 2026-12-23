@@ -2,15 +2,21 @@ import { frRoles } from './roles/fr'
 
 export const fr = {
   title: 'Masquerader',
-  tagline: 'Au bal masqué, tout le monde ment.',
+  home: {
+    historical: { tagline: 'Au bal masqué, tout le monde ment.', createGame: 'Ouvrir le bal', joinGame: 'Rejoindre le bal' },
+    'science-fiction': {
+      tagline: 'Sur la station, tout le monde ment.',
+      createGame: 'Nouvelle mission',
+      joinGame: 'Rejoindre une mission',
+    },
+    horror: { tagline: 'Sous les étoiles mortes, tout le monde ment.', createGame: 'Nouveau rituel', joinGame: 'Rejoindre le rituel' },
+  },
   language: 'Langue',
   nickname: 'Pseudo',
   changeNickname: 'Changer de pseudo',
-  createGame: 'Nouvelle partie',
   createButton: 'Créer',
   playerSection: 'Joueur',
   gameSection: 'Partie',
-  joinGame: 'Rejoindre une partie',
   gameCode: 'Code de la partie',
   code: 'CODE',
   join: 'Rejoindre',
