@@ -148,7 +148,10 @@ The world a building belongs to (historical, science fiction or horror), which s
 _Avoid_: Theme, genre, world
 
 **Station**:
-The science-fiction building, a space station.
+The smaller science-fiction building, a space station.
+
+**Space city**:
+The larger science-fiction building, a city in orbit: districts along a ring boulevard around a central plaza.
 
 **Sunken crypt**:
 The smaller horror building, the flooded crypt of a cosmic cult.
