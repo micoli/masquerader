@@ -47,7 +47,7 @@ Only the listed values can be chosen, and only in the lobby.
 | Bot difficulty | naive, shrewd, devious | shrewd |
 | Chance of each special role | 0, 25, 50, 75, 100 % | 0 % |
 | Chance of the lovers | 0, 25, 50, 75, 100 % | 0 % |
-| Dread (horror universe only) | calm, normal, relentless | normal |
+| Dread (horror universe), aggressiveness of the aliens (science fiction) | calm, normal, relentless | normal |
 
 Two impostors need at least 7 players; below that, there is one whatever the setting says.
 
@@ -218,6 +218,16 @@ Bots flee a prowler within 3 cells, go to an elder sign when they show symptoms,
 
 Awakening gives no victory bonus. The **Seal keeper** title goes to the players who used the most elder signs, at least two.
 
+## Aliens
+
+Every building of the science-fiction universe brings two aliens ([ADR 0018](adr/0018-science-fiction-brings-aliens.md)). The tutorial, the practice and the real-life mode have none. The building lists their spawn points and two ultrasonic beacons. The host sets their aggressiveness: calm (the lurker alone), normal (both), relentless (both, 20 % faster). Aliens are [monsters](#monsters): neither killed nor ejected, and they never kill.
+
+- **Lurker**: goes at 75 % of a player's speed. It senses only players who are moving, within 8 cells and in sight. Within 1 cell it cocoons its prey, then retreats into the ducts; it does so too after 20 s without prey. It comes out of a random vent, whose grate rattles for 2 s first.
+- **Cocoon**: the player cannot move for 15 s; another player within 1 cell frees them in 3 s. A freed player cannot be caught again for 5 s. A meeting opens every cocoon.
+- **Melter**: goes at 40 % of a player's speed. Next to a shut door for 3 s, it melts it open until the next meeting. It leaves resin every cell walked, which lasts 30 s and slows the living by 30 %. Every 40 s it heads to the nearest station of a task left to do, or of a sabotage that is not running, and corrodes it for 30 s: no task or repair there.
+- **Ultrasonic beacon**: a living player within 1.5 cells sends the lurker into the ducts for 10 s and drives the melter to its spawn point farthest from them, stunned for 5 s. Each beacon recharges in 60 s.
+
+Bots stand still when they see the lurker, free a cocooned player they see, fire a beacon when an alien is near and skip corroded stations.
 ## Vents
 
 - An impostor within 1.2 cells of a vent can enter it, and leave it again. Inside, they are invisible and cannot move, kill or report.

@@ -80,6 +80,13 @@
     "boiler": [{"x":11,"y":8,"turn":12},{"x":33,"y":30,"turn":12}],
     "communications": [{"x":19,"y":3}]
   },
+  "beacons": [{"x":8,"y":26},{"x":40,"y":6}],
+  "monsters": [
+    {"kind":"lurker","x":7,"y":3},
+    {"kind":"lurker","x":38,"y":30},
+    {"kind":"melter","x":8,"y":30},
+    {"kind":"melter","x":38,"y":7}
+  ],
   "furnishings": [
     {"kind":"furniture","model":"reactor","x":11,"y":5},
     {"kind":"furniture","model":"console","x":5,"y":5},

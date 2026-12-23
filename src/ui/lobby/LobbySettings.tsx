@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n/language'
+import type { Universe } from '../../shared/building/buildingSchema'
 import { BOT_DIFFICULTIES, DREADS, SETTING_CHOICES, type Settings } from '../../shared/core/settings'
 import { SettingChoice } from './SettingChoice'
 import { SettingToggle } from './SettingToggle'
@@ -27,12 +28,12 @@ const GROUPS: { title: 'settingsRoles' | 'settingsMeetings' | 'settingsSabotages
 
 interface Props {
   settings: Settings
-  // Only the horror universe has a Terror to set.
-  horror?: boolean
+  // Only the universes with monsters have a level to set.
+  universe?: Universe
   onChange?: (changes: Partial<Settings>) => void
 }
 
-export const LobbySettings = ({ settings, horror = false, onChange }: Props) => {
+export const LobbySettings = ({ settings, universe, onChange }: Props) => {
   const { t } = useI18n()
   const change = <K extends keyof Settings>(key: K) => onChange && ((value: Settings[K]) => onChange({ [key]: value }))
 
@@ -50,11 +51,11 @@ export const LobbySettings = ({ settings, horror = false, onChange }: Props) => 
           ))}
         </section>
       ))}
-      {horror && (
+      {(universe === 'horror' || universe === 'science-fiction') && (
         <section>
-          <h4>{t.terror}</h4>
+          <h4>{universe === 'horror' ? t.terror : t.aliens}</h4>
           <SettingChoice
-            label={t.dread}
+            label={universe === 'horror' ? t.dread : t.aggression}
             value={settings.dread}
             choices={DREADS}
             format={(level) => t.dreads[level]}

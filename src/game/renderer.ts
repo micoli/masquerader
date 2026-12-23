@@ -6,6 +6,7 @@ import { TERROR_WHISPERS } from '../shared/core/config'
 import type { PlayerInfo, PlayerState, Point, Snapshot, TaskKind } from '../shared/core/types'
 import { FrameLimiter } from './frameLimiter'
 import { CAMERA_OFFSET, viewSizeAt } from './gameView'
+import { HazardMeshes } from './hazardMeshes'
 import { HostClock } from './hostClock'
 import { Manor } from './manor'
 import { MonsterMeshes } from './monsterMeshes'
@@ -57,6 +58,7 @@ export class GameRenderer {
   private readonly doors = new ShutDoors()
   private readonly scent = new ScentTrail()
   private readonly monsters = new MonsterMeshes()
+  private readonly hazards = new HazardMeshes()
   private readonly meshes = new Map<string, PlayerMesh>()
   private readonly focus = new THREE.Vector3(DEFAULT_BUILDING.spawn.x, 0, DEFAULT_BUILDING.spawn.y)
   private readonly timer = new THREE.Timer()
@@ -103,6 +105,7 @@ export class GameRenderer {
       this.doors.group,
       this.scent.group,
       this.monsters.group,
+      this.hazards.group,
     )
     this.light(this.building)
     this.resizeObserver = new ResizeObserver(() => this.resize())
@@ -169,6 +172,7 @@ export class GameRenderer {
     this.doors.dispose()
     this.scent.dispose()
     this.monsters.dispose()
+    this.hazards.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.renderer.domElement.remove()
@@ -269,14 +273,16 @@ export class GameRenderer {
     this.performances.sync(derived?.performers ?? [], time / 1000)
     this.scent.sync(snapshot?.trail ?? [])
     this.monsters.sync(snapshot?.monsters ?? [], time / 1000)
+    this.hazards.sync(snapshot?.resin ?? [], snapshot?.corroded ?? [], snapshot?.players.filter((p) => p.cocoon) ?? [])
     this.alarms.sync(derived?.alarms ?? [], time)
     this.goal.sync(this.goals, time)
     const self = derived?.self
     this.manor.animate(time / 1000, this.clock.now())
     const room = snapshot?.doors?.room ?? null
-    this.doors.sync(this.building, room)
+    const melted = snapshot?.doors?.melted
+    this.doors.sync(this.building, room, melted)
     this.manor.setWatched(snapshot?.watched ?? [])
-    this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room)
+    this.manor.light(self && !self.ghost && playing ? self : null, snapshot?.sight ?? 0, room, melted)
     const centre = snapshot?.viewpoint ?? self
     if (centre) this.focus.lerp(this.target.set(centre.x, 0, centre.y), Math.min(1, dt * 10))
     this.sun.target.position.copy(this.focus)

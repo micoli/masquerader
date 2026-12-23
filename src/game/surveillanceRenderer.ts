@@ -100,11 +100,19 @@ export class SurveillanceRenderer {
     this.view.updateProjectionMatrix()
   }
 
-  private light(building: Building, manor: Manor, camera: Camera, range: number, room: string | null, clock: number): void {
-    const from = `${building.id},${camera.index},${range},${room}`
+  private light(
+    building: Building,
+    manor: Manor,
+    camera: Camera,
+    range: number,
+    room: string | null,
+    clock: number,
+    melted: number[] = [],
+  ): void {
+    const from = `${building.id},${camera.index},${range},${room},${melted.length}`
     if (from !== this.reachedFrom) this.reached.clear()
     this.reachedFrom = from
-    const shut = shutBy(room, building)
+    const shut = new Set([...shutBy(room, building)].filter((cell) => !melted.includes(cell)))
     const reaches = (point: Point) => {
       const known = this.reached.get(point)
       if (known !== undefined) return known
@@ -176,8 +184,9 @@ export class SurveillanceRenderer {
     this.show(snapshot, feed, this.timer.getDelta())
     const room = snapshot.doors?.room ?? null
     const clock = this.clock.now()
-    this.doors.sync(building, room)
-    this.light(building, manor, camera, feed.range, room, clock)
+    const melted = snapshot.doors?.melted
+    this.doors.sync(building, room, melted)
+    this.light(building, manor, camera, feed.range, room, clock, melted)
     manor.animate(time / 1000, clock)
     this.aim(camera, clock)
     this.view.updateMatrixWorld()

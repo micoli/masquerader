@@ -1,4 +1,5 @@
 import type { Part } from './mesh.ts'
+import { sonarBeacon } from './models/aliens.ts'
 import { altar } from './models/altar.ts'
 import { armchair } from './models/armchair.ts'
 import { barrel } from './models/barrel.ts'
@@ -143,4 +144,5 @@ export const MODELS: Record<string, () => Part[]> = {
   'ritual-circle': temple.ritualCircle,
   tentacle: temple.tentacle,
   obelisk: temple.obelisk,
+  'sonar-beacon': sonarBeacon,
 }

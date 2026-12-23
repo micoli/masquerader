@@ -37,7 +37,9 @@ export class MonsterMeshes {
         load(monster.kind).then((scene) => held.add(scene.clone()))
       }
       const bob = monster.kind === 'madness' ? Math.sin(seconds * 2 + monster.x) * 0.15 : 0
-      figure.position.set(monster.x, bob, monster.y)
+      // Only the top of a lurker shows while it rattles the grate it is about to leave by.
+      const shake = monster.rattling ? Math.sin(seconds * 40) * 0.08 : 0
+      figure.position.set(monster.x + shake, monster.rattling ? -0.4 : bob, monster.y)
       figure.rotation.y = -monster.angle
     })
   }

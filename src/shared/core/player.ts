@@ -8,7 +8,7 @@ import type { PlayerInfo, PlayerState, Point, Role } from './types'
 
 export interface Player
   extends Omit<PlayerInfo, 'dead'>,
-    Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise' | 'glow' | 'held'> {
+    Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise' | 'glow' | 'held' | 'cocoon'> {
   input: Point
   away: number
   brain: Bot | null
@@ -39,6 +39,8 @@ export interface Player
   phantom: { x: number; y: number; as: string; seconds: number } | null
   // Seconds a tentacle has held the player, null when free, and how long another player has been freeing them.
   seized: number | null
+  // Held by the cocoon of a lurker rather than by a tentacle.
+  cocooned: boolean
   freed: number
   // Seconds during which a freed player cannot be seized again.
   grace: number

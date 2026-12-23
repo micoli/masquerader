@@ -37,6 +37,7 @@ export type Action =
   | { kind: 'closeDoors'; room: string }
   | { kind: 'repair' }
   | { kind: 'seal' }
+  | { kind: 'pulse' }
   | { kind: 'free'; on: boolean }
   | { kind: 'vent' }
   | { kind: 'watch'; camera: number | null }
@@ -92,6 +93,8 @@ export interface TaskView {
 export type SabotageKind = 'lights' | 'boiler' | 'communications'
 
 export interface DoorsView {
+  // Cells whose door was melted open.
+  melted?: number[]
   room: string
   seconds: number
 }
@@ -131,6 +134,7 @@ export interface PlayerState {
   glow?: true
   // Held by a tentacle.
   held?: true
+  cocoon?: true
   // The player whose colour and outfit this one wears.
   disguise?: string
 }
@@ -253,6 +257,8 @@ export interface Actions {
   seal: boolean
   // A seized player within reach, who can be freed by holding the action.
   free: string | null
+  // Near an ultrasonic beacon that is ready.
+  pulse: boolean
   vent: boolean
   // At a screen, able to watch the cameras.
   screen: boolean
@@ -350,8 +356,12 @@ export interface Snapshot {
   terror: number | null
   // What the player feels of their infection: nothing until the symptoms, then sick, then lost for good.
   condition: 'healthy' | 'sick' | 'lost'
-  // Held by a tentacle: the player cannot move.
+  // Held by a tentacle or a cocoon: the player cannot move.
   seized: boolean
+  cocooned: boolean
+  // The resin a melter left and the stations it corroded.
+  resin: Point[]
+  corroded: Point[]
   sight: number
   sabotage: SabotageView | null
   doors: DoorsView | null

@@ -24,6 +24,7 @@ export interface BuildingDef {
   passages: Place[][]
   sabotage: Record<SabotageKind, Place[]>
   elderSigns: Place[]
+  beacons: Place[]
   // In the order they are watched.
   cameras: Camera[]
   screens: Place[]
@@ -107,6 +108,7 @@ export const fromJson = (json: BuildingJson, strict = true): BuildingDef => {
       communications: (json.sabotage.communications ?? []).map(station),
     },
     elderSigns: (json.elderSigns ?? []).map(station),
+    beacons: (json.beacons ?? []).map(station),
     cameras: (json.cameras ?? [])
       .filter(({ room }) => room in json.rooms)
       .map((camera) => cameraOfJson(camera, json.rooms))
@@ -140,6 +142,7 @@ export const compile = (def: BuildingDef): Building => {
       def.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] })),
     ),
     ...def.elderSigns.map((station) => ({ station, model: ELDER_SIGN_MODEL })),
+    ...def.beacons.map((station) => ({ station, model: BEACON_MODEL })),
     ...def.screens.map((station) => ({ station, model: SCREEN_MODELS[def.universe] })),
   ]
   const stationProps = stations.map(({ station, model }) => {
@@ -227,6 +230,7 @@ const TASK_MODELS_OF: Record<Universe, Partial<Record<TaskKind, string>>> = {
 export const taskModel = (kind: TaskKind, universe: Universe): string => TASK_MODELS_OF[universe][kind] ?? TASK_MODELS[kind]
 
 export const ELDER_SIGN_MODEL = 'elder-sign'
+export const BEACON_MODEL = 'sonar-beacon'
 
 export const SCREEN_MODELS: Record<Universe, string> = {
   historical: 'screen',

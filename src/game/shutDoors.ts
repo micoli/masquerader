@@ -10,18 +10,21 @@ export class ShutDoors {
   private readonly material: THREE.MeshStandardMaterial
   private built: Building | null = null
   private room: string | null = null
+  private melted = 0
 
   constructor(color = 0x4a2c1a) {
     this.material = new THREE.MeshStandardMaterial({ color, roughness: 0.7 })
   }
 
-  sync(building: Building, room: string | null): void {
-    if (building === this.built && room === this.room) return
+  sync(building: Building, room: string | null, melted: number[] = []): void {
+    if (building === this.built && room === this.room && melted.length === this.melted) return
+    this.melted = melted.length
     this.built = building
     this.room = room
     this.group.clear()
     if (!room) return
     doorsOf(room, building).forEach(({ x, y }) => {
+      if (melted.includes(y * building.width + x)) return
       const panel = new THREE.Mesh(this.geometry, this.material)
       panel.position.set(x + 0.5, HEIGHT / 2, y + 0.5)
       panel.castShadow = true

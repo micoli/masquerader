@@ -1,7 +1,7 @@
 import { PLAYER_RADIUS, TENTACLE_REACH } from '../core/config'
 import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
-import { PLACED_KINDS } from '../monsters/monsters'
+import { UNIVERSE_KINDS } from '../monsters/monsters'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
 import { isDecorative, isFitFor } from '../rules/taskKinds'
 import { collides } from '../space/movement'
@@ -15,6 +15,7 @@ import { areaOf, cellIn, cellsOf, contains, isPolygonJson, polygonProblems } fro
 import { closestOnSegment, distanceToSegment, edgesOf, THICK_HALF } from './walls'
 
 const ELDER_SIGNS = 3
+const BEACONS = 2
 
 const ICON_PREFIX = 'data:image/svg+xml'
 
@@ -31,6 +32,7 @@ const standing = (json: BuildingJson): { at: Point; cell: Point }[] => {
     ...json.passages.flat().map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
     ...[...json.sabotage.lights, ...json.sabotage.boiler, ...(json.sabotage.communications ?? [])].map(station),
     ...(json.elderSigns ?? []).map(station),
+    ...(json.beacons ?? []).map(station),
     ...(json.screens ?? []).map(station),
     ...(json.monsters ?? []).map(({ x, y }) => ({ at: { x: x + 0.5, y: y + 0.5 }, cell: { x, y } })),
   ]
@@ -85,12 +87,16 @@ const structure = (json: BuildingJson): string[] => {
   if (json.universe === 'horror' && signs.length !== ELDER_SIGNS)
     issues.push(`A horror building needs ${ELDER_SIGNS} elder signs, not ${signs.length}`)
   if (json.universe !== 'horror' && signs.length) issues.push('Only a horror building has elder signs')
+  const beacons = json.beacons ?? []
+  if (json.universe === 'science-fiction' && beacons.length !== BEACONS)
+    issues.push(`A science-fiction building needs ${BEACONS} beacons, not ${beacons.length}`)
+  if (json.universe !== 'science-fiction' && beacons.length) issues.push('Only a science-fiction building has beacons')
   const spawns = json.monsters ?? []
-  if (json.universe === 'horror')
-    PLACED_KINDS.filter((kind) => !spawns.some((spawn) => spawn.kind === kind)).forEach((kind) =>
-      issues.push(`A horror building needs a spawn point for a ${kind}`),
-    )
-  if (json.universe !== 'horror' && spawns.length) issues.push('Only a horror building has monster spawn points')
+  const kinds = UNIVERSE_KINDS[json.universe] ?? []
+  kinds
+    .filter((kind) => !spawns.some((spawn) => spawn.kind === kind))
+    .forEach((kind) => issues.push(`This building needs a spawn point for a ${kind}`))
+  if (spawns.some((spawn) => !kinds.includes(spawn.kind))) issues.push('A monster spawn point does not belong to this universe')
   const signRooms = signs.map(({ x, y, turn }) => {
     const front = frontOf(turn)
     return Object.entries(json.rooms).find(([, shape]) => contains(areaOf(shape), x + 0.5 + front.x, y + 0.5 + front.y))?.[0]
@@ -175,15 +181,16 @@ export const checkBuilding = (json: BuildingJson): string[] => {
     ...stations,
     ...Object.values(building.sabotage).flat(),
     ...building.elderSigns,
+    ...building.beacons,
     ...building.screens,
     ...building.monsters,
     ...building.vents,
   ]
-  const fronts = [...stations, ...building.elderSigns, ...building.screens].map(({ x, y, turn }) => ({
+  const fronts = [...stations, ...building.elderSigns, ...building.beacons, ...building.screens].map(({ x, y, turn }) => ({
     x: x + frontOf(turn).x,
     y: y + frontOf(turn).y,
   }))
-  const props = [...stations, ...building.elderSigns, ...building.screens].map(({ x, y, prop }) => prop ?? { x, y })
+  const props = [...stations, ...building.elderSigns, ...building.beacons, ...building.screens].map(({ x, y, prop }) => prop ?? { x, y })
   const lonelyDoors = building.doors.filter((door) => !doorsOf(door.room, { ...building, doors: [door] }).length)
   const doorways = floor
     .filter((cell) => !inRoom(cell))

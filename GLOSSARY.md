@@ -144,7 +144,7 @@ _Avoid_: Ship
 The second building, whose rooms fit a monastic setting.
 
 **Universe**:
-The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting. The horror universe also brings its monsters and its Terror to every round played there; the other universes never change the rules of a round. Each kind of task belongs to some universes only (the robot to science fiction, not to the historical one), and a building only holds tasks of its own universe.
+The world a building belongs to (historical, science fiction or horror), which sets its walls, floors, props and lighting. The horror universe also brings its monsters and its Terror to every round played there, and the science-fiction universe its aliens; the historical one never changes the rules of a round. Each kind of task belongs to some universes only (the robot to science fiction, not to the historical one), and a building only holds tasks of its own universe.
 _Avoid_: Theme, genre, world
 
 **Station**:
@@ -154,7 +154,7 @@ The science-fiction building, a space station.
 The horror building, a flooded temple of a cosmic cult.
 
 **Monster**:
-An entity run by the game that is not a player: no colour, no vote, no place in the roster, and it can be neither killed nor ejected. Only in the horror universe.
+An entity run by the game that is not a player: no colour, no vote, no place in the roster, and it can be neither killed nor ejected. Only in the horror and science-fiction universes.
 _Avoid_: Bot, NPC, creature
 
 **Prowler**:
@@ -182,8 +182,32 @@ A monster that takes the look of a living player out of everyone's sight, walks 
 _Avoid_: Clone, doppelganger
 
 **Dread**:
-The round setting of the horror universe (calm, normal or relentless) that sets how fast Terror rises and how many monsters a round has.
+The round setting of the horror universe (calm, normal or relentless) that sets how fast Terror rises and how many monsters a round has. Science fiction shows the same setting as the aggressiveness of its aliens.
 _Avoid_: Difficulty, horror level
+
+**Alien**:
+A monster of the science-fiction universe: the lurker or the melter.
+_Avoid_: Xenomorph, extraterrestrial
+
+**Lurker**:
+An alien that travels through the vents, senses only movement and cocoons the players it reaches.
+_Avoid_: Stalker, xenomorph
+
+**Cocoon**:
+What holds a player caught by the lurker, until it gives way or another player frees them.
+_Avoid_: Web, egg
+
+**Melter**:
+An alien that attacks no one: it melts shut doors, trails resin and corrodes stations.
+_Avoid_: Slug, blob
+
+**Resin**:
+The trail a melter leaves, which slows whoever walks in it.
+_Avoid_: Slime, goo
+
+**Ultrasonic beacon**:
+A station where any living player drives the aliens away; it needs time to recharge.
+_Avoid_: Sonar, alarm
 
 **Elder sign**:
 A station where any player, impostors included, seals away part of the Terror; each sign needs time to recharge.
