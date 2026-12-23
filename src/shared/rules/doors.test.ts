@@ -36,6 +36,53 @@ describe('doors', () => {
     })
   })
 
+  it('close on both sides of the outline when slanted', () => {
+    const building = compile(
+      fromJson({
+        ...(manor as unknown as BuildingJson),
+        spawnRoom: 'west',
+        rooms: {
+          west: {
+            points: [
+              [2, 2],
+              [9, 2],
+              [11, 10],
+              [2, 10],
+            ],
+          },
+          east: {
+            points: [
+              [15, 2],
+              [22, 2],
+              [22, 10],
+              [15, 10],
+            ],
+          },
+        },
+        corridors: [
+          {
+            points: [
+              [9.5, 4],
+              [15, 4],
+              [15, 8],
+              [10.5, 8],
+            ],
+          },
+        ],
+        doors: [{ room: 'west', from: [9.5, 4], to: [10.5, 8] }],
+        templates: [],
+        passages: [],
+        sabotage: { lights: [], boiler: [], communications: [] },
+        furnishings: [],
+        cameras: [],
+        screens: [],
+      }),
+    )
+    const [west, east] = [building.rooms.west!, building.rooms.east!].map(centerOf)
+    expect(findPath(building, west!, east!)).not.toEqual([])
+    expect(findPath(building, west!, east!, shutBy('west', building))).toEqual([])
+  })
+
   it('close when set in the middle of a cell', () => {
     const rect = (x: number, y: number, width: number, height: number) => ({
       points: [

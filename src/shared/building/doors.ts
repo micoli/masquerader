@@ -49,7 +49,8 @@ const DIAGONALS = [
   { x: -1, y: -1 },
 ]
 
-// A door closes the floor cells outside the room that its segment runs along.
+// A door closes the floor cells outside the room that its segment runs along, or that touch a cell of the room it runs through:
+// a slanted door crosses cells on both sides of the outline.
 export const doorsOf = (room: Room, { rooms, floor, width, doors }: Building): Door[] => {
   const area = rooms[room]
   const own = doors.filter((door) => door.room === room)
@@ -58,10 +59,13 @@ export const doorsOf = (room: Room, { rooms, floor, width, doors }: Building): D
   const onDoor = ({ x, y }: Point) =>
     own.some(({ from, to }) => distanceToSegment({ a: from, b: to }, { x: x + 0.5, y: y + 0.5 }) <= ON_DOOR)
   const inRoom = (cell: Point) => cellIn(area, cell.x, cell.y) && !onDoor(cell)
+  const runsThrough = (cell: Point) => own.some((door) => lengthInCell(door, cell) > EPSILON)
+  const besideDoor = (cell: Point) =>
+    NEIGHBOURS.map(({ x, y }) => ({ x: cell.x + x, y: cell.y + y })).some((beside) => inRoom(beside) && runsThrough(beside))
   return floor.flatMap((isFloor, index) => {
     const cell = { x: index % width, y: Math.floor(index / width) }
     if (!isFloor || inRoom(cell)) return []
-    if (!own.some((door) => lengthInCell(door, cell) > EPSILON)) return []
+    if (!runsThrough(cell) && !besideDoor(cell)) return []
     const step = [...NEIGHBOURS, ...DIAGONALS].find(({ x, y }) => inRoom({ x: cell.x + x, y: cell.y + y }))
     if (!step) return []
     return [{ ...cell, inside: { x: cell.x + step.x + 0.5, y: cell.y + step.y + 0.5 } }]

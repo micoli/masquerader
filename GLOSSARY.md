@@ -150,8 +150,11 @@ _Avoid_: Theme, genre, world
 **Station**:
 The science-fiction building, a space station.
 
+**Sunken crypt**:
+The smaller horror building, the flooded crypt of a cosmic cult.
+
 **Sunken temple**:
-The horror building, a flooded temple of a cosmic cult.
+The larger horror building, the flooded temple of the same cult: slanted rooms and corridors around a central rotunda.
 
 **Monster**:
 An entity run by the game that is not a player: no colour, no vote, no place in the roster, and it can be neither killed nor ejected. Only in the horror and science-fiction universes.
