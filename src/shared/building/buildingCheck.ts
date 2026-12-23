@@ -1,11 +1,11 @@
-import { PLAYER_RADIUS, TENTACLE_REACH } from '../core/config'
+import { PLAYER_RADIUS, PLAYER_SPEED, TENTACLE_REACH } from '../core/config'
 import { SETTING_CHOICES } from '../core/settings'
 import type { Point } from '../core/types'
 import { UNIVERSE_KINDS } from '../monsters/monsters'
 import { budgetOf, canReach, worth } from '../rules/taskDifficulty'
 import { isDecorative, isFitFor } from '../rules/taskKinds'
-import { collides } from '../space/movement'
-import { reachableFrom } from '../space/path'
+import { collides, move } from '../space/movement'
+import { PATH_STEP, reachableFrom } from '../space/path'
 import { type Building, compile, fromJson, isWall } from './building'
 import { type BuildingJson, CAMERA_SWEEPS, FLOOR_TEXTURES, type PlaceJson, UNIVERSES, WALL_SKINS } from './buildingSchema'
 import { isCellBlocked, isCovered } from './decor'
@@ -173,6 +173,35 @@ const unsealed = (building: Building, floor: Point[]): string[] => {
     .map(([name]) => name)
 }
 
+const STRIDE = PLAYER_SPEED / 30
+const MAX_STRIDES = 20
+
+const canWalk = (building: Building, from: Point, to: Point): boolean => {
+  let at = from
+  for (let i = 0; i < MAX_STRIDES; i++) {
+    const left = Math.hypot(to.x - at.x, to.y - at.y)
+    if (left < STRIDE) return true
+    const share = STRIDE / left
+    at = move(building, at, (to.x - at.x) * share, (to.y - at.y) * share)
+  }
+  return false
+}
+
+// Steps of a path between two free points that catch on a corner, where a bot would push for ever.
+export const snags = (building: Building): Point[] => {
+  const nodes = cells(building.width / PATH_STEP, building.height / PATH_STEP)
+    .map(({ x, y }) => ({ x: x * PATH_STEP, y: y * PATH_STEP }))
+    .filter(({ x, y }) => !collides(building, x, y))
+  return nodes.filter((from) =>
+    [
+      { x: from.x + PATH_STEP, y: from.y },
+      { x: from.x - PATH_STEP, y: from.y },
+      { x: from.x, y: from.y + PATH_STEP },
+      { x: from.x, y: from.y - PATH_STEP },
+    ].some((to) => !collides(building, to.x, to.y) && !canWalk(building, from, to)),
+  )
+}
+
 // What makes a building playable: everything reachable, every spot free, a wall all around.
 export const checkBuilding = (json: BuildingJson): string[] => {
   const broken = structure(json)
@@ -215,6 +244,7 @@ export const checkBuilding = (json: BuildingJson): string[] => {
       'Free cells that cannot be reached from the spawn',
       floor.filter(({ x, y }) => !collides(building, x + 0.5, y + 0.5) && !reachable({ x: x + 0.5, y: y + 0.5 })),
     ),
+    ...list('Corners a bot gets caught on', snags(building)),
     ...list(
       'Stations, sabotage points or vents on a blocked cell',
       destinations.filter(({ x, y }) => collides(building, x, y)),

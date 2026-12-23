@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { checkBuilding } from './buildingCheck'
+import { compile, fromJson } from './building'
+import { checkBuilding, snags } from './buildingCheck'
 import type { BuildingJson } from './buildingSchema'
 import manor from './buildings/manor.json'
 import { frontOf } from './furnish'
@@ -70,5 +71,44 @@ describe('checkBuilding', () => {
   it('reports a room walled off from the spawn', () => {
     const broken: BuildingJson = { ...base, corridors: base.corridors.filter((_, i) => i !== 0 && i !== 2) }
     expect(checkBuilding(broken).join('\n')).toContain('cannot be reached')
+  })
+
+  it('finds the corner of a slanted doorway a bot gets caught on', () => {
+    const slanted: BuildingJson = {
+      ...base,
+      spawnRoom: 'archive',
+      rooms: {
+        archive: {
+          points: [
+            [4.87, 15.01],
+            [6.37, 6.46],
+            [9.98, 3.87],
+            [14.4, 3.54],
+            [17.83, 6.41],
+            [19.17, 14.43],
+            [13.73, 17.53],
+          ],
+        },
+      },
+      corridors: [
+        {
+          points: [
+            [17.87, 9.07],
+            [18.39, 12.22],
+            [26.33, 10.9],
+            [25.8, 7.74],
+          ],
+        },
+      ],
+      doors: [],
+      templates: [],
+      passages: [],
+      sabotage: { lights: [], boiler: [], communications: [] },
+      furnishings: [],
+      cameras: [],
+      screens: [],
+    }
+    expect(snags(compile(fromJson(slanted)))).toContainEqual({ x: 18, y: 12 })
+    expect(snags(compile(fromJson(base)))).toEqual([])
   })
 })
