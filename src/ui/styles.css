@@ -2523,6 +2523,28 @@ kbd {
 .notice.resume button:disabled {
   opacity: 1;
 }
+.searching-label {
+  color: var(--muted);
+}
+.searching-dots span {
+  animation: searching-dot 1.2s infinite both;
+}
+.searching-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.searching-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes searching-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
 .search-progress {
   position: absolute;
   z-index: -1;

@@ -110,7 +110,7 @@ export const en: Messages = {
   hostAway: (successor: string, elapsed: string) =>
     `The host has been unreachable for ${elapsed}: the game is frozen. Unless they come back within a few seconds, ${successor} takes over.`,
   resumeGame: 'Resume the game',
-  resumeSearching: 'Looking for a host…',
+  resumeSearching: 'Looking for a host',
   resumePrompt: 'You hosted this game and nobody took over. Pick it up where it stopped?',
   successor: 'Takes over if the host disappears',
   replaced: 'Your place was taken back from another tab or device.',

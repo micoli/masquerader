@@ -37,7 +37,18 @@ export const ResumePrompt = ({ session, onResume, onDiscard, searchMs = HOST_SEA
       <p>{t.resumePrompt}</p>
       <button type="button" disabled={!searched} onClick={onResume}>
         {!searched && <SearchProgress durationMs={searchMs} />}
-        {searched ? t.resumeGame : t.resumeSearching}
+        {searched ? (
+          t.resumeGame
+        ) : (
+          <span className="searching-label">
+            {t.resumeSearching}
+            <span className="searching-dots" aria-hidden="true">
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </span>
+        )}
       </button>
     </div>
   )
