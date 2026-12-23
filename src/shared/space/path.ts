@@ -11,7 +11,7 @@ const NEIGHBOURS = [
 ]
 
 // Half a cell apart: between two thick walls, only the middle of a two-cell passage is free, off every cell centre.
-const STEP = 0.5
+export const PATH_STEP = 0.5
 
 const UNKNOWN = 0
 const FREE = 1
@@ -35,8 +35,8 @@ const grids = new WeakMap<Building, WeakMap<Shut, Grid>>()
 const gridOf = (building: Building, shut: Shut): Grid => {
   const known = grids.get(building)?.get(shut)
   if (known) return known
-  const columns = Math.round(building.width / STEP) + 1
-  const rows = Math.round(building.height / STEP) + 1
+  const columns = Math.round(building.width / PATH_STEP) + 1
+  const rows = Math.round(building.height / PATH_STEP) + 1
   const grid = { columns, rows, blocked: new Uint8Array(columns * rows), building, shut }
   const shuts = grids.get(building) ?? new WeakMap<Shut, Grid>()
   shuts.set(shut, grid)
@@ -47,7 +47,7 @@ const gridOf = (building: Building, shut: Shut): Grid => {
 const isBlocked = ({ blocked, building, shut, columns }: Grid, index: number): boolean => {
   const known = blocked[index]
   if (known !== UNKNOWN) return known === BLOCKED
-  const result = collides(building, (index % columns) * STEP, Math.floor(index / columns) * STEP, shut)
+  const result = collides(building, (index % columns) * PATH_STEP, Math.floor(index / columns) * PATH_STEP, shut)
   blocked[index] = result ? BLOCKED : FREE
   return result
 }
@@ -55,11 +55,14 @@ const isBlocked = ({ blocked, building, shut, columns }: Grid, index: number): b
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
 
 const nodeOf = ({ columns, rows }: Grid, { x, y }: Point): Point => ({
-  x: clamp(Math.round(x / STEP), columns - 1),
-  y: clamp(Math.round(y / STEP), rows - 1),
+  x: clamp(Math.round(x / PATH_STEP), columns - 1),
+  y: clamp(Math.round(y / PATH_STEP), rows - 1),
 })
 
-const pointOf = (columns: number, index: number): Point => ({ x: (index % columns) * STEP, y: Math.floor(index / columns) * STEP })
+const pointOf = (columns: number, index: number): Point => ({
+  x: (index % columns) * PATH_STEP,
+  y: Math.floor(index / columns) * PATH_STEP,
+})
 
 // Every node that reaches the goal, with the next one towards it; stops as soon as stopAt is reached.
 const flood = (grid: Grid, goal: Point, stopAt?: number) => {
