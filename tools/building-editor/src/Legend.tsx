@@ -18,6 +18,8 @@ const ENTRIES: { label: string; mark: string; colour: string; className?: string
   { label: 'Boiler sabotage', mark: 'B', colour: '#ff4d4d', className: 'dot' },
   { label: 'Communications sabotage', mark: 'C', colour: '#ff4d4d', className: 'dot' },
   { label: 'Screen', mark: 'TV', colour: '#38bdf8', className: 'dot' },
+  { label: 'Beacon', mark: 'BC', colour: '#a78bfa', className: 'dot' },
+  { label: 'Elder sign', mark: 'ES', colour: '#4ade80', className: 'dot' },
   { label: 'Camera (index) and its sweep', mark: '1', colour: '#38bdf8', className: 'dot' },
   { label: 'Door', mark: '', colour: '#ff9f43' },
   { label: 'Spawn', mark: '★', colour: '#34d399', className: 'dot' },
