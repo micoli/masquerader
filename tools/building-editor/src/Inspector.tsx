@@ -1,6 +1,7 @@
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { isPolygonJson } from '../../../src/shared/building/geometry'
 import { HANGING_LIFT } from '../../../src/shared/building/hangings'
+import { isModelFit } from '../../../src/shared/building/modelUniverses'
 import { CameraFields } from './CameraFields'
 import { DoorTest } from './DoorTest'
 import { spanOf, withDoorSpan } from './doorEdits'
@@ -126,7 +127,7 @@ export const Inspector = ({ json, selection, models, vertex = null, weld, shutRo
             <span>model</span>
             <ModelPicker
               value={furnishing.model}
-              models={models}
+              models={models.filter((model) => isModelFit(model, json.universe))}
               onChange={(model) => onChange(updateFurnishing(json, selection.index, { model }))}
             />
           </div>

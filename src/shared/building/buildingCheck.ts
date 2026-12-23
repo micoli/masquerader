@@ -12,6 +12,7 @@ import { isCellBlocked, isCovered } from './decor'
 import { doorsOf, shutBy } from './doors'
 import { frontOf } from './furnish'
 import { areaOf, cellIn, cellsOf, contains, isPolygonJson, polygonProblems } from './geometry'
+import { isModelFit } from './modelUniverses'
 import { closestOnSegment, distanceToSegment, edgesOf, THICK_HALF } from './walls'
 
 const ELDER_SIGNS = 3
@@ -129,6 +130,9 @@ const structure = (json: BuildingJson): string[] => {
   json.templates
     .filter(({ kind }) => !isFitFor(kind, json.universe))
     .forEach(({ kind }) => issues.push(`The task "${kind}" does not belong to the ${json.universe} universe`))
+  ;(json.furnishings ?? [])
+    .filter(({ model }) => !isModelFit(model, json.universe))
+    .forEach(({ model }) => issues.push(`The model "${model}" does not belong to the ${json.universe} universe`))
   const worths = json.templates.filter(({ kind }) => !isDecorative(kind)).map(worth)
   SETTING_CHOICES.taskCount
     .filter((count) => !canReach(worths, budgetOf(count)))
