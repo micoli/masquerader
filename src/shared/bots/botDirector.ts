@@ -2,7 +2,9 @@ import { centerOf } from '../building/furnish'
 import { BOT_REPAIR_SECONDS, BOT_SABOTAGE_PER_SECOND, TASK_RANGE, TERROR_WAKING } from '../core/config'
 import { distance, type Player } from '../core/player'
 import type { Actions, Point, Remark } from '../core/types'
+import { LURKER_SIGHT } from '../monsters/aliens'
 import { isCurable, stageOf } from '../monsters/infection'
+import type { Monster } from '../monsters/monsters'
 import type { Meeting } from '../rules/meeting'
 import { isAccusation } from '../rules/meeting'
 import { stationOf } from '../rules/tasks'
@@ -16,6 +18,7 @@ import type { Scene, Thinker } from './botScene'
 import { spotOf } from './trail'
 
 const CHASE_RANGE = 2
+const ALIEN_ALARM_RANGE = 4
 const FLEE_MONSTER_RANGE = 3
 const SAFE_MONSTER_RANGE = 7
 const FLEE_PASSING_RANGE = 2.5
@@ -35,6 +38,8 @@ const STALK_DISTANCE = 4
 const COVER_MIN_SECONDS = 10
 const COVER_EXTRA_SECONDS = 10
 const CROWD_SECONDS = 20
+
+const isAlien = ({ kind }: Monster) => kind === 'lurker' || kind === 'melter'
 
 export interface DirectorState {
   clock: number
@@ -101,6 +106,7 @@ export class BotDirector {
     else this.labour(bot, dt)
     this.powers.use(bot, dt)
     if (this.scene.actionsFor(bot).seal && this.wantsSign(bot)) this.scene.act(bot.id, { kind: 'seal' })
+    this.resist(bot)
     if (bot.role === 'impostor') return this.scene.directed?.() ? undefined : this.prowl(bot, dt)
     const actions = this.scene.actionsFor(bot)
     if (actions.report) return this.scene.act(bot.id, { kind: 'report' })
@@ -114,6 +120,24 @@ export class BotDirector {
       .filter((p) => p !== actor && p.alive && p.role === 'crewmate')
       .filter((p) => spots.every((spot) => this.scene.watches(p, spot)))
       .forEach((p) => p.brain.suspicion.witness(actor.id, reason))
+  }
+
+  // Frees a cocooned player within reach, and fires a beacon when an alien comes close.
+  private resist(bot: Thinker): void {
+    if (!bot.alive) return
+    const freeing = !!this.scene.actionsFor(bot).free
+    if (freeing !== bot.freeing) this.scene.act(bot.id, { kind: 'free', on: freeing })
+    const near = this.scene.monsters?.().some((alien) => isAlien(alien) && distance(alien, bot) <= ALIEN_ALARM_RANGE)
+    if (near && this.scene.actionsFor(bot).pulse) this.scene.act(bot.id, { kind: 'pulse' })
+  }
+
+  // Standing still is what hides from a lurker; a cocooned crewmate in sight is worth the risk.
+  private alienGoal(bot: Thinker): Point | null {
+    if (!bot.alive || bot.vent) return null
+    const captive = this.scene.players().find((p) => p !== bot && p.cocooned && this.scene.watches(bot, p))
+    if (captive) return captive
+    const lurker = this.scene.monsters?.().find((alien) => alien.kind === 'lurker' && !alien.duct && distance(alien, bot) <= LURKER_SIGHT)
+    return lurker && this.scene.watches(bot, lurker) ? { x: bot.x, y: bot.y } : null
   }
 
   private observe(bot: Thinker): void {
@@ -152,7 +176,7 @@ export class BotDirector {
 
   private goalOf(bot: Thinker): Point | null {
     if (bot.brain.fleeing) return this.escapeRoute(bot) ?? null
-    const peril = this.perilGoal(bot)
+    const peril = this.perilGoal(bot) ?? this.alienGoal(bot)
     if (peril) return peril
     return this.clearOfProwlers(bot, this.errandOf(bot))
   }
@@ -191,8 +215,9 @@ export class BotDirector {
       const stroll = this.strollGoal(bot)
       if (stroll) return stroll
     }
-    const task = bot.tasks.find(stationOf)
-    return task ? stationOf(task)! : null
+    const spoiled = this.scene.corroded?.() ?? []
+    const usable = bot.tasks.flatMap((t) => stationOf(t) ?? []).find((station) => !spoiled.some((spot) => distance(spot, station) === 0))
+    return usable ?? null
   }
 
   // Away from a prowler close by, or to an elder sign when sick or when the Terror runs high.

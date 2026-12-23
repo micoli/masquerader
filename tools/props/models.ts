@@ -1,4 +1,5 @@
 import type { Part } from './mesh.ts'
+import { sonarBeacon } from './models/aliens.ts'
 import { altar } from './models/altar.ts'
 import { armchair } from './models/armchair.ts'
 import { barrel } from './models/barrel.ts'
@@ -23,6 +24,7 @@ import { engine } from './models/engine.ts'
 import { fireplace } from './models/fireplace.ts'
 import { fountain } from './models/fountain.ts'
 import { fuseBox } from './models/fuse-box.ts'
+import * as futurist from './models/futurist.ts'
 import { gramophone } from './models/gramophone.ts'
 import { lampPost } from './models/lamp-post.ts'
 import { laser } from './models/laser.ts'
@@ -143,4 +145,11 @@ export const MODELS: Record<string, () => Part[]> = {
   'ritual-circle': temple.ritualCircle,
   tentacle: temple.tentacle,
   obelisk: temple.obelisk,
+  'sonar-beacon': sonarBeacon,
+  'server-rack': futurist.serverRack,
+  'specimen-tube': futurist.specimenTube,
+  'holo-table': futurist.holoTable,
+  'drone-dock': futurist.droneDock,
+  'plasma-conduit': futurist.plasmaConduit,
+  hydroponics: futurist.hydroponics,
 }

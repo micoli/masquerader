@@ -8,6 +8,7 @@ import { type Camera, films } from '../building/cameras'
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
+import { Aliens, BEACON_DUCT_SECONDS, BEACON_STUN_SECONDS, CORROSION_COOLDOWN, emptyHive, type Hive } from '../monsters/aliens'
 import { isCurable, isLost, stageOf, stepIncubation } from '../monsters/infection'
 import {
   AURA_SIGHT_FACTOR,
@@ -19,7 +20,7 @@ import {
   stepExposure,
 } from '../monsters/madness'
 import { MIMIC_APPEARANCE_TERROR, Mimics } from '../monsters/mimics'
-import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, PLACED_KINDS } from '../monsters/monsters'
+import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, UNIVERSE_KINDS } from '../monsters/monsters'
 import { Prowlers } from '../monsters/prowlers'
 import { release, stepSeizure } from '../monsters/seizure'
 import { drawRoles } from '../roles/draw'
@@ -43,6 +44,7 @@ import { caughtIn, collides, float, move } from '../space/movement'
 import { canSee } from '../space/visibility'
 import { decode, encode } from './codec'
 import {
+  BEACON_RECHARGE,
   BUTTON_RANGE,
   CURE_TERROR,
   DARK_SIGHT_RANGE,
@@ -64,6 +66,8 @@ import {
   PLAYER_SPEED,
   REJOIN_SECONDS,
   REPORT_RANGE,
+  RESIN_RADIUS,
+  RESIN_SLOWDOWN,
   SABOTAGE_COOLDOWN,
   SIGHT_RANGE,
   TASK_RANGE,
@@ -116,6 +120,7 @@ const SAVED_PLAYER_DEFAULTS: Partial<Player> = {
   exposure: 0,
   phantom: null,
   seized: null,
+  cocooned: false,
   freed: 0,
   grace: 0,
   freeing: false,
@@ -123,7 +128,7 @@ const SAVED_PLAYER_DEFAULTS: Partial<Player> = {
   following: null,
 }
 
-const viewOfMonster = ({ id, kind, x, y, angle, moving, as }: Monster): MonsterView => ({
+const viewOfMonster = ({ id, kind, x, y, angle, moving, as, duct }: Monster): MonsterView => ({
   id,
   kind,
   x,
@@ -131,6 +136,7 @@ const viewOfMonster = ({ id, kind, x, y, angle, moving, as }: Monster): MonsterV
   angle,
   moving,
   ...(as ? { as } : {}),
+  ...(duct === 'rattle' ? { rattling: true as const } : {}),
 })
 
 const CLASSES = { Bot, BuildingVote, GhostChat, Meeting, Predictions, RoundRecord, Sabotage, Suspicion, Trail }
@@ -163,6 +169,7 @@ interface WorldState {
   terror: number
   signs: number[]
   monsters: Monster[]
+  hive: Hive
   botCount: number
   host: string
   clock: number
@@ -214,6 +221,7 @@ export class World {
   private terrorDoorsIn = 0
   private clock = 0
   private monsters: Monster[] = []
+  private hive: Hive = emptyHive()
   private botCount = 0
   private readonly director = new BotDirector({
     building: () => this.current,
@@ -226,7 +234,9 @@ export class World {
     advance: (player, taskId) => this.advance(player, taskId),
     watches: (viewer, target) => this.watches(viewer, target),
     terror: () => (this.hasTerror() ? this.terror : null),
-    monsters: () => this.monsters,
+    monsters: () => this.monsters.filter(({ duct }) => duct !== 'hidden'),
+    corroded: () => this.hive.corroded,
+    readyBeacons: () => this.current.beacons.filter((_, index) => this.hive.beacons[index] === 0),
     readySigns: () => this.current.elderSigns.filter((_, index) => this.signs[index] === 0),
     mimics: () => this.monsters.flatMap(({ kind, as, x, y }) => (kind === 'mimic' && as ? [{ as, x, y }] : [])),
     performing: (player) => !!this.performanceOf(player),
@@ -257,6 +267,15 @@ export class World {
   private readonly drifters = new Drifters({
     building: () => this.current,
     shut: () => this.shut(),
+    random: () => this.random(),
+  })
+  private readonly aliens = new Aliens({
+    building: () => this.current,
+    shut: () => this.shut(),
+    targets: () => this.all().filter((p) => p.alive && !p.waiting && !p.vent),
+    stations: () => this.corrodible(),
+    relentless: () => this.settings.dread === 'relentless',
+    cocoon: (id) => this.cocoon(id),
     random: () => this.random(),
   })
   private readonly powers = new Powers({
@@ -329,6 +348,7 @@ export class World {
       terror: this.terror,
       signs: this.signs,
       monsters: this.monsters,
+      hive: this.hive,
       botCount: this.botCount,
       host: this.host,
       clock: this.clock,
@@ -394,6 +414,7 @@ export class World {
       exposure: 0,
       phantom: null,
       seized: null,
+      cocooned: false,
       freed: 0,
       grace: 0,
       freeing: false,
@@ -520,6 +541,7 @@ export class World {
     this.sabotage = null
     this.terror = 0
     this.signs = this.current.elderSigns.map(() => 0)
+    this.hive = emptyHive(this.current.beacons.length)
     this.gather()
     this.resetMimics(true)
   }
@@ -535,6 +557,7 @@ export class World {
     this.doors = null
     this.terror = 0
     this.monsters = []
+    this.hive = emptyHive()
     this.bodies = []
     const latecomers = this.all().filter((p) => p.waiting)
     this.players.forEach((player) => {
@@ -588,6 +611,7 @@ export class World {
     if (action.kind === 'closeDoors') return actions.doors ? this.closeDoors(player, action.room) : undefined
     if (action.kind === 'repair') return actions.repair ? this.repair() : undefined
     if (action.kind === 'seal') return actions.seal ? this.seal(player) : undefined
+    if (action.kind === 'pulse') return actions.pulse ? this.pulse(player) : undefined
     if (action.kind === 'vent') return actions.vent ? this.toggleVent(player) : undefined
     if (action.kind === 'crawl') return this.crawl(player, action.to)
     if (action.kind === 'completeTask') {
@@ -628,6 +652,57 @@ export class World {
   // The horror universe fills the Terror with time; the tutorial never has one.
   private hasTerror(): boolean {
     return this.current.universe === 'horror' && !this.directed
+  }
+
+  // The aliens of the science-fiction universe; the tutorial never has any.
+  private hasAliens(): boolean {
+    return this.current.universe === 'science-fiction' && !this.directed
+  }
+
+  private stepAliens(dt: number): void {
+    if (this.phase !== 'playing' || !this.hasAliens()) return
+    stepSeizure(this.all(), this.monsters, false, dt)
+    this.aliens.step(this.monsters, this.hive, dt)
+  }
+
+  private cocoon(id: string): boolean {
+    const player = this.players.get(id)
+    if (!player || player.seized !== null || player.grace > 0) return false
+    player.seized = 0
+    player.freed = 0
+    player.cocooned = true
+    return true
+  }
+
+  // The stations a melter may spoil: those of the tasks left to do and of the sabotages that are not running.
+  private corrodible(): Point[] {
+    const tasks = this.all().flatMap((p) => (p.alive && p.role === 'crewmate' ? p.tasks.flatMap((task) => stationOf(task) ?? []) : []))
+    const repairs = Object.entries(this.current.sabotage).flatMap(([kind, stations]) => (kind === this.sabotage?.kind ? [] : stations))
+    return [...tasks, ...repairs]
+  }
+
+  private isCorroded(station: Point): boolean {
+    return this.hive.corroded.some((spot) => distance(spot, station) === 0)
+  }
+
+  // The ultrasonic beacon a player stands at and can use, if any.
+  private beaconAt(player: Player): number {
+    if (!this.hasAliens() || this.phase !== 'playing') return -1
+    return this.current.beacons.findIndex((beacon, index) => this.hive.beacons[index] === 0 && distance(player, beacon) <= TASK_RANGE)
+  }
+
+  // Sends the lurker back to the ducts and drives the melter to the far side of the station.
+  private pulse(player: Player): void {
+    const index = this.beaconAt(player)
+    if (index < 0) return
+    this.hive.beacons[index] = BEACON_RECHARGE
+    this.monsters.forEach((alien) => {
+      if (alien.kind === 'lurker') return this.aliens.hide(alien, BEACON_DUCT_SECONDS)
+      if (alien.kind !== 'melter') return
+      const spawns = this.current.monsters.filter(({ kind }) => kind === alien.kind)
+      const [far] = farthestFirst(spawns, [player])
+      if (far) Object.assign(alien, { x: far.x, y: far.y, moving: false, timer: CORROSION_COOLDOWN + BEACON_STUN_SECONDS })
+    })
   }
 
   private stepTerror(dt: number): void {
@@ -708,6 +783,7 @@ export class World {
   // To the living a mimic is a player like another; only ghosts see it for what it is.
   private monstersFor(self: Player | undefined, omniscient: boolean): MonsterView[] {
     return this.monsters
+      .filter((monster) => monster.duct !== 'hidden')
       .filter((monster) => omniscient || (monster.kind !== 'mimic' && !!self && !self.waiting && this.watches(self, monster)))
       .map(viewOfMonster)
   }
@@ -766,6 +842,7 @@ export class World {
       this.drifters.step(this.monsters, dt)
       this.monsters = this.mimics.step(this.monsters, dt)
     }
+    this.stepAliens(dt)
     this.powers.tick(dt, this.phase === 'lobby')
   }
 
@@ -816,12 +893,15 @@ export class World {
       tasks: this.phase === 'lobby' ? practice(this.current).map(viewOf) : self && !isLost(self) ? self.tasks.map(viewOf) : [],
       condition: self ? this.conditionOf(self) : 'healthy',
       seized: self?.seized != null,
+      cocooned: !!self?.cocooned,
+      resin: this.hive.resin.filter((spot) => this.shows(self, omniscient, spot)).map(({ x, y }) => ({ x, y })),
+      corroded: this.hive.corroded.map(({ x, y }) => ({ x, y })),
       progress: this.progress() ?? 0,
       monsters: this.monstersFor(self, omniscient),
       terror: this.terrorFor(self, omniscient),
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
       sabotage: this.sabotage?.view(this.current) ?? null,
-      doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds) },
+      doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds), melted: this.hive.melted },
       vent: this.ventView(self),
       surveillance: this.surveillanceFor(self),
       clock: this.clock,
@@ -838,6 +918,10 @@ export class World {
     }
   }
 
+  private shows(self: Player | undefined, omniscient: boolean, spot: Point): boolean {
+    return omniscient || (!!self && !self.waiting && this.watches(self, spot))
+  }
+
   private stateOf(player: Player, self: Player | undefined): PlayerState {
     return {
       id: player.id,
@@ -850,6 +934,7 @@ export class World {
       performing: this.performanceOf(player),
       ...(stageOf(player.infected) === 2 && player !== self ? { glow: true as const } : {}),
       ...(player.seized !== null ? { held: true as const } : {}),
+      ...(player.cocooned ? { cocoon: true as const } : {}),
       ...(player.disguise ? { disguise: player.disguise.as } : {}),
     }
   }
@@ -872,7 +957,9 @@ export class World {
         ...this.mimicStates(filmed),
       ],
       bodies: this.bodies.filter(filmed).map(({ id, x, y }) => ({ id, x, y })),
-      monsters: this.monsters.filter((monster) => monster.kind !== 'mimic' && filmed(monster)).map(viewOfMonster),
+      monsters: this.monsters
+        .filter((monster) => monster.kind !== 'mimic' && monster.duct !== 'hidden' && filmed(monster))
+        .map(viewOfMonster),
     }
   }
 
@@ -941,7 +1028,8 @@ export class World {
     const step = player.alive && !player.waiting ? move : float
     const from = { x: player.x, y: player.y }
     const boost = player.alive && player.special === 'sprinter' ? this.settings.sprinterBoost : 0
-    const speed = PLAYER_SPEED * (1 + boost / 100)
+    const stuck = player.alive && this.hive.resin.some((spot) => distance(spot, player) <= RESIN_RADIUS)
+    const speed = PLAYER_SPEED * (1 + boost / 100) * (stuck ? RESIN_SLOWDOWN : 1)
     Object.assign(player, step(this.current, player, x * speed * dt, y * speed * dt, this.shut()))
     if (this.phase === 'playing') this.record?.walk(player.id, distance(from, player))
   }
@@ -956,6 +1044,7 @@ export class World {
       repair: false,
       seal: false,
       free: null,
+      pulse: false,
       vent: false,
       screen: false,
       sabotage: false,
@@ -992,6 +1081,7 @@ export class World {
       ...remote,
       repair: this.canRepair(player),
       seal: this.signAt(player) >= 0,
+      pulse: this.beaconAt(player) >= 0,
       free: player.seized === null ? (this.seizedNear(player)?.id ?? null) : null,
       vent: impostor && !!ventNear(this.current.vents, player),
       kill: player.killCooldown > 0 || player.special === 'valet' ? null : (this.victimOf(player)?.id ?? null),
@@ -1096,7 +1186,8 @@ export class World {
   private canRepair(player: Player): boolean {
     const kind = this.sabotage?.kind
     if (!kind || kind === 'boiler') return false
-    return isAt(player, this.current.sabotage[kind][0])
+    const station = this.current.sabotage[kind][0]!
+    return !this.isCorroded(station) && isAt(player, station)
   }
 
   // Impostors never show anything, which is what makes a visual task a proof.
@@ -1115,7 +1206,7 @@ export class World {
   private taskAt(player: Player, tasks = player.tasks): Task | undefined {
     return tasks.find((task) => {
       const station = stationOf(task)
-      return station && distance(player, station) <= TASK_RANGE
+      return station && !this.isCorroded(station) && distance(player, station) <= TASK_RANGE
     })
   }
 
@@ -1228,7 +1319,9 @@ export class World {
   }
 
   private shut(): Shut {
-    return shutBy(this.doors?.room, this.current)
+    const shut = shutBy(this.doors?.room, this.current)
+    if (!this.hive.melted.length) return shut
+    return new Set([...shut].filter((cell) => !this.hive.melted.includes(cell)))
   }
 
   private closeDoors(player: Player, room: string): void {
@@ -1532,13 +1625,15 @@ export class World {
     this.placeMonsters()
   }
 
-  // The monsters of the horror universe stand on the spawn points the farthest from the players, at the start and after every meeting.
+  // Monsters stand on the spawn points the farthest from the players, at the start and after every meeting.
   private placeMonsters(): void {
     this.prowlers.reset()
     this.drifters.reset()
-    if (!this.hasTerror()) return void (this.monsters = [])
+    this.aliens.reset()
+    Object.assign(this.hive, { resin: [], corroded: [], melted: [] })
+    if (!this.hasTerror() && !this.hasAliens()) return void (this.monsters = [])
     const players = this.all().filter((player) => player.alive && !player.waiting)
-    this.monsters = PLACED_KINDS.flatMap((kind) => {
+    this.monsters = UNIVERSE_KINDS[this.current.universe].flatMap((kind) => {
       const spawns = this.current.monsters.filter((spawn) => spawn.kind === kind)
       return farthestFirst(spawns, players)
         .slice(0, DREAD_MONSTERS[this.settings.dread][kind])

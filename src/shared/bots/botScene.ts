@@ -23,6 +23,9 @@ export interface Scene {
   terror?: () => number | null
   monsters?: () => Monster[]
   readySigns?: () => Point[]
+  // The stations a melter spoiled and the ultrasonic beacons ready to use.
+  corroded?: () => Point[]
+  readyBeacons?: () => Point[]
   mimics?: () => { as: string; x: number; y: number }[]
   performing: (player: Player) => boolean
   random: () => number

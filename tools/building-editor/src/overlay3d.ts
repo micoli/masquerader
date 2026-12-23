@@ -187,6 +187,8 @@ export const buildOverlay = ({ json, built, selection, target, tool, hover, drag
       if (prop.cells.length) prop.cells.forEach((c) => add('furniture', frame(c.x, c.y, 1, 1, 1.1, ink({ type: 'furnishing', index }))))
       else add('furniture', frame(prop.x - 0.4, prop.y - 0.4, 0.8, 0.8, 0.6, ink({ type: 'furnishing', index })))
     })
+    built.beacons.forEach((s) => add('stations', ...pin(s.x, s.y, 0xa78bfa, 'BC', null)))
+    built.elderSigns.forEach((s) => add('stations', ...pin(s.x, s.y, 0x4ade80, 'ES', null)))
     built.screens.forEach((s, index) => add('stations', ...pin(s.x, s.y, 0x38bdf8, 'TV', glow({ type: 'screen', index }))))
     built.cameras.forEach((camera) => {
       const index = (json.cameras ?? []).findIndex((other) => other.index === camera.index)

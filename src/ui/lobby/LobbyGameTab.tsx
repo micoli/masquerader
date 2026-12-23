@@ -42,11 +42,7 @@ export const LobbyGameTab = ({ snapshot, controls, onAct }: Props) => {
         {warn && <small className="building-warning">{t.buildingNotRecommended(count)}</small>}
         {snapshot.buildingVote && <BuildingVotePanel snapshot={snapshot} vote={snapshot.buildingVote} onAct={onAct} />}
       </section>
-      <LobbySettings
-        settings={snapshot.settings}
-        horror={BUILDINGS[snapshot.building]?.universe === 'horror'}
-        onChange={controls?.configure}
-      />
+      <LobbySettings settings={snapshot.settings} universe={BUILDINGS[snapshot.building]?.universe} onChange={controls?.configure} />
     </>
   )
 }

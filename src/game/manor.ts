@@ -135,11 +135,11 @@ export class Manor {
   }
 
   // Without a viewer, the whole manor is lit.
-  light(viewer: Point | null, range: number, shutRoom: string | null = null): void {
-    const key = viewer ? `${viewer.x.toFixed(1)},${viewer.y.toFixed(1)},${range},${shutRoom}` : 'all'
+  light(viewer: Point | null, range: number, shutRoom: string | null = null, melted: number[] = []): void {
+    const key = viewer ? `${viewer.x.toFixed(1)},${viewer.y.toFixed(1)},${range},${shutRoom},${melted.length}` : 'all'
     if (key === this.viewKey) return
     this.viewKey = key
-    const shut = shutBy(shutRoom, this.building)
+    const shut = new Set([...shutBy(shutRoom, this.building)].filter((cell) => !melted.includes(cell)))
     this.paint((point) => !viewer || canSee(this.building, viewer, point, range, shut))
   }
 

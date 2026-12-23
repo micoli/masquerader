@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import type { Universe } from '../../../src/shared/building/buildingSchema'
+import { isModelFit } from '../../../src/shared/building/modelUniverses'
 import type { SabotageKind, TaskKind } from '../../../src/shared/core/types'
 import { isFitFor } from '../../../src/shared/rules/taskKinds'
 import { SABOTAGE_KINDS } from './edits'
@@ -144,11 +145,17 @@ const KINDS: TaskKind[] = [
   'levers',
 ]
 
+// A model every universe may use.
+const FALLBACK_MODEL = 'chair'
+
 const kindsOf = (universe: Universe): TaskKind[] => KINDS.filter((kind) => isFitFor(kind, universe))
 
 export const withFittingKind = (options: ToolOptions, universe: Universe | undefined): ToolOptions => {
-  if (!universe || isFitFor(options.kind, universe)) return options
-  return { ...options, kind: kindsOf(universe)[0]! }
+  if (!universe) return options
+  const kind = isFitFor(options.kind, universe) ? options.kind : kindsOf(universe)[0]!
+  const model = isModelFit(options.model, universe) ? options.model : FALLBACK_MODEL
+  if (kind === options.kind && model === options.model) return options
+  return { ...options, kind, model }
 }
 
 export const ToolPalette = ({ universe, options, models, pending, onChange }: Props) => {
@@ -185,7 +192,11 @@ export const ToolPalette = ({ universe, options, models, pending, onChange }: Pr
         <TurnDial turn={options.turn} withLabel={false} onChange={(turn) => set({ turn })} />
       )}
       {options.tool === 'furniture' && (
-        <ModelPicker value={options.model} models={models.filter(isPlaceable)} onChange={(model) => set({ model })} />
+        <ModelPicker
+          value={options.model}
+          models={models.filter((model) => isPlaceable(model) && isModelFit(model, universe))}
+          onChange={(model) => set({ model })}
+        />
       )}
     </div>
   )

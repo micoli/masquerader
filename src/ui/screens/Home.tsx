@@ -1,5 +1,6 @@
 import { type FormEvent, type PointerEvent, useState } from 'react'
 import { useI18n } from '../../i18n/language'
+import { UNIVERSES, type Universe } from '../../shared/building/buildingSchema'
 import type { LessonId } from '../../shared/tutorial/lesson'
 import { CODE_LENGTH, invitedCode } from '../common/invite'
 import { loadPlayerName, savePlayerName } from '../common/storage'
@@ -29,14 +30,19 @@ const createCode = () =>
     .map((byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length])
     .join('')
 
+const drawUniverse = () => UNIVERSES[Math.floor(Math.random() * UNIVERSES.length)]
+
 interface Props {
+  universe?: Universe
   onCreate: (name: string, code: string) => void
   onJoin: (name: string, code: string) => void
   onTutorial: (lesson: LessonId) => void
 }
 
-export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
+export const Home = ({ universe: forced, onCreate, onJoin, onTutorial }: Props) => {
   const { t } = useI18n()
+  const [drawn] = useState(drawUniverse)
+  const universe = forced ?? drawn
   const [name, setName] = useState(loadPlayerName)
   const [code, setCode] = useState(() => invitedCode() ?? '')
   const [hidden, setHidden] = useState(isTutorialHidden)
@@ -59,17 +65,17 @@ export const Home = ({ onCreate, onJoin, onTutorial }: Props) => {
   }
 
   return (
-    <main className="home" onPointerMove={followPointer} onPointerLeave={centerPointer}>
+    <main className="home" data-universe={universe} onPointerMove={followPointer} onPointerLeave={centerPointer}>
       <HelpButton />
       <LanguageSwitch />
       <header className="hero">
         <h1>
           <img src={`${import.meta.env.BASE_URL}title.png`} alt={t.title} />
         </h1>
-        <BlurFocusText text={t.tagline} />
+        <BlurFocusText text={t.home[universe].tagline} />
       </header>
       <HomePlayerSection name={name} onRename={rename} />
-      <HomeGameSection code={code} onCode={setCode} onCreate={() => onCreate(playerName, createCode())} onJoin={join} />
+      <HomeGameSection universe={universe} code={code} onCode={setCode} onCreate={() => onCreate(playerName, createCode())} onJoin={join} />
       {hidden ? (
         <button className="link-button" onClick={() => hideTutorial(false)}>
           {t.tutorial.show}

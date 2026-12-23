@@ -172,7 +172,7 @@
     {"kind":"furniture","model":"barrel","x":7,"y":29},
     {"kind":"furniture","model":"candelabra","x":15,"y":30},
     {"kind":"furniture","model":"candelabra","x":23,"y":30},
-    {"kind":"furniture","model":"altar","x":19,"y":29,"turn":12,"height":2},
+    {"kind":"furniture","model":"altar","x":18.5,"y":29.5,"turn":12,"height":1,"width":2},
     {"kind":"furniture","model":"pew","x":17,"y":28,"turn":6,"height":2},
     {"kind":"furniture","model":"pew","x":20,"y":27,"turn":6,"height":2},
     {"kind":"furniture","model":"barrel","x":29,"y":24},

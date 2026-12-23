@@ -4,6 +4,7 @@ import { ACCESSORIES } from './accessories.ts'
 import { writeGlb } from './glb.ts'
 import { palette } from './kit.ts'
 import { triangleCount } from './mesh.ts'
+import { lurker, melter } from './models/aliens.ts'
 import { MODELS } from './models.ts'
 
 const TRIANGLE_BUDGET = 2000
@@ -11,6 +12,7 @@ const outRoot = process.env.PROPS_OUT ?? resolve(import.meta.dirname, '../../pub
 const GROUPS = [
   { dir: 'props', models: MODELS },
   { dir: 'accessories', models: ACCESSORIES },
+  { dir: 'monsters', models: { lurker, melter } },
 ]
 const names = process.argv.slice(2)
 

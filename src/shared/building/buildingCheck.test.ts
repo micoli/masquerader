@@ -23,6 +23,11 @@ describe('checkBuilding', () => {
     expect(checkBuilding(broken).join('\n')).toContain('Unknown universe "western"')
   })
 
+  it('reports a model that belongs to another universe', () => {
+    const broken: BuildingJson = { ...base, furnishings: [{ kind: 'furniture', model: 'server-rack', x: 0, y: 0 }] }
+    expect(checkBuilding(broken)).toContain('The model "server-rack" does not belong to the historical universe')
+  })
+
   it('reports tasks that cannot add up to the workload', () => {
     const broken: BuildingJson = { ...base, templates: base.templates.slice(0, 1) }
     expect(checkBuilding(broken).join('\n')).toContain('points')

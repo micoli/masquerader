@@ -1,4 +1,4 @@
-import { type Building, SABOTAGE_MODELS, taskModel } from '../../../src/shared/building/building'
+import { BEACON_MODEL, type Building, ELDER_SIGN_MODEL, SABOTAGE_MODELS, taskModel } from '../../../src/shared/building/building'
 import type { BuildingJson } from '../../../src/shared/building/buildingSchema'
 import { type Area, angleOf, type Rect } from '../../../src/shared/building/furnish'
 import { isPolygonJson } from '../../../src/shared/building/geometry'
@@ -256,6 +256,8 @@ export const draw = (
     const stations = [
       ...built.templates.flatMap(({ kind, stations }) => stations.map((station) => ({ station, model: taskModel(kind, built.universe) }))),
       ...SABOTAGE_KINDS.flatMap((kind) => built.sabotage[kind].map((station) => ({ station, model: SABOTAGE_MODELS[kind] }))),
+      ...built.beacons.map((station) => ({ station, model: BEACON_MODEL })),
+      ...built.elderSigns.map((station) => ({ station, model: ELDER_SIGN_MODEL })),
     ]
     stations.forEach(({ station, model }) => {
       if (!station.prop) return
@@ -282,6 +284,8 @@ export const draw = (
       ctx.lineTo(station.x * CELL, station.y * CELL)
       ctx.stroke()
     })
+    built.beacons.forEach((s) => marker(ctx, s.x, s.y, '#a78bfa', 'BC', null))
+    built.elderSigns.forEach((s) => marker(ctx, s.x, s.y, '#4ade80', 'ES', null))
     built.screens.forEach((s, index) => marker(ctx, s.x, s.y, '#38bdf8', 'TV', glow({ type: 'screen', index })))
     built.cameras.forEach((camera) => {
       const index = (json.cameras ?? []).findIndex((other) => other.index === camera.index)

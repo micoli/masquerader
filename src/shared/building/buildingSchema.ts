@@ -104,9 +104,11 @@ export interface BuildingJson {
   cameras?: CameraJson[]
   // The screens the cameras are watched at.
   screens?: PlaceJson[]
-  // Where the monsters of a horror building start: the kind and the cell, in steps of half a cell.
+  // The ultrasonic beacons of a science-fiction building.
+  beacons?: PlaceJson[]
+  // Where the monsters of a building start: the kind and the cell, in steps of half a cell.
   // The most mimics a round may play; absent means two.
   maxMimics?: number
-  monsters?: { kind: 'prowler' | 'madness' | 'tentacle'; x: number; y: number }[]
+  monsters?: { kind: 'prowler' | 'madness' | 'tentacle' | 'lurker' | 'melter'; x: number; y: number }[]
   furnishings: FurnishingJson[]
 }

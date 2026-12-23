@@ -11,6 +11,7 @@ export const MODEL_SIZES: Record<string, [number, number]> = {
   fireplace: [2, 1],
   altar: [2, 1],
   pew: [2, 1],
+  hydroponics: [2, 1],
 }
 
 // The size of a model on the floor, once turned.

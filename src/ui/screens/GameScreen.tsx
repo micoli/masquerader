@@ -233,7 +233,7 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
       {snapshot && !windowOpen && <ActionButtons snapshot={snapshot} active={active} onAct={act} onUse={openUsable} />}
       {snapshot && <TaskList snapshot={snapshot} onAct={act} />}
       {snapshot && <TerrorGauge terror={snapshot.terror} />}
-      {snapshot?.seized && <p className="lost-banner">{t.seizedBanner}</p>}
+      {snapshot?.seized && <p className="lost-banner">{snapshot.cocooned ? t.cocoonedBanner : t.seizedBanner}</p>}
       {snapshot?.condition === 'lost' && <p className="lost-banner">{t.lostBanner}</p>}
       {snapshot?.phase === 'lobby' && (
         <LobbyPanel
