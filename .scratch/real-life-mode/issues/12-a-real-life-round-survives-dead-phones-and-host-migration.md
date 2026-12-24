@@ -23,4 +23,5 @@ A real-life round survives its accidents. A player whose phone dies takes their 
 - [ ] The tasks of an away player still count in the crew progress until then
 - [ ] A resumed game after nobody could take over marks the other humans as away
 - [ ] Save and restore round-trips are tested at each phase through the host-game interface
+- [ ] The home screen offers the mode to everyone, without `?irl`
 - [ ] No ticket's behaviour regresses; the 3D game's tests pass

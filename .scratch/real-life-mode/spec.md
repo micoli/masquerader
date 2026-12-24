@@ -121,6 +121,15 @@ The design is written in the real-life rules document and in ADR 0013 (a separat
 - The printable boards exist: `tools/real-life-boards` generates 24 station codes and 12 badges with a ghost reverse. Their identifiers are fixed, since boards are printed.
 - The telemetry never carries names, codes or chat (ADR 0010); scans send nothing to it either.
 
+## Delivery Decisions
+
+- Every push to `main` is deployed, so the 3D game must not change for its players until the mode is ready.
+- One pull request per ticket. Tickets 13 and 15 are deployed alone, with nothing new in them, so that a regression is easy to place.
+- Until ticket 12 is done, the home screen only offers the mode with `?irl` in the address, and its code is loaded on demand.
+- Fields added to the snapshot, the save or the messages are optional: without a mode, a game is a 3D game.
+- In ticket 15 no expected result of a test changes: a test that has to change is a regression.
+- After each deployment, `docs/agents/after-deploy.md` is followed.
+
 ## Testing Decisions
 
 - A good test drives the real-life world only through the host-game interface, as the network does: add players, send scans as actions, step time, read each player's snapshot, save and restore. It asserts what a player would observe, never the internal structure.

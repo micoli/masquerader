@@ -2,7 +2,7 @@
 
 **Status:** ready-for-agent
 
-**Blocked by:** None (can start immediately)
+**Blocked by:** 00
 
 **Source:** migrated from GitHub issue 21
 
@@ -18,7 +18,7 @@ This is the prefactoring that every other ticket needs; the real-life world itse
 
 ## Acceptance criteria
 
-- [ ] Home offers a real-life game next to the 3D one; the choice is fixed once the game is created
+- [ ] Home offers a real-life game next to the 3D one, only with `?irl` in the address for now; the choice is fixed once the game is created
 - [ ] The lobby shows the roster, refuses bots and refuses a 13th human
 - [ ] A round cannot start with fewer than 4 players
 - [ ] The snapshot and the save carry the mode; a guest joins with an ordinary invite link
