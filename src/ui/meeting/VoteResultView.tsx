@@ -1,10 +1,10 @@
 import { useI18n } from '../../i18n/language'
-import type { PlayerInfo, VoteResult } from '../../shared/core/types'
+import type { Tagged, VoteResult } from '../../shared/core/types'
 import { PlayerTag } from '../hud/PlayerTag'
 
 interface Props {
   result: VoteResult
-  roster: PlayerInfo[]
+  roster: Tagged[]
 }
 
 // Voters grouped by the player they named, null standing for skip; most voted first.

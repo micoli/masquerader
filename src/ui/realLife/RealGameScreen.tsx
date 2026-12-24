@@ -7,6 +7,7 @@ import { RealLobby } from './RealLobby'
 import { RealNotice } from './RealNotice'
 import { RealRound } from './RealRound'
 import { StationWindow } from './StationWindow'
+import { useRealCues } from './useRealCues'
 import { useRealState } from './useRealState'
 import { useScan } from './useScan'
 import './realLife.css'
@@ -23,6 +24,7 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
   const { snapshot } = state
   const scan = useScan(session, state)
   const { controls } = session
+  useRealCues(snapshot)
   const act = useCallback((action: RealAction) => session.act(action), [session])
   const rename = useCallback(
     (name: string) => {

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { STATION_IDS, stationText } from './codes'
-import { GATHERING_SECONDS } from './limits'
 import type { RealWorld } from './realWorld'
-import { badgeOf, fateOf, idsOf, playing, reload, run, scan } from './realWorld.fixture'
+import { badgeOf, fateOf, holdMeeting, idsOf, playing, reload, run, scan, scatterAgain } from './realWorld.fixture'
 
 const NOTHING = { kind: 'nothing' }
 
@@ -63,7 +62,8 @@ describe('kill by scanning a badge', () => {
     scan(world, witness, badgeOf(victim))
     world.act(witness, { kind: 'report' })
     expect(fateOf(world, victim)).toBe('ghost')
-    run(world, GATHERING_SECONDS + world.settings.scatterSeconds + 1)
+    holdMeeting(world)
+    scatterAgain(world)
     expect(scan(world, victim, stationText(station!))).toEqual({ kind: 'opened' })
   })
 
@@ -104,7 +104,8 @@ describe('report by scanning a badge', () => {
     scan(world, killer, badgeOf(victim))
     scan(world, witness, badgeOf(victim))
     world.act(witness, { kind: 'report' })
-    run(world, GATHERING_SECONDS + world.settings.scatterSeconds + 1)
+    holdMeeting(world)
+    scatterAgain(world)
     expect(scan(world, other, badgeOf(victim))).toEqual(NOTHING)
   })
 

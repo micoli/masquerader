@@ -1,12 +1,12 @@
 import { useI18n } from '../../i18n/language'
-import type { MeetingView, PlayerInfo } from '../../shared/core/types'
+import type { MeetingView, Tagged } from '../../shared/core/types'
 import { PlayerTag } from '../hud/PlayerTag'
 
 const HURRY_SECONDS = 15
 
 interface Props {
-  roster: PlayerInfo[]
-  meeting: MeetingView
+  roster: Tagged[]
+  meeting: Pick<MeetingView, 'stage' | 'seconds' | 'voted' | 'ownVote'>
 }
 
 export const VoteStatus = ({ roster, meeting }: Props) => {

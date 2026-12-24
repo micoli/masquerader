@@ -261,3 +261,14 @@
 .real-tasks progress {
   width: 100%;
 }
+.real-ballot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.real-ballot button {
+  text-align: left;
+}
+.real-death p {
+  margin: 0;
+}

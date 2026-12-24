@@ -53,7 +53,7 @@ test('surveys the house, and finds it again for the next game', async ({ sit }) 
   await expect(page.getByText('Codes surveyed: 2, of which 1 for tasks.')).toBeVisible()
 })
 
-test('plays a round: roles, tasks, a murder and its report', async ({ sit }) => {
+test('plays a round: roles, tasks, a murder, its report and the vote', async ({ sit }) => {
   const pages = pagesOf(await Promise.all(['a', 'b', 'c', 'd'].map(sit)))
   await gather(pages, { scatterSeconds: 15 })
   const [host] = pages as [Page]
@@ -85,4 +85,19 @@ test('plays a round: roles, tasks, a murder and its report', async ({ sit }) => 
   await everyone(pages, 'gathering')
   await expect(host.getByRole('heading', { name: 'Meeting: Kitchen' })).toBeVisible()
   await shot(host, 'gathering')
+
+  const living = pages.filter((page) => page !== victim)
+  await Promise.all(living.map((page) => page.getByRole('button', { name: 'I am there' }).click()))
+  await everyone(pages, 'meeting')
+  await Promise.all(living.map((page) => page.getByRole('button', { name: /Go to the vote/ }).click()))
+  await expect(host.getByRole('heading', { name: 'Vote', exact: true })).toBeVisible()
+  await shot(witness, 'vote')
+  await expect(victim.getByText('The dead do not vote.')).toBeVisible()
+  await witness.getByRole('button', { name: `Player ${pages.indexOf(worker) + 1}`, exact: true }).click()
+  await witness.getByRole('button', { name: 'Vote', exact: true }).click()
+  await worker.getByRole('button', { name: 'Skip', exact: true }).click()
+  await killer.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(host.getByText('Nobody is ejected.')).toBeVisible()
+  await shot(witness, 'result')
+  await everyone(pages, 'scatter')
 })

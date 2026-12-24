@@ -38,6 +38,8 @@ export const tally = (votes: Map<string, string | null>): string | null => {
   return first[0]
 }
 
+export type MeetingSettings = Pick<Settings, 'discussionSeconds' | 'votingSeconds' | 'confirmEjects'>
+
 export class Meeting {
   stage: Stage
   result: VoteResult | null = null
@@ -55,7 +57,7 @@ export class Meeting {
   constructor(
     readonly caller: string,
     readonly body: string | null,
-    private readonly settings: Settings,
+    private readonly settings: MeetingSettings,
     // Players who can only vote.
     readonly muted: ReadonlySet<string> = new Set(),
   ) {

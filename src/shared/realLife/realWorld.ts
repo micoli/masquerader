@@ -1,9 +1,10 @@
 import { decode, encode } from '../core/codec'
-import { MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../core/config'
+import { EMERGENCIES_PER_PLAYER, EMERGENCY_COOLDOWN, MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../core/config'
 import { type Dress, sanitizeColor } from '../core/outfit'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
 import { drawImpostors, drawRoles } from '../roles/draw'
-import { type Graveyard, slay } from '../rules/death'
+import { type Graveyard, heartbreak, slay } from '../rules/death'
+import { Meeting } from '../rules/meeting'
 import { successorOf } from '../rules/succession'
 import { budgetOf } from '../rules/taskDifficulty'
 import { assignTasks, progressOf, stationOf } from '../rules/tasks'
@@ -19,6 +20,7 @@ import {
   type OwnView,
   REAL_LIFE,
   type RealAction,
+  type RealMeetingView,
   type RealPhase,
   type RealSave,
   type RealSnapshot,
@@ -26,9 +28,11 @@ import {
   type StartBlocker,
 } from './types'
 
-const CLASSES = {}
+const CLASSES = { Meeting }
 
 const NOTHING: ScanAnswer = { kind: 'nothing' }
+
+type Call = Pick<MeetingCall, 'caller' | 'body' | 'room'>
 
 interface RealWorldState {
   phase: RealPhase
@@ -38,7 +42,9 @@ interface RealWorldState {
   host: string
   survey: Survey
   surveyor: string | null
-  call: MeetingCall | null
+  call: Call | null
+  meeting: Meeting | null
+  emergencyCooldown: number
 }
 
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
@@ -54,7 +60,9 @@ export class RealWorld {
   private players = new Map<string, RealPlayer>()
   // Named by the host; the host themself until then.
   private surveyor: string | null = null
-  private call: MeetingCall | null = null
+  private call: Call | null = null
+  private meeting: Meeting | null = null
+  private emergencyCooldown = 0
 
   constructor(private readonly random: () => number = Math.random) {}
 
@@ -75,6 +83,8 @@ export class RealWorld {
       survey: this.survey,
       surveyor: this.surveyor,
       call: this.call,
+      meeting: this.meeting,
+      emergencyCooldown: this.emergencyCooldown,
     }
     return { mode: REAL_LIFE, state: encode(state, { classes: CLASSES }) }
   }
@@ -118,6 +128,7 @@ export class RealWorld {
       working: null,
       scan: null,
       found: null,
+      arrived: false,
       pending: null,
       tasks: [],
     })
@@ -179,6 +190,7 @@ export class RealWorld {
       player.announced = false
       player.working = null
       player.found = null
+      player.emergencies = EMERGENCIES_PER_PLAYER
     })
     this.enter('reveal', REVEAL_SECONDS)
   }
@@ -186,6 +198,7 @@ export class RealWorld {
   backToLobby(): void {
     if (this.phase === 'lobby') return
     this.call = null
+    this.meeting = null
     this.players.forEach((player) => {
       player.waiting = false
       player.found = null
@@ -210,6 +223,9 @@ export class RealWorld {
     if (action.kind === 'closeTask') return void (player.working = null)
     if (action.kind === 'report') return this.report(player)
     if (action.kind === 'leaveBody') return void (player.found = null)
+    if (action.kind === 'arrive') return void (player.arrived = this.phase === 'gathering')
+    if (action.kind === 'skipDiscussion') return this.canVote(player) ? this.meeting?.skipDiscussion(player.id) : undefined
+    if (action.kind === 'vote') return this.vote(player, action.target)
     if (action.kind === 'survey') return this.surveyStation(player, action.station, action.entry)
   }
 
@@ -217,7 +233,8 @@ export class RealWorld {
     this.answerScans(dt)
     if (this.phase === 'reveal') return this.countDown(dt, () => this.scatter())
     if (this.phase === 'scatter') return this.countDown(dt, () => this.enter('playing'))
-    if (this.phase === 'gathering') return this.countDown(dt, () => this.adjourn())
+    if (this.phase === 'gathering') return this.gather(dt)
+    if (this.phase === 'meeting') return this.deliberate(dt)
     if (this.phase === 'playing') this.cool(dt)
   }
 
@@ -243,7 +260,8 @@ export class RealWorld {
       own: self ? this.ownOf(self) : null,
       open: self ? this.openFor(self) : null,
       found: self?.found ?? null,
-      call: this.call,
+      call: this.call && this.callFor(this.call, self),
+      meeting: this.meeting && self ? this.meetingFor(this.meeting, self) : null,
       progress: this.progress(),
       surveyor: this.surveyorId(),
       survey: this.phase === 'lobby' ? this.survey : null,
@@ -267,11 +285,13 @@ export class RealWorld {
 
   // Everyone stands in the same place: they walk away before anything can happen.
   private scatter(): void {
+    this.emergencyCooldown = EMERGENCY_COOLDOWN
     this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
     this.enter('scatter', this.settings.scatterSeconds)
   }
 
   private cool(dt: number): void {
+    this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
     this.players.forEach((player) => (player.killCooldown = Math.max(0, player.killCooldown - dt)))
   }
 
@@ -376,7 +396,7 @@ export class RealWorld {
   private resolveScan(player: RealPlayer, text: string): ScanAnswer {
     const code = readCode(text)
     if (!code) return NOTHING
-    if (code.family === 'station') return this.phase === 'lobby' ? this.tryStation(player, code) : this.openTask(player, code.id)
+    if (code.family === 'station') return this.phase === 'lobby' ? this.tryStation(player, code) : this.scanStation(player, code.id)
     return this.phase === 'lobby' ? this.bind(player, code) : this.meet(player, code.id)
   }
 
@@ -384,6 +404,19 @@ export class RealWorld {
     if (this.survey[code.id]?.use !== 'task') return { kind: 'code', code }
     player.working = code.id
     return { kind: 'opened' }
+  }
+
+  private scanStation(player: RealPlayer, station: string): ScanAnswer {
+    if (this.survey[station]?.use === 'emergency') return this.ring(player)
+    return this.openTask(player, station)
+  }
+
+  private ring(player: RealPlayer): ScanAnswer {
+    const locked = this.phase !== 'playing' || this.emergencyCooldown > 0
+    if (locked || !player.alive || player.waiting || !player.emergencies) return NOTHING
+    player.emergencies--
+    this.callMeeting(player, null)
+    return { kind: 'rang' }
   }
 
   private openTask(player: RealPlayer, station: string): ScanAnswer {
@@ -437,12 +470,78 @@ export class RealWorld {
       player.announced = !player.alive
       player.working = null
       player.found = null
+      player.arrived = false
     })
     this.enter('gathering', GATHERING_SECONDS)
   }
 
+  // Those whose word ends the gathering: an away phone must not hold everyone back.
+  private expected(): RealPlayer[] {
+    return this.all().filter(({ alive, connected, waiting }) => alive && connected && !waiting)
+  }
+
+  private callFor(call: Call, self?: RealPlayer): MeetingCall {
+    const expected = this.expected()
+    return {
+      ...call,
+      arrived: expected.filter(({ arrived }) => arrived).length,
+      expected: expected.length,
+      here: self?.arrived ?? false,
+    }
+  }
+
+  private gather(dt: number): void {
+    const expected = this.expected()
+    if (expected.length && expected.every(({ arrived }) => arrived)) this.timer = 0
+    this.countDown(dt, () => {
+      this.meeting = new Meeting(this.call!.caller, this.call!.body, this.settings)
+      this.enter('meeting')
+    })
+  }
+
+  private canVote({ alive, waiting }: RealPlayer): boolean {
+    return this.phase === 'meeting' && alive && !waiting
+  }
+
+  private vote(player: RealPlayer, target: string | null): void {
+    const named = target === null ? null : this.players.get(target)
+    if (!this.canVote(player) || named === undefined || (named && (!named.alive || named.waiting))) return
+    this.meeting?.vote(player.id, target)
+  }
+
+  private meetingFor(meeting: Meeting, { id, alive }: RealPlayer): RealMeetingView {
+    const { chat: _chat, remarksAbout: _remarksAbout, said: _said, ...view } = meeting.viewFor(id, !alive)
+    return view
+  }
+
+  private deliberate(dt: number): void {
+    const meeting = this.meeting!
+    const { stage } = meeting
+    const over = meeting.step(
+      dt,
+      this.all().filter(({ waiting }) => !waiting),
+      (id) => this.players.get(id)?.role ?? null,
+      (id) => this.players.get(id)?.special ?? null,
+      (id) => this.players.has(id),
+    )
+    if (meeting.stage !== stage) this.revision++
+    if (!over) return
+    this.eject(meeting.result?.ejected ?? null)
+    this.adjourn()
+  }
+
+  private eject(id: string | null): void {
+    const ejected = id && this.players.get(id)
+    if (!ejected) return
+    ejected.alive = false
+    ejected.ejected = true
+    ejected.announced = true
+    heartbreak(this.graveyard(), ejected)
+  }
+
   private adjourn(): void {
     this.call = null
+    this.meeting = null
     this.scatter()
   }
 

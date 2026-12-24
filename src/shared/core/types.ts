@@ -121,6 +121,9 @@ export interface PlayerInfo {
   dead: boolean
 }
 
+// What it takes to write a player's name.
+export type Tagged = Pick<PlayerInfo, 'id' | 'name' | 'color' | 'dead' | 'waiting'>
+
 export interface PlayerState {
   id: string
   x: number

@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { realCuesBetween } from './realCues'
+import { crewmate, meeting, realSnapshot } from './snapshot.fixture'
+
+const playing = realSnapshot({ phase: 'playing', own: crewmate })
+
+describe('sounds of a real-life round', () => {
+  it('rings when everyone is called', () => {
+    expect(realCuesBetween(playing, realSnapshot({ phase: 'gathering' }))).toEqual(['meeting'])
+  })
+
+  it('stays silent for a victim, whose phone would point at the killer', () => {
+    expect(realCuesBetween(playing, { ...playing, own: { ...crewmate, fate: 'fallen' } })).toEqual([])
+  })
+
+  it('tells that the vote opens, and its result', () => {
+    const [talk, vote, result] = [
+      meeting({ stage: 'discussion' }),
+      meeting(),
+      meeting({ stage: 'result', result: { votes: {}, ejected: null, role: null } }),
+    ].map((view) => realSnapshot({ phase: 'meeting', meeting: view }))
+    expect(realCuesBetween(talk!, vote!)).toEqual(['voting'])
+    expect(realCuesBetween(vote!, result!)).toEqual(['ejection'])
+  })
+})

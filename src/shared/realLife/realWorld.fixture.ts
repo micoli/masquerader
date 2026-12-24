@@ -1,3 +1,4 @@
+import { RESULT_SECONDS } from '../core/config'
 import type { Role, TaskKind } from '../core/types'
 import { seeded } from '../sim/simulate'
 import { BADGES, badgeText, STATION_IDS } from './codes'
@@ -67,3 +68,23 @@ export const idsOf = (world: RealWorld, role: Role): string[] =>
 export const badgeOf = (id: string): string => badgeText(BADGES[Number(id.slice(1))]!)
 
 export const fateOf = (world: RealWorld, id: string) => world.snapshotFor(id).own?.fate
+
+const livingOf = (world: RealWorld): string[] =>
+  world.snapshotFor('p0').roster.flatMap(({ id }) => (fateOf(world, id) === 'alive' ? [id] : []))
+
+// Everyone says they are there, then goes straight to the vote.
+export const gatherAndTalk = (world: RealWorld): void => {
+  livingOf(world).forEach((id) => world.act(id, { kind: 'arrive' }))
+  run(world, 0.2)
+  livingOf(world).forEach((id) => world.act(id, { kind: 'skipDiscussion' }))
+  run(world, 0.2)
+}
+
+// A whole meeting where the living vote for the same player, or skip, up to the end of the scatter.
+export const holdMeeting = (world: RealWorld, target: string | null = null): void => {
+  gatherAndTalk(world)
+  livingOf(world).forEach((id) => world.act(id, { kind: 'vote', target }))
+  run(world, RESULT_SECONDS + 0.4)
+}
+
+export const scatterAgain = (world: RealWorld): void => run(world, world.settings.scatterSeconds + 0.2)

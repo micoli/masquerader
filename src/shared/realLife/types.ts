@@ -1,4 +1,4 @@
-import type { Role, TaskKind } from '../core/types'
+import type { MeetingView, Role, TaskKind } from '../core/types'
 import type { SpecialRole } from '../roles/roles'
 import type { Code } from './codes'
 import type { RealSettings } from './settings'
@@ -7,7 +7,7 @@ import type { Mechanics, Survey, SurveyedStation, SurveyIssue, SurveyWarning } f
 export const REAL_LIFE = 'real'
 
 // The roles are read during the reveal, then everyone walks away during the scatter.
-export type RealPhase = 'lobby' | 'reveal' | 'scatter' | 'playing' | 'gathering' | 'ended'
+export type RealPhase = 'lobby' | 'reveal' | 'scatter' | 'playing' | 'gathering' | 'meeting' | 'ended'
 
 export type RealAction =
   | { kind: 'rename'; name: string }
@@ -19,6 +19,11 @@ export type RealAction =
   // About the dead player just found.
   | { kind: 'report' }
   | { kind: 'leaveBody' }
+  // At the meeting point.
+  | { kind: 'arrive' }
+  | { kind: 'skipDiscussion' }
+  // For a player, or null to skip.
+  | { kind: 'vote'; target: string | null }
   // From the surveyor: what a station code stands for, null to take it out of the survey.
   | { kind: 'survey'; station: string; entry: SurveyedStation | null }
 
@@ -28,6 +33,8 @@ export type ScanAnswer =
   // The badge of a dead player nobody has reported yet.
   | { kind: 'body' }
   | { kind: 'killed' }
+  // The emergency button called everyone.
+  | { kind: 'rang' }
   // The code opened a station window.
   | { kind: 'opened' }
   // A code shown in the lobby, that has no use there.
@@ -80,7 +87,13 @@ export interface MeetingCall {
   // The dead player who was found, null for the emergency button.
   body: string | null
   room: string
+  // Who says they are there, among those who are waited for.
+  arrived: number
+  expected: number
+  here: boolean
 }
+
+export type RealMeetingView = Omit<MeetingView, 'chat' | 'remarksAbout' | 'said'>
 
 // What only the player may know of themself.
 export interface OwnView {
@@ -113,6 +126,7 @@ export interface RealSnapshot {
   found: string | null
   // Why everyone is called to the meeting point, and where it is.
   call: MeetingCall | null
+  meeting: RealMeetingView | null
   // Of the whole crew, from 0 to 1.
   progress: number
   // Whose phone may change the survey.

@@ -2,7 +2,7 @@ import { COLORS } from '../../shared/core/identity'
 import { STATION_IDS } from '../../shared/realLife/codes'
 import { DEFAULT_REAL_SETTINGS } from '../../shared/realLife/settings'
 import type { Survey } from '../../shared/realLife/survey'
-import type { OwnView, RealPlayerInfo, RealSnapshot, RealTaskView } from '../../shared/realLife/types'
+import type { OwnView, RealMeetingView, RealPlayerInfo, RealSnapshot, RealTaskView } from '../../shared/realLife/types'
 import type { Scan } from './useScan'
 
 const [first, second, third, fourth] = STATION_IDS
@@ -43,6 +43,7 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   open: null,
   found: null,
   call: null,
+  meeting: null,
   progress: 0.4,
   surveyor: 'p0',
   survey: SURVEY,
@@ -78,6 +79,19 @@ export const impostor: OwnView = {
   killCooldown: 7,
   tasks: TASKS,
 }
+
+export const meeting = (overrides: Partial<RealMeetingView> = {}): RealMeetingView => ({
+  caller: 'p1',
+  body: 'p2',
+  stage: 'voting',
+  seconds: 42,
+  skip: { count: 1, total: 5, own: false },
+  voted: ['p1'],
+  ownVote: undefined,
+  muted: [],
+  result: null,
+  ...overrides,
+})
 
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 

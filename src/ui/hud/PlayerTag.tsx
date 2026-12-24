@@ -1,6 +1,6 @@
-import type { PlayerInfo } from '../../shared/core/types'
+import type { Tagged } from '../../shared/core/types'
 
-export const PlayerTag = ({ player }: { player: PlayerInfo | undefined }) => {
+export const PlayerTag = ({ player }: { player: Tagged | undefined }) => {
   if (!player) return <span>?</span>
 
   return (

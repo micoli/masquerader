@@ -6,6 +6,7 @@ import { DeathNotice } from './DeathNotice'
 import { HoldPanel } from './HoldPanel'
 import { MeetingCallCard } from './MeetingCallCard'
 import { PhaseCountdown } from './PhaseCountdown'
+import { RealMeeting } from './RealMeeting'
 import { RealTaskList } from './RealTaskList'
 import { ReportDialog } from './ReportDialog'
 import { ScanButton } from './ScanButton'
@@ -21,8 +22,9 @@ interface Props {
 
 export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
   const { t } = useI18n()
-  const { phase, seconds, own, progress, found, call } = snapshot
+  const { phase, seconds, own, progress, found, call, meeting } = snapshot
 
+  const alive = own?.fate === 'alive'
   const active = own && phase === 'playing' && own.fate !== 'fallen'
   const nameOf = (id: string) => snapshot.roster.find((player) => player.id === id)?.name ?? '?'
 
@@ -30,7 +32,16 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
     <div className="real-page">
       {phase === 'reveal' && <PhaseCountdown title={t.real.reveal} help={t.real.revealHelp} seconds={seconds} />}
       {phase === 'scatter' && <PhaseCountdown title={t.real.scatter} help={t.real.scatterHelp} seconds={seconds} />}
-      {phase === 'gathering' && call && <MeetingCallCard call={call} roster={snapshot.roster} seconds={seconds} />}
+      {phase === 'gathering' && call && (
+        <MeetingCallCard
+          call={call}
+          roster={snapshot.roster}
+          seconds={seconds}
+          selfId={snapshot.selfId}
+          onArrive={alive ? () => onAct({ kind: 'arrive' }) : undefined}
+        />
+      )}
+      {meeting && <RealMeeting meeting={meeting} roster={snapshot.roster} selfId={snapshot.selfId} canVote={alive} onAct={onAct} />}
       {own && own.fate !== 'alive' && <DeathNotice fate={own.fate} />}
       {active && <RealTaskList tasks={own.tasks} progress={progress} />}
       {own && (
