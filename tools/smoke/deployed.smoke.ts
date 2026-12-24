@@ -1,5 +1,8 @@
 import { addBots, expect, host, join, screen, start, test } from './table'
 
+// Starting a round does not count as an event to replicate: it is copied and saved with the next regular replica.
+const REPLICA_MS = 11_000
+
 test('serves the expected release', async ({ request }) => {
   const home = await (await request.get('')).text()
   const script = home.match(/src="([^"]+\/index-[^"]+\.js)"/)?.[1]
@@ -28,14 +31,15 @@ test('plays a round with a guest: meeting, vote, reload, back to the lobby', asy
   await start(hosting)
   await expect(screen(guest, 'playing')).toBeVisible()
 
-  // The host starts next to the bell; a body reported first calls a meeting just as well.
+  // The bell is a few steps away, up and to the left; a body reported first calls a meeting just as well.
+  await Promise.all(['ArrowLeft', 'ArrowUp'].map((key) => hosting.keyboard.down(key)))
+  await hosting.waitForTimeout(300)
+  await Promise.all(['ArrowLeft', 'ArrowUp'].map((key) => hosting.keyboard.up(key)))
   const meeting = screen(hosting, 'meeting')
-  await expect(async () => {
-    if (await meeting.isVisible()) return
-    await hosting.keyboard.press('ArrowLeft', { delay: 80 })
-    await hosting.keyboard.press('KeyU')
-    await expect(meeting).toBeVisible({ timeout: 1_000 })
-  }).toPass({ timeout: 40_000 })
+  const bell = hosting.getByRole('button', { name: 'Ring the bell' })
+  await expect(bell.or(meeting)).toBeVisible()
+  if (await bell.isVisible()) await bell.click()
+  await expect(meeting).toBeVisible()
   await expect(screen(guest, 'meeting')).toBeVisible()
 
   await Promise.all([hosting, guest].map((page) => page.locator('.vote-bar .skip-button').click({ timeout: 40_000 })))
@@ -63,6 +67,7 @@ test('hands the round over to the successor when the host disappears', async ({ 
   await expect(takeover).toBeChecked()
   await start(hosting)
   await expect(guest.getByLabel('Takes over if the host disappears')).toBeVisible()
+  await guest.waitForTimeout(REPLICA_MS)
   await leave()
   // Only a host can take everyone back to the lobby.
   await expect(guest.getByRole('button', { name: 'Back to lobby' }).first()).toBeVisible({ timeout: 60_000 })
@@ -76,6 +81,7 @@ test('resumes the saved game of a host who comes back', async ({ sit }) => {
   await addBots(hosting, 4)
   await start(hosting)
   await expect(screen(guest, 'playing')).toBeVisible()
+  await guest.waitForTimeout(REPLICA_MS)
   await hosting.reload()
   await hosting.getByRole('button', { name: 'Resume the game' }).click({ timeout: 40_000 })
   await expect(hosting.locator('.roster')).toContainText('Smoke host')

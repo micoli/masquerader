@@ -1,0 +1,27 @@
+{
+  "lobby": {
+    "phase": "lobby",
+    "restored": "070197d429165b3e",
+    "later": "ac67c93f269df43c"
+  },
+  "round": {
+    "phase": "playing",
+    "restored": "bd4bc58c18feddd3",
+    "later": "46d6402c80c725e1"
+  },
+  "sabotage": {
+    "phase": "playing",
+    "restored": "5c35854428e04bb2",
+    "later": "a4a3eb3a2ac85f1e"
+  },
+  "meeting": {
+    "phase": "meeting",
+    "restored": "137785bfe73a82f2",
+    "later": "ae792b59fa693154"
+  },
+  "end": {
+    "phase": "ended",
+    "restored": "a50dde49f08b5f71",
+    "later": "320aab9824b0076c"
+  }
+}

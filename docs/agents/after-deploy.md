@@ -22,4 +22,6 @@ Every push to `main` deploys to https://micoli.github.io/masquerader/. Once the 
 
 4. For a regression, propose to revert the merge: pushing the revert deploys the former game.
 
+`npm run smoke:local` plays the same scripts on the game built from the working copy, with a relay of its own and no network: use it before a merge. It also runs on each pull request.
+
 Not covered: the look of the 3D scenes, the sound, the voice, real phones.

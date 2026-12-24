@@ -1,4 +1,5 @@
 import { type APIResponse, type Browser, type BrowserContext, test as base, expect, type Page } from '@playwright/test'
+import { relayLocally } from './relay'
 
 // What broke in any page of the test, whoever it belongs to.
 type Faults = string[]
@@ -45,6 +46,7 @@ const seatIn = async (browser: Browser, who: string, site: string, faults: Fault
   const context = await browser.newContext()
   const page = await context.newPage()
   watch(page, who, site, faults)
+  if (process.env.SMOKE_LOCAL) await relayLocally(context)
   await shareDownloads(context, site)
   // The music is megabytes that every seat would download again.
   await context.route('**/audio/music/**', (route) => route.abort())

@@ -20,3 +20,22 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Software rendering makes the timing of a round less certain than on a real device.
+      - run: npm run smoke:local
+        env:
+          SMOKE_RETRIES: 2
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: smoke
+          path: node_modules/.cache/smoke

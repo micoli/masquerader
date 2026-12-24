@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && tsc --noEmit -p tools/glb-viewer && tsc --noEmit -p tools/building-editor && tsc --noEmit -p tools/props && tsc --noEmit -p tools/real-life-boards && tsc --noEmit -p tools/smoke && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p tools/glb-viewer && tsc --noEmit -p tools/building-editor && tsc --noEmit -p tools/props && tsc --noEmit -p tools/real-life-boards && tsc --noEmit -p tools/smoke && tsc --noEmit -p tools/frozen && vite build",
     "glb-viewer": "vite --config tools/glb-viewer/vite.config.ts",
     "building-editor": "vite --config tools/building-editor/vite.config.ts",
     "storybook": "storybook dev -p 6006",
@@ -17,6 +17,8 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "smoke": "playwright test -c tools/smoke",
+    "smoke:local": "SMOKE_LOCAL=1 playwright test -c tools/smoke",
+    "freeze": "FREEZE=1 vitest run tools/frozen",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
@@ -42,6 +44,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "mqtt-packet": "^9.0.2",
     "storybook": "^11.0.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
