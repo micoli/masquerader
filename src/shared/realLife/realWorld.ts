@@ -1,5 +1,13 @@
 import { decode, encode } from '../core/codec'
-import { EMERGENCIES_PER_PLAYER, EMERGENCY_COOLDOWN, MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../core/config'
+import {
+  EMERGENCIES_PER_PLAYER,
+  EMERGENCY_COOLDOWN,
+  MIN_PLAYERS,
+  OPENING_KILL_COOLDOWN,
+  OPENING_SABOTAGE_COOLDOWN,
+  SABOTAGE_COOLDOWN,
+  TWO_IMPOSTOR_PLAYERS,
+} from '../core/config'
 import { type Dress, sanitizeColor } from '../core/outfit'
 import type { Phase, RoundSummary, Title, VictoryCause, Winner } from '../core/types'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
@@ -8,6 +16,7 @@ import { drawImpostors, drawRoles } from '../roles/draw'
 import { type Graveyard, heartbreak, slay } from '../rules/death'
 import { Meeting } from '../rules/meeting'
 import { RoundRecord } from '../rules/roundRecord'
+import { Sabotage } from '../rules/sabotage'
 import { successorOf } from '../rules/succession'
 import { budgetOf } from '../rules/taskDifficulty'
 import { assignTasks, pointsOf, progressOf, stationOf, workOf } from '../rules/tasks'
@@ -27,13 +36,16 @@ import {
   type RealAction,
   type RealMeetingView,
   type RealPhase,
+  type RealSabotage,
   type RealSave,
   type RealSnapshot,
+  type RepairCode,
+  type SabotageView,
   type ScanAnswer,
   type StartBlocker,
 } from './types'
 
-const CLASSES = { Meeting, RoundRecord }
+const CLASSES = { Meeting, RoundRecord, Sabotage }
 
 // The other titles reward what does not exist in a real house.
 const TITLES: Title[] = ['worker', 'detective']
@@ -45,6 +57,12 @@ type Call = Pick<MeetingCall, 'caller' | 'body'>
 interface Outcome {
   winner: Winner
   summary: RoundSummary
+}
+
+// Who has scanned each code of the boiler since it was sabotaged.
+interface Repairs {
+  boilerA: string[]
+  boilerB: string[]
 }
 
 interface RealWorldState {
@@ -61,6 +79,9 @@ interface RealWorldState {
   record: RoundRecord | null
   outcome: Outcome | null
   powers: BasePowersState
+  sabotage: Sabotage | null
+  repairs: Repairs
+  sabotageCooldown: number
 }
 
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
@@ -81,6 +102,9 @@ export class RealWorld {
   private emergencyCooldown = 0
   private record: RoundRecord | null = null
   private outcome: Outcome | null = null
+  private sabotage: Sabotage | null = null
+  private repairs: Repairs = { boilerA: [], boilerB: [] }
+  private sabotageCooldown = 0
   private readonly powers = new RealPowers({
     phase: () => this.sharedPhase(),
     players: () => this.all(),
@@ -115,6 +139,9 @@ export class RealWorld {
       record: this.record,
       outcome: this.outcome,
       powers: this.powers.save(),
+      sabotage: this.sabotage,
+      repairs: this.repairs,
+      sabotageCooldown: this.sabotageCooldown,
     }
     return { mode: REAL_LIFE, state: encode(state, { classes: CLASSES }) }
   }
@@ -249,6 +276,7 @@ export class RealWorld {
     this.meeting = null
     this.record = null
     this.outcome = null
+    this.sabotage = null
     this.players.forEach((player) => {
       player.waiting = false
       player.found = null
@@ -273,6 +301,7 @@ export class RealWorld {
     if (action.kind === 'closeTask') return void (player.working = null)
     if (action.kind === 'report') return this.report(player)
     if (action.kind === 'leaveBody') return void (player.found = null)
+    if (action.kind === 'sabotage') return this.startSabotage(player, action.sabotage)
     if (action.kind === 'arrive') return void (player.arrived = this.phase === 'gathering')
     if (action.kind === 'skipDiscussion') return this.canVote(player) ? this.meeting?.skipDiscussion(player.id) : undefined
     if (action.kind === 'vote') return this.vote(player, action.target)
@@ -313,7 +342,8 @@ export class RealWorld {
       found: self?.found ?? null,
       call: this.call && this.callFor(this.call, self),
       meeting: this.meeting && self ? this.meetingFor(this.meeting, self) : null,
-      progress: this.progress() ?? 0,
+      progress: this.jammed() ? 0 : (this.progress() ?? 0),
+      sabotage: this.sabotage && this.sabotageView(this.sabotage),
       outcome: this.outcome,
       surveyor: this.surveyorId(),
       survey: this.phase === 'lobby' ? this.survey : null,
@@ -339,12 +369,16 @@ export class RealWorld {
   // Everyone stands in the same place: they walk away before anything can happen.
   private scatter(): void {
     this.emergencyCooldown = EMERGENCY_COOLDOWN
+    this.sabotageCooldown = OPENING_SABOTAGE_COOLDOWN
     this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
     this.enter('scatter', this.settings.scatterSeconds)
   }
 
   private cool(dt: number): void {
     this.powers.tick(dt)
+    if (this.phase !== 'playing') return
+    this.sabotageCooldown = Math.max(0, this.sabotageCooldown - dt)
+    this.smoulder(dt)
     this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
     this.players.forEach((player) => (player.killCooldown = Math.max(0, player.killCooldown - dt)))
   }
@@ -382,7 +416,9 @@ export class RealWorld {
       lover,
       partners: impostor ? this.all().flatMap((other) => (other.id !== id && other.role === role ? [other.id] : [])) : [],
       killCooldown: impostor ? Math.ceil(killCooldown) : null,
-      tasks: tasks.map((task) => {
+      sabotage: this.canSabotage(player) ? { ready: this.offered(), cooldown: Math.ceil(this.sabotageCooldown) } : null,
+      jammed: this.jammed(),
+      tasks: (this.jammed() ? [] : tasks).map((task) => {
         const station = stationOf(task) ?? null
         const room = station && this.survey[station]!.room
         return { id: task.id, kind: task.kind, step: task.step, steps: task.stations.length, station, room }
@@ -438,6 +474,7 @@ export class RealWorld {
     this.outcome = { winner, summary: { ...round, players: titled } }
     this.call = null
     this.meeting = null
+    this.sabotage = null
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.working = null
@@ -487,12 +524,80 @@ export class RealWorld {
   }
 
   private scanStation(player: RealPlayer, station: string): ScanAnswer {
-    if (this.survey[station]?.use === 'emergency') return this.ring(player)
+    const use = this.survey[station]?.use
+    if (use === 'emergency') return this.ring(player)
+    if (use === 'boilerA' || use === 'boilerB') return this.repairBoiler(player, use)
+    if (use === 'communications') return this.repairCommunications(player)
     return this.openTask(player, station)
   }
 
+  // The communications hide the tasks, which can still be done.
+  private jammed(): boolean {
+    return this.sabotage?.kind === 'communications'
+  }
+
+  // A dead impostor goes on, once their death is known.
+  private canSabotage(player: RealPlayer): boolean {
+    return player.role === 'impostor' && this.canWork(player)
+  }
+
+  private offered(): RealSabotage[] {
+    if (this.sabotage || this.sabotageCooldown > 0) return []
+    return this.allowed()
+  }
+
+  private allowed(): RealSabotage[] {
+    const { boiler, communications } = mechanicsOf(this.survey)
+    return [
+      ...(boiler ? (['boiler'] as const) : []),
+      ...(communications && this.settings.communicationsSabotage ? (['communications'] as const) : []),
+    ]
+  }
+
+  private startSabotage(player: RealPlayer, kind: RealSabotage): void {
+    if (!this.canSabotage(player) || !this.offered().includes(kind)) return
+    this.sabotage = new Sabotage(kind, this.settings.boilerSeconds)
+    this.repairs = { boilerA: [], boilerB: [] }
+    this.record?.sabotage(player.id)
+  }
+
+  private repair(): void {
+    this.sabotage = null
+    this.sabotageCooldown = SABOTAGE_COOLDOWN
+    this.revision++
+  }
+
+  // The boiler heats up until two players have scanned its codes.
+  private smoulder(dt: number): void {
+    const change = this.sabotage?.step(dt, [this.repairs.boilerA, this.repairs.boilerB])
+    if (change === 'repaired') this.repair()
+    if (change === 'exploded') this.end('impostor', 'boiler')
+  }
+
+  private repairBoiler(player: RealPlayer, code: keyof Repairs): ScanAnswer {
+    if (this.phase !== 'playing' || this.sabotage?.kind !== 'boiler' || !player.alive || player.waiting) return NOTHING
+    if (!this.repairs[code].includes(player.id)) this.repairs[code].push(player.id)
+    return { kind: 'repairing' }
+  }
+
+  private repairCommunications(player: RealPlayer): ScanAnswer {
+    if (this.phase !== 'playing' || !this.jammed() || !player.alive || player.waiting) return NOTHING
+    this.repair()
+    return { kind: 'repaired' }
+  }
+
+  private sabotageView({ kind, seconds }: Sabotage): SabotageView {
+    if (kind !== 'boiler') return { kind: 'communications', seconds, codes: [this.codeOf('communications', false)] }
+    const codes = (['boilerA', 'boilerB'] as const).map((use) => this.codeOf(use, this.repairs[use].length > 0))
+    return { kind, seconds, codes }
+  }
+
+  private codeOf(use: RepairCode['use'], scanned: boolean): RepairCode {
+    return { use, room: stationFor(this.survey, use)?.room ?? '', scanned }
+  }
+
   private ring(player: RealPlayer): ScanAnswer {
-    const locked = this.phase !== 'playing' || this.emergencyCooldown > 0
+    const locked = this.phase !== 'playing' || this.emergencyCooldown > 0 || this.sabotage?.kind === 'boiler'
     if (locked || !player.alive || player.waiting || !player.emergencies) return NOTHING
     player.emergencies--
     this.callMeeting(player, null)
@@ -572,6 +677,7 @@ export class RealWorld {
       player.found = null
       player.arrived = false
     })
+    if (this.sabotage?.kind === 'boiler') this.repair()
     this.record?.callMeeting(caller.id, !!body)
     this.enter('gathering', GATHERING_SECONDS)
   }

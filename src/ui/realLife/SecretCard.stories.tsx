@@ -6,7 +6,7 @@ import './realLife.css'
 const meta = {
   title: 'RealLife/SecretCard',
   component: SecretCard,
-  args: { snapshot: realSnapshot({ phase: 'playing', own: crewmate }) },
+  args: { snapshot: realSnapshot({ phase: 'playing', own: crewmate }), onAct: () => {} },
 } satisfies Meta<typeof SecretCard>
 
 export default meta

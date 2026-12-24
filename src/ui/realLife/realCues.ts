@@ -11,6 +11,8 @@ export const realCuesBetween = (before: RealSnapshot, after: RealSnapshot): Cue[
     return after.phase === 'reveal' ? ['start'] : []
   }
   if (before.own?.fate === 'alive' && after.own?.fate === 'fallen' && after.own.rings) return ['death']
+  if (!before.sabotage && after.sabotage) return ['alarm']
+  if (before.sabotage && !after.sabotage) return ['repaired']
   if (!before.meeting?.result && after.meeting?.result) return ['ejection']
   return before.meeting?.stage === 'discussion' && after.meeting?.stage === 'voting' ? ['voting'] : []
 }

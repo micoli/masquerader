@@ -284,3 +284,11 @@
   grid-column: 1 / -1;
   color: var(--muted);
 }
+.real-alarm {
+  border-color: var(--danger);
+}
+.real-secret button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

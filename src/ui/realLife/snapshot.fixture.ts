@@ -48,6 +48,7 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   meeting: null,
   outcome: null,
   progress: 0.4,
+  sabotage: null,
   surveyor: 'p0',
   survey: SURVEY,
   blockers: [],
@@ -74,6 +75,8 @@ export const crewmate: OwnView = {
   partners: [],
   killCooldown: null,
   tasks: TASKS,
+  jammed: false,
+  sabotage: null,
 }
 
 export const impostor: OwnView = {
@@ -86,6 +89,8 @@ export const impostor: OwnView = {
   partners: ['p5'],
   killCooldown: 7,
   tasks: TASKS,
+  jammed: false,
+  sabotage: { ready: ['boiler', 'communications'], cooldown: 0 },
 }
 
 export const meeting = (overrides: Partial<RealMeetingView> = {}): RealMeetingView => ({

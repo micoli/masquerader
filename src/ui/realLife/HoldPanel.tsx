@@ -40,7 +40,6 @@ export const HoldPanel = ({ children }: Props) => {
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => isPress(event) && setHeld(true)}
         onKeyUp={hide}
-        onBlur={hide}
       >
         {held ? t.real.holdHint : `🔒 ${t.real.hold}`}
       </button>

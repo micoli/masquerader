@@ -1,6 +1,6 @@
 # 10: Boiler and communications sabotages with repair codes
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 08
 
@@ -16,9 +16,15 @@ Impostors can sabotage the boiler and the communications. The boiler ends the ro
 
 ## Acceptance criteria
 
-- [ ] The boiler is repaired only by two distinct players scanning A and B in the time, and explodes otherwise with the right victory cause
-- [ ] The communications hide the task list and crew progress, and a scan of their repair code restores them
-- [ ] Sabotage buttons appear for impostors only, and only for sabotages the survey allows
-- [ ] Cooldowns and the one-at-a-time rule follow the shared sabotage rules where they can
-- [ ] Covered through the host-game interface, including save and restore during a sabotage
-- [ ] Every player-facing string exists in English and French
+- [x] The boiler is repaired only by two distinct players scanning A and B in the time, and explodes otherwise with the right victory cause
+- [x] The communications hide the task list and crew progress, and a scan of their repair code restores them
+- [x] Sabotage buttons appear for impostors only, and only for sabotages the survey allows
+- [x] Cooldowns and the one-at-a-time rule follow the shared sabotage rules where they can
+- [x] Covered through the host-game interface, including save and restore during a sabotage
+- [x] Every player-facing string exists in English and French
+
+## Comments
+
+- The countdown and the two-player rule are those of the shared `Sabotage`; who scanned which code is kept by `RealWorld`. Covered by `src/shared/realLife/realSabotage.test.ts`.
+- The hidden panel is used with two fingers: one holds it open, the other taps, so its buttons react to the press and not to a click.
+- Each phone shows which boiler code has been scanned, never by whom.

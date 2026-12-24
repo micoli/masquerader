@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import { scanCode } from './camera'
-import { doTask, everyone, gather, pagesOf, playKeypad, progressOf, rolesOf, shot } from './house'
+import { doTask, everyone, gather, pagesOf, playKeypad, progressOf, rolesOf, sabotageBoiler, shot } from './house'
 import { expect, join, realHost, test } from './table'
 
 test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not offered to everyone yet')
@@ -80,6 +80,15 @@ test('plays a round: roles, tasks, a murder, its report, the vote and the end', 
   }).toPass()
   await expect(victim.getByRole('heading', { name: 'You are dead' })).toBeVisible()
   await shot(victim, 'dead')
+
+  await sabotageBoiler(killer)
+  await expect(host.getByRole('alert')).toContainText('The boiler is about to blow up')
+  await shot(worker, 'boiler')
+  await scanCode(worker, stationText(STATION_IDS.at(-3)!))
+  await expect(worker.locator('.real-toast')).toContainText('Code recorded')
+  await scanCode(witness, stationText(STATION_IDS.at(-2)!))
+  await expect(host.getByRole('alert')).toHaveCount(0)
+
   await scanCode(witness, badgeText(BADGES[pages.indexOf(victim)]!))
   await witness.getByRole('button', { name: 'Report', exact: true }).click()
   await everyone(pages, 'gathering')

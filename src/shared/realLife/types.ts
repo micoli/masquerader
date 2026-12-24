@@ -9,6 +9,9 @@ export const REAL_LIFE = 'real'
 // The roles are read during the reveal, then everyone walks away during the scatter.
 export type RealPhase = 'lobby' | 'reveal' | 'scatter' | 'playing' | 'gathering' | 'meeting' | 'ended'
 
+// The sabotages of a real house, whose repair codes must be surveyed.
+export type RealSabotage = 'boiler' | 'communications'
+
 export type RealAction =
   | { kind: 'rename'; name: string }
   // The text of a code of the boards, empty for any other code.
@@ -19,6 +22,7 @@ export type RealAction =
   // About the dead player just found.
   | { kind: 'report' }
   | { kind: 'leaveBody' }
+  | { kind: 'sabotage'; sabotage: RealSabotage }
   // At the meeting point.
   | { kind: 'arrive' }
   | { kind: 'skipDiscussion' }
@@ -34,6 +38,9 @@ export type ScanAnswer =
   | { kind: 'body' }
   | { kind: 'killed' }
   | { kind: 'poisoned' }
+  // One code of the boiler is done, which takes two players.
+  | { kind: 'repairing' }
+  | { kind: 'repaired' }
   // The emergency button called everyone.
   | { kind: 'rang' }
   // The code opened a station window.
@@ -93,6 +100,19 @@ export interface MeetingCall {
   here: boolean
 }
 
+export interface RepairCode {
+  use: 'boilerA' | 'boilerB' | 'communications'
+  room: string
+  scanned: boolean
+}
+
+export interface SabotageView {
+  kind: RealSabotage
+  // Before the explosion of the boiler.
+  seconds: number | null
+  codes: RepairCode[]
+}
+
 export type RealMeetingView = Omit<MeetingView, 'chat' | 'remarksAbout' | 'said'>
 
 // What only the player may know of themself.
@@ -108,7 +128,11 @@ export interface OwnView {
   partners: string[]
   // Seconds before a kill, for an impostor only.
   killCooldown: number | null
+  // Empty while the communications are down.
   tasks: RealTaskView[]
+  jammed: boolean
+  // For an impostor: what can be sabotaged now, and the seconds to wait.
+  sabotage: { ready: RealSabotage[]; cooldown: number } | null
 }
 
 // What one phone knows of a real-life game.
@@ -135,6 +159,7 @@ export interface RealSnapshot {
   outcome: { winner: Winner; summary: RoundSummary } | null
   // Of the whole crew, from 0 to 1.
   progress: number
+  sabotage: SabotageView | null
   // Whose phone may change the survey.
   surveyor: string | null
   // Only in the lobby, where it can change.

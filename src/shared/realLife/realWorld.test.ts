@@ -207,6 +207,8 @@ describe('start of a round', () => {
         partners: [],
         killCooldown: null,
         tasks: own?.tasks,
+        jammed: false,
+        sabotage: null,
       })
       expect(JSON.stringify(rest)).not.toMatch(/impostor"|crewmate/)
     })

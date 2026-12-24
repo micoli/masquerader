@@ -10,6 +10,7 @@ import { RealEnd } from './RealEnd'
 import { RealMeeting } from './RealMeeting'
 import { RealTaskList } from './RealTaskList'
 import { ReportDialog } from './ReportDialog'
+import { SabotageCard } from './SabotageCard'
 import { ScanButton } from './ScanButton'
 import { SecretCard } from './SecretCard'
 import type { Scan } from './useScan'
@@ -23,7 +24,7 @@ interface Props {
 
 export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
   const { t } = useI18n()
-  const { phase, seconds, own, progress, found, call, meeting, outcome } = snapshot
+  const { phase, seconds, own, progress, found, call, meeting, outcome, sabotage } = snapshot
 
   const alive = own?.fate === 'alive'
   const active = own && phase === 'playing' && own.fate !== 'fallen'
@@ -47,10 +48,11 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
       {outcome && <RealEnd outcome={outcome} selfId={snapshot.selfId} room={snapshot.meetingPoint} />}
       {own && own.fate !== 'alive' && !outcome && <DeathNotice fate={own.fate} />}
       {phase === 'playing' && own?.poison && <PhaseCountdown title={t.real.poison} help={t.real.poisonHelp} seconds={own.poison} />}
-      {active && <RealTaskList tasks={own.tasks} progress={progress} />}
+      {sabotage && phase === 'playing' && <SabotageCard sabotage={sabotage} />}
+      {active && !own.jammed && <RealTaskList tasks={own.tasks} progress={progress} />}
       {own && !outcome && (
         <HoldPanel>
-          <SecretCard snapshot={snapshot} />
+          <SecretCard snapshot={snapshot} onAct={onAct} />
         </HoldPanel>
       )}
       {active && <ScanButton scan={scan} />}

@@ -73,5 +73,14 @@ export const rolesOf = async (pages: Page[]): Promise<{ killer: Page; crew: Page
 
 export const progressOf = (page: Page): Promise<number> => page.locator('.crew-progress').evaluate((bar: HTMLProgressElement) => bar.value)
 
+// One finger holds the panel open while another one taps.
+export const sabotageBoiler = async (page: Page): Promise<void> => {
+  await page.getByRole('button', { name: 'Hold to see my role' }).hover()
+  await page.mouse.down()
+  await page.getByRole('button', { name: 'Sabotage the boiler' }).dispatchEvent('pointerdown', { pointerId: 2 })
+  await shot(page, 'sabotage')
+  await page.mouse.up()
+}
+
 // Kept aside to look at what the phones showed.
 export const shot = (page: Page, name: string): Promise<unknown> => page.screenshot({ path: `node_modules/.cache/smoke-shots/${name}.png` })
