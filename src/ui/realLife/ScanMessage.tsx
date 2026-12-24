@@ -20,6 +20,7 @@ export const ScanMessage = ({ status }: Props) => {
 
   if (status === 'idle') return null
   if (status === 'waiting') return <p className="real-toast">{t.real.scanWaiting}</p>
+  if (status !== 'offline' && status.kind === 'opened') return null
   if (status === 'offline') return <p className="real-toast offline">{t.real.scanOffline}</p>
   return <p className="real-toast">{answerText(t.real, status)}</p>
 }

@@ -1,4 +1,4 @@
-import type { Role } from '../core/types'
+import type { Role, TaskKind } from '../core/types'
 import type { SpecialRole } from '../roles/roles'
 import type { Code } from './codes'
 import type { RealSettings } from './settings'
@@ -13,12 +13,17 @@ export type RealAction =
   | { kind: 'rename'; name: string }
   // The text of a code of the boards, empty for any other code.
   | { kind: 'scan'; text: string }
+  // The station window on the screen was played to its end, or left.
+  | { kind: 'completeTask'; id: string }
+  | { kind: 'closeTask' }
   // From the surveyor: what a station code stands for, null to take it out of the survey.
   | { kind: 'survey'; station: string; entry: SurveyedStation | null }
 
 export type ScanAnswer =
   // The same for every scan that does nothing, whatever the cause.
   | { kind: 'nothing' }
+  // The code opened a station window.
+  | { kind: 'opened' }
   // A code shown in the lobby, that has no use there.
   | { kind: 'code'; code: Code }
   // The badge now bound to the player, or the one that someone else wears.
@@ -41,6 +46,24 @@ export interface RealPlayerInfo {
   badge: number | null
 }
 
+export interface RealTaskView {
+  id: string
+  kind: TaskKind
+  step: number
+  steps: number
+  // Where the next step is; null once the task is done.
+  station: string | null
+  room: string | null
+}
+
+// The station window open on the phone.
+export interface OpenTask {
+  id: string
+  kind: TaskKind
+  step: number
+  practice: boolean
+}
+
 // What only the player may know of themself.
 export interface OwnView {
   role: Role
@@ -49,6 +72,7 @@ export interface OwnView {
   partners: string[]
   // Seconds before a kill, for an impostor only.
   killCooldown: number | null
+  tasks: RealTaskView[]
 }
 
 // What one phone knows of a real-life game.
@@ -65,6 +89,9 @@ export interface RealSnapshot {
   seconds: number | null
   // Null outside a round and for whoever waits for the next one.
   own: OwnView | null
+  open: OpenTask | null
+  // Of the whole crew, from 0 to 1.
+  progress: number
   // Whose phone may change the survey.
   surveyor: string | null
   // Only in the lobby, where it can change.

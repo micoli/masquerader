@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import { scanCode } from './camera'
-import { gather, pagesOf, secretOf } from './house'
+import { doTask, gather, pagesOf, playKeypad, secretOf } from './house'
 import { expect, join, realHost, screen, test } from './table'
 
 test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not offered to everyone yet')
@@ -53,7 +53,7 @@ test('surveys the house, and finds it again for the next game', async ({ sit }) 
   await expect(page.getByText('Codes surveyed: 2, of which 1 for tasks.')).toBeVisible()
 })
 
-test('starts a round once everyone wears a badge', async ({ sit }) => {
+test('starts a round once everyone wears a badge, and does tasks', async ({ sit }) => {
   const pages = pagesOf(await Promise.all(['a', 'b', 'c', 'd'].map(sit)))
   await gather(pages, { scatterSeconds: 15 })
   const [host] = pages as [Page]
@@ -68,4 +68,14 @@ test('starts a round once everyone wears a badge', async ({ sit }) => {
   await host.screenshot({ path: 'node_modules/.cache/smoke-shots/secret.png' })
   await host.mouse.up()
   await Promise.all(pages.map((page) => expect(screen(page, 'playing')).toBeVisible({ timeout: 40_000 })))
+  const crew = pages[secrets.findIndex((secret) => !secret.includes('Impostor'))]!
+  await scanCode(crew, stationText(STATION_IDS[2]!))
+  await expect(crew.getByRole('dialog', { name: 'Open the safe' })).toBeVisible()
+  await crew.screenshot({ path: 'node_modules/.cache/smoke-shots/task.png' })
+  await playKeypad(crew)
+  await expect(crew.locator('.real-tasks li.done')).toHaveCount(1)
+  await crew.screenshot({ path: 'node_modules/.cache/smoke-shots/playing.png' })
+  await expect.poll(() => host.locator('.crew-progress').evaluate((bar: HTMLProgressElement) => bar.value)).toBeGreaterThan(0)
+  await doTask(pages[secrets.findIndex((secret) => secret.includes('Impostor'))]!, 1)
+  expect(await host.locator('.crew-progress').evaluate((bar: HTMLProgressElement) => bar.value)).toBeCloseTo(1 / 24)
 })

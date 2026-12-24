@@ -78,7 +78,8 @@ export const frRealLife = {
   killReady: 'Prêt à tuer',
   killIn: (seconds: number) => `Meurtre possible dans ${seconds} s`,
   notReady: 'Le relevé n’est pas prêt',
-  playing: 'La manche est en cours.',
+  progress: 'Avancement de l’équipe',
+  where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }
 
 export type RealLifeMessages = typeof frRealLife

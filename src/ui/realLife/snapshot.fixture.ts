@@ -2,7 +2,7 @@ import { COLORS } from '../../shared/core/identity'
 import { STATION_IDS } from '../../shared/realLife/codes'
 import { DEFAULT_REAL_SETTINGS } from '../../shared/realLife/settings'
 import type { Survey } from '../../shared/realLife/survey'
-import type { OwnView, RealPlayerInfo, RealSnapshot } from '../../shared/realLife/types'
+import type { OwnView, RealPlayerInfo, RealSnapshot, RealTaskView } from '../../shared/realLife/types'
 import type { Scan } from './useScan'
 
 const [first, second, third, fourth] = STATION_IDS
@@ -39,6 +39,8 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   roster: ROSTER,
   seconds: null,
   own: null,
+  open: null,
+  progress: 0.4,
   surveyor: 'p0',
   survey: SURVEY,
   blockers: [],
@@ -48,9 +50,15 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   ...overrides,
 })
 
-export const crewmate: OwnView = { role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null }
+const TASKS: RealTaskView[] = [
+  { id: 'task-0', kind: 'wires', step: 1, steps: 1, station: null, room: null },
+  { id: 'task-1', kind: 'levers', step: 0, steps: 1, station: second!, room: 'Kitchen' },
+  { id: 'task-2', kind: 'delivery', step: 1, steps: 2, station: fourth!, room: 'Garage' },
+]
 
-export const impostor: OwnView = { role: 'impostor', special: 'poisoner', lover: 'p2', partners: ['p5'], killCooldown: 7 }
+export const crewmate: OwnView = { role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null, tasks: TASKS }
+
+export const impostor: OwnView = { role: 'impostor', special: 'poisoner', lover: 'p2', partners: ['p5'], killCooldown: 7, tasks: TASKS }
 
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 

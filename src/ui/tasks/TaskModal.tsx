@@ -54,7 +54,7 @@ const GAMES = {
 const VALIDATED_MS = 1000
 
 interface Props {
-  task: TaskView
+  task: Pick<TaskView, 'kind' | 'step'>
   practice?: boolean
   universe?: Universe
   onDone: () => void

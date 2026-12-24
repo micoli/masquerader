@@ -1,16 +1,15 @@
 import type { Page } from '@playwright/test'
-import type { TaskKind } from '../../src/shared/core/types'
-import { BADGES, badgeText, STATION_IDS } from '../../src/shared/realLife/codes'
+import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import type { RealSettings } from '../../src/shared/realLife/settings'
 import type { Survey } from '../../src/shared/realLife/survey'
 import { scanCode } from './camera'
 import { expect, join, realHost, type Seat } from './table'
 
-const TASKS: TaskKind[] = ['levers', 'levers', 'wires', 'wires', 'keypad', 'keypad']
 const [emergency, boilerA, boilerB, communications] = STATION_IDS.slice(-4) as [string, string, string, string]
 
+// Eight points of tasks, all of the same kind: everyone is given every one of them.
 export const HOUSE: Survey = {
-  ...Object.fromEntries(TASKS.map((task, i) => [STATION_IDS[i]!, { room: `Room ${i}`, use: 'task', task }])),
+  ...Object.fromEntries(STATION_IDS.slice(0, 8).map((id, i) => [id, { room: `Room ${i + 1}`, use: 'task', task: 'keypad' }])),
   [emergency]: { room: 'Kitchen', use: 'emergency' },
   [boilerA]: { room: 'Cellar', use: 'boilerA' },
   [boilerB]: { room: 'Attic', use: 'boilerB' },
@@ -47,4 +46,16 @@ export const secretOf = async (page: Page): Promise<string> => {
   await page.mouse.up()
   await expect(page.locator('.real-secret')).toHaveCount(0)
   return secret
+}
+
+// Types the code of the safe, whose digits are shuffled.
+export const playKeypad = async (page: Page): Promise<void> => {
+  const code = await page.getByRole('dialog', { name: 'Open the safe' }).locator('.code').innerText()
+  for (const digit of code) await page.locator('.keypad').getByRole('button', { name: digit, exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Open the safe' })).toHaveCount(0)
+}
+
+export const doTask = async (page: Page, station: number): Promise<void> => {
+  await scanCode(page, stationText(STATION_IDS[station - 1]!))
+  await playKeypad(page)
 }

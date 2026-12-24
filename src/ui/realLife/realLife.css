@@ -224,3 +224,40 @@
 .real-secret p {
   margin: 0;
 }
+.real-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.real-tasks li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.real-tasks li.done {
+  opacity: 0.55;
+}
+.real-tasks small {
+  display: block;
+  color: var(--muted);
+}
+.real-tasks b {
+  margin-left: auto;
+}
+.real-window {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.85);
+}
+.real-tasks svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.real-tasks progress {
+  width: 100%;
+}

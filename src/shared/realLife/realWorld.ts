@@ -4,12 +4,15 @@ import { type Dress, sanitizeColor } from '../core/outfit'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
 import { drawImpostors, drawRoles } from '../roles/draw'
 import { successorOf } from '../rules/succession'
+import { budgetOf } from '../rules/taskDifficulty'
+import { assignTasks, progressOf, stationOf } from '../rules/tasks'
 import { badgeNumber, type Code, readCode, stationCode } from './codes'
 import { MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealPlayer } from './realPlayer'
 import { DEFAULT_REAL_SETTINGS, type RealSettings, sanitizeRealSettings } from './settings'
-import { mechanicsOf, type Survey, sanitizeStation, surveyed, surveyIssues, surveyWarnings } from './survey'
+import { mechanicsOf, type Survey, sanitizeStation, surveyed, surveyIssues, surveyWarnings, templatesOf } from './survey'
 import {
+  type OpenTask,
   type OwnView,
   REAL_LIFE,
   type RealAction,
@@ -109,6 +112,7 @@ export class RealWorld {
       working: null,
       scan: null,
       pending: null,
+      tasks: [],
     })
     this.revision++
     return true
@@ -160,7 +164,9 @@ export class RealWorld {
     if (this.phase !== 'lobby' || this.blockers().length) return
     const players = this.all()
     this.assignRoles(players)
+    const house = { templates: templatesOf(this.survey) }
     players.forEach((player) => {
+      player.tasks = assignTasks(house, budgetOf(this.settings.taskCount), this.random)
       player.alive = true
       player.ejected = false
       player.announced = false
@@ -174,6 +180,8 @@ export class RealWorld {
     this.players.forEach((player) => {
       player.waiting = false
       player.role = null
+      player.tasks = []
+      player.working = null
       player.special = null
       player.lover = null
     })
@@ -186,6 +194,8 @@ export class RealWorld {
     this.revision++
     if (action.kind === 'rename') return void (player.name = cleanName(action.name) || player.name)
     if (action.kind === 'scan') return this.scan(player, action.text)
+    if (action.kind === 'completeTask') return this.completeTask(player, action.id)
+    if (action.kind === 'closeTask') return void (player.working = null)
     if (action.kind === 'survey') return this.surveyStation(player, action.station, action.entry)
   }
 
@@ -215,6 +225,8 @@ export class RealWorld {
       })),
       seconds: this.timer > 0 ? Math.ceil(this.timer) : null,
       own: self ? this.ownOf(self) : null,
+      open: self ? this.openFor(self) : null,
+      progress: this.progress(),
       surveyor: this.surveyorId(),
       survey: this.phase === 'lobby' ? this.survey : null,
       blockers: this.phase === 'lobby' ? this.blockers() : [],
@@ -265,7 +277,7 @@ export class RealWorld {
     })
   }
 
-  private ownOf({ id, role, special, lover, waiting, killCooldown }: RealPlayer): OwnView | null {
+  private ownOf({ id, role, special, lover, waiting, killCooldown, tasks }: RealPlayer): OwnView | null {
     if (!role || waiting) return null
     const impostor = role === 'impostor'
     return {
@@ -274,7 +286,39 @@ export class RealWorld {
       lover,
       partners: impostor ? this.all().flatMap((other) => (other.id !== id && other.role === role ? [other.id] : [])) : [],
       killCooldown: impostor ? Math.ceil(killCooldown) : null,
+      tasks: tasks.map((task) => {
+        const station = stationOf(task) ?? null
+        const room = station && this.survey[station]!.room
+        return { id: task.id, kind: task.kind, step: task.step, steps: task.stations.length, station, room }
+      }),
     }
+  }
+
+  private openFor({ working, tasks }: RealPlayer): OpenTask | null {
+    if (!working) return null
+    if (this.phase === 'lobby') {
+      const station = this.survey[working]
+      return station?.use === 'task' ? { id: working, kind: station.task, step: 0, practice: true } : null
+    }
+    const task = tasks.find(({ id }) => id === working)
+    return task ? { id: task.id, kind: task.kind, step: task.step, practice: false } : null
+  }
+
+  // An impostor's steps are only a cover: they never count.
+  private progress(): number {
+    return progressOf(this.all().flatMap(({ role, tasks }) => (role === 'crewmate' ? tasks : []))) ?? 0
+  }
+
+  // A victim sits still until their death is announced, then works as a ghost.
+  private canWork({ alive, announced, waiting }: RealPlayer): boolean {
+    return this.phase === 'playing' && !waiting && (alive || announced)
+  }
+
+  private completeTask(player: RealPlayer, id: string): void {
+    // Only the window that a scan opened can be completed.
+    if (player.working !== id || !this.canWork(player)) return
+    player.working = null
+    player.tasks.find((task) => task.id === id)!.step++
   }
 
   private surveyorId(): string | null {
@@ -301,14 +345,27 @@ export class RealWorld {
 
   private scan(player: RealPlayer, text: string): void {
     if (player.pending) return
-    player.pending = { answer: this.resolveScan(player, text), seconds: SCAN_ANSWER_SECONDS }
+    player.pending = { text, seconds: SCAN_ANSWER_SECONDS }
   }
 
   private resolveScan(player: RealPlayer, text: string): ScanAnswer {
     const code = readCode(text)
-    if (!code || this.phase !== 'lobby') return NOTHING
-    if (code.family === 'station') return { kind: 'code', code }
-    return this.bind(player, code)
+    if (!code) return NOTHING
+    if (code.family === 'station') return this.phase === 'lobby' ? this.tryStation(player, code) : this.openTask(player, code.id)
+    return this.phase === 'lobby' ? this.bind(player, code) : NOTHING
+  }
+
+  private tryStation(player: RealPlayer, code: Code): ScanAnswer {
+    if (this.survey[code.id]?.use !== 'task') return { kind: 'code', code }
+    player.working = code.id
+    return { kind: 'opened' }
+  }
+
+  private openTask(player: RealPlayer, station: string): ScanAnswer {
+    const task = this.canWork(player) && player.tasks.find((candidate) => stationOf(candidate) === station)
+    if (!task) return NOTHING
+    player.working = task.id
+    return { kind: 'opened' }
   }
 
   private bind(player: RealPlayer, { id, number }: Extract<Code, { family: 'badge' }>): ScanAnswer {
@@ -322,7 +379,7 @@ export class RealWorld {
       if (!player.pending) return
       player.pending.seconds -= dt
       if (player.pending.seconds > 0) return
-      player.scan = { id: (player.scan?.id ?? 0) + 1, answer: player.pending.answer }
+      player.scan = { id: (player.scan?.id ?? 0) + 1, answer: this.resolveScan(player, player.pending.text) }
       player.pending = null
     })
   }

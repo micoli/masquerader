@@ -13,11 +13,7 @@ type Story = StoryObj
 
 const task = (kind: TaskKind, step = 0, universe?: Universe): Story => ({
   render: () => (
-    <Restarting>
-      {(restart) => (
-        <TaskModal task={{ id: kind, kind, step, steps: 2, station: null }} universe={universe} onDone={restart} onClose={restart} />
-      )}
-    </Restarting>
+    <Restarting>{(restart) => <TaskModal task={{ kind, step }} universe={universe} onDone={restart} onClose={restart} />}</Restarting>
   ),
 })
 

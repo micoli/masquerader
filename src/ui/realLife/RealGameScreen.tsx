@@ -6,6 +6,7 @@ import { TopMenu } from '../menu/TopMenu'
 import { RealLobby } from './RealLobby'
 import { RealNotice } from './RealNotice'
 import { RealRound } from './RealRound'
+import { StationWindow } from './StationWindow'
 import { useRealState } from './useRealState'
 import { useScan } from './useScan'
 import './realLife.css'
@@ -38,6 +39,7 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
         <RealLobby snapshot={snapshot} code={code} controls={controls} onAct={act} onRename={rename} scan={scan} />
       )}
       {snapshot && snapshot.phase !== 'lobby' && <RealRound snapshot={snapshot} controls={controls} scan={scan} />}
+      {snapshot?.open && <StationWindow open={snapshot.open} onAct={act} />}
       <RealNotice state={state} />
     </section>
   )

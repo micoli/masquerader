@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { MIN_PLAYERS, OPENING_KILL_COOLDOWN } from '../core/config'
 import { noChances } from '../roles/roles'
+import { budgetOf } from '../rules/taskDifficulty'
+import { difficultyOf } from '../rules/taskKinds'
 import { BADGES, badgeText, STATION_IDS, stationText } from './codes'
 import { MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealWorld } from './realWorld'
@@ -63,6 +65,7 @@ describe('real-life lobby', () => {
 describe('scans', () => {
   it('names the code read in the lobby', () => {
     const world = house(4)
+    world.survey = {}
     expect(scan(world, 'p1', stationText(STATION_IDS[4]!))).toEqual({
       kind: 'code',
       code: { family: 'station', id: STATION_IDS[4], mark: 'station', number: 5 },
@@ -194,7 +197,7 @@ describe('start of a round', () => {
     expect(world.snapshotFor(impostors[0]!).own?.partners).toEqual([impostors[1]])
     idsOf(world, 'crewmate').forEach((id) => {
       const { own, ...rest } = world.snapshotFor(id)
-      expect(own).toEqual({ role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null })
+      expect(own).toEqual({ role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null, tasks: own?.tasks })
       expect(JSON.stringify(rest)).not.toMatch(/impostor"|crewmate/)
     })
   })
@@ -226,5 +229,103 @@ describe('start of a round', () => {
     world.backToLobby()
     expect(world.snapshotFor('p0').blockers).toEqual(['badges'])
     expect(world.snapshotFor('p0').own).toBeNull()
+  })
+})
+
+describe('tasks', () => {
+  const nextOf = (world: RealWorld, id: string) => world.snapshotFor(id).own!.tasks.find(({ station }) => station)!
+
+  // Scans the code of the next step and plays its station window.
+  const doStep = (world: RealWorld, id: string): void => {
+    scan(world, id, stationText(nextOf(world, id).station!))
+    world.act(id, { kind: 'completeTask', id: world.snapshotFor(id).open!.id })
+  }
+
+  it('gives everyone the same workload, in the stations of the survey', () => {
+    const world = playing(6)
+    world.snapshotFor('p0').roster.forEach(({ id }) => {
+      const { tasks } = world.snapshotFor(id).own!
+      expect(tasks.reduce((sum, { kind, steps }) => sum + difficultyOf(kind) * steps, 0)).toBe(budgetOf(4))
+      tasks.forEach(({ station, kind, room }) => expect(HOUSE[station!]).toEqual({ room, use: 'task', task: kind }))
+    })
+  })
+
+  it('opens a station window by scanning its code, and moves the crew progress once it is played', () => {
+    const world = playing(4)
+    const [worker] = idsOf(world, 'crewmate')
+    const { id, kind, station } = nextOf(world, worker!)
+    expect(scan(world, worker!, stationText(station!))).toEqual({ kind: 'opened' })
+    expect(world.snapshotFor(worker!)).toMatchObject({ open: { id, kind, step: 0, practice: false }, progress: 0 })
+    world.act(worker!, { kind: 'completeTask', id })
+    expect(world.snapshotFor(worker!).open).toBeNull()
+    expect(world.snapshotFor('p0').progress).toBeGreaterThan(0)
+  })
+
+  it('refuses a step whose code was not scanned, or whose window was left', () => {
+    const world = playing(4)
+    const [worker] = idsOf(world, 'crewmate')
+    const { id, station } = nextOf(world, worker!)
+    world.act(worker!, { kind: 'completeTask', id })
+    scan(world, worker!, stationText(station!))
+    world.act(worker!, { kind: 'closeTask' })
+    world.act(worker!, { kind: 'completeTask', id })
+    expect(world.snapshotFor('p0').progress).toBe(0)
+  })
+
+  it('answers with the neutral message to a code without a task of the player', () => {
+    const world = playing(4)
+    const own = world.snapshotFor('p1').own!.tasks.map(({ station }) => station)
+    const foreign = STATION_IDS.find((id) => !own.includes(id))!
+    expect(scan(world, 'p1', stationText(foreign))).toEqual({ kind: 'nothing' })
+  })
+
+  it('lets an impostor play their own list, which never counts', () => {
+    const world = playing(4)
+    const [impostor] = idsOf(world, 'impostor')
+    doStep(world, impostor!)
+    expect(world.snapshotFor(impostor!).own!.tasks.filter(({ station }) => !station)).toHaveLength(1)
+    expect(world.snapshotFor(impostor!).progress).toBe(0)
+  })
+
+  it('takes two codes in order for a delivery', () => {
+    const world = house(4)
+    const [from, to] = STATION_IDS
+    const delivery = { room: 'Hall', use: 'task', task: 'delivery' } as const
+    world.survey = { ...HOUSE, [from!]: delivery, [to!]: delivery }
+    world.configure({ taskCount: 6 })
+    world.start()
+    run(world, REVEAL_SECONDS + 31)
+    const carrier = world
+      .snapshotFor('p0')
+      .roster.find(({ id }) => world.snapshotFor(id).own!.tasks.some(({ kind }) => kind === 'delivery'))!.id
+    const steps = () => world.snapshotFor(carrier).own!.tasks.find(({ kind }) => kind === 'delivery')!.step
+    expect(scan(world, carrier, stationText(to!))).toEqual({ kind: 'nothing' })
+    ;[from!, to!].forEach((station, done) => {
+      expect(scan(world, carrier, stationText(station))).toEqual({ kind: 'opened' })
+      world.act(carrier, { kind: 'completeTask', id: world.snapshotFor(carrier).open!.id })
+      expect(steps()).toBe(done + 1)
+    })
+  })
+
+  it('tries a station window in the lobby, without any effect', () => {
+    const world = house(4)
+    expect(scan(world, 'p1', stationText(STATION_IDS[0]!))).toEqual({ kind: 'opened' })
+    expect(world.snapshotFor('p1').open).toEqual({ id: STATION_IDS[0], kind: 'wires', step: 0, practice: true })
+    world.act('p1', { kind: 'completeTask', id: STATION_IDS[0]! })
+    expect(world.snapshotFor('p1').progress).toBe(0)
+    world.start()
+    expect(world.snapshotFor('p1').open).toBeNull()
+  })
+
+  it('resumes a round in the middle of a task', () => {
+    const world = playing(4)
+    const [worker] = idsOf(world, 'crewmate')
+    doStep(world, worker!)
+    scan(world, worker!, stationText(nextOf(world, worker!).station!))
+    const resumed = reload(world)
+    expect(resumed.snapshotFor(worker!)).toEqual(world.snapshotFor(worker!))
+    const before = resumed.snapshotFor('p0').progress
+    resumed.act(worker!, { kind: 'completeTask', id: resumed.snapshotFor(worker!).open!.id })
+    expect(resumed.snapshotFor('p0').progress).toBeGreaterThan(before)
   })
 })

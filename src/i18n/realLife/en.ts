@@ -80,5 +80,6 @@ export const enRealLife: RealLifeMessages = {
   killReady: 'Ready to kill',
   killIn: (seconds: number) => `Kill possible in ${seconds} s`,
   notReady: 'The survey is not ready',
-  playing: 'The round is being played.',
+  progress: 'Crew progress',
+  where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

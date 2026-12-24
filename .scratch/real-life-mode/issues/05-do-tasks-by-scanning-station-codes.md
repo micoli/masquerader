@@ -1,6 +1,6 @@
 # 05: Do tasks by scanning station codes
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 04, 15
 
@@ -16,11 +16,17 @@ Crewmates can do their tasks by walking to station codes. Each crewmate is given
 
 ## Acceptance criteria
 
-- [ ] An impostor can open and play the station windows of their own list; the step looks done to them and never counts
-- [ ] Every player is given the same total task difficulty, drawn only among the stations of the survey
-- [ ] Scanning a code of one's own task opens its station window; a code with no task of theirs gives the neutral message
-- [ ] Completing a step moves the crew progress; a delivery needs both codes in order
-- [ ] A task kind not playable in real life is never offered, by an explicit field and not a hard-coded list
-- [ ] Practice in the lobby opens a station window without counting
-- [ ] Covered through the host-game interface, including a round saved and restored mid-task
-- [ ] Every player-facing string exists in English and French
+- [x] An impostor can open and play the station windows of their own list; the step looks done to them and never counts
+- [x] Every player is given the same total task difficulty, drawn only among the stations of the survey
+- [x] Scanning a code of one's own task opens its station window; a code with no task of theirs gives the neutral message
+- [x] Completing a step moves the crew progress; a delivery needs both codes in order
+- [x] A task kind not playable in real life is never offered, by an explicit field and not a hard-coded list
+- [x] Practice in the lobby opens a station window without counting
+- [x] Covered through the host-game interface, including a round saved and restored mid-task
+- [x] Every player-facing string exists in English and French
+
+## Comments
+
+- A step only counts when a scan opened its station window: the host holds which one is open, and closes it by itself when the phase changes.
+- A scan is resolved when its delay ends, not when it is sent, so an action that came too late does nothing.
+- An impostor sees the same list and the same crew progress as everyone.
