@@ -1,6 +1,6 @@
 # 04: Bind badges, draw roles and start a real-life round
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 03
 
@@ -16,13 +16,19 @@ A round starts with every player bound to their badge and shown their role. In t
 
 ## Acceptance criteria
 
-- [ ] A player cannot take a badge already bound, and a bound badge is shown as taken to the host
-- [ ] The start button waits for every badge of the players
-- [ ] Only the roles that need neither position nor sight can be drawn; the others are greyed with their reason
-- [ ] The role is shown on the player's phone only; the snapshot of another player never carries it
-- [ ] The scatter runs before any cooldown or action is available
-- [ ] The bindings last from one round to the next and are cleared when the game ends; scanning another free badge in the lobby changes them
-- [ ] The role, notebook, sabotages and powers are in a panel shown only while a button is held, present for every player
-- [ ] The house rules are shown in the lobby
-- [ ] Covered through the host-game interface, including save and restore during the countdown
-- [ ] Every player-facing string exists in English and French
+- [x] A player cannot take a badge already bound, and a bound badge is shown as taken to the host
+- [x] The start button waits for every badge of the players
+- [x] Only the roles that need neither position nor sight can be drawn; the others are greyed with their reason
+- [x] The role is shown on the player's phone only; the snapshot of another player never carries it
+- [x] The scatter runs before any cooldown or action is available
+- [x] The bindings last from one round to the next and are cleared when the game ends; scanning another free badge in the lobby changes them
+- [x] The role, notebook, sabotages and powers are in a panel shown only while a button is held, present for every player
+- [x] The house rules are shown in the lobby
+- [x] Covered through the host-game interface, including save and restore during the countdown
+- [x] Every player-facing string exists in English and French
+
+## Comments
+
+- The start has a phase of its own, 15 s to read the role in the hidden panel and to pin the badge, before the scatter.
+- The roles left out and their reasons are in `src/shared/realLife/realRoles.ts`; the hidden panel is `HoldPanel` and `SecretCard`.
+- The notebook, the sabotages and the powers join the hidden panel with their own tickets (09 to 11).

@@ -5,6 +5,8 @@ import { MAX_REAL_PLAYERS } from '../../shared/realLife/limits'
 import type { RealAction, RealSnapshot } from '../../shared/realLife/types'
 import { useIsTouch } from '../common/useIsTouch'
 import { InviteShare } from '../menu/InviteShare'
+import { HouseRules } from './HouseRules'
+import { RealRolesPanel } from './RealRolesPanel'
 import { RealRoster } from './RealRoster'
 import { RealSettingsPanel } from './RealSettingsPanel'
 import { ScanButton } from './ScanButton'
@@ -27,6 +29,13 @@ export const RealLobby = ({ snapshot, code, controls, onAct, onRename, scan }: P
   const count = snapshot.roster.length
   const [surveying, setSurveying] = useState(false)
   const { blockers } = snapshot
+  const badge = snapshot.roster.find(({ id }) => id === snapshot.selfId)?.badge
+
+  const label = () => {
+    if (blockers.includes('players')) return t.needPlayers
+    if (blockers.includes('emergency') || blockers.includes('tasks')) return t.real.notReady
+    return blockers.length ? t.real.needBadges : t.start
+  }
 
   if (surveying && snapshot.surveyor === snapshot.selfId) {
     return <SurveyScreen survey={snapshot.survey ?? {}} onAct={onAct} onClose={() => setSurveying(false)} />
@@ -41,13 +50,16 @@ export const RealLobby = ({ snapshot, code, controls, onAct, onRename, scan }: P
         <h3>{t.real.playerCount(count, MAX_REAL_PLAYERS)}</h3>
         <RealRoster snapshot={snapshot} onRename={onRename} onRemove={controls?.remove} />
       </section>
+      {!badge && <p className="real-warning">{t.real.scanYourBadge}</p>}
       <SurveySection snapshot={snapshot} onNameSurveyor={controls?.nameSurveyor} onSurvey={() => setSurveying(true)} />
       <RealSettingsPanel settings={snapshot.settings} onChange={controls?.configure} />
+      <RealRolesPanel settings={snapshot.settings} onChange={controls?.configure} />
+      <HouseRules />
       <ScanButton scan={scan} />
       <footer>
         {controls ? (
           <button className="primary real-main" disabled={blockers.length > 0} onClick={controls.start}>
-            {blockers.includes('players') ? t.needPlayers : blockers.length ? t.real.notReady : t.start}
+            {label()}
           </button>
         ) : (
           <p className="waiting">{t.waitingHost}</p>

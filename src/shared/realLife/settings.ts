@@ -1,5 +1,6 @@
 import { SETTING_CHOICES as SHARED_CHOICES } from '../core/settings'
 import { CHANCES, type Chance, noChances, type RoleChances, SPECIAL_ROLES } from '../roles/roles'
+import { isRealRole } from './realRoles'
 
 export interface RealSettings {
   impostors: number
@@ -63,7 +64,7 @@ export const sanitizeRealSettings = (settings: RealSettings, changes: Partial<Re
   if (isChance(changes.loversChance)) next.loversChance = changes.loversChance
   if (!changes.roles || typeof changes.roles !== 'object') return next
   next.roles = { ...settings.roles }
-  SPECIAL_ROLES.forEach((role) => {
+  SPECIAL_ROLES.filter(isRealRole).forEach((role) => {
     const chance = (changes.roles as Partial<RoleChances>)[role]
     if (isChance(chance)) next.roles[role] = chance
   })

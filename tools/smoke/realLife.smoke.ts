@@ -1,6 +1,8 @@
+import type { Page } from '@playwright/test'
 import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import { scanCode } from './camera'
-import { expect, join, realHost, test } from './table'
+import { gather, pagesOf, secretOf } from './house'
+import { expect, join, realHost, screen, test } from './table'
 
 test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not offered to everyone yet')
 
@@ -26,7 +28,7 @@ test('reads the codes of the boards with the camera', async ({ sit }) => {
   await scanCode(page, stationText(STATION_IDS[6]!))
   await expect(page.locator('.real-toast')).toHaveText('Station 7')
   await scanCode(page, badgeText(BADGES[11]!))
-  await expect(page.locator('.real-toast')).toHaveText('Badge 12')
+  await expect(page.locator('.real-toast')).toHaveText('Badge 12 is yours.')
   await scanCode(page, 'https://example.org')
   await expect(page.locator('.real-toast')).toHaveText('This code does nothing right now.')
   await page.screenshot({ path: 'node_modules/.cache/smoke-shots/lobby.png' })
@@ -49,4 +51,21 @@ test('surveys the house, and finds it again for the next game', async ({ sit }) 
   await page.screenshot({ path: 'node_modules/.cache/smoke-shots/survey.png', fullPage: true })
   await realHost(page, 'Smoke host')
   await expect(page.getByText('Codes surveyed: 2, of which 1 for tasks.')).toBeVisible()
+})
+
+test('starts a round once everyone wears a badge', async ({ sit }) => {
+  const pages = pagesOf(await Promise.all(['a', 'b', 'c', 'd'].map(sit)))
+  await gather(pages, { scatterSeconds: 15 })
+  const [host] = pages as [Page]
+  await host.screenshot({ path: 'node_modules/.cache/smoke-shots/ready.png', fullPage: true })
+  await host.getByRole('button', { name: 'Start the round' }).click()
+  await Promise.all(pages.map((page) => expect(screen(page, 'reveal')).toBeVisible()))
+  const secrets: string[] = []
+  for (const page of pages) secrets.push(await secretOf(page))
+  expect(secrets.filter((secret) => secret.includes('Impostor'))).toHaveLength(1)
+  await host.getByRole('button', { name: 'Hold to see my role' }).hover()
+  await host.mouse.down()
+  await host.screenshot({ path: 'node_modules/.cache/smoke-shots/secret.png' })
+  await host.mouse.up()
+  await Promise.all(pages.map((page) => expect(screen(page, 'playing')).toBeVisible({ timeout: 40_000 })))
 })

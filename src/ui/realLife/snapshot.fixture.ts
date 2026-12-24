@@ -2,7 +2,7 @@ import { COLORS } from '../../shared/core/identity'
 import { STATION_IDS } from '../../shared/realLife/codes'
 import { DEFAULT_REAL_SETTINGS } from '../../shared/realLife/settings'
 import type { Survey } from '../../shared/realLife/survey'
-import type { RealPlayerInfo, RealSnapshot } from '../../shared/realLife/types'
+import type { OwnView, RealPlayerInfo, RealSnapshot } from '../../shared/realLife/types'
 import type { Scan } from './useScan'
 
 const [first, second, third, fourth] = STATION_IDS
@@ -26,6 +26,7 @@ const ROSTER: RealPlayerInfo[] = NAMES.map((name, index) => ({
   color: COLORS[index]!,
   connected: index !== 3,
   waiting: false,
+  badge: index === 4 ? null : index + 1,
 }))
 
 export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapshot => ({
@@ -36,6 +37,8 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   successor: 'p1',
   settings: DEFAULT_REAL_SETTINGS,
   roster: ROSTER,
+  seconds: null,
+  own: null,
   surveyor: 'p0',
   survey: SURVEY,
   blockers: [],
@@ -44,6 +47,10 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   scan: null,
   ...overrides,
 })
+
+export const crewmate: OwnView = { role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null }
+
+export const impostor: OwnView = { role: 'impostor', special: 'poisoner', lover: 'p2', partners: ['p5'], killCooldown: 7 }
 
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 

@@ -1,14 +1,24 @@
 import { decode, encode } from '../core/codec'
-import { MIN_PLAYERS } from '../core/config'
+import { MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../core/config'
 import { type Dress, sanitizeColor } from '../core/outfit'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
+import { drawImpostors, drawRoles } from '../roles/draw'
 import { successorOf } from '../rules/succession'
-import { readCode, stationCode } from './codes'
-import { MAX_REAL_PLAYERS, SCAN_ANSWER_SECONDS } from './limits'
+import { badgeNumber, type Code, readCode, stationCode } from './codes'
+import { MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealPlayer } from './realPlayer'
 import { DEFAULT_REAL_SETTINGS, type RealSettings, sanitizeRealSettings } from './settings'
 import { mechanicsOf, type Survey, sanitizeStation, surveyed, surveyIssues, surveyWarnings } from './survey'
-import { REAL_LIFE, type RealAction, type RealPhase, type RealSave, type RealSnapshot, type ScanAnswer, type StartBlocker } from './types'
+import {
+  type OwnView,
+  REAL_LIFE,
+  type RealAction,
+  type RealPhase,
+  type RealSave,
+  type RealSnapshot,
+  type ScanAnswer,
+  type StartBlocker,
+} from './types'
 
 const CLASSES = {}
 
@@ -16,6 +26,7 @@ const NOTHING: ScanAnswer = { kind: 'nothing' }
 
 interface RealWorldState {
   phase: RealPhase
+  timer: number
   settings: RealSettings
   players: Map<string, RealPlayer>
   host: string
@@ -26,6 +37,8 @@ interface RealWorldState {
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
 export class RealWorld {
   phase: RealPhase = 'lobby'
+  // Seconds left in the phase, when it has an end.
+  private timer = 0
   settings: RealSettings = DEFAULT_REAL_SETTINGS
   // Bumped by whatever a successor must not miss.
   revision = 0
@@ -47,6 +60,7 @@ export class RealWorld {
   save(): RealSave {
     const state: RealWorldState = {
       phase: this.phase,
+      timer: this.timer,
       settings: this.settings,
       players: this.players,
       host: this.host,
@@ -77,6 +91,7 @@ export class RealWorld {
       name: kept,
       color: pickColor(this.all(), this.random, preferredColor),
       preferredColor,
+      badge: null,
       outfit: wardrobeFor(kept, false, dress).historical,
       bot: false,
       connected: true,
@@ -143,15 +158,26 @@ export class RealWorld {
 
   start(): void {
     if (this.phase !== 'lobby' || this.blockers().length) return
-    this.phase = 'playing'
-    this.revision++
+    const players = this.all()
+    this.assignRoles(players)
+    players.forEach((player) => {
+      player.alive = true
+      player.ejected = false
+      player.announced = false
+      player.working = null
+    })
+    this.enter('reveal', REVEAL_SECONDS)
   }
 
   backToLobby(): void {
     if (this.phase === 'lobby') return
-    this.phase = 'lobby'
-    this.players.forEach((player) => (player.waiting = false))
-    this.revision++
+    this.players.forEach((player) => {
+      player.waiting = false
+      player.role = null
+      player.special = null
+      player.lover = null
+    })
+    this.enter('lobby')
   }
 
   act(id: string, action: RealAction): void {
@@ -165,6 +191,9 @@ export class RealWorld {
 
   step(dt: number): void {
     this.answerScans(dt)
+    if (this.phase === 'reveal') return this.countDown(dt, () => this.scatter())
+    if (this.phase === 'scatter') return this.countDown(dt, () => this.enter('playing'))
+    if (this.phase === 'playing') this.cool(dt)
   }
 
   snapshotFor(selfId: string): RealSnapshot {
@@ -176,13 +205,75 @@ export class RealWorld {
       host: this.host,
       successor: this.successor(),
       settings: this.settings,
-      roster: this.all().map(({ id, name, color, connected, waiting }) => ({ id, name, color, connected, waiting })),
+      roster: this.all().map(({ id, name, color, connected, waiting, badge }) => ({
+        id,
+        name,
+        color,
+        connected,
+        waiting,
+        badge: badge ? badgeNumber(badge) : null,
+      })),
+      seconds: this.timer > 0 ? Math.ceil(this.timer) : null,
+      own: self ? this.ownOf(self) : null,
       surveyor: this.surveyorId(),
       survey: this.phase === 'lobby' ? this.survey : null,
       blockers: this.phase === 'lobby' ? this.blockers() : [],
       warnings: this.phase === 'lobby' ? surveyWarnings(this.survey, this.players.size) : [],
       mechanics: mechanicsOf(this.survey),
       scan: self?.scan ?? null,
+    }
+  }
+
+  private enter(phase: RealPhase, seconds = 0): void {
+    this.phase = phase
+    this.timer = seconds
+    this.revision++
+  }
+
+  private countDown(dt: number, over: () => void): void {
+    this.timer = Math.max(0, this.timer - dt)
+    if (this.timer === 0) over()
+  }
+
+  // Everyone stands in the same place: they walk away before anything can happen.
+  private scatter(): void {
+    this.players.forEach((player) => (player.killCooldown = Math.min(OPENING_KILL_COOLDOWN, this.settings.killCooldown)))
+    this.enter('scatter', this.settings.scatterSeconds)
+  }
+
+  private cool(dt: number): void {
+    this.players.forEach((player) => (player.killCooldown = Math.max(0, player.killCooldown - dt)))
+  }
+
+  private assignRoles(players: RealPlayer[]): void {
+    const impostors = drawImpostors(
+      players.map(({ id }) => id),
+      players.length >= TWO_IMPOSTOR_PLAYERS ? this.settings.impostors : 1,
+      new Map(),
+      this.random,
+    )
+    players.forEach((player) => (player.role = impostors.has(player.id) ? 'impostor' : 'crewmate'))
+    const { specials, lovers } = drawRoles(
+      players.map(({ id, role }) => ({ id, role: role!, forced: false })),
+      this.settings.roles,
+      this.settings.loversChance,
+      this.random,
+    )
+    players.forEach((player) => {
+      player.special = specials.get(player.id) ?? null
+      player.lover = lovers?.includes(player.id) ? lovers.find((id) => id !== player.id)! : null
+    })
+  }
+
+  private ownOf({ id, role, special, lover, waiting, killCooldown }: RealPlayer): OwnView | null {
+    if (!role || waiting) return null
+    const impostor = role === 'impostor'
+    return {
+      role,
+      special,
+      lover,
+      partners: impostor ? this.all().flatMap((other) => (other.id !== id && other.role === role ? [other.id] : [])) : [],
+      killCooldown: impostor ? Math.ceil(killCooldown) : null,
     }
   }
 
@@ -204,7 +295,8 @@ export class RealWorld {
 
   private blockers(): StartBlocker[] {
     const short: StartBlocker[] = this.players.size < MIN_PLAYERS ? ['players'] : []
-    return [...short, ...surveyIssues(this.survey, this.settings.taskCount)]
+    const unbound: StartBlocker[] = this.all().some(({ badge }) => !badge) ? ['badges'] : []
+    return [...short, ...unbound, ...surveyIssues(this.survey, this.settings.taskCount)]
   }
 
   private scan(player: RealPlayer, text: string): void {
@@ -212,10 +304,17 @@ export class RealWorld {
     player.pending = { answer: this.resolveScan(player, text), seconds: SCAN_ANSWER_SECONDS }
   }
 
-  private resolveScan(_player: RealPlayer, text: string): ScanAnswer {
+  private resolveScan(player: RealPlayer, text: string): ScanAnswer {
     const code = readCode(text)
     if (!code || this.phase !== 'lobby') return NOTHING
-    return { kind: 'code', code }
+    if (code.family === 'station') return { kind: 'code', code }
+    return this.bind(player, code)
+  }
+
+  private bind(player: RealPlayer, { id, number }: Extract<Code, { family: 'badge' }>): ScanAnswer {
+    const taken = this.all().some((other) => other !== player && other.badge === id)
+    if (!taken) player.badge = id
+    return { kind: 'badge', number, taken }
   }
 
   private answerScans(dt: number): void {

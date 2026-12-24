@@ -85,7 +85,7 @@ The host decides from the state of the target.
 ## Round
 
 - Lobby: each player binds their badge; anyone can try a station window by scanning its code, with no effect. The camera permission is asked here.
-- Start: the roles show on the phones, everyone puts their badge on their back, then the scatter runs; the cooldowns start after it, as in [rules.md](rules.md#start-of-a-round-and-after-each-meeting).
+- Start: for 15 s everyone reads their role in the hidden panel and puts their badge on their back, then the scatter runs; the cooldowns start after it, as in [rules.md](rules.md#start-of-a-round-and-after-each-meeting).
 - After each meeting the scatter runs again before the cooldowns, since everyone stands in the same place.
 - No action is accepted and every countdown is frozen from the call of a meeting to the end of the scatter.
 - Pause: any living player or ghost, or the host, can freeze the round at once, and the name of who asked is shown. Only the host resumes it, with a new scatter. A pause during a meeting freezes the meeting, which resumes where it stood.

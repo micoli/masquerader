@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_PLAYERS } from '../core/config'
+import { MIN_PLAYERS, OPENING_KILL_COOLDOWN } from '../core/config'
+import { noChances } from '../roles/roles'
 import { BADGES, badgeText, STATION_IDS, stationText } from './codes'
-import { MAX_REAL_PLAYERS, SCAN_ANSWER_SECONDS } from './limits'
-import { HOUSE, house, reload, run, scan } from './realWorld.fixture'
+import { MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
+import type { RealWorld } from './realWorld'
+import { bareHouse, HOUSE, house, idsOf, playing, reload, run, scan } from './realWorld.fixture'
 
 describe('real-life lobby', () => {
   it('seats up to twelve humans and refuses the next one', () => {
@@ -65,11 +67,10 @@ describe('scans', () => {
       kind: 'code',
       code: { family: 'station', id: STATION_IDS[4], mark: 'station', number: 5 },
     })
-    expect(scan(world, 'p1', badgeText(BADGES[0]!))).toMatchObject({ code: { family: 'badge', number: 1 } })
   })
 
   it('answers a foreign code with the neutral message, after the same delay', () => {
-    const world = house(4)
+    const world = bareHouse(4)
     world.act('p1', { kind: 'scan', text: 'https://example.org' })
     world.act('p2', { kind: 'scan', text: badgeText(BADGES[0]!) })
     run(world, SCAN_ANSWER_SECONDS - 0.1)
@@ -80,7 +81,7 @@ describe('scans', () => {
   })
 
   it('answers the scanner only', () => {
-    const world = house(4)
+    const world = bareHouse(4)
     scan(world, 'p1', stationText(STATION_IDS[0]!))
     expect(world.snapshotFor('p2').scan).toBeNull()
   })
@@ -125,5 +126,105 @@ describe('survey of the house', () => {
     world.act('p0', { kind: 'survey', station, entry: kitchen })
     expect(world.survey).toEqual(HOUSE)
     expect(reload(world).survey).toEqual(HOUSE)
+  })
+})
+
+describe('badges', () => {
+  const badgeOf = (world: RealWorld, id: string) => world.snapshotFor('p0').roster.find((player) => player.id === id)?.badge
+
+  it('binds a badge to one player, who may change it for a free one', () => {
+    const world = bareHouse(4)
+    expect(scan(world, 'p1', badgeText(BADGES[4]!))).toEqual({ kind: 'badge', number: 5, taken: false })
+    expect(scan(world, 'p2', badgeText(BADGES[4]!))).toEqual({ kind: 'badge', number: 5, taken: true })
+    expect([badgeOf(world, 'p1'), badgeOf(world, 'p2')]).toEqual([5, null])
+    scan(world, 'p1', badgeText(BADGES[0]!))
+    scan(world, 'p2', badgeText(BADGES[4]!))
+    expect([badgeOf(world, 'p1'), badgeOf(world, 'p2')]).toEqual([1, 5])
+  })
+
+  it('keeps the round from starting until everyone wears one', () => {
+    const world = bareHouse(4)
+    expect(world.snapshotFor('p0').blockers).toEqual(['badges'])
+    world.start()
+    expect(world.phase).toBe('lobby')
+  })
+
+  it('stays from one round to the next, and is free again once its player is removed', () => {
+    const world = playing(5)
+    world.backToLobby()
+    expect(badgeOf(world, 'p4')).toBe(5)
+    world.disconnect('p4')
+    world.remove('p4')
+    expect(scan(world, 'p1', badgeText(BADGES[4]!))).toMatchObject({ taken: false })
+  })
+
+  it('cannot change during a round', () => {
+    const world = playing(4)
+    expect(scan(world, 'p1', badgeText(BADGES[9]!))).toEqual({ kind: 'nothing' })
+    expect(badgeOf(world, 'p1')).toBe(2)
+  })
+})
+
+describe('start of a round', () => {
+  it('shows the roles, scatters the players, then lets them play', () => {
+    const world = house(4)
+    world.start()
+    expect(world.snapshotFor('p1')).toMatchObject({ phase: 'reveal', seconds: REVEAL_SECONDS })
+    run(world, REVEAL_SECONDS + 0.1)
+    expect(world.snapshotFor('p1')).toMatchObject({ phase: 'scatter', seconds: 30 })
+    run(world, 30.1)
+    expect(world.snapshotFor('p1')).toMatchObject({ phase: 'playing', seconds: null })
+  })
+
+  it('only starts the cooldowns after the scatter', () => {
+    const world = house(4)
+    world.start()
+    const [impostor] = idsOf(world, 'impostor')
+    const cooldown = () => world.snapshotFor(impostor!).own?.killCooldown
+    run(world, REVEAL_SECONDS + 29)
+    expect(cooldown()).toBe(OPENING_KILL_COOLDOWN)
+    run(world, 6)
+    expect(cooldown()).toBeLessThan(OPENING_KILL_COOLDOWN)
+  })
+
+  it('tells each player their own role only, and the impostors each other', () => {
+    const world = playing(8, { impostors: 2 })
+    const impostors = idsOf(world, 'impostor')
+    expect(impostors).toHaveLength(2)
+    expect(world.snapshotFor(impostors[0]!).own?.partners).toEqual([impostors[1]])
+    idsOf(world, 'crewmate').forEach((id) => {
+      const { own, ...rest } = world.snapshotFor(id)
+      expect(own).toEqual({ role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null })
+      expect(JSON.stringify(rest)).not.toMatch(/impostor"|crewmate/)
+    })
+  })
+
+  it('never draws a role that needs a place or a sight', () => {
+    const world = house(8)
+    world.configure({ roles: { ...noChances(), butler: 100, valet: 100, jester: 100 } })
+    expect(world.settings.roles).toMatchObject({ butler: 0, valet: 0, jester: 100 })
+    world.start()
+    const specials = world.snapshotFor('p0').roster.flatMap(({ id }) => world.snapshotFor(id).own?.special ?? [])
+    expect(specials).toEqual(['jester'])
+  })
+
+  it('resumes the reveal and the scatter where they stood', () => {
+    const world = house(4)
+    world.start()
+    run(world, 5)
+    const resumed = reload(world)
+    expect(resumed.snapshotFor('p1')).toEqual(world.snapshotFor('p1'))
+    run(resumed, 15.1)
+    expect(resumed.snapshotFor('p1')).toMatchObject({ phase: 'scatter', seconds: 25 })
+    expect(reload(resumed).snapshotFor('p2')).toEqual(resumed.snapshotFor('p2'))
+  })
+
+  it('makes whoever comes during a round wait, without a role', () => {
+    const world = playing(4)
+    world.add('late', 'Late')
+    expect(world.snapshotFor('late').own).toBeNull()
+    world.backToLobby()
+    expect(world.snapshotFor('p0').blockers).toEqual(['badges'])
+    expect(world.snapshotFor('p0').own).toBeNull()
   })
 })

@@ -173,3 +173,54 @@
 .real-station small {
   color: var(--muted);
 }
+.real-left-out {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0.55;
+}
+.real-left-out li {
+  display: flex;
+  gap: 0.5rem;
+}
+.real-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+.real-countdown strong {
+  font-size: 5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.real-countdown p {
+  margin: 0;
+}
+.real-hold {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.real-hold > button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.real-secret {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.real-secret p {
+  margin: 0;
+}

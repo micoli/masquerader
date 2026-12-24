@@ -1,12 +1,11 @@
 import { useCallback } from 'react'
-import { useI18n } from '../../i18n/language'
 import type { RealSession } from '../../net/realProtocol'
 import type { RealAction } from '../../shared/realLife/types'
 import { savePlayerName } from '../common/storage'
-import { BackToLobbyButton } from '../lobby/BackToLobbyButton'
 import { TopMenu } from '../menu/TopMenu'
 import { RealLobby } from './RealLobby'
 import { RealNotice } from './RealNotice'
+import { RealRound } from './RealRound'
 import { useRealState } from './useRealState'
 import { useScan } from './useScan'
 import './realLife.css'
@@ -19,7 +18,6 @@ interface Props {
 }
 
 export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
-  const { t } = useI18n()
   const state = useRealState(session)
   const { snapshot } = state
   const scan = useScan(session, state)
@@ -39,12 +37,7 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
       {snapshot?.phase === 'lobby' && (
         <RealLobby snapshot={snapshot} code={code} controls={controls} onAct={act} onRename={rename} scan={scan} />
       )}
-      {snapshot?.phase === 'playing' && (
-        <div className="real-page">
-          <p>{t.real.playing}</p>
-          {controls && <BackToLobbyButton message={t.confirmInterruptRound} onBack={controls.backToLobby} />}
-        </div>
-      )}
+      {snapshot && snapshot.phase !== 'lobby' && <RealRound snapshot={snapshot} controls={controls} scan={scan} />}
       <RealNotice state={state} />
     </section>
   )

@@ -1,7 +1,9 @@
-import type { TaskKind } from '../core/types'
+import type { Role, TaskKind } from '../core/types'
 import { seeded } from '../sim/simulate'
-import { STATION_IDS } from './codes'
+import { BADGES, badgeText, STATION_IDS } from './codes'
+import { REVEAL_SECONDS } from './limits'
 import { RealWorld } from './realWorld'
+import type { RealSettings } from './settings'
 import type { Survey } from './survey'
 import type { ScanAnswer } from './types'
 
@@ -19,8 +21,8 @@ export const HOUSE: Survey = {
   [COMMUNICATIONS]: { room: 'Garage', use: 'communications' },
 }
 
-// A lobby of players p0, p1… where p0 hosts.
-export const house = (players: number, seed = 1): RealWorld => {
+// A lobby of players p0, p1… where p0 hosts and nobody wears a badge.
+export const bareHouse = (players: number, seed = 1): RealWorld => {
   const world = new RealWorld(seeded(seed))
   for (let i = 0; i < players; i++) world.add(`p${i}`, `Player ${i}`)
   world.host = 'p0'
@@ -41,3 +43,23 @@ export const scan = (world: RealWorld, id: string, text: string): ScanAnswer | u
   run(world, 0.6)
   return world.snapshotFor(id).scan?.answer
 }
+
+// Everyone wears a badge, p0 the first one: a round can start.
+export const house = (players: number, seed = 1): RealWorld => {
+  const world = bareHouse(players, seed)
+  for (let i = 0; i < players; i++) world.act(`p${i}`, { kind: 'scan', text: badgeText(BADGES[i]!) })
+  run(world, 0.6)
+  return world
+}
+
+// A round whose scatter is over.
+export const playing = (players: number, settings: Partial<RealSettings> = {}, seed = 1): RealWorld => {
+  const world = house(players, seed)
+  world.configure(settings)
+  world.start()
+  run(world, REVEAL_SECONDS + world.settings.scatterSeconds + 0.5)
+  return world
+}
+
+export const idsOf = (world: RealWorld, role: Role): string[] =>
+  world.snapshotFor('p0').roster.flatMap(({ id }) => (world.snapshotFor(id).own?.role === role ? [id] : []))

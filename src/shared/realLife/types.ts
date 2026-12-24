@@ -1,10 +1,13 @@
+import type { Role } from '../core/types'
+import type { SpecialRole } from '../roles/roles'
 import type { Code } from './codes'
 import type { RealSettings } from './settings'
 import type { Mechanics, Survey, SurveyedStation, SurveyIssue, SurveyWarning } from './survey'
 
 export const REAL_LIFE = 'real'
 
-export type RealPhase = 'lobby' | 'playing' | 'ended'
+// The roles are read during the reveal, then everyone walks away during the scatter.
+export type RealPhase = 'lobby' | 'reveal' | 'scatter' | 'playing' | 'ended'
 
 export type RealAction =
   | { kind: 'rename'; name: string }
@@ -18,13 +21,15 @@ export type ScanAnswer =
   | { kind: 'nothing' }
   // A code shown in the lobby, that has no use there.
   | { kind: 'code'; code: Code }
+  // The badge now bound to the player, or the one that someone else wears.
+  | { kind: 'badge'; number: number; taken: boolean }
 
 export interface ScanView {
   id: number
   answer: ScanAnswer
 }
 
-export type StartBlocker = SurveyIssue | 'players'
+export type StartBlocker = SurveyIssue | 'players' | 'badges'
 
 export interface RealPlayerInfo {
   id: string
@@ -32,6 +37,18 @@ export interface RealPlayerInfo {
   color: string
   connected: boolean
   waiting: boolean
+  // The number printed on the badge they wear.
+  badge: number | null
+}
+
+// What only the player may know of themself.
+export interface OwnView {
+  role: Role
+  special: SpecialRole | null
+  lover: string | null
+  partners: string[]
+  // Seconds before a kill, for an impostor only.
+  killCooldown: number | null
 }
 
 // What one phone knows of a real-life game.
@@ -44,6 +61,10 @@ export interface RealSnapshot {
   successor: string | null
   settings: RealSettings
   roster: RealPlayerInfo[]
+  // Seconds left in the phase, when it has an end.
+  seconds: number | null
+  // Null outside a round and for whoever waits for the next one.
+  own: OwnView | null
   // Whose phone may change the survey.
   surveyor: string | null
   // Only in the lobby, where it can change.
