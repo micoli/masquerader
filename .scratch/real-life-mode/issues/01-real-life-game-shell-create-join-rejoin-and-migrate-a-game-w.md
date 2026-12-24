@@ -21,11 +21,8 @@ This is the prefactoring that every other ticket needs; the real-life world itse
 - [ ] Home offers a real-life game next to the 3D one; the choice is fixed once the game is created
 - [ ] The lobby shows the roster, refuses bots and refuses a 13th human
 - [ ] A round cannot start with fewer than 4 players
-- [ ] The host can be a dedicated host: it creates and runs the game without taking a seat, is absent from the roster and from the 4 to 12 count, and is never chosen as successor
-- [ ] A dedicated host's screen shows the lobby, connections, phase and timers only, never a role, task or fate
-- [ ] A dedicated host that comes back after a migration gets its neutral screen without a place (change in `@micoli/p2p-game`)
 - [ ] The snapshot and the save carry the mode; a guest joins with an ordinary invite link
-- [ ] An away player keeps their place until the host removes them, which counts as a desertion
+- [ ] An away player keeps their place without limit; the host can remove them from the lobby
 - [ ] Host migration is on by default; a host who plays on a phone is warned to keep it awake
 - [ ] Rejoin link, away, host migration and resume work for a real-life game, covered through the host-game interface
 - [ ] The 3D game is unchanged and its tests pass

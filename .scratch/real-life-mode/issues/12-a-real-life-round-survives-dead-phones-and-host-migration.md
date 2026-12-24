@@ -2,7 +2,7 @@
 
 **Status:** ready-for-agent
 
-**Blocked by:** 08
+**Blocked by:** 09, 10, 11, 16
 
 **Source:** migrated from GitHub issue 32
 
@@ -17,8 +17,10 @@ A real-life round survives its accidents. A player whose phone dies takes their 
 ## Acceptance criteria
 
 - [ ] Rejoin on another device restores the role, tasks, ghost state and badge binding
-- [ ] Host migration mid-round resumes every phase (countdown, tasks, meeting, vote, poison, sabotage)
-- [ ] The successor is chosen as in the 3D game and shown in the roster; when a dedicated host disappears, the successor becomes a playing host and the round resumes, and the dedicated host that comes back stays without a place
+- [ ] Host migration mid-round resumes every phase (scatter, tasks, gathering, discussion, vote, pause, poison, sabotage)
+- [ ] The successor is chosen as in the 3D game and shown in the roster
+- [ ] During a round the host can remove an away player after a warning; it counts as a desertion and victory is checked
+- [ ] The tasks of an away player still count in the crew progress until then
 - [ ] A resumed game after nobody could take over marks the other humans as away
 - [ ] Save and restore round-trips are tested at each phase through the host-game interface
 - [ ] No ticket's behaviour regresses; the 3D game's tests pass

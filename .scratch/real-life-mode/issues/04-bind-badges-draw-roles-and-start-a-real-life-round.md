@@ -17,13 +17,12 @@ A round starts with every player bound to their badge and shown their role. In t
 ## Acceptance criteria
 
 - [ ] A player cannot take a badge already bound, and a bound badge is shown as taken to the host
-- [ ] The start button waits for every badge of the players; a dedicated host has no badge and does not count
+- [ ] The start button waits for every badge of the players
 - [ ] Only the roles that need neither position nor sight can be drawn; the others are greyed with their reason
 - [ ] The role is shown on the player's phone only; the snapshot of another player never carries it
 - [ ] The scatter runs before any cooldown or action is available
 - [ ] The bindings last from one round to the next and are cleared when the game ends; scanning another free badge in the lobby changes them
 - [ ] The role, notebook, sabotages and powers are in a panel shown only while a button is held, present for every player
 - [ ] The house rules are shown in the lobby
-- [ ] Any player can pause the round at once, their name shown; only the host resumes it, with a new scatter
 - [ ] Covered through the host-game interface, including save and restore during the countdown
 - [ ] Every player-facing string exists in English and French
