@@ -6,7 +6,12 @@ import './realLife.css'
 const meta = {
   title: 'RealLife/RealRound',
   component: RealRound,
-  args: { snapshot: realSnapshot({ phase: 'scatter', seconds: 24, own: crewmate }), scan: idleScan, controls: realControls },
+  args: {
+    snapshot: realSnapshot({ phase: 'scatter', seconds: 24, own: crewmate }),
+    scan: idleScan,
+    onAct: () => {},
+    controls: realControls,
+  },
 } satisfies Meta<typeof RealRound>
 
 export default meta

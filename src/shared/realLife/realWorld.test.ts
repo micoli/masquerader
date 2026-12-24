@@ -197,7 +197,15 @@ describe('start of a round', () => {
     expect(world.snapshotFor(impostors[0]!).own?.partners).toEqual([impostors[1]])
     idsOf(world, 'crewmate').forEach((id) => {
       const { own, ...rest } = world.snapshotFor(id)
-      expect(own).toEqual({ role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null, tasks: own?.tasks })
+      expect(own).toEqual({
+        role: 'crewmate',
+        fate: 'alive',
+        special: null,
+        lover: null,
+        partners: [],
+        killCooldown: null,
+        tasks: own?.tasks,
+      })
       expect(JSON.stringify(rest)).not.toMatch(/impostor"|crewmate/)
     })
   })

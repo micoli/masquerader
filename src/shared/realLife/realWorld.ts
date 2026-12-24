@@ -3,15 +3,18 @@ import { MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../cor
 import { type Dress, sanitizeColor } from '../core/outfit'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
 import { drawImpostors, drawRoles } from '../roles/draw'
+import { type Graveyard, slay } from '../rules/death'
 import { successorOf } from '../rules/succession'
 import { budgetOf } from '../rules/taskDifficulty'
 import { assignTasks, progressOf, stationOf } from '../rules/tasks'
 import { badgeNumber, type Code, readCode, stationCode } from './codes'
-import { MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
+import { GATHERING_SECONDS, MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealPlayer } from './realPlayer'
 import { DEFAULT_REAL_SETTINGS, type RealSettings, sanitizeRealSettings } from './settings'
-import { mechanicsOf, type Survey, sanitizeStation, surveyed, surveyIssues, surveyWarnings, templatesOf } from './survey'
+import { mechanicsOf, type Survey, sanitizeStation, stationFor, surveyed, surveyIssues, surveyWarnings, templatesOf } from './survey'
 import {
+  type Fate,
+  type MeetingCall,
   type OpenTask,
   type OwnView,
   REAL_LIFE,
@@ -35,6 +38,7 @@ interface RealWorldState {
   host: string
   survey: Survey
   surveyor: string | null
+  call: MeetingCall | null
 }
 
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
@@ -50,6 +54,7 @@ export class RealWorld {
   private players = new Map<string, RealPlayer>()
   // Named by the host; the host themself until then.
   private surveyor: string | null = null
+  private call: MeetingCall | null = null
 
   constructor(private readonly random: () => number = Math.random) {}
 
@@ -69,6 +74,7 @@ export class RealWorld {
       host: this.host,
       survey: this.survey,
       surveyor: this.surveyor,
+      call: this.call,
     }
     return { mode: REAL_LIFE, state: encode(state, { classes: CLASSES }) }
   }
@@ -111,6 +117,7 @@ export class RealWorld {
       emergencies: 0,
       working: null,
       scan: null,
+      found: null,
       pending: null,
       tasks: [],
     })
@@ -171,14 +178,19 @@ export class RealWorld {
       player.ejected = false
       player.announced = false
       player.working = null
+      player.found = null
     })
     this.enter('reveal', REVEAL_SECONDS)
   }
 
   backToLobby(): void {
     if (this.phase === 'lobby') return
+    this.call = null
     this.players.forEach((player) => {
       player.waiting = false
+      player.found = null
+      player.alive = true
+      player.announced = false
       player.role = null
       player.tasks = []
       player.working = null
@@ -196,6 +208,8 @@ export class RealWorld {
     if (action.kind === 'scan') return this.scan(player, action.text)
     if (action.kind === 'completeTask') return this.completeTask(player, action.id)
     if (action.kind === 'closeTask') return void (player.working = null)
+    if (action.kind === 'report') return this.report(player)
+    if (action.kind === 'leaveBody') return void (player.found = null)
     if (action.kind === 'survey') return this.surveyStation(player, action.station, action.entry)
   }
 
@@ -203,6 +217,7 @@ export class RealWorld {
     this.answerScans(dt)
     if (this.phase === 'reveal') return this.countDown(dt, () => this.scatter())
     if (this.phase === 'scatter') return this.countDown(dt, () => this.enter('playing'))
+    if (this.phase === 'gathering') return this.countDown(dt, () => this.adjourn())
     if (this.phase === 'playing') this.cool(dt)
   }
 
@@ -215,17 +230,20 @@ export class RealWorld {
       host: this.host,
       successor: this.successor(),
       settings: this.settings,
-      roster: this.all().map(({ id, name, color, connected, waiting, badge }) => ({
+      roster: this.all().map(({ id, name, color, connected, waiting, badge, alive, announced }) => ({
         id,
         name,
         color,
         connected,
         waiting,
+        dead: !alive && announced,
         badge: badge ? badgeNumber(badge) : null,
       })),
       seconds: this.timer > 0 ? Math.ceil(this.timer) : null,
       own: self ? this.ownOf(self) : null,
       open: self ? this.openFor(self) : null,
+      found: self?.found ?? null,
+      call: this.call,
       progress: this.progress(),
       surveyor: this.surveyorId(),
       survey: this.phase === 'lobby' ? this.survey : null,
@@ -277,12 +295,14 @@ export class RealWorld {
     })
   }
 
-  private ownOf({ id, role, special, lover, waiting, killCooldown, tasks }: RealPlayer): OwnView | null {
+  private ownOf(player: RealPlayer): OwnView | null {
+    const { id, role, special, lover, waiting, killCooldown, tasks } = player
     if (!role || waiting) return null
     const impostor = role === 'impostor'
     return {
       role,
       special,
+      fate: this.fateOf(player),
       lover,
       partners: impostor ? this.all().flatMap((other) => (other.id !== id && other.role === role ? [other.id] : [])) : [],
       killCooldown: impostor ? Math.ceil(killCooldown) : null,
@@ -292,6 +312,11 @@ export class RealWorld {
         return { id: task.id, kind: task.kind, step: task.step, steps: task.stations.length, station, room }
       }),
     }
+  }
+
+  private fateOf({ alive, announced }: RealPlayer): Fate {
+    if (alive) return 'alive'
+    return announced ? 'ghost' : 'fallen'
   }
 
   private openFor({ working, tasks }: RealPlayer): OpenTask | null {
@@ -352,7 +377,7 @@ export class RealWorld {
     const code = readCode(text)
     if (!code) return NOTHING
     if (code.family === 'station') return this.phase === 'lobby' ? this.tryStation(player, code) : this.openTask(player, code.id)
-    return this.phase === 'lobby' ? this.bind(player, code) : NOTHING
+    return this.phase === 'lobby' ? this.bind(player, code) : this.meet(player, code.id)
   }
 
   private tryStation(player: RealPlayer, code: Code): ScanAnswer {
@@ -366,6 +391,59 @@ export class RealWorld {
     if (!task) return NOTHING
     player.working = task.id
     return { kind: 'opened' }
+  }
+
+  // The badge on someone's back: whatever goes wrong, the answer must not tell why.
+  private meet(player: RealPlayer, badge: string): ScanAnswer {
+    player.found = null
+    if (this.phase !== 'playing' || !player.alive || player.waiting) return NOTHING
+    const target = this.all().find((other) => other.badge === badge)
+    if (!target || target === player || target.waiting) return NOTHING
+    if (target.alive) return this.attack(player, target)
+    if (target.announced) return NOTHING
+    player.found = target.id
+    return { kind: 'body' }
+  }
+
+  private attack(killer: RealPlayer, victim: RealPlayer): ScanAnswer {
+    if (killer.role !== 'impostor' || victim.role === 'impostor' || killer.killCooldown > 0) return NOTHING
+    killer.killCooldown = this.settings.killCooldown
+    slay(this.graveyard(), killer.id, victim)
+    return { kind: 'killed' }
+  }
+
+  private graveyard(): Graveyard<RealPlayer> {
+    return {
+      phase: this.phase === 'playing' ? 'playing' : 'meeting',
+      players: this.players,
+      record: null,
+      fallen: (victim) => {
+        victim.working = null
+        victim.found = null
+      },
+    }
+  }
+
+  private report(player: RealPlayer): void {
+    const body = player.found && this.players.get(player.found)
+    player.found = null
+    if (this.phase !== 'playing' || !player.alive || !body || body.announced) return
+    this.callMeeting(player, body.id)
+  }
+
+  private callMeeting(caller: RealPlayer, body: string | null): void {
+    this.call = { caller: caller.id, body, room: stationFor(this.survey, 'emergency')?.room ?? '' }
+    this.players.forEach((player) => {
+      player.announced = !player.alive
+      player.working = null
+      player.found = null
+    })
+    this.enter('gathering', GATHERING_SECONDS)
+  }
+
+  private adjourn(): void {
+    this.call = null
+    this.scatter()
   }
 
   private bind(player: RealPlayer, { id, number }: Extract<Code, { family: 'badge' }>): ScanAnswer {

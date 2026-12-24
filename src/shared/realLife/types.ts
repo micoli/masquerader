@@ -7,7 +7,7 @@ import type { Mechanics, Survey, SurveyedStation, SurveyIssue, SurveyWarning } f
 export const REAL_LIFE = 'real'
 
 // The roles are read during the reveal, then everyone walks away during the scatter.
-export type RealPhase = 'lobby' | 'reveal' | 'scatter' | 'playing' | 'ended'
+export type RealPhase = 'lobby' | 'reveal' | 'scatter' | 'playing' | 'gathering' | 'ended'
 
 export type RealAction =
   | { kind: 'rename'; name: string }
@@ -16,12 +16,18 @@ export type RealAction =
   // The station window on the screen was played to its end, or left.
   | { kind: 'completeTask'; id: string }
   | { kind: 'closeTask' }
+  // About the dead player just found.
+  | { kind: 'report' }
+  | { kind: 'leaveBody' }
   // From the surveyor: what a station code stands for, null to take it out of the survey.
   | { kind: 'survey'; station: string; entry: SurveyedStation | null }
 
 export type ScanAnswer =
   // The same for every scan that does nothing, whatever the cause.
   | { kind: 'nothing' }
+  // The badge of a dead player nobody has reported yet.
+  | { kind: 'body' }
+  | { kind: 'killed' }
   // The code opened a station window.
   | { kind: 'opened' }
   // A code shown in the lobby, that has no use there.
@@ -42,6 +48,8 @@ export interface RealPlayerInfo {
   color: string
   connected: boolean
   waiting: boolean
+  // Known to all: a death that no meeting has announced yet is only known to the victim.
+  dead: boolean
   // The number printed on the badge they wear.
   badge: number | null
 }
@@ -64,10 +72,21 @@ export interface OpenTask {
   practice: boolean
 }
 
+// A victim stays where they fell until a meeting announces their death, then is a ghost.
+export type Fate = 'alive' | 'fallen' | 'ghost'
+
+export interface MeetingCall {
+  caller: string
+  // The dead player who was found, null for the emergency button.
+  body: string | null
+  room: string
+}
+
 // What only the player may know of themself.
 export interface OwnView {
   role: Role
   special: SpecialRole | null
+  fate: Fate
   lover: string | null
   partners: string[]
   // Seconds before a kill, for an impostor only.
@@ -90,6 +109,10 @@ export interface RealSnapshot {
   // Null outside a round and for whoever waits for the next one.
   own: OwnView | null
   open: OpenTask | null
+  // The dead player whose badge was just scanned, to be reported or not.
+  found: string | null
+  // Why everyone is called to the meeting point, and where it is.
+  call: MeetingCall | null
   // Of the whole crew, from 0 to 1.
   progress: number
   // Whose phone may change the survey.

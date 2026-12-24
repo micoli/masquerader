@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test'
 import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import { scanCode } from './camera'
-import { doTask, gather, pagesOf, playKeypad, secretOf } from './house'
-import { expect, join, realHost, screen, test } from './table'
+import { doTask, everyone, gather, pagesOf, playKeypad, progressOf, rolesOf, shot } from './house'
+import { expect, join, realHost, test } from './table'
 
 test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not offered to everyone yet')
 
@@ -53,29 +53,36 @@ test('surveys the house, and finds it again for the next game', async ({ sit }) 
   await expect(page.getByText('Codes surveyed: 2, of which 1 for tasks.')).toBeVisible()
 })
 
-test('starts a round once everyone wears a badge, and does tasks', async ({ sit }) => {
+test('plays a round: roles, tasks, a murder and its report', async ({ sit }) => {
   const pages = pagesOf(await Promise.all(['a', 'b', 'c', 'd'].map(sit)))
   await gather(pages, { scatterSeconds: 15 })
   const [host] = pages as [Page]
-  await host.screenshot({ path: 'node_modules/.cache/smoke-shots/ready.png', fullPage: true })
+  await shot(host, 'ready')
   await host.getByRole('button', { name: 'Start the round' }).click()
-  await Promise.all(pages.map((page) => expect(screen(page, 'reveal')).toBeVisible()))
-  const secrets: string[] = []
-  for (const page of pages) secrets.push(await secretOf(page))
-  expect(secrets.filter((secret) => secret.includes('Impostor'))).toHaveLength(1)
-  await host.getByRole('button', { name: 'Hold to see my role' }).hover()
-  await host.mouse.down()
-  await host.screenshot({ path: 'node_modules/.cache/smoke-shots/secret.png' })
-  await host.mouse.up()
-  await Promise.all(pages.map((page) => expect(screen(page, 'playing')).toBeVisible({ timeout: 40_000 })))
-  const crew = pages[secrets.findIndex((secret) => !secret.includes('Impostor'))]!
-  await scanCode(crew, stationText(STATION_IDS[2]!))
-  await expect(crew.getByRole('dialog', { name: 'Open the safe' })).toBeVisible()
-  await crew.screenshot({ path: 'node_modules/.cache/smoke-shots/task.png' })
-  await playKeypad(crew)
-  await expect(crew.locator('.real-tasks li.done')).toHaveCount(1)
-  await crew.screenshot({ path: 'node_modules/.cache/smoke-shots/playing.png' })
-  await expect.poll(() => host.locator('.crew-progress').evaluate((bar: HTMLProgressElement) => bar.value)).toBeGreaterThan(0)
-  await doTask(pages[secrets.findIndex((secret) => secret.includes('Impostor'))]!, 1)
-  expect(await host.locator('.crew-progress').evaluate((bar: HTMLProgressElement) => bar.value)).toBeCloseTo(1 / 24)
+  await everyone(pages, 'reveal')
+  const { killer, crew } = await rolesOf(pages)
+  const [worker, victim, witness] = crew as [Page, Page, Page]
+  await everyone(pages, 'playing')
+
+  await scanCode(worker, stationText(STATION_IDS[2]!))
+  await expect(worker.getByRole('dialog', { name: 'Open the safe' })).toBeVisible()
+  await shot(worker, 'task')
+  await playKeypad(worker)
+  await expect(worker.locator('.real-tasks li.done')).toHaveCount(1)
+  await shot(worker, 'playing')
+  await expect.poll(() => progressOf(host)).toBeCloseTo(1 / 24)
+  await doTask(killer, 1)
+  expect(await progressOf(host)).toBeCloseTo(1 / 24)
+
+  await expect(async () => {
+    await scanCode(killer, badgeText(BADGES[pages.indexOf(victim)]!))
+    await expect(killer.locator('.real-toast')).toHaveText('Done. Touch their shoulder.', { timeout: 2000 })
+  }).toPass()
+  await expect(victim.getByRole('heading', { name: 'You are dead' })).toBeVisible()
+  await shot(victim, 'dead')
+  await scanCode(witness, badgeText(BADGES[pages.indexOf(victim)]!))
+  await witness.getByRole('button', { name: 'Report', exact: true }).click()
+  await everyone(pages, 'gathering')
+  await expect(host.getByRole('heading', { name: 'Meeting: Kitchen' })).toBeVisible()
+  await shot(host, 'gathering')
 })

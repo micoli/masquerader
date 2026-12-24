@@ -26,6 +26,7 @@ const ROSTER: RealPlayerInfo[] = NAMES.map((name, index) => ({
   color: COLORS[index]!,
   connected: index !== 3,
   waiting: false,
+  dead: false,
   badge: index === 4 ? null : index + 1,
 }))
 
@@ -40,6 +41,8 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   seconds: null,
   own: null,
   open: null,
+  found: null,
+  call: null,
   progress: 0.4,
   surveyor: 'p0',
   survey: SURVEY,
@@ -56,9 +59,25 @@ const TASKS: RealTaskView[] = [
   { id: 'task-2', kind: 'delivery', step: 1, steps: 2, station: fourth!, room: 'Garage' },
 ]
 
-export const crewmate: OwnView = { role: 'crewmate', special: null, lover: null, partners: [], killCooldown: null, tasks: TASKS }
+export const crewmate: OwnView = {
+  role: 'crewmate',
+  fate: 'alive',
+  special: null,
+  lover: null,
+  partners: [],
+  killCooldown: null,
+  tasks: TASKS,
+}
 
-export const impostor: OwnView = { role: 'impostor', special: 'poisoner', lover: 'p2', partners: ['p5'], killCooldown: 7, tasks: TASKS }
+export const impostor: OwnView = {
+  role: 'impostor',
+  fate: 'alive',
+  special: 'poisoner',
+  lover: 'p2',
+  partners: ['p5'],
+  killCooldown: 7,
+  tasks: TASKS,
+}
 
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 

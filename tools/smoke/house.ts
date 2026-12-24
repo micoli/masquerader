@@ -3,7 +3,7 @@ import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/re
 import type { RealSettings } from '../../src/shared/realLife/settings'
 import type { Survey } from '../../src/shared/realLife/survey'
 import { scanCode } from './camera'
-import { expect, join, realHost, type Seat } from './table'
+import { expect, join, realHost, type Seat, screen } from './table'
 
 const [emergency, boilerA, boilerB, communications] = STATION_IDS.slice(-4) as [string, string, string, string]
 
@@ -59,3 +59,19 @@ export const doTask = async (page: Page, station: number): Promise<void> => {
   await scanCode(page, stationText(STATION_IDS[station - 1]!))
   await playKeypad(page)
 }
+
+export const everyone = (pages: Page[], phase: string): Promise<unknown> =>
+  Promise.all(pages.map((page) => expect(screen(page, phase)).toBeVisible({ timeout: 40_000 })))
+
+export const rolesOf = async (pages: Page[]): Promise<{ killer: Page; crew: Page[] }> => {
+  const secrets: string[] = []
+  for (const page of pages) secrets.push(await secretOf(page))
+  const crew = pages.filter((_, i) => !secrets[i]!.includes('Impostor'))
+  expect(crew).toHaveLength(pages.length - 1)
+  return { killer: pages.find((page) => !crew.includes(page))!, crew }
+}
+
+export const progressOf = (page: Page): Promise<number> => page.locator('.crew-progress').evaluate((bar: HTMLProgressElement) => bar.value)
+
+// Kept aside to look at what the phones showed.
+export const shot = (page: Page, name: string): Promise<unknown> => page.screenshot({ path: `node_modules/.cache/smoke-shots/${name}.png` })

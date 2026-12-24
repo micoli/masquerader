@@ -1,10 +1,13 @@
 import { useI18n } from '../../i18n/language'
 import type { RealHostControls } from '../../net/realProtocol'
-import type { RealSnapshot } from '../../shared/realLife/types'
+import type { RealAction, RealSnapshot } from '../../shared/realLife/types'
 import { BackToLobbyButton } from '../lobby/BackToLobbyButton'
+import { DeathNotice } from './DeathNotice'
 import { HoldPanel } from './HoldPanel'
+import { MeetingCallCard } from './MeetingCallCard'
 import { PhaseCountdown } from './PhaseCountdown'
 import { RealTaskList } from './RealTaskList'
+import { ReportDialog } from './ReportDialog'
 import { ScanButton } from './ScanButton'
 import { SecretCard } from './SecretCard'
 import type { Scan } from './useScan'
@@ -13,23 +16,30 @@ interface Props {
   snapshot: RealSnapshot
   controls?: RealHostControls
   scan: Scan
+  onAct: (action: RealAction) => void
 }
 
-export const RealRound = ({ snapshot, controls, scan }: Props) => {
+export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
   const { t } = useI18n()
-  const { phase, seconds, own, progress } = snapshot
+  const { phase, seconds, own, progress, found, call } = snapshot
+
+  const active = own && phase === 'playing' && own.fate !== 'fallen'
+  const nameOf = (id: string) => snapshot.roster.find((player) => player.id === id)?.name ?? '?'
 
   return (
     <div className="real-page">
       {phase === 'reveal' && <PhaseCountdown title={t.real.reveal} help={t.real.revealHelp} seconds={seconds} />}
       {phase === 'scatter' && <PhaseCountdown title={t.real.scatter} help={t.real.scatterHelp} seconds={seconds} />}
-      {phase === 'playing' && own && <RealTaskList tasks={own.tasks} progress={progress} />}
+      {phase === 'gathering' && call && <MeetingCallCard call={call} roster={snapshot.roster} seconds={seconds} />}
+      {own && own.fate !== 'alive' && <DeathNotice fate={own.fate} />}
+      {active && <RealTaskList tasks={own.tasks} progress={progress} />}
       {own && (
         <HoldPanel>
           <SecretCard snapshot={snapshot} />
         </HoldPanel>
       )}
-      {own && phase === 'playing' && <ScanButton scan={scan} />}
+      {active && <ScanButton scan={scan} />}
+      {found && <ReportDialog name={nameOf(found)} onAct={onAct} />}
       {controls && <BackToLobbyButton message={t.confirmInterruptRound} onBack={controls.backToLobby} />}
     </div>
   )

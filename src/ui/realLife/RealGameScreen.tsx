@@ -38,7 +38,7 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
       {snapshot?.phase === 'lobby' && (
         <RealLobby snapshot={snapshot} code={code} controls={controls} onAct={act} onRename={rename} scan={scan} />
       )}
-      {snapshot && snapshot.phase !== 'lobby' && <RealRound snapshot={snapshot} controls={controls} scan={scan} />}
+      {snapshot && snapshot.phase !== 'lobby' && <RealRound snapshot={snapshot} controls={controls} scan={scan} onAct={act} />}
       {snapshot?.open && <StationWindow open={snapshot.open} onAct={act} />}
       <RealNotice state={state} />
     </section>

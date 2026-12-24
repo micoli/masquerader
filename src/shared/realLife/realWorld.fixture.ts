@@ -63,3 +63,7 @@ export const playing = (players: number, settings: Partial<RealSettings> = {}, s
 
 export const idsOf = (world: RealWorld, role: Role): string[] =>
   world.snapshotFor('p0').roster.flatMap(({ id }) => (world.snapshotFor(id).own?.role === role ? [id] : []))
+
+export const badgeOf = (id: string): string => badgeText(BADGES[Number(id.slice(1))]!)
+
+export const fateOf = (world: RealWorld, id: string) => world.snapshotFor(id).own?.fate

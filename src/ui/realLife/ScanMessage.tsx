@@ -9,6 +9,7 @@ interface Props {
 
 const answerText = (t: RealLifeMessages, answer: ScanAnswer): string => {
   if (answer.kind === 'badge') return answer.taken ? t.badgeTaken(answer.number) : t.badgeBound(answer.number)
+  if (answer.kind === 'killed') return t.killed
   if (answer.kind !== 'code') return t.scanNothing
   const { code } = answer
   if (code.family === 'badge') return t.scanBadge(code.number)
@@ -20,7 +21,7 @@ export const ScanMessage = ({ status }: Props) => {
 
   if (status === 'idle') return null
   if (status === 'waiting') return <p className="real-toast">{t.real.scanWaiting}</p>
-  if (status !== 'offline' && status.kind === 'opened') return null
+  if (status !== 'offline' && (status.kind === 'opened' || status.kind === 'body')) return null
   if (status === 'offline') return <p className="real-toast offline">{t.real.scanOffline}</p>
   return <p className="real-toast">{answerText(t.real, status)}</p>
 }
