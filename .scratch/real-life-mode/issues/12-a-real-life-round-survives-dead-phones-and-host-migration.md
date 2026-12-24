@@ -12,13 +12,13 @@
 
 ## What to build
 
-A real-life round survives its accidents. A player whose phone dies takes their place back through their rejoin link on another device, with their badge still pinned and their role and tasks intact; a place left away is handled as in the 3D game. When the host disappears, the successor takes over with the survey, the roles, the tasks, the bodies, the sabotages and any countdown, and the round resumes. A host that comes back yields. The whole round is checked end to end after save and restore at each phase.
+A real-life round survives its accidents. A player whose phone dies takes their place back through their rejoin link on another device, with their badge still pinned and their role and tasks intact; a place left away is kept until the host removes it. When the host disappears, the successor takes over with the survey, the roles, the tasks, the bodies, the sabotages and any countdown, and the round resumes. A host that comes back yields. The whole round is checked end to end after save and restore at each phase.
 
 ## Acceptance criteria
 
 - [ ] Rejoin on another device restores the role, tasks, ghost state and badge binding
 - [ ] Host migration mid-round resumes every phase (countdown, tasks, meeting, vote, poison, sabotage)
-- [ ] The successor is chosen as in the 3D game and shown in the roster; when a dedicated host disappears, the successor becomes a playing host and the round resumes
+- [ ] The successor is chosen as in the 3D game and shown in the roster; when a dedicated host disappears, the successor becomes a playing host and the round resumes, and the dedicated host that comes back stays without a place
 - [ ] A resumed game after nobody could take over marks the other humans as away
 - [ ] Save and restore round-trips are tested at each phase through the host-game interface
 - [ ] No ticket's behaviour regresses; the 3D game's tests pass

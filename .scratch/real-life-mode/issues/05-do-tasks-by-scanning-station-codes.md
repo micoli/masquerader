@@ -16,7 +16,8 @@ Crewmates can do their tasks by walking to station codes. Each crewmate is given
 
 ## Acceptance criteria
 
-- [ ] Every crewmate is given the same total task difficulty, drawn only among the stations of the survey
+- [ ] An impostor can open and play the station windows of their own list; the step looks done to them and never counts
+- [ ] Every player is given the same total task difficulty, drawn only among the stations of the survey
 - [ ] Scanning a code of one's own task opens its station window; a code with no task of theirs gives the neutral message
 - [ ] Completing a step moves the crew progress; a delivery needs both codes in order
 - [ ] A task kind not playable in real life is never offered, by an explicit field and not a hard-coded list

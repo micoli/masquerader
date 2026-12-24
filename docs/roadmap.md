@@ -8,10 +8,12 @@ Ideas for after V1, not commitments. Terms are defined in [GLOSSARY.md](../GLOSS
 
 ## Real life
 
-The [real-life mode](real-life.md) is designed but not built. Left for later:
+The [real-life mode](real-life.md) is designed, but only its [printable boards](real-life-boards) exist. Left for later:
 
 - **Secret passages**: two linked vent codes, scanned by impostors only.
 - **Spatial powers**: Perfumer, Prompter and the others that need a position or a sight.
+- **Valet**: rules for an ejected impostor coming back in front of everyone.
+- **Dedicated host taking the game back** after a migration.
 - **Rotating codes**: station and back codes that change, or a minimum delay between scans, against photographed codes.
 
 ## Gameplay

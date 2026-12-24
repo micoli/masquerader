@@ -437,12 +437,16 @@ _Avoid_: IRL mode, hybrid mode
 A printed QR code placed in a room of the real house; scanning it opens the station window of the task linked to it.
 _Avoid_: Task QR, marker
 
+**Badge**:
+The numbered card a player wears on their back during a real-life round, taken from a reusable board and tied to them until the game ends; turned over, it marks a ghost.
+_Avoid_: Label, tag
+
 **Back code**:
-A printed QR code pinned to a player's back; another player scanning it is how a kill, a poison or a power reaches them, and how their body is reported.
-_Avoid_: Badge, player QR
+The QR code printed on a badge; another player scanning it is how a kill, a poison or a power reaches its wearer, and how their body is reported.
+_Avoid_: Player QR
 
 **Survey**:
-The host walking through the real house before a round, scanning each station code and giving it a room and a task; the result is a building of its own.
+The surveyor walking through the real house before a round, scanning each station code and giving it a room and a task; the result takes the place of a building.
 _Avoid_: Setup, calibration
 
 **Surveyor**:
@@ -450,8 +454,24 @@ The connected phone, named by the host, that walks through the house to make the
 _Avoid_: Mapper, scout
 
 **Meeting point**:
-The place of the real house where players gather when a meeting is called.
+The place of the real house where the emergency button is and where players gather when a meeting is called.
 _Avoid_: Rally point
+
+**Gathering**:
+The first stage of a real-life meeting, when players walk to the meeting point before the discussion.
+_Avoid_: Assembly, regroup
+
+**Scatter**:
+The short time at the start of a real-life round and after each meeting or pause, when players spread through the house before any action is possible.
+_Avoid_: Dispersal, head start
+
+**Pause**:
+A real-life round frozen at a player's request, until the host resumes it.
+_Avoid_: Freeze, time-out
+
+**Cover task**:
+A task an impostor pretends to do in the real-life mode: its station window opens like a crewmate's, but it never counts in the crew progress.
+_Avoid_: Fake task
 
 ### Results
 

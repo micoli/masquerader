@@ -12,7 +12,7 @@
 
 ## What to build
 
-Impostors can sabotage the boiler and the communications. The boiler ends the round in favour of the impostors unless two players scan repair code A and repair code B within the time. The communications hide the task list and the crew progress from the phones until someone scans the repair code. Only one sabotage at a time, with the usual cooldown; a dead impostor can still sabotage. A sabotage whose repair code is missing from the survey is turned off and not offered.
+Impostors can sabotage the boiler and the communications. The boiler ends the round in favour of the impostors unless two players scan repair code A and repair code B within the time (60, 90, 120 or 180 s, 90 by default), in any order and not necessarily together. The communications hide the task list and the crew progress from the phones until someone scans the repair code. Only one sabotage at a time, with the usual cooldown; a dead impostor can still sabotage. A sabotage whose repair code is missing from the survey is turned off and not offered.
 
 ## Acceptance criteria
 

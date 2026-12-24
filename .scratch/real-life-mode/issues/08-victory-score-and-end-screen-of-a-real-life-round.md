@@ -19,6 +19,6 @@ A round ends and is scored. The round ends when the crew progress is complete, w
 - [ ] Each victory cause ends the round with the right result on every phone
 - [ ] The end screen lists roles and fates, the score and the two titles, without the sections that do not apply
 - [ ] The score uses the shared scoring rules
-- [ ] Returning to the lobby clears the badge bindings and keeps the survey
+- [ ] Returning to the lobby keeps the badge bindings and the survey
 - [ ] Covered through the host-game interface for each victory cause
 - [ ] Every player-facing string exists in English and French
