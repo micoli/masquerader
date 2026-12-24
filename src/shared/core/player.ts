@@ -6,18 +6,13 @@ import type { Vent } from '../rules/vents'
 import type { Wardrobe } from './outfit'
 import type { PlayerInfo, PlayerState, Point, Role } from './types'
 
-export interface Player
-  extends Omit<PlayerInfo, 'dead'>,
-    Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise' | 'glow' | 'held' | 'cocoon'> {
-  input: Point
-  away: number
-  brain: Bot | null
+// A player as the rules that need no position know them.
+export interface Actor extends Omit<PlayerInfo, 'dead'> {
   role: Role | null
   special: SpecialRole | null
   // The other half of a pair of lovers.
   lover: string | null
   power: PowerState
-  disguise: Disguise | null
   // Ejected by a vote, and so a candidate for the valet.
   ejected: boolean
   disruptions: number
@@ -25,9 +20,16 @@ export interface Player
   announced: boolean
   killCooldown: number
   emergencies: number
-  tasks: Task[]
   // The task whose station window the player has open.
   working: string | null
+}
+
+export interface Player extends Actor, Omit<PlayerState, 'ghost' | 'vented' | 'performing' | 'disguise' | 'glow' | 'held' | 'cocoon'> {
+  input: Point
+  away: number
+  brain: Bot | null
+  disguise: Disguise | null
+  tasks: Task[]
   // The index of the camera being watched at a screen.
   watching: number | null
   following: Following | null

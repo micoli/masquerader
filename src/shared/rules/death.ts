@@ -1,24 +1,22 @@
-import type { Player } from '../core/player'
+import type { Actor } from '../core/player'
 import type { Phase } from '../core/types'
-import type { Corpse } from '../roles/powers'
 import type { RoundRecord } from './roundRecord'
 
-export interface Graveyard {
+export interface Graveyard<P extends Actor> {
   phase: Phase
-  players: ReadonlyMap<string, Player>
-  bodies: Corpse[]
+  players: ReadonlyMap<string, P>
   record: RoundRecord | null
-  dropFakeOf: (id: string) => void
+  // Where a world with positions leaves a body.
+  fallen?: (victim: P) => void
 }
 
-const fall = ({ bodies, dropFakeOf }: Graveyard, victim: Player): void => {
+const fall = <P extends Actor>({ fallen }: Graveyard<P>, victim: P): void => {
   victim.alive = false
-  dropFakeOf(victim.id)
-  bodies.push({ id: victim.id, x: victim.x, y: victim.y })
+  fallen?.(victim)
 }
 
 // The lover of whoever dies dies too, leaving a body unless the death came from a vote.
-export const heartbreak = (yard: Graveyard, dead: Player): void => {
+export const heartbreak = <P extends Actor>(yard: Graveyard<P>, dead: P): void => {
   const lover = dead.lover ? yard.players.get(dead.lover) : undefined
   if (!lover?.alive) return
   if (yard.phase === 'playing') fall(yard, lover)
@@ -28,8 +26,8 @@ export const heartbreak = (yard: Graveyard, dead: Player): void => {
   heartbreak(yard, lover)
 }
 
-// A player killed by another: a body, a murder on the record, and a broken heart if they were in love.
-export const slay = (yard: Graveyard, killerId: string, victim: Player): void => {
+// A player killed by another: a murder on the record, and a broken heart if they were in love.
+export const slay = <P extends Actor>(yard: Graveyard<P>, killerId: string, victim: P): void => {
   fall(yard, victim)
   yard.record?.kill(killerId, victim.id)
   heartbreak(yard, victim)

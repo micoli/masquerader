@@ -1,7 +1,7 @@
 import { useI18n } from '../../i18n/language'
 import { BUILDINGS } from '../../shared/building/building'
+import { offeredSabotages } from '../../shared/building/stations'
 import type { Action, Snapshot } from '../../shared/core/types'
-import { offeredSabotages } from '../../shared/rules/sabotage'
 import { DoorsMenu } from './DoorsMenu'
 import { SabotageButton } from './SabotageButton'
 

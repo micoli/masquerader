@@ -12,12 +12,14 @@ const yardOf = (players: Player[], phase: Phase = 'playing') => {
   const bodies: Corpse[] = []
   const record = { kill: vi.fn(), heartbreak: vi.fn() }
   const dropFakeOf = vi.fn()
-  const yard: Graveyard = {
+  const yard: Graveyard<Player> = {
     phase,
     players: new Map(players.map((p) => [p.id, p])),
-    bodies,
     record: record as unknown as RoundRecord,
-    dropFakeOf,
+    fallen: ({ id, x, y }) => {
+      dropFakeOf(id)
+      bodies.push({ id, x, y })
+    },
   }
   return { yard, bodies, record, dropFakeOf }
 }

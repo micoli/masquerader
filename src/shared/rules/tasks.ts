@@ -4,10 +4,14 @@ import type { TaskKind, TaskView } from '../core/types'
 import { pickBudget, worth } from './taskDifficulty'
 import { difficultyOf, isDecorative } from './taskKinds'
 
-export interface Task {
-  id: string
+// What a task is made of: a place in a building of the 3D game, a station code in a real house.
+export interface TaskTemplate<S = Place> {
   kind: TaskKind
-  stations: Place[]
+  stations: S[]
+}
+
+export interface Task<S = Place> extends TaskTemplate<S> {
+  id: string
   step: number
 }
 
@@ -25,7 +29,12 @@ export const practice = ({ id, templates }: Building): Task[] => {
 }
 
 // Every player gets tasks worth the same total of points, whatever the tasks drawn.
-export const assignTasks = ({ templates }: Building, budget: number, random: () => number, visualTasks = true): Task[] => {
+export const assignTasks = <S>(
+  { templates }: { templates: readonly TaskTemplate<S>[] },
+  budget: number,
+  random: () => number,
+  visualTasks = true,
+): Task<S>[] => {
   const candidates = templates
     .map((template, index) => ({ template, index }))
     .filter(({ template }) => visualTasks || !isDecorative(template.kind))
@@ -39,9 +48,9 @@ export const assignTasks = ({ templates }: Building, budget: number, random: () 
   })
 }
 
-export const pointsOf = (task: Task): number => difficultyOf(task.kind)
+export const pointsOf = ({ kind }: { kind: TaskKind }): number => difficultyOf(kind)
 
-export const stationOf = (task: Task): Place | undefined => task.stations[task.step]
+export const stationOf = <S>(task: Task<S>): S | undefined => task.stations[task.step]
 
 export const viewOf = (task: Task): TaskView => ({
   id: task.id,
@@ -52,8 +61,14 @@ export const viewOf = (task: Task): TaskView => ({
 })
 
 // Share of the steps done, from 0 to 1; null when there is nothing to do.
-export const progressOf = (tasks: Task[]): number | null => {
+export const progressOf = (tasks: Task<unknown>[]): number | null => {
   const total = tasks.reduce((sum, task) => sum + task.stations.length, 0)
   if (!total) return null
   return tasks.reduce((sum, task) => sum + task.step, 0) / total
 }
+
+// What the record of a round must know of the work given to a player.
+export const workOf = (tasks: Task<unknown>[]): { steps: number; points: number } => ({
+  steps: tasks.reduce((sum, task) => sum + task.stations.length, 0),
+  points: tasks.reduce((sum, task) => sum + task.stations.length * pointsOf(task), 0),
+})

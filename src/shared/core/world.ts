@@ -8,6 +8,7 @@ import { type Camera, films } from '../building/cameras'
 import { freeNear } from '../building/decor'
 import { clearOf, doorsOf, type Shut, shutBy } from '../building/doors'
 import { locate } from '../building/locate'
+import { isAt, offeredSabotages } from '../building/stations'
 import { Aliens, BEACON_DUCT_SECONDS, BEACON_STUN_SECONDS, CORROSION_COOLDOWN, emptyHive, type Hive } from '../monsters/aliens'
 import { isCurable, isLost, stageOf, stepIncubation } from '../monsters/infection'
 import {
@@ -23,9 +24,9 @@ import { MIMIC_APPEARANCE_TERROR, Mimics } from '../monsters/mimics'
 import { DREAD_MONSTERS, farthestFirst, type Monster, type MonsterView, UNIVERSE_KINDS } from '../monsters/monsters'
 import { Prowlers } from '../monsters/prowlers'
 import { release, stepSeizure } from '../monsters/seizure'
-import { drawRoles } from '../roles/draw'
+import { drawImpostors, drawRoles } from '../roles/draw'
 import { type Corpse, Powers, type PowersState } from '../roles/powers'
-import { isNeutral, teamOf } from '../roles/roles'
+import { teamOf } from '../roles/roles'
 import { BuildingVote } from '../rules/buildingVote'
 import { type Graveyard, heartbreak, slay } from '../rules/death'
 import { follow, stepFollowing } from '../rules/follow'
@@ -34,11 +35,12 @@ import { Meeting } from '../rules/meeting'
 import { Predictions } from '../rules/predictions'
 import { postRemark } from '../rules/remarks'
 import { RoundRecord } from '../rules/roundRecord'
-import { isAt, offeredSabotages, Sabotage } from '../rules/sabotage'
+import { Sabotage } from '../rules/sabotage'
 import { budgetOf } from '../rules/taskDifficulty'
 import { isVisual } from '../rules/taskKinds'
-import { assignTasks, pointsOf, practice, progressOf, stationOf, type Task, viewOf } from '../rules/tasks'
+import { assignTasks, pointsOf, practice, progressOf, stationOf, type Task, viewOf, workOf } from '../rules/tasks'
 import { linkedTo, type Vent, ventNear } from '../rules/vents'
+import { verdict, winnersOf } from '../rules/victory'
 import { hearing } from '../rules/voice'
 import { caughtIn, collides, float, move } from '../space/movement'
 import { canSee } from '../space/visibility'
@@ -532,8 +534,7 @@ export class World {
         role: role!,
         special,
         lover,
-        steps: tasks.reduce((sum, task) => sum + task.stations.length, 0),
-        points: tasks.reduce((sum, task) => sum + task.stations.length * pointsOf(task), 0),
+        ...workOf(tasks),
       })),
     )
     this.ghostChat = new GhostChat()
@@ -900,7 +901,11 @@ export class World {
       monsters: this.monstersFor(self, omniscient),
       terror: this.terrorFor(self, omniscient),
       sight: self ? this.sightOf(self) : SIGHT_RANGE,
-      sabotage: this.sabotage?.view(this.current) ?? null,
+      sabotage: this.sabotage && {
+        kind: this.sabotage.kind,
+        seconds: this.sabotage.seconds,
+        stations: this.current.sabotage[this.sabotage.kind],
+      },
       doors: this.doors && { room: this.doors.room, seconds: Math.ceil(this.doors.seconds), melted: this.hive.melted },
       vent: this.ventView(self),
       surveillance: this.surveillanceFor(self),
@@ -993,13 +998,13 @@ export class World {
 
   private assignRoles(players: Player[]): void {
     const count = players.length >= TWO_IMPOSTOR_PLAYERS ? this.settings.impostors : 1
-    const shuffled = players
-      .map((player) => ({ player, order: this.forcedRoles.get(player.id) === 'impostor' ? -1 : this.random() }))
-      .sort((a, b) => a.order - b.order)
-      .map(({ player }) => player)
-    const eligible = shuffled.filter((p) => this.forcedRoles.get(p.id) !== 'crewmate')
-    const impostors = new Set(eligible.slice(0, count))
-    players.forEach((player) => (player.role = impostors.has(player) ? 'impostor' : 'crewmate'))
+    const impostors = drawImpostors(
+      players.map(({ id }) => id),
+      count,
+      this.forcedRoles,
+      this.random,
+    )
+    players.forEach((player) => (player.role = impostors.has(player.id) ? 'impostor' : 'crewmate'))
   }
 
   private assignSpecials(players: Player[]): void {
@@ -1272,13 +1277,15 @@ export class World {
     this.predictions.murdered(victim.id).forEach((id) => this.record?.predicted(id))
   }
 
-  private graveyard(): Graveyard {
+  private graveyard(): Graveyard<Player> {
     return {
       phase: this.phase,
       players: this.players,
-      bodies: this.bodies,
       record: this.record,
-      dropFakeOf: (id) => this.powers.dropFakeOf(id),
+      fallen: ({ id, x, y }) => {
+        this.powers.dropFakeOf(id)
+        this.bodies.push({ id, x, y })
+      },
     }
   }
 
@@ -1361,11 +1368,9 @@ export class World {
 
   private stepSabotage(dt: number): void {
     if (!this.sabotage || !this.isRoaming()) return
-    const outcome = this.sabotage.step(
-      this.current,
-      dt,
-      this.all().filter((p) => p.alive && !p.waiting && !p.vent),
-    )
+    const able = this.all().filter((p) => p.alive && !p.waiting && !p.vent)
+    const attended = this.current.sabotage[this.sabotage.kind].map((station) => able.filter((p) => isAt(p, station)).map(({ id }) => id))
+    const outcome = this.sabotage.step(dt, attended)
     if (outcome === 'repaired') this.repair()
     if (outcome !== 'exploded') return
     if (this.phase === 'lobby') return this.repair()
@@ -1572,13 +1577,8 @@ export class World {
 
   private checkVictory(departed = false): void {
     if (this.phase === 'lobby' || this.phase === 'ended') return
-    if (this.progress() === 1) return this.end('crewmate', 'tasks')
-    const living = this.all().filter((p) => p.alive && !p.waiting)
-    const impostors = living.filter((p) => p.role === 'impostor').length
-    const crew = living.filter((p) => p.role === 'crewmate' && !isNeutral(p.special)).length
-    if (impostors > 0 && impostors < crew) return
-    if (impostors) return this.end('impostor', 'parity')
-    this.end('crewmate', departed ? 'desertion' : 'ejection')
+    const outcome = verdict(this.all(), this.progress(), departed)
+    if (outcome) this.end(outcome.winner, outcome.cause)
   }
 
   private end(winner: Winner, cause: VictoryCause, jester?: string): void {
@@ -1586,23 +1586,8 @@ export class World {
     this.winner = winner
     this.phase = 'ended'
     this.meeting = null
-    const winners = winner === 'nobody' ? new Set<string>() : this.winnersOf(winner, jester)
+    const winners = winnersOf(this.all(), winner, this.powers.achieved, jester)
     this.summary = this.record?.summarize(cause, this.progress() ?? 0, winner, winners) ?? null
-  }
-
-  // The winning team, the neutrals who reached their goal, and lovers who are both alive.
-  private winnersOf(winner: Winner, jester?: string): Set<string> {
-    const present = this.all().filter((p) => !p.waiting)
-    const winners = new Set<string>()
-    present.forEach((p) => {
-      if (p.role === winner && !isNeutral(p.special)) winners.add(p.id)
-      if (this.powers.achieved.has(p.id) || p.id === jester) winners.add(p.id)
-    })
-    present.forEach((p) => {
-      const lover = p.lover ? this.players.get(p.lover) : undefined
-      if (p.alive && lover?.alive) winners.add(p.id)
-    })
-    return winners
   }
 
   private visibleTo(self: Player | undefined, all: Player[]): Player[] {

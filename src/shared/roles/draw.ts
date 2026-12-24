@@ -19,6 +19,15 @@ const shuffled = <T>(items: readonly T[], random: () => number): T[] =>
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item)
 
+// Who plays as an impostor: the forced ones first, then at random.
+export const drawImpostors = (ids: string[], count: number, forced: ReadonlyMap<string, Role>, random: () => number): Set<string> => {
+  const order = ids
+    .map((id) => ({ id, order: forced.get(id) === 'impostor' ? -1 : random() }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ id }) => id)
+  return new Set(order.filter((id) => forced.get(id) !== 'crewmate').slice(0, count))
+}
+
 const pick = <T>(items: T[], random: () => number): T => items[Math.floor(random() * items.length)]!
 
 // Teams are already drawn: each active role then rolls its chance and replaces a plain player of its side.
