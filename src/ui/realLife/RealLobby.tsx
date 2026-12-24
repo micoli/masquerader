@@ -7,6 +7,8 @@ import { useIsTouch } from '../common/useIsTouch'
 import { InviteShare } from '../menu/InviteShare'
 import { RealRoster } from './RealRoster'
 import { RealSettingsPanel } from './RealSettingsPanel'
+import { ScanButton } from './ScanButton'
+import type { Scan } from './useScan'
 
 interface Props {
   snapshot: RealSnapshot
@@ -14,9 +16,10 @@ interface Props {
   controls?: RealHostControls
   onAct: (action: RealAction) => void
   onRename: (name: string) => void
+  scan: Scan
 }
 
-export const RealLobby = ({ snapshot, code, controls, onRename }: Props) => {
+export const RealLobby = ({ snapshot, code, controls, onRename, scan }: Props) => {
   const { t } = useI18n()
   const touch = useIsTouch()
   const count = snapshot.roster.length
@@ -32,6 +35,7 @@ export const RealLobby = ({ snapshot, code, controls, onRename }: Props) => {
         <RealRoster snapshot={snapshot} onRename={onRename} onRemove={controls?.remove} />
       </section>
       <RealSettingsPanel settings={snapshot.settings} onChange={controls?.configure} />
+      <ScanButton scan={scan} />
       <footer>
         {controls ? (
           <button className="primary real-main" disabled={missing} onClick={controls.start}>

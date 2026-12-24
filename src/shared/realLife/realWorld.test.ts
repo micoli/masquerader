@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { MIN_PLAYERS } from '../core/config'
-import { MAX_REAL_PLAYERS } from './limits'
-import { house, reload } from './realWorld.fixture'
+import { BADGES, badgeText, STATION_IDS, stationText } from './codes'
+import { MAX_REAL_PLAYERS, SCAN_ANSWER_SECONDS } from './limits'
+import { house, reload, run, scan } from './realWorld.fixture'
 
 describe('real-life lobby', () => {
   it('seats up to twelve humans and refuses the next one', () => {
@@ -54,5 +55,33 @@ describe('real-life lobby', () => {
     const world = house(4)
     world.configure({ scatterSeconds: 1, boilerSeconds: 45 })
     expect(world.settings).toMatchObject({ scatterSeconds: 30, boilerSeconds: 90 })
+  })
+})
+
+describe('scans', () => {
+  it('names the code read in the lobby', () => {
+    const world = house(4)
+    expect(scan(world, 'p1', stationText(STATION_IDS[4]!))).toEqual({
+      kind: 'code',
+      code: { family: 'station', id: STATION_IDS[4], mark: 'station', number: 5 },
+    })
+    expect(scan(world, 'p1', badgeText(BADGES[0]!))).toMatchObject({ code: { family: 'badge', number: 1 } })
+  })
+
+  it('answers a foreign code with the neutral message, after the same delay', () => {
+    const world = house(4)
+    world.act('p1', { kind: 'scan', text: 'https://example.org' })
+    world.act('p2', { kind: 'scan', text: badgeText(BADGES[0]!) })
+    run(world, SCAN_ANSWER_SECONDS - 0.1)
+    expect([world.snapshotFor('p1').scan, world.snapshotFor('p2').scan]).toEqual([null, null])
+    run(world, 0.2)
+    expect(world.snapshotFor('p1').scan).toEqual({ id: 1, answer: { kind: 'nothing' } })
+    expect(world.snapshotFor('p2').scan?.id).toBe(1)
+  })
+
+  it('answers the scanner only', () => {
+    const world = house(4)
+    scan(world, 'p1', stationText(STATION_IDS[0]!))
+    expect(world.snapshotFor('p2').scan).toBeNull()
   })
 })

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import codes from './codes.json' with { type: 'json' }
+import codes from '../../src/shared/realLife/codes.json' with { type: 'json' }
 import { isLanguage, LABELS } from './labels.ts'
 import { badgeSheets, stationSheets } from './sheets.ts'
 

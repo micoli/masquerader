@@ -14,7 +14,7 @@ Use the terms of [GLOSSARY.md](GLOSSARY.md) and avoid the words it lists under `
 - `src/game`: Three.js rendering and input.
 - `src/ui`: React screens and windows, one folder per feature.
 - `src/i18n`: `en.ts` and `fr.ts`, kept in step.
-- `tools/`: building editor, GLB viewer, the printable real-life boards (never change the identifiers of `codes.json`: boards are already printed) and the generator of the low-poly props in `public/models` (do not edit those by hand).
+- `tools/`: building editor, GLB viewer, the printable real-life boards (never change the identifiers of `src/shared/realLife/codes.json`: boards are already printed) and the generator of the low-poly props in `public/models` (do not edit those by hand).
 
 ## Rules of the architecture
 

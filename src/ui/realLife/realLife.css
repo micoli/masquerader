@@ -82,3 +82,59 @@
   min-height: 3.5rem;
   font-size: 1.15rem;
 }
+.real-scan {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.real-toast {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--glass-solid);
+  text-align: center;
+  font-weight: 600;
+}
+.real-toast.offline {
+  border-color: var(--danger);
+}
+.real-scanner {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1rem;
+  background: #000;
+  text-align: center;
+}
+.real-scanner video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.real-scanner > p,
+.real-scanner > button {
+  position: relative;
+  z-index: 1;
+}
+.real-scanner > p {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--glass-solid);
+}
+.real-scanner > button {
+  width: 100%;
+  max-width: 34rem;
+  min-height: 3.5rem;
+}

@@ -8,6 +8,7 @@ import { TopMenu } from '../menu/TopMenu'
 import { RealLobby } from './RealLobby'
 import { RealNotice } from './RealNotice'
 import { useRealState } from './useRealState'
+import { useScan } from './useScan'
 import './realLife.css'
 
 interface Props {
@@ -21,6 +22,7 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
   const { t } = useI18n()
   const state = useRealState(session)
   const { snapshot } = state
+  const scan = useScan(session, state)
   const { controls } = session
   const act = useCallback((action: RealAction) => session.act(action), [session])
   const rename = useCallback(
@@ -34,7 +36,9 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
   return (
     <section className="real-life" data-phase={snapshot?.phase}>
       <TopMenu rejoin={rejoin} onQuit={onQuit} />
-      {snapshot?.phase === 'lobby' && <RealLobby snapshot={snapshot} code={code} controls={controls} onAct={act} onRename={rename} />}
+      {snapshot?.phase === 'lobby' && (
+        <RealLobby snapshot={snapshot} code={code} controls={controls} onAct={act} onRename={rename} scan={scan} />
+      )}
       {snapshot?.phase === 'playing' && (
         <div className="real-page">
           <p>{t.real.playing}</p>

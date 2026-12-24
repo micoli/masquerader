@@ -1,6 +1,6 @@
 # 02: Scan station and back codes, and print the boards
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -18,12 +18,17 @@ Demoable on its own: scanning a printed code shows what kind of code it is and i
 
 ## Acceptance criteria
 
-- [ ] The scanner opens from a button and closes after one reading
-- [ ] The camera permission is requested in the lobby, with a clear message when refused
-- [ ] A station code, a back code and a foreign QR code are told apart; a back code is never a rejoin link
-- [ ] Every refusal shows the same neutral message
+- [x] The scanner opens from a button and closes after one reading
+- [x] The camera permission is requested in the lobby, with a clear message when refused
+- [x] A station code, a back code and a foreign QR code are told apart; a back code is never a rejoin link
+- [x] Every refusal shows the same neutral message
 - [x] The boards print with codes large enough for a back code (at least 8 cm) and a high error correction
-- [ ] The game reads the badge numbers and identifiers from the same table as the boards
-- [ ] Without a connection a scan is refused at once with its own message, and never queued
-- [ ] The identifier format is tested, including that nothing readable by a stranger is in it
-- [ ] Every player-facing string exists in English and French
+- [x] The game reads the badge numbers and identifiers from the same table as the boards
+- [x] Without a connection a scan is refused at once with its own message, and never queued
+- [x] The identifier format is tested, including that nothing readable by a stranger is in it
+- [x] Every player-facing string exists in English and French
+
+## Comments
+
+- The table of the codes moved to `src/shared/realLife/codes.json`, read by the game and by `tools/real-life-boards`.
+- The browser scenarios scan with a fake camera that films a drawn code; real phones and paper are ticket 17.

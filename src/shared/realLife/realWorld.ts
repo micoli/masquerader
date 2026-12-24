@@ -3,12 +3,15 @@ import { MIN_PLAYERS } from '../core/config'
 import { type Dress, sanitizeColor } from '../core/outfit'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
 import { successorOf } from '../rules/succession'
-import { MAX_REAL_PLAYERS } from './limits'
+import { readCode } from './codes'
+import { MAX_REAL_PLAYERS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealPlayer } from './realPlayer'
 import { DEFAULT_REAL_SETTINGS, type RealSettings, sanitizeRealSettings } from './settings'
-import { REAL_LIFE, type RealAction, type RealPhase, type RealSave, type RealSnapshot } from './types'
+import { REAL_LIFE, type RealAction, type RealPhase, type RealSave, type RealSnapshot, type ScanAnswer } from './types'
 
 const CLASSES = {}
+
+const NOTHING: ScanAnswer = { kind: 'nothing' }
 
 interface RealWorldState {
   phase: RealPhase
@@ -76,6 +79,8 @@ export class RealWorld {
       killCooldown: 0,
       emergencies: 0,
       working: null,
+      scan: null,
+      pending: null,
     })
     this.revision++
     return true
@@ -134,12 +139,16 @@ export class RealWorld {
     const player = this.players.get(id)
     if (!player) return
     this.revision++
-    if (action.kind === 'rename') player.name = cleanName(action.name) || player.name
+    if (action.kind === 'rename') return void (player.name = cleanName(action.name) || player.name)
+    if (action.kind === 'scan') return this.scan(player, action.text)
   }
 
-  step(_dt: number): void {}
+  step(dt: number): void {
+    this.answerScans(dt)
+  }
 
   snapshotFor(selfId: string): RealSnapshot {
+    const self = this.players.get(selfId)
     return {
       mode: REAL_LIFE,
       phase: this.phase,
@@ -148,7 +157,29 @@ export class RealWorld {
       successor: this.successor(),
       settings: this.settings,
       roster: this.all().map(({ id, name, color, connected, waiting }) => ({ id, name, color, connected, waiting })),
+      scan: self?.scan ?? null,
     }
+  }
+
+  private scan(player: RealPlayer, text: string): void {
+    if (player.pending) return
+    player.pending = { answer: this.resolveScan(player, text), seconds: SCAN_ANSWER_SECONDS }
+  }
+
+  private resolveScan(_player: RealPlayer, text: string): ScanAnswer {
+    const code = readCode(text)
+    if (!code || this.phase !== 'lobby') return NOTHING
+    return { kind: 'code', code }
+  }
+
+  private answerScans(dt: number): void {
+    this.players.forEach((player) => {
+      if (!player.pending) return
+      player.pending.seconds -= dt
+      if (player.pending.seconds > 0) return
+      player.scan = { id: (player.scan?.id ?? 0) + 1, answer: player.pending.answer }
+      player.pending = null
+    })
   }
 
   private all(): RealPlayer[] {
