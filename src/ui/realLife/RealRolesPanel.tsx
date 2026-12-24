@@ -23,6 +23,7 @@ export const RealRolesPanel = ({ settings, onChange }: Props) => {
           key={role}
           role={role}
           chance={settings.roles[role]}
+          overrides={t.real.roleTexts[role]}
           onChance={onChange && ((chance) => onChange({ roles: { ...settings.roles, [role]: chance } }))}
         />
       ))}

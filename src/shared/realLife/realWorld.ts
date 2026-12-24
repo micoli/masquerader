@@ -186,6 +186,7 @@ export class RealWorld {
       scan: null,
       found: null,
       rings: false,
+      armed: false,
       arrived: false,
       pending: null,
       tasks: [],
@@ -251,6 +252,7 @@ export class RealWorld {
       player.working = null
       player.found = null
       player.rings = false
+      player.armed = false
       player.emergencies = EMERGENCIES_PER_PLAYER
     })
     this.powers.begin(players)
@@ -302,6 +304,9 @@ export class RealWorld {
     if (action.kind === 'report') return this.report(player)
     if (action.kind === 'leaveBody') return void (player.found = null)
     if (action.kind === 'sabotage') return this.startSabotage(player, action.sabotage)
+    if (action.kind === 'arm') return this.powers.toggle(player)
+    if (action.kind === 'power') return this.powers.choose(player, action.target)
+    if (action.kind === 'bet') return this.bet(player, action.target)
     if (action.kind === 'arrive') return void (player.arrived = this.phase === 'gathering')
     if (action.kind === 'skipDiscussion') return this.canVote(player) ? this.meeting?.skipDiscussion(player.id) : undefined
     if (action.kind === 'vote') return this.vote(player, action.target)
@@ -418,6 +423,8 @@ export class RealWorld {
       killCooldown: impostor ? Math.ceil(killCooldown) : null,
       sabotage: this.canSabotage(player) ? { ready: this.offered(), cooldown: Math.ceil(this.sabotageCooldown) } : null,
       jammed: this.jammed(),
+      power: this.powers.viewOf(player),
+      notes: this.powers.notebook(id),
       tasks: (this.jammed() ? [] : tasks).map((task) => {
         const station = stationOf(task) ?? null
         const room = station && this.survey[station]!.room
@@ -468,7 +475,7 @@ export class RealWorld {
   }
 
   private end(winner: Winner, cause: VictoryCause, jester?: string): void {
-    const winners = winnersOf(this.all(), winner, new Set(), jester)
+    const winners = winnersOf(this.all(), winner, this.powers.achieved, jester)
     const { players, ...round } = this.record!.summarize(cause, this.progress() ?? 0, winner, winners)
     const titled = players.map((player) => ({ ...player, titles: player.titles.filter((title) => TITLES.includes(title)) }))
     this.outcome = { winner, summary: { ...round, players: titled } }
@@ -567,9 +574,15 @@ export class RealWorld {
     this.revision++
   }
 
-  // The boiler heats up until two players have scanned its codes.
+  // The boiler heats up until two players, or a firefighter alone, have scanned its codes.
   private smoulder(dt: number): void {
-    const change = this.sabotage?.step(dt, [this.repairs.boilerA, this.repairs.boilerB])
+    const { boilerA, boilerB } = this.repairs
+    const firefighter = this.all().find(({ id, special }) => special === 'firefighter' && boilerA.includes(id) && boilerB.includes(id))
+    if (this.sabotage?.kind === 'boiler' && firefighter) {
+      this.record?.power(firefighter.id)
+      return this.repair()
+    }
+    const change = this.sabotage?.step(dt, [boilerA, boilerB])
     if (change === 'repaired') this.repair()
     if (change === 'exploded') this.end('impostor', 'boiler')
   }
@@ -617,6 +630,9 @@ export class RealWorld {
     if (this.phase !== 'playing' || !player.alive || player.waiting) return NOTHING
     const target = this.all().find((other) => other.badge === badge)
     if (!target || target === player || target.waiting) return NOTHING
+    const { armed } = player
+    player.armed = false
+    if (target.alive && armed) return this.powers.aim(player, target) ? { kind: 'used' } : NOTHING
     if (target.alive) return this.attack(player, target)
     if (target.announced) return NOTHING
     player.found = target.id
@@ -655,6 +671,7 @@ export class RealWorld {
       players: this.players,
       record: this.record,
       fallen: (victim) => {
+        victim.armed = false
         victim.rings = true
         victim.working = null
         victim.found = null
@@ -675,9 +692,11 @@ export class RealWorld {
       player.announced = !player.alive
       player.working = null
       player.found = null
+      player.armed = false
       player.arrived = false
     })
     if (this.sabotage?.kind === 'boiler') this.repair()
+    this.powers.meetingCalled()
     this.record?.callMeeting(caller.id, !!body)
     this.enter('gathering', GATHERING_SECONDS)
   }
@@ -716,8 +735,14 @@ export class RealWorld {
     this.meeting?.vote(player.id, target)
   }
 
-  private meetingFor(meeting: Meeting, { id, alive }: RealPlayer): RealMeetingView {
-    const { chat: _chat, remarksAbout: _remarksAbout, said: _said, ...view } = meeting.viewFor(id, !alive)
+  private bet(gambler: RealPlayer, target: string | null): void {
+    if (gambler.special !== 'gambler' || !this.canVote(gambler)) return
+    if (target !== null && !this.players.get(target)?.alive) return
+    this.meeting?.bet(gambler.id, target)
+  }
+
+  private meetingFor(meeting: Meeting, { id, alive, special }: RealPlayer): RealMeetingView {
+    const { chat: _chat, remarksAbout: _remarksAbout, said: _said, ...view } = meeting.viewFor(id, !alive, special === 'archivist')
     return view
   }
 
@@ -734,6 +759,7 @@ export class RealWorld {
     if (meeting.stage !== stage) this.revision++
     if (!over) return
     this.record?.votes(meeting.result?.votes ?? {}, (id) => this.players.get(id)?.role ?? null)
+    this.powers.evaluate(meeting, meeting.result?.ejected ?? null)
     this.record?.adjourn()
     const ejected = this.players.get(meeting.result?.ejected ?? '')
     if (ejected) this.eject(ejected)
@@ -748,9 +774,12 @@ export class RealWorld {
     ejected.announced = true
     this.record?.eject(ejected.id)
     heartbreak(this.graveyard(), ejected)
+    const lover = this.players.get(ejected.lover ?? '')
+    if (lover) lover.rings = true
   }
 
   private adjourn(): void {
+    this.powers.adjourned()
     this.call = null
     this.meeting = null
     this.scatter()

@@ -11,6 +11,8 @@ export interface RealPlayer extends Actor {
   found: string | null
   // Nobody came to tell them they are dead, so their phone rings.
   rings: boolean
+  // Their next scan of a badge uses their power.
+  armed: boolean
   // Says they are at the meeting point.
   arrived: boolean
   // A scan about to be resolved: every one takes the same time, so that a refusal cannot be told by its speed.

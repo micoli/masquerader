@@ -14,6 +14,7 @@ const answerText = (t: RealLifeMessages, answer: ScanAnswer): string => {
   if (answer.kind === 'badge') return answer.taken ? t.badgeTaken(answer.number) : t.badgeBound(answer.number)
   if (answer.kind === 'killed') return t.killed
   if (answer.kind === 'poisoned') return t.poisoned
+  if (answer.kind === 'used') return t.used
   if (answer.kind === 'repairing') return t.repairing
   if (answer.kind === 'repaired') return t.repaired
   if (answer.kind !== 'code') return t.scanNothing

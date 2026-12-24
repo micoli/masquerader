@@ -1,3 +1,6 @@
+import type { SpecialRole } from '../../shared/roles/roles'
+import type { RoleTexts } from '../roles/types'
+
 export const frRealLife = {
   create: 'Partie réelle',
   createNote: 'Dans une vraie maison, avec les planches de QR codes.',
@@ -117,6 +120,25 @@ export const frRealLife = {
   sabotageBoiler: 'Saboter la chaudière',
   sabotageCommunications: 'Couper les communications',
   sabotageIn: (seconds: number) => `Sabotage possible dans ${seconds} s`,
+  used: 'C’est fait.',
+  arm: (power: string) => `${power} : au prochain dos scanné`,
+  disarm: (power: string) => `✓ ${power} : prêt. Scannez un dos, ou touchez pour annuler`,
+  powerIn: (power: string, seconds: number) => `${power} : dans ${seconds} s`,
+  powerWait: (power: string, wait: string) => `${power} : ${wait}`,
+  choose: (power: string) => `${power} : qui ?`,
+  secretHint: 'Gardez le bouton appuyé et touchez avec un autre doigt.',
+  betHelp: 'Qui sera éjecté ? Pariez avant de voter.',
+  ballots: 'Votes déposés',
+  roleTexts: {
+    bodyguard: { limit: 'Jamais lui-même. Le choix se fait dans une liste, pas en scannant.' },
+    fortuneTeller: { power: 'Scanne le dos d’un joueur : apprend s’il est dans la même équipe qu’un autre joueur tiré au hasard.' },
+    firefighter: { power: 'Répare seul la chaudière en scannant ses deux codes.', limit: 'Doit aller d’un code à l’autre à temps.' },
+    poisoner: {
+      power: 'Scanne un dos à la place du meurtre : la victime meurt après le délai du poison réglé par l’hôte, où qu’elle soit.',
+      limit: 'La victime le sait, et peut encore voter.',
+    },
+    pickpocket: { power: 'Scanne le dos d’un invité pendant sa tâche : sa fenêtre se ferme et il doit recommencer l’étape.' },
+  } as Partial<Record<SpecialRole, Partial<RoleTexts>>>,
   progress: 'Avancement de l’équipe',
   where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

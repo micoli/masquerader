@@ -119,6 +119,28 @@ export const enRealLife: RealLifeMessages = {
   sabotageBoiler: 'Sabotage the boiler',
   sabotageCommunications: 'Cut the communications',
   sabotageIn: (seconds: number) => `Sabotage possible in ${seconds} s`,
+  used: 'Done.',
+  arm: (power: string) => `${power}: on the next back scanned`,
+  disarm: (power: string) => `✓ ${power}: ready. Scan a back, or tap to cancel`,
+  powerIn: (power: string, seconds: number) => `${power}: in ${seconds} s`,
+  powerWait: (power: string, wait: string) => `${power}: ${wait}`,
+  choose: (power: string) => `${power}: whom?`,
+  secretHint: 'Keep holding the button and tap with another finger.',
+  betHelp: 'Who will be ejected? Bet before you vote.',
+  ballots: 'Votes cast',
+  roleTexts: {
+    bodyguard: { limit: 'Never themselves. Picked from a list, not by scanning.' },
+    fortuneTeller: { power: 'Scans the back of a player: learns whether they are on the same team as another player picked at random.' },
+    firefighter: {
+      power: 'Repairs the boiler alone by scanning both of its codes.',
+      limit: 'Must get from one code to the other in time.',
+    },
+    poisoner: {
+      power: 'Scans a back in place of the kill: the victim dies after the poison delay set by the host, wherever they are.',
+      limit: 'The victim knows, and can still vote.',
+    },
+    pickpocket: { power: 'Scans the back of a guest doing a task: their window closes and they must start the step again.' },
+  },
   progress: 'Crew progress',
   where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

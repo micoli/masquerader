@@ -1,10 +1,10 @@
 import { useI18n } from '../../i18n/language'
-import type { Note, PlayerInfo } from '../../shared/core/types'
+import type { Note, Tagged } from '../../shared/core/types'
 import { PlayerTag } from './PlayerTag'
 
 interface Props {
   note: Note
-  roster: PlayerInfo[]
+  roster: Tagged[]
 }
 
 export const NoteLine = ({ note, roster }: Props) => {

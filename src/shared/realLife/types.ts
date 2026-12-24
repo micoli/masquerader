@@ -1,4 +1,4 @@
-import type { MeetingView, Role, RoundSummary, TaskKind, Winner } from '../core/types'
+import type { MeetingView, Note, PowerView, Role, RoundSummary, TaskKind, Winner } from '../core/types'
 import type { SpecialRole } from '../roles/roles'
 import type { Code } from './codes'
 import type { RealSettings } from './settings'
@@ -23,6 +23,12 @@ export type RealAction =
   | { kind: 'report' }
   | { kind: 'leaveBody' }
   | { kind: 'sabotage'; sabotage: RealSabotage }
+  // The next scan of a badge uses the power, or no longer does.
+  | { kind: 'arm' }
+  // A power whose target is picked from a list.
+  | { kind: 'power'; target: string }
+  // From a gambler: who will be ejected, or null for nobody.
+  | { kind: 'bet'; target: string | null }
   // At the meeting point.
   | { kind: 'arrive' }
   | { kind: 'skipDiscussion' }
@@ -38,6 +44,8 @@ export type ScanAnswer =
   | { kind: 'body' }
   | { kind: 'killed' }
   | { kind: 'poisoned' }
+  // An armed power was used on the wearer of the badge.
+  | { kind: 'used' }
   // One code of the boiler is done, which takes two players.
   | { kind: 'repairing' }
   | { kind: 'repaired' }
@@ -115,6 +123,12 @@ export interface SabotageView {
 
 export type RealMeetingView = Omit<MeetingView, 'chat' | 'remarksAbout' | 'said'>
 
+export interface RealPowerView extends Pick<PowerView, 'ready' | 'cooldown' | 'wait' | 'tally'> {
+  // Armed first, then used by a scan; otherwise the target is picked from a list.
+  byScan: boolean
+  armed: boolean
+}
+
 // What only the player may know of themself.
 export interface OwnView {
   role: Role
@@ -133,6 +147,8 @@ export interface OwnView {
   jammed: boolean
   // For an impostor: what can be sabotaged now, and the seconds to wait.
   sabotage: { ready: RealSabotage[]; cooldown: number } | null
+  power: RealPowerView | null
+  notes: Note[]
 }
 
 // What one phone knows of a real-life game.

@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n/language'
+import type { RoleTexts } from '../../i18n/roles/types'
 import { type SpecialRole, sideOf } from '../../shared/roles/roles'
 import { RoleIcon } from './RoleIcon'
 import { type GlyphId, LOVERS } from './roleGlyphs'
@@ -6,11 +7,13 @@ import { type GlyphId, LOVERS } from './roleGlyphs'
 interface Props {
   role: GlyphId
   hideSideGoal?: boolean
+  // What differs from the 3D game.
+  overrides?: Partial<RoleTexts>
 }
 
 const sideLabel = { crewmate: 'crewmate', impostor: 'impostor', neutral: 'sideNeutral' } as const
 
-export const RoleCard = ({ role, hideSideGoal }: Props) => {
+export const RoleCard = ({ role, hideSideGoal, overrides }: Props) => {
   const { t } = useI18n()
 
   if (role === LOVERS) {
@@ -30,7 +33,7 @@ export const RoleCard = ({ role, hideSideGoal }: Props) => {
     )
   }
 
-  const texts = t.roles[role]
+  const texts = { ...t.roles[role], ...overrides }
   const side = sideOf(role as SpecialRole)
 
   return (

@@ -11,7 +11,9 @@
   gap: 1rem;
   max-width: 34rem;
   margin: 0 auto;
-  padding: 4.5rem 1rem 6rem;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 4.5rem 1rem 1rem;
 }
 .real-page h2,
 .real-page h3 {
@@ -212,14 +214,31 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.real-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: auto;
+}
+/* Above the finger that holds the button, over everything else. */
 .real-secret {
+  position: fixed;
+  z-index: 6;
+  right: max(1rem, 50vw - 16rem);
+  bottom: 5.5rem;
+  left: max(1rem, 50vw - 16rem);
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--glass-solid);
 }
 .real-secret p {
   margin: 0;
@@ -291,4 +310,13 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+.real-secret section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.real-secret ol {
+  margin: 0;
+  padding-left: 1.2rem;
 }

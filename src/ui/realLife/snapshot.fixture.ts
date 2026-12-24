@@ -77,6 +77,8 @@ export const crewmate: OwnView = {
   tasks: TASKS,
   jammed: false,
   sabotage: null,
+  power: null,
+  notes: [],
 }
 
 export const impostor: OwnView = {
@@ -91,6 +93,8 @@ export const impostor: OwnView = {
   tasks: TASKS,
   jammed: false,
   sabotage: { ready: ['boiler', 'communications'], cooldown: 0 },
+  power: null,
+  notes: [],
 }
 
 export const meeting = (overrides: Partial<RealMeetingView> = {}): RealMeetingView => ({

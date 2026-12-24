@@ -50,14 +50,16 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
       {phase === 'playing' && own?.poison && <PhaseCountdown title={t.real.poison} help={t.real.poisonHelp} seconds={own.poison} />}
       {sabotage && phase === 'playing' && <SabotageCard sabotage={sabotage} />}
       {active && !own.jammed && <RealTaskList tasks={own.tasks} progress={progress} />}
-      {own && !outcome && (
-        <HoldPanel>
-          <SecretCard snapshot={snapshot} onAct={onAct} />
-        </HoldPanel>
-      )}
-      {active && <ScanButton scan={scan} />}
       {found && <ReportDialog name={nameOf(found)} onAct={onAct} />}
       {controls && <BackToLobbyButton message={outcome ? t.confirmBackToLobby : t.confirmInterruptRound} onBack={controls.backToLobby} />}
+      {own && !outcome && (
+        <div className="real-bar">
+          {active && <ScanButton scan={scan} />}
+          <HoldPanel>
+            <SecretCard snapshot={snapshot} onAct={onAct} />
+          </HoldPanel>
+        </div>
+      )}
     </div>
   )
 }
