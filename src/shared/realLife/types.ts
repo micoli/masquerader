@@ -1,4 +1,4 @@
-import type { MeetingView, Role, TaskKind } from '../core/types'
+import type { MeetingView, Role, RoundSummary, TaskKind, Winner } from '../core/types'
 import type { SpecialRole } from '../roles/roles'
 import type { Code } from './codes'
 import type { RealSettings } from './settings'
@@ -86,7 +86,6 @@ export interface MeetingCall {
   caller: string
   // The dead player who was found, null for the emergency button.
   body: string | null
-  room: string
   // Who says they are there, among those who are waited for.
   arrived: number
   expected: number
@@ -127,6 +126,8 @@ export interface RealSnapshot {
   // Why everyone is called to the meeting point, and where it is.
   call: MeetingCall | null
   meeting: RealMeetingView | null
+  // Everything is told once the round is over.
+  outcome: { winner: Winner; summary: RoundSummary } | null
   // Of the whole crew, from 0 to 1.
   progress: number
   // Whose phone may change the survey.
@@ -137,6 +138,8 @@ export interface RealSnapshot {
   blockers: StartBlocker[]
   warnings: SurveyWarning[]
   mechanics: Mechanics
+  // The room of the emergency button, null until it is surveyed.
+  meetingPoint: string | null
   // The answer to the player's last scan.
   scan: ScanView | null
 }

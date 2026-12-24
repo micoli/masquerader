@@ -53,7 +53,7 @@ test('surveys the house, and finds it again for the next game', async ({ sit }) 
   await expect(page.getByText('Codes surveyed: 2, of which 1 for tasks.')).toBeVisible()
 })
 
-test('plays a round: roles, tasks, a murder, its report and the vote', async ({ sit }) => {
+test('plays a round: roles, tasks, a murder, its report, the vote and the end', async ({ sit }) => {
   const pages = pagesOf(await Promise.all(['a', 'b', 'c', 'd'].map(sit)))
   await gather(pages, { scatterSeconds: 15 })
   const [host] = pages as [Page]
@@ -93,11 +93,19 @@ test('plays a round: roles, tasks, a murder, its report and the vote', async ({ 
   await expect(host.getByRole('heading', { name: 'Vote', exact: true })).toBeVisible()
   await shot(witness, 'vote')
   await expect(victim.getByText('The dead do not vote.')).toBeVisible()
-  await witness.getByRole('button', { name: `Player ${pages.indexOf(worker) + 1}`, exact: true }).click()
-  await witness.getByRole('button', { name: 'Vote', exact: true }).click()
-  await worker.getByRole('button', { name: 'Skip', exact: true }).click()
+  for (const page of [witness, worker]) {
+    await page.getByRole('button', { name: `Player ${pages.indexOf(killer) + 1}`, exact: true }).click()
+    await page.getByRole('button', { name: 'Vote', exact: true }).click()
+  }
   await killer.getByRole('button', { name: 'Skip', exact: true }).click()
-  await expect(host.getByText('Nobody is ejected.')).toBeVisible()
+  await expect(host.getByRole('heading', { name: 'Result of the vote' })).toBeVisible()
   await shot(witness, 'result')
-  await everyone(pages, 'scatter')
+
+  await everyone(pages, 'ended')
+  await expect(host.getByRole('heading', { name: 'The guests win!' })).toBeVisible()
+  await shot(witness, 'end')
+  await host.getByRole('button', { name: 'Back to lobby' }).click()
+  await host.getByRole('dialog').getByRole('button', { name: 'Back to lobby' }).click()
+  await everyone(pages, 'lobby')
+  await expect(host.getByRole('button', { name: 'Start the round' })).toBeEnabled()
 })

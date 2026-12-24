@@ -102,6 +102,9 @@ export const frRealLife = {
   confirmVote: (name: string) => `Voter contre ${name} ?`,
   result: 'Résultat du vote',
   resultHelp: 'Préparez-vous à vous disperser.',
+  allTasksDone: 'Toutes les tâches sont faites',
+  endHelp: (room: string) => `Tout le monde se retrouve ici : ${room}.`,
+  score: (points: number) => `${points} pts`,
   progress: 'Avancement de l’équipe',
   where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

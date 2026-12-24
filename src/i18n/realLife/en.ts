@@ -104,6 +104,9 @@ export const enRealLife: RealLifeMessages = {
   confirmVote: (name: string) => `Vote against ${name}?`,
   result: 'Result of the vote',
   resultHelp: 'Get ready to scatter.',
+  allTasksDone: 'Every task is done',
+  endHelp: (room: string) => `Everyone meets again here: ${room}.`,
+  score: (points: number) => `${points} pts`,
   progress: 'Crew progress',
   where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

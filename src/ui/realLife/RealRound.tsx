@@ -6,6 +6,7 @@ import { DeathNotice } from './DeathNotice'
 import { HoldPanel } from './HoldPanel'
 import { MeetingCallCard } from './MeetingCallCard'
 import { PhaseCountdown } from './PhaseCountdown'
+import { RealEnd } from './RealEnd'
 import { RealMeeting } from './RealMeeting'
 import { RealTaskList } from './RealTaskList'
 import { ReportDialog } from './ReportDialog'
@@ -22,7 +23,7 @@ interface Props {
 
 export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
   const { t } = useI18n()
-  const { phase, seconds, own, progress, found, call, meeting } = snapshot
+  const { phase, seconds, own, progress, found, call, meeting, outcome } = snapshot
 
   const alive = own?.fate === 'alive'
   const active = own && phase === 'playing' && own.fate !== 'fallen'
@@ -38,20 +39,22 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
           roster={snapshot.roster}
           seconds={seconds}
           selfId={snapshot.selfId}
+          room={snapshot.meetingPoint ?? ''}
           onArrive={alive ? () => onAct({ kind: 'arrive' }) : undefined}
         />
       )}
       {meeting && <RealMeeting meeting={meeting} roster={snapshot.roster} selfId={snapshot.selfId} canVote={alive} onAct={onAct} />}
-      {own && own.fate !== 'alive' && <DeathNotice fate={own.fate} />}
+      {outcome && <RealEnd outcome={outcome} selfId={snapshot.selfId} room={snapshot.meetingPoint} />}
+      {own && own.fate !== 'alive' && !outcome && <DeathNotice fate={own.fate} />}
       {active && <RealTaskList tasks={own.tasks} progress={progress} />}
-      {own && (
+      {own && !outcome && (
         <HoldPanel>
           <SecretCard snapshot={snapshot} />
         </HoldPanel>
       )}
       {active && <ScanButton scan={scan} />}
       {found && <ReportDialog name={nameOf(found)} onAct={onAct} />}
-      {controls && <BackToLobbyButton message={t.confirmInterruptRound} onBack={controls.backToLobby} />}
+      {controls && <BackToLobbyButton message={outcome ? t.confirmBackToLobby : t.confirmInterruptRound} onBack={controls.backToLobby} />}
     </div>
   )
 }

@@ -7,17 +7,18 @@ interface Props {
   roster: RealPlayerInfo[]
   seconds: number | null
   selfId: string
+  room: string
   // Absent for whoever is not waited for.
   onArrive?: () => void
 }
 
-export const MeetingCallCard = ({ call, roster, seconds, selfId, onArrive }: Props) => {
+export const MeetingCallCard = ({ call, roster, seconds, selfId, room, onArrive }: Props) => {
   const { t } = useI18n()
   const nameOf = (id: string) => roster.find((player) => player.id === id)?.name ?? '?'
 
   return (
     <>
-      <PhaseCountdown title={t.real.gathering(call.room)} help={t.real.gatheringHelp} seconds={seconds} />
+      <PhaseCountdown title={t.real.gathering(room)} help={t.real.gatheringHelp} seconds={seconds} />
       <p className="real-warning">
         {call.body ? t.real.foundBody(nameOf(call.caller), nameOf(call.body)) : t.real.rang(nameOf(call.caller))}
       </p>

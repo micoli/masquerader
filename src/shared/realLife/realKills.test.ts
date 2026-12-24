@@ -84,7 +84,7 @@ describe('report by scanning a badge', () => {
     expect(world.phase).toBe('playing')
     world.act(witness, { kind: 'report' })
     const seen = world.snapshotFor(killer)
-    expect(seen).toMatchObject({ phase: 'gathering', call: { caller: witness, body: victim, room: 'Living room' } })
+    expect(seen).toMatchObject({ phase: 'gathering', call: { caller: witness, body: victim }, meetingPoint: 'Living room' })
     expect(seen.roster.filter(({ dead }) => dead).map(({ id }) => id)).toEqual([victim])
   })
 

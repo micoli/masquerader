@@ -1,8 +1,10 @@
 import { COLORS } from '../../shared/core/identity'
+import { randomOutfit } from '../../shared/core/outfit'
 import { STATION_IDS } from '../../shared/realLife/codes'
 import { DEFAULT_REAL_SETTINGS } from '../../shared/realLife/settings'
 import type { Survey } from '../../shared/realLife/survey'
 import type { OwnView, RealMeetingView, RealPlayerInfo, RealSnapshot, RealTaskView } from '../../shared/realLife/types'
+import { RoundRecord } from '../../shared/rules/roundRecord'
 import type { Scan } from './useScan'
 
 const [first, second, third, fourth] = STATION_IDS
@@ -44,12 +46,14 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   found: null,
   call: null,
   meeting: null,
+  outcome: null,
   progress: 0.4,
   surveyor: 'p0',
   survey: SURVEY,
   blockers: [],
   warnings: ['crowded'],
   mechanics: { boiler: true, communications: false },
+  meetingPoint: 'Living room',
   scan: null,
   ...overrides,
 })
@@ -96,3 +100,28 @@ export const meeting = (overrides: Partial<RealMeetingView> = {}): RealMeetingVi
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 
 export const realControls = { start: () => {}, backToLobby: () => {}, configure: () => {}, remove: () => {}, nameSurveyor: () => {} }
+
+const summarized = (): NonNullable<RealSnapshot['outcome']>['summary'] => {
+  const record = new RoundRecord(
+    ROSTER.map(({ id, name, color }, index) => ({
+      id,
+      name,
+      color,
+      outfit: randomOutfit('historical', () => 0.5),
+      bot: false,
+      role: index === 4 ? 'impostor' : 'crewmate',
+      special: index === 0 ? 'fortuneTeller' : null,
+      lover: null,
+      steps: 3,
+      points: 8,
+    })),
+  )
+  record.tick(420)
+  for (let step = 0; step < 3; step++) record.stepDone('p0', 2)
+  record.kill('p4', 'p1')
+  record.votes({ p0: 'p4', p2: 'p4', p3: null }, () => 'impostor')
+  record.eject('p4')
+  return record.summarize('ejection', 0.4, 'crewmate')
+}
+
+export const OUTCOME: NonNullable<RealSnapshot['outcome']> = { winner: 'crewmate', summary: summarized() }

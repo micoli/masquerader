@@ -1,13 +1,16 @@
 import { decode, encode } from '../core/codec'
 import { EMERGENCIES_PER_PLAYER, EMERGENCY_COOLDOWN, MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../core/config'
 import { type Dress, sanitizeColor } from '../core/outfit'
+import type { RoundSummary, Title, VictoryCause, Winner } from '../core/types'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
 import { drawImpostors, drawRoles } from '../roles/draw'
 import { type Graveyard, heartbreak, slay } from '../rules/death'
 import { Meeting } from '../rules/meeting'
+import { RoundRecord } from '../rules/roundRecord'
 import { successorOf } from '../rules/succession'
 import { budgetOf } from '../rules/taskDifficulty'
-import { assignTasks, progressOf, stationOf } from '../rules/tasks'
+import { assignTasks, pointsOf, progressOf, stationOf, workOf } from '../rules/tasks'
+import { verdict, winnersOf } from '../rules/victory'
 import { badgeNumber, type Code, readCode, stationCode } from './codes'
 import { GATHERING_SECONDS, MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealPlayer } from './realPlayer'
@@ -28,11 +31,19 @@ import {
   type StartBlocker,
 } from './types'
 
-const CLASSES = { Meeting }
+const CLASSES = { Meeting, RoundRecord }
+
+// The other titles reward what does not exist in a real house.
+const TITLES: Title[] = ['worker', 'detective']
 
 const NOTHING: ScanAnswer = { kind: 'nothing' }
 
-type Call = Pick<MeetingCall, 'caller' | 'body' | 'room'>
+type Call = Pick<MeetingCall, 'caller' | 'body'>
+
+interface Outcome {
+  winner: Winner
+  summary: RoundSummary
+}
 
 interface RealWorldState {
   phase: RealPhase
@@ -45,6 +56,8 @@ interface RealWorldState {
   call: Call | null
   meeting: Meeting | null
   emergencyCooldown: number
+  record: RoundRecord | null
+  outcome: Outcome | null
 }
 
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
@@ -63,6 +76,8 @@ export class RealWorld {
   private call: Call | null = null
   private meeting: Meeting | null = null
   private emergencyCooldown = 0
+  private record: RoundRecord | null = null
+  private outcome: Outcome | null = null
 
   constructor(private readonly random: () => number = Math.random) {}
 
@@ -85,6 +100,8 @@ export class RealWorld {
       call: this.call,
       meeting: this.meeting,
       emergencyCooldown: this.emergencyCooldown,
+      record: this.record,
+      outcome: this.outcome,
     }
     return { mode: REAL_LIFE, state: encode(state, { classes: CLASSES }) }
   }
@@ -164,6 +181,8 @@ export class RealWorld {
     if (!player || player.connected || id === this.host) return
     this.players.delete(id)
     this.revision++
+    this.record?.desert(id)
+    this.checkVictory(true)
   }
 
   configure(changes: Partial<RealSettings>): void {
@@ -192,6 +211,19 @@ export class RealWorld {
       player.found = null
       player.emergencies = EMERGENCIES_PER_PLAYER
     })
+    this.record = new RoundRecord(
+      players.map(({ id, name, color, outfit, bot, role, special, lover, tasks }) => ({
+        id,
+        name,
+        color,
+        outfit,
+        bot,
+        role: role!,
+        special,
+        lover,
+        ...workOf(tasks),
+      })),
+    )
     this.enter('reveal', REVEAL_SECONDS)
   }
 
@@ -199,6 +231,8 @@ export class RealWorld {
     if (this.phase === 'lobby') return
     this.call = null
     this.meeting = null
+    this.record = null
+    this.outcome = null
     this.players.forEach((player) => {
       player.waiting = false
       player.found = null
@@ -234,6 +268,7 @@ export class RealWorld {
     if (this.phase === 'reveal') return this.countDown(dt, () => this.scatter())
     if (this.phase === 'scatter') return this.countDown(dt, () => this.enter('playing'))
     if (this.phase === 'gathering') return this.gather(dt)
+    if (this.phase === 'playing' || this.phase === 'meeting') this.record?.tick(dt)
     if (this.phase === 'meeting') return this.deliberate(dt)
     if (this.phase === 'playing') this.cool(dt)
   }
@@ -262,12 +297,14 @@ export class RealWorld {
       found: self?.found ?? null,
       call: this.call && this.callFor(this.call, self),
       meeting: this.meeting && self ? this.meetingFor(this.meeting, self) : null,
-      progress: this.progress(),
+      progress: this.progress() ?? 0,
+      outcome: this.outcome,
       surveyor: this.surveyorId(),
       survey: this.phase === 'lobby' ? this.survey : null,
       blockers: this.phase === 'lobby' ? this.blockers() : [],
       warnings: this.phase === 'lobby' ? surveyWarnings(this.survey, this.players.size) : [],
       mechanics: mechanicsOf(this.survey),
+      meetingPoint: stationFor(this.survey, 'emergency')?.room ?? null,
       scan: self?.scan ?? null,
     }
   }
@@ -350,8 +387,8 @@ export class RealWorld {
   }
 
   // An impostor's steps are only a cover: they never count.
-  private progress(): number {
-    return progressOf(this.all().flatMap(({ role, tasks }) => (role === 'crewmate' ? tasks : []))) ?? 0
+  private progress(): number | null {
+    return progressOf(this.all().flatMap(({ role, tasks }) => (role === 'crewmate' ? tasks : [])))
   }
 
   // A victim sits still until their death is announced, then works as a ghost.
@@ -363,7 +400,31 @@ export class RealWorld {
     // Only the window that a scan opened can be completed.
     if (player.working !== id || !this.canWork(player)) return
     player.working = null
-    player.tasks.find((task) => task.id === id)!.step++
+    const task = player.tasks.find((candidate) => candidate.id === id)!
+    task.step++
+    this.record?.stepDone(player.id, pointsOf(task))
+    this.checkVictory()
+  }
+
+  private checkVictory(departed = false): void {
+    if (this.phase === 'lobby' || this.phase === 'ended') return
+    const found = verdict(this.all(), this.progress(), departed)
+    if (found) this.end(found.winner, found.cause)
+  }
+
+  private end(winner: Winner, cause: VictoryCause, jester?: string): void {
+    const winners = winnersOf(this.all(), winner, new Set(), jester)
+    const { players, ...round } = this.record!.summarize(cause, this.progress() ?? 0, winner, winners)
+    const titled = players.map((player) => ({ ...player, titles: player.titles.filter((title) => TITLES.includes(title)) }))
+    this.outcome = { winner, summary: { ...round, players: titled } }
+    this.call = null
+    this.meeting = null
+    this.players.forEach((player) => {
+      player.announced = !player.alive
+      player.working = null
+      player.found = null
+    })
+    this.enter('ended')
   }
 
   private surveyorId(): string | null {
@@ -442,6 +503,7 @@ export class RealWorld {
     if (killer.role !== 'impostor' || victim.role === 'impostor' || killer.killCooldown > 0) return NOTHING
     killer.killCooldown = this.settings.killCooldown
     slay(this.graveyard(), killer.id, victim)
+    this.checkVictory()
     return { kind: 'killed' }
   }
 
@@ -449,7 +511,7 @@ export class RealWorld {
     return {
       phase: this.phase === 'playing' ? 'playing' : 'meeting',
       players: this.players,
-      record: null,
+      record: this.record,
       fallen: (victim) => {
         victim.working = null
         victim.found = null
@@ -465,13 +527,14 @@ export class RealWorld {
   }
 
   private callMeeting(caller: RealPlayer, body: string | null): void {
-    this.call = { caller: caller.id, body, room: stationFor(this.survey, 'emergency')?.room ?? '' }
+    this.call = { caller: caller.id, body }
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.working = null
       player.found = null
       player.arrived = false
     })
+    this.record?.callMeeting(caller.id, !!body)
     this.enter('gathering', GATHERING_SECONDS)
   }
 
@@ -526,16 +589,20 @@ export class RealWorld {
     )
     if (meeting.stage !== stage) this.revision++
     if (!over) return
-    this.eject(meeting.result?.ejected ?? null)
-    this.adjourn()
+    this.record?.votes(meeting.result?.votes ?? {}, (id) => this.players.get(id)?.role ?? null)
+    this.record?.adjourn()
+    const ejected = this.players.get(meeting.result?.ejected ?? '')
+    if (ejected) this.eject(ejected)
+    if (ejected?.special === 'jester') return this.end('jester', 'jester', ejected.id)
+    this.checkVictory()
+    if (this.phase === 'meeting') this.adjourn()
   }
 
-  private eject(id: string | null): void {
-    const ejected = id && this.players.get(id)
-    if (!ejected) return
+  private eject(ejected: RealPlayer): void {
     ejected.alive = false
     ejected.ejected = true
     ejected.announced = true
+    this.record?.eject(ejected.id)
     heartbreak(this.graveyard(), ejected)
   }
 

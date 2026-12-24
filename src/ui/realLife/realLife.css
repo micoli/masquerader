@@ -272,3 +272,15 @@
 .real-death p {
   margin: 0;
 }
+.real-countdown .real-outcome {
+  font-size: 2.2rem;
+}
+.real-roster .real-end-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 0.5rem;
+}
+.real-end-row > small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}

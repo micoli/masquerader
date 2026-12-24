@@ -33,7 +33,7 @@ describe('emergency button', () => {
     expect(scan(world, 'p1', BUTTON)).toEqual(NOTHING)
     run(world, EMERGENCY_COOLDOWN)
     expect(scan(world, 'p1', BUTTON)).toEqual({ kind: 'rang' })
-    expect(world.snapshotFor('p2').call).toMatchObject({ caller: 'p1', body: null, room: 'Living room' })
+    expect(world.snapshotFor('p2').call).toMatchObject({ caller: 'p1', body: null })
     holdMeeting(world)
     scatterAgain(world)
     expect(scan(world, 'p2', BUTTON)).toEqual(NOTHING)

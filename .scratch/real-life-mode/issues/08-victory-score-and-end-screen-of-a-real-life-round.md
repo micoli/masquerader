@@ -1,6 +1,6 @@
 # 08: Victory, score and end screen of a real-life round
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05, 07
 
@@ -16,9 +16,14 @@ A round ends and is scored. The round ends when the crew progress is complete, w
 
 ## Acceptance criteria
 
-- [ ] Each victory cause ends the round with the right result on every phone
-- [ ] The end screen lists roles and fates, the score and the two titles, without the sections that do not apply
-- [ ] The score uses the shared scoring rules
-- [ ] Returning to the lobby keeps the badge bindings and the survey
-- [ ] Covered through the host-game interface for each victory cause
-- [ ] Every player-facing string exists in English and French
+- [x] Each victory cause ends the round with the right result on every phone
+- [x] The end screen lists roles and fates, the score and the two titles, without the sections that do not apply
+- [x] The score uses the shared scoring rules
+- [x] Returning to the lobby keeps the badge bindings and the survey
+- [x] Covered through the host-game interface for each victory cause
+- [x] Every player-facing string exists in English and French
+
+## Comments
+
+- Verdict, record and scoring are the shared ones; only the titles are filtered. Covered by `src/shared/realLife/realVictory.test.ts`.
+- Removing an away player during a round already counts as a desertion here; the warning to the host is part of ticket 12.
