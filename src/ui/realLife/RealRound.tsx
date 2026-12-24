@@ -46,6 +46,7 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
       {meeting && <RealMeeting meeting={meeting} roster={snapshot.roster} selfId={snapshot.selfId} canVote={alive} onAct={onAct} />}
       {outcome && <RealEnd outcome={outcome} selfId={snapshot.selfId} room={snapshot.meetingPoint} />}
       {own && own.fate !== 'alive' && !outcome && <DeathNotice fate={own.fate} />}
+      {phase === 'playing' && own?.poison && <PhaseCountdown title={t.real.poison} help={t.real.poisonHelp} seconds={own.poison} />}
       {active && <RealTaskList tasks={own.tasks} progress={progress} />}
       {own && !outcome && (
         <HoldPanel>

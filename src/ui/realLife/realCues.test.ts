@@ -13,6 +13,10 @@ describe('sounds of a real-life round', () => {
     expect(realCuesBetween(playing, { ...playing, own: { ...crewmate, fate: 'fallen' } })).toEqual([])
   })
 
+  it('rings for a victim whom nobody comes to touch', () => {
+    expect(realCuesBetween(playing, { ...playing, own: { ...crewmate, fate: 'fallen', rings: true } })).toEqual(['death'])
+  })
+
   it('tells that the vote opens, and its result', () => {
     const [talk, vote, result] = [
       meeting({ stage: 'discussion' }),

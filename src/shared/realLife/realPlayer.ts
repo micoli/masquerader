@@ -9,6 +9,8 @@ export interface RealPlayer extends Actor {
   scan: ScanView | null
   // The unannounced dead whose badge they have just scanned, and may report.
   found: string | null
+  // Nobody came to tell them they are dead, so their phone rings.
+  rings: boolean
   // Says they are at the meeting point.
   arrived: boolean
   // A scan about to be resolved: every one takes the same time, so that a refusal cannot be told by its speed.

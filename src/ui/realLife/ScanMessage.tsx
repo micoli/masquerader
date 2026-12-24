@@ -13,6 +13,7 @@ const SILENT: ScanAnswer['kind'][] = ['opened', 'body', 'rang']
 const answerText = (t: RealLifeMessages, answer: ScanAnswer): string => {
   if (answer.kind === 'badge') return answer.taken ? t.badgeTaken(answer.number) : t.badgeBound(answer.number)
   if (answer.kind === 'killed') return t.killed
+  if (answer.kind === 'poisoned') return t.poisoned
   if (answer.kind !== 'code') return t.scanNothing
   const { code } = answer
   if (code.family === 'badge') return t.scanBadge(code.number)

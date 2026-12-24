@@ -200,6 +200,8 @@ describe('start of a round', () => {
       expect(own).toEqual({
         role: 'crewmate',
         fate: 'alive',
+        rings: false,
+        poison: null,
         special: null,
         lover: null,
         partners: [],

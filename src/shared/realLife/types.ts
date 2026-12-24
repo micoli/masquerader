@@ -33,6 +33,7 @@ export type ScanAnswer =
   // The badge of a dead player nobody has reported yet.
   | { kind: 'body' }
   | { kind: 'killed' }
+  | { kind: 'poisoned' }
   // The emergency button called everyone.
   | { kind: 'rang' }
   // The code opened a station window.
@@ -99,6 +100,10 @@ export interface OwnView {
   role: Role
   special: SpecialRole | null
   fate: Fate
+  // Whether the phone rings for this death.
+  rings: boolean
+  // Seconds left to a poisoned player.
+  poison: number | null
   lover: string | null
   partners: string[]
   // Seconds before a kill, for an impostor only.

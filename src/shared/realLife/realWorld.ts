@@ -1,8 +1,9 @@
 import { decode, encode } from '../core/codec'
 import { EMERGENCIES_PER_PLAYER, EMERGENCY_COOLDOWN, MIN_PLAYERS, OPENING_KILL_COOLDOWN, TWO_IMPOSTOR_PLAYERS } from '../core/config'
 import { type Dress, sanitizeColor } from '../core/outfit'
-import type { RoundSummary, Title, VictoryCause, Winner } from '../core/types'
+import type { Phase, RoundSummary, Title, VictoryCause, Winner } from '../core/types'
 import { cleanName, pickColor, wardrobeFor } from '../core/worldIdentity'
+import type { BasePowersState } from '../roles/basePowers'
 import { drawImpostors, drawRoles } from '../roles/draw'
 import { type Graveyard, heartbreak, slay } from '../rules/death'
 import { Meeting } from '../rules/meeting'
@@ -14,6 +15,7 @@ import { verdict, winnersOf } from '../rules/victory'
 import { badgeNumber, type Code, readCode, stationCode } from './codes'
 import { GATHERING_SECONDS, MAX_REAL_PLAYERS, REVEAL_SECONDS, SCAN_ANSWER_SECONDS } from './limits'
 import type { RealPlayer } from './realPlayer'
+import { RealPowers } from './realPowers'
 import { DEFAULT_REAL_SETTINGS, type RealSettings, sanitizeRealSettings } from './settings'
 import { mechanicsOf, type Survey, sanitizeStation, stationFor, surveyed, surveyIssues, surveyWarnings, templatesOf } from './survey'
 import {
@@ -58,6 +60,7 @@ interface RealWorldState {
   emergencyCooldown: number
   record: RoundRecord | null
   outcome: Outcome | null
+  powers: BasePowersState
 }
 
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
@@ -78,13 +81,22 @@ export class RealWorld {
   private emergencyCooldown = 0
   private record: RoundRecord | null = null
   private outcome: Outcome | null = null
+  private readonly powers = new RealPowers({
+    phase: () => this.sharedPhase(),
+    players: () => this.all(),
+    random: () => this.random(),
+    meeting: () => this.meeting,
+    murder: (killerId, victim) => this.murder(killerId, victim),
+    used: (id) => this.record?.power(id),
+  })
 
   constructor(private readonly random: () => number = Math.random) {}
 
   static restore({ state }: RealSave, random: () => number = Math.random): RealWorld {
     const world = new RealWorld(random)
-    const { settings, ...saved } = decode<RealWorldState>(state, { classes: CLASSES })
+    const { settings, powers, ...saved } = decode<RealWorldState>(state, { classes: CLASSES })
     Object.assign(world, saved, { settings: { ...DEFAULT_REAL_SETTINGS, ...settings } })
+    world.powers.load(powers)
     return world
   }
 
@@ -102,6 +114,7 @@ export class RealWorld {
       emergencyCooldown: this.emergencyCooldown,
       record: this.record,
       outcome: this.outcome,
+      powers: this.powers.save(),
     }
     return { mode: REAL_LIFE, state: encode(state, { classes: CLASSES }) }
   }
@@ -145,6 +158,7 @@ export class RealWorld {
       working: null,
       scan: null,
       found: null,
+      rings: false,
       arrived: false,
       pending: null,
       tasks: [],
@@ -209,8 +223,10 @@ export class RealWorld {
       player.announced = false
       player.working = null
       player.found = null
+      player.rings = false
       player.emergencies = EMERGENCIES_PER_PLAYER
     })
+    this.powers.begin(players)
     this.record = new RoundRecord(
       players.map(({ id, name, color, outfit, bot, role, special, lover, tasks }) => ({
         id,
@@ -328,6 +344,7 @@ export class RealWorld {
   }
 
   private cool(dt: number): void {
+    this.powers.tick(dt)
     this.emergencyCooldown = Math.max(0, this.emergencyCooldown - dt)
     this.players.forEach((player) => (player.killCooldown = Math.max(0, player.killCooldown - dt)))
   }
@@ -360,6 +377,8 @@ export class RealWorld {
       role,
       special,
       fate: this.fateOf(player),
+      rings: player.rings,
+      poison: this.powers.poisonOf(id),
       lover,
       partners: impostor ? this.all().flatMap((other) => (other.id !== id && other.role === role ? [other.id] : [])) : [],
       killCooldown: impostor ? Math.ceil(killCooldown) : null,
@@ -501,18 +520,37 @@ export class RealWorld {
 
   private attack(killer: RealPlayer, victim: RealPlayer): ScanAnswer {
     if (killer.role !== 'impostor' || victim.role === 'impostor' || killer.killCooldown > 0) return NOTHING
+    if (this.powers.isPoisoned(victim.id)) return NOTHING
     killer.killCooldown = this.settings.killCooldown
-    slay(this.graveyard(), killer.id, victim)
-    this.checkVictory()
+    if (this.powers.foiled(victim)) return NOTHING
+    if (killer.special === 'poisoner') {
+      this.powers.poison(killer, victim, this.settings.poisonSeconds)
+      return { kind: 'poisoned' }
+    }
+    this.murder(killer.id, victim)
+    // The killer touches their shoulder: a sound would point at them.
+    victim.rings = false
     return { kind: 'killed' }
+  }
+
+  private murder(killerId: string, victim: RealPlayer): void {
+    slay(this.graveyard(), killerId, victim)
+    this.checkVictory()
+  }
+
+  // The phase as the rules shared with the 3D game know it.
+  private sharedPhase(): Phase {
+    if (this.phase === 'lobby' || this.phase === 'playing' || this.phase === 'ended') return this.phase
+    return 'meeting'
   }
 
   private graveyard(): Graveyard<RealPlayer> {
     return {
-      phase: this.phase === 'playing' ? 'playing' : 'meeting',
+      phase: this.sharedPhase(),
       players: this.players,
       record: this.record,
       fallen: (victim) => {
+        victim.rings = true
         victim.working = null
         victim.found = null
       },

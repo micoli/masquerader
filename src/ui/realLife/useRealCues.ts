@@ -10,7 +10,7 @@ const PULSES = [400, 200, 400, 200, 800]
 
 const ring = (cue: Cue): void => {
   // Unknown to the iPhone, which only rings.
-  navigator.vibrate?.(cue === 'meeting' ? PULSES : 200)
+  navigator.vibrate?.(cue === 'meeting' || cue === 'death' ? PULSES : 200)
   if (cue !== 'meeting') return play(cue)
   CALLS_MS.forEach((delay) => setTimeout(() => play(cue), delay))
 }

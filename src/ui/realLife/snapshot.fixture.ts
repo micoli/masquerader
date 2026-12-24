@@ -67,6 +67,8 @@ const TASKS: RealTaskView[] = [
 export const crewmate: OwnView = {
   role: 'crewmate',
   fate: 'alive',
+  rings: false,
+  poison: null,
   special: null,
   lover: null,
   partners: [],
@@ -77,6 +79,8 @@ export const crewmate: OwnView = {
 export const impostor: OwnView = {
   role: 'impostor',
   fate: 'alive',
+  rings: false,
+  poison: null,
   special: 'poisoner',
   lover: 'p2',
   partners: ['p5'],
