@@ -28,6 +28,8 @@ Use the terms of [GLOSSARY.md](GLOSSARY.md) and avoid the words it lists under `
 
 Run `npm run lint` (`npm run format` fixes), `npm test` and `npm run build` before finishing a change. Tests sit next to the code as `*.test.ts`; a UI component gets a `*.stories.tsx` next to it.
 
+After a deployment, follow [docs/agents/after-deploy.md](docs/agents/after-deploy.md).
+
 ## Dev servers
 
 Pitchfork daemons of [pitchfork.toml](pitchfork.toml), namespace `mq`: `dev`, `lan`, `building-editor`, `glb-viewer`, `storybook`. Start with `pitchfork start mq/<name>` or the pitchfork MCP server; [.claude/launch.json](.claude/launch.json) goes through `tools/pitchfork-preview.sh <daemon> <port> <service>`. Every dev server answers `/healthcheck` with its service name (`tools/healthcheck.ts`); the script starts the daemon when the port is free, stops a node server that answers as another service, forwards the port the preview pane was given (needs `socat`) and follows the daemon logs. A server already running belongs to the user: reuse it, never stop it unless you started it.
