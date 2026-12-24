@@ -17,6 +17,7 @@ export interface RealHostControls {
   backToLobby: () => void
   configure: (changes: Partial<RealSettings>) => void
   remove: (id: string) => void
+  nameSurveyor: (id: string) => void
 }
 
 export type RealSessionState = LibSessionState<RealSnapshot>

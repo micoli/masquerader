@@ -138,3 +138,38 @@
   max-width: 34rem;
   min-height: 3.5rem;
 }
+.real-section label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.real-section input[type="text"],
+.real-section select {
+  width: 100%;
+  min-height: 2.8rem;
+  font-size: 1rem;
+}
+.real-section p {
+  margin: 0;
+}
+.real-notes {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+}
+.real-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.real-station {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 0.5rem;
+  width: 100%;
+  text-align: left;
+}
+.real-station small {
+  color: var(--muted);
+}

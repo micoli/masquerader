@@ -1,12 +1,30 @@
+import type { TaskKind } from '../core/types'
 import { seeded } from '../sim/simulate'
+import { STATION_IDS } from './codes'
 import { RealWorld } from './realWorld'
+import type { Survey } from './survey'
 import type { ScanAnswer } from './types'
+
+const TASKS: TaskKind[] = ['wires', 'levers', 'laser', 'keypad', 'swipe', 'vials', 'mice']
+
+export const [WIRES, LEVERS, LASER, KEYPAD, SWIPE, VIALS, MICE] = STATION_IDS as [string, string, string, string, string, string, string]
+export const [EMERGENCY, BOILER_A, BOILER_B, COMMUNICATIONS] = STATION_IDS.slice(-4) as [string, string, string, string]
+
+// A house where every mechanic works.
+export const HOUSE: Survey = {
+  ...Object.fromEntries(TASKS.map((task, i) => [STATION_IDS[i]!, { room: `Room ${i}`, use: 'task', task }])),
+  [EMERGENCY]: { room: 'Living room', use: 'emergency' },
+  [BOILER_A]: { room: 'Cellar', use: 'boilerA' },
+  [BOILER_B]: { room: 'Attic', use: 'boilerB' },
+  [COMMUNICATIONS]: { room: 'Garage', use: 'communications' },
+}
 
 // A lobby of players p0, p1… where p0 hosts.
 export const house = (players: number, seed = 1): RealWorld => {
   const world = new RealWorld(seeded(seed))
   for (let i = 0; i < players; i++) world.add(`p${i}`, `Player ${i}`)
   world.host = 'p0'
+  world.survey = HOUSE
   return world
 }
 

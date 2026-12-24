@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MIN_PLAYERS } from '../core/config'
 import { BADGES, badgeText, STATION_IDS, stationText } from './codes'
 import { MAX_REAL_PLAYERS, SCAN_ANSWER_SECONDS } from './limits'
-import { house, reload, run, scan } from './realWorld.fixture'
+import { HOUSE, house, reload, run, scan } from './realWorld.fixture'
 
 describe('real-life lobby', () => {
   it('seats up to twelve humans and refuses the next one', () => {
@@ -83,5 +83,47 @@ describe('scans', () => {
     const world = house(4)
     scan(world, 'p1', stationText(STATION_IDS[0]!))
     expect(world.snapshotFor('p2').scan).toBeNull()
+  })
+})
+
+describe('survey of the house', () => {
+  const kitchen = { room: ' Kitchen ', use: 'task', task: 'cups' } as const
+  const station = STATION_IDS[9]!
+
+  it('only listens to the surveyor, who is the host unless they name someone else', () => {
+    const world = house(4)
+    world.act('p1', { kind: 'survey', station, entry: kitchen })
+    expect(world.snapshotFor('p0').survey?.[station]).toBeUndefined()
+    world.nameSurveyor('p1')
+    world.act('p0', { kind: 'survey', station, entry: kitchen })
+    expect(world.snapshotFor('p0').survey?.[station]).toBeUndefined()
+    world.act('p1', { kind: 'survey', station, entry: kitchen })
+    expect(world.snapshotFor('p0').survey?.[station]).toEqual({ ...kitchen, room: 'Kitchen' })
+    world.act('p1', { kind: 'survey', station, entry: null })
+    expect(world.snapshotFor('p0').survey?.[station]).toBeUndefined()
+  })
+
+  it('goes back to the host when the surveyor is gone', () => {
+    const world = house(4)
+    world.nameSurveyor('p1')
+    world.disconnect('p1')
+    world.remove('p1')
+    expect(world.snapshotFor('p0').surveyor).toBe('p0')
+  })
+
+  it('keeps a round from starting in a house without a button, and tells why', () => {
+    const world = house(4)
+    world.survey = {}
+    expect(world.snapshotFor('p0').blockers).toEqual(['emergency', 'tasks'])
+    world.start()
+    expect(world.phase).toBe('lobby')
+  })
+
+  it('cannot change during a round, and is there for the successor', () => {
+    const world = house(4)
+    world.start()
+    world.act('p0', { kind: 'survey', station, entry: kitchen })
+    expect(world.survey).toEqual(HOUSE)
+    expect(reload(world).survey).toEqual(HOUSE)
   })
 })

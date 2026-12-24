@@ -2,6 +2,7 @@ import type { HostGame, HostGameFactory } from '@micoli/p2p-game'
 import { RealWorld } from '../shared/realLife/realWorld'
 import type { RealHostControls, RealProtocol } from './realProtocol'
 import { loadRealSettings, saveRealSettings } from './realSettings'
+import { loadSurvey, saveSurvey } from './surveyStore'
 
 type Hosted = HostGame<RealProtocol>
 
@@ -13,6 +14,7 @@ export class RealGame implements Hosted {
     start: () => this.world.start(),
     backToLobby: () => this.world.backToLobby(),
     remove: (id) => this.world.remove(id),
+    nameSurveyor: (id) => this.world.nameSurveyor(id),
     configure: (changes) => {
       this.world.configure(changes)
       saveRealSettings(this.world.settings)
@@ -34,7 +36,11 @@ export class RealGame implements Hosted {
   holdPlacesBut: Hosted['holdPlacesBut'] = (id) => this.world.holdPlacesBut(id)
   claimHost: Hosted['claimHost'] = (id) => void (this.world.host = id)
   setInput: Hosted['setInput'] = () => {}
-  act: Hosted['act'] = (id, action) => this.world.act(id, action)
+  act: Hosted['act'] = (id, action) => {
+    const { survey } = this.world
+    this.world.act(id, action)
+    if (this.world.survey !== survey) saveSurvey(this.world.survey)
+  }
   snapshotFor: Hosted['snapshotFor'] = (id) => this.world.snapshotFor(id)
   successor: Hosted['successor'] = () => this.world.successor()
   // The players hear each other for real.
@@ -46,6 +52,7 @@ export const realGames: HostGameFactory<RealProtocol, RealGame> = {
   create: () => {
     const game = new RealGame()
     game.world.configure(loadRealSettings())
+    game.world.survey = loadSurvey()
     return game
   },
   restore: (save) => new RealGame(RealWorld.restore(save)),

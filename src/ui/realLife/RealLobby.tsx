@@ -1,6 +1,6 @@
+import { useState } from 'react'
 import { useI18n } from '../../i18n/language'
 import type { RealHostControls } from '../../net/realProtocol'
-import { MIN_PLAYERS } from '../../shared/core/config'
 import { MAX_REAL_PLAYERS } from '../../shared/realLife/limits'
 import type { RealAction, RealSnapshot } from '../../shared/realLife/types'
 import { useIsTouch } from '../common/useIsTouch'
@@ -8,6 +8,8 @@ import { InviteShare } from '../menu/InviteShare'
 import { RealRoster } from './RealRoster'
 import { RealSettingsPanel } from './RealSettingsPanel'
 import { ScanButton } from './ScanButton'
+import { SurveyScreen } from './SurveyScreen'
+import { SurveySection } from './SurveySection'
 import type { Scan } from './useScan'
 
 interface Props {
@@ -19,11 +21,16 @@ interface Props {
   scan: Scan
 }
 
-export const RealLobby = ({ snapshot, code, controls, onRename, scan }: Props) => {
+export const RealLobby = ({ snapshot, code, controls, onAct, onRename, scan }: Props) => {
   const { t } = useI18n()
   const touch = useIsTouch()
   const count = snapshot.roster.length
-  const missing = count < MIN_PLAYERS
+  const [surveying, setSurveying] = useState(false)
+  const { blockers } = snapshot
+
+  if (surveying && snapshot.surveyor === snapshot.selfId) {
+    return <SurveyScreen survey={snapshot.survey ?? {}} onAct={onAct} onClose={() => setSurveying(false)} />
+  }
 
   return (
     <div className="real-page">
@@ -34,12 +41,13 @@ export const RealLobby = ({ snapshot, code, controls, onRename, scan }: Props) =
         <h3>{t.real.playerCount(count, MAX_REAL_PLAYERS)}</h3>
         <RealRoster snapshot={snapshot} onRename={onRename} onRemove={controls?.remove} />
       </section>
+      <SurveySection snapshot={snapshot} onNameSurveyor={controls?.nameSurveyor} onSurvey={() => setSurveying(true)} />
       <RealSettingsPanel settings={snapshot.settings} onChange={controls?.configure} />
       <ScanButton scan={scan} />
       <footer>
         {controls ? (
-          <button className="primary real-main" disabled={missing} onClick={controls.start}>
-            {missing ? t.needPlayers : t.start}
+          <button className="primary real-main" disabled={blockers.length > 0} onClick={controls.start}>
+            {blockers.includes('players') ? t.needPlayers : blockers.length ? t.real.notReady : t.start}
           </button>
         ) : (
           <p className="waiting">{t.waitingHost}</p>
