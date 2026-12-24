@@ -1,7 +1,9 @@
+import { frRealLife } from './realLife/fr'
 import { frRoles } from './roles/fr'
 
 export const fr = {
   title: 'Masquerader',
+  real: frRealLife,
   home: {
     historical: { tagline: 'Au bal masqué, tout le monde ment.', createGame: 'Ouvrir le bal', joinGame: 'Rejoindre le bal' },
     'science-fiction': {

@@ -1,4 +1,4 @@
-import { cleanName } from '../shared/core/world'
+import { cleanName } from '../shared/core/worldIdentity'
 import type { Session } from './session'
 
 // A returning guest gets their seat back under the name it had; the one they just typed wins.

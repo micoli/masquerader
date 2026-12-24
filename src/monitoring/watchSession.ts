@@ -1,8 +1,10 @@
 import * as Sentry from '@sentry/react'
 import type { GameSession } from '../net/gameSession'
 import type { SessionState } from '../net/session'
+import { isRealSnapshot } from '../shared/realLife/types'
 import { device, gameAttributes } from './gameAttributes'
 import { describeMetrics, recordLatency, recordSendRate } from './gameMetrics'
+import { usageOf } from './realUsage'
 import { RoundWatcher } from './roundWatcher'
 
 const LATENCY_EVERY_MS = 10_000
@@ -31,7 +33,8 @@ export const watchSession = (session: GameSession, hosted: boolean, resumed = fa
     migration = null
   }
 
-  const follow = ({ snapshot, error }: SessionState) => {
+  const follow = ({ snapshot: received, error }: SessionState) => {
+    const snapshot = isRealSnapshot(received) ? usageOf(received) : received
     if (error && error !== 'hostAway') endJoining(error)
     if (error === 'hostAway')
       migration ??= Sentry.startInactiveSpan({ name: 'host migration', op: 'game.migration', forceTransaction: true })

@@ -1,6 +1,6 @@
 # 01: Real-life game shell: create, join, rejoin and migrate a game without a 3D world
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 00
 
@@ -18,13 +18,18 @@ This is the prefactoring that every other ticket needs; the real-life world itse
 
 ## Acceptance criteria
 
-- [ ] Home offers a real-life game next to the 3D one, only with `?irl` in the address for now; the choice is fixed once the game is created
-- [ ] The lobby shows the roster, refuses bots and refuses a 13th human
-- [ ] A round cannot start with fewer than 4 players
-- [ ] The snapshot and the save carry the mode; a guest joins with an ordinary invite link
-- [ ] An away player keeps their place without limit; the host can remove them from the lobby
-- [ ] Host migration is on by default; a host who plays on a phone is warned to keep it awake
-- [ ] Rejoin link, away, host migration and resume work for a real-life game, covered through the host-game interface
-- [ ] The 3D game is unchanged and its tests pass
-- [ ] Every player-facing string exists in English and French
-- [ ] Telemetry carries no names, codes or chat
+- [x] Home offers a real-life game next to the 3D one, only with `?irl` in the address for now; the choice is fixed once the game is created
+- [x] The lobby shows the roster, refuses bots and refuses a 13th human
+- [x] A round cannot start with fewer than 4 players
+- [x] The snapshot and the save carry the mode; a guest joins with an ordinary invite link
+- [x] An away player keeps their place without limit; the host can remove them from the lobby
+- [x] Host migration is on by default; a host who plays on a phone is warned to keep it awake
+- [x] Rejoin link, away, host migration and resume work for a real-life game, covered through the host-game interface
+- [x] The 3D game is unchanged and its tests pass
+- [x] Every player-facing string exists in English and French
+- [x] Telemetry carries no names, codes or chat
+
+## Comments
+
+- `src/shared/realLife` holds the world, `src/net/gameModes.ts` tells the two games apart and downloads the mode on demand, `src/ui/screens/PlayScreen.tsx` picks the screen.
+- A guest of a real-life game shows the 3D screen until the first snapshot tells the mode.

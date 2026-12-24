@@ -1,8 +1,10 @@
 import type { Messages } from './fr'
+import { enRealLife } from './realLife/en'
 import { enRoles } from './roles/en'
 
 export const en: Messages = {
   title: 'Masquerader',
+  real: enRealLife,
   home: {
     historical: { tagline: 'At the masked ball, everyone lies.', createGame: 'Open the ball', joinGame: 'Join the ball' },
     'science-fiction': { tagline: 'Aboard the station, everyone lies.', createGame: 'New mission', joinGame: 'Join a mission' },

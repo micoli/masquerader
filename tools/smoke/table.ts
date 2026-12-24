@@ -68,12 +68,20 @@ export const test = base.extend<{ sit: Sit }>({
   },
 })
 
-export const screen = (page: Page, phase: string) => page.locator(`section.screen[data-phase="${phase}"]`)
+export const screen = (page: Page, phase: string) => page.locator(`section[data-phase="${phase}"]`)
 
 export const host = async (page: Page, name: string): Promise<string> => {
   await page.goto('', { waitUntil: 'domcontentloaded' })
   await page.getByRole('textbox', { name: 'Nickname' }).fill(name)
   await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(screen(page, 'lobby')).toBeVisible()
+  return page.url().split('/').pop()!
+}
+
+export const realHost = async (page: Page, name: string): Promise<string> => {
+  await page.goto('?irl', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('textbox', { name: 'Nickname' }).fill(name)
+  await page.locator('.home-card', { hasText: 'Real-life game' }).getByRole('button').click()
   await expect(screen(page, 'lobby')).toBeVisible()
   return page.url().split('/').pop()!
 }

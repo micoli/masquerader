@@ -35,11 +35,13 @@ const drawUniverse = () => UNIVERSES[Math.floor(Math.random() * UNIVERSES.length
 interface Props {
   universe?: Universe
   onCreate: (name: string, code: string) => void
+  // Only given where the real-life mode is offered.
+  onCreateReal?: (name: string, code: string) => void
   onJoin: (name: string, code: string) => void
   onTutorial: (lesson: LessonId) => void
 }
 
-export const Home = ({ universe: forced, onCreate, onJoin, onTutorial }: Props) => {
+export const Home = ({ universe: forced, onCreate, onCreateReal, onJoin, onTutorial }: Props) => {
   const { t } = useI18n()
   const [drawn] = useState(drawUniverse)
   const universe = forced ?? drawn
@@ -75,7 +77,14 @@ export const Home = ({ universe: forced, onCreate, onJoin, onTutorial }: Props) 
         <BlurFocusText text={t.home[universe].tagline} />
       </header>
       <HomePlayerSection name={name} onRename={rename} />
-      <HomeGameSection universe={universe} code={code} onCode={setCode} onCreate={() => onCreate(playerName, createCode())} onJoin={join} />
+      <HomeGameSection
+        universe={universe}
+        code={code}
+        onCode={setCode}
+        onCreate={() => onCreate(playerName, createCode())}
+        onCreateReal={onCreateReal && (() => onCreateReal(playerName, createCode()))}
+        onJoin={join}
+      />
       {hidden ? (
         <button className="link-button" onClick={() => hideTutorial(false)}>
           {t.tutorial.show}

@@ -1,0 +1,84 @@
+.real-life {
+  position: relative;
+  min-height: 100dvh;
+  overflow-y: auto;
+  max-height: 100dvh;
+  background: var(--bg);
+}
+.real-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 4.5rem 1rem 6rem;
+}
+.real-page h2,
+.real-page h3 {
+  margin: 0;
+}
+.real-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.real-section > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.real-section .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+}
+.real-warning {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid #f59e0b;
+  border-radius: var(--radius);
+  background: rgba(245, 158, 11, 0.12);
+}
+.real-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.real-roster li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+.real-roster li.away {
+  opacity: 0.6;
+}
+.real-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.real-player i {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.real-player small {
+  color: var(--muted);
+}
+.real-main {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.15rem;
+}

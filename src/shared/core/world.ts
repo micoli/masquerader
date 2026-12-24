@@ -36,6 +36,7 @@ import { Predictions } from '../rules/predictions'
 import { postRemark } from '../rules/remarks'
 import { RoundRecord } from '../rules/roundRecord'
 import { Sabotage } from '../rules/sabotage'
+import { successorOf } from '../rules/succession'
 import { budgetOf } from '../rules/taskDifficulty'
 import { isVisual } from '../rules/taskKinds'
 import { assignTasks, pointsOf, practice, progressOf, stationOf, type Task, viewOf, workOf } from '../rules/tasks'
@@ -62,7 +63,6 @@ import {
   KILL_RANGE,
   MAX_PLAYERS,
   MIN_PLAYERS,
-  NAME_LENGTH,
   OPENING_KILL_COOLDOWN,
   OPENING_SABOTAGE_COOLDOWN,
   PLAYER_SPEED,
@@ -108,7 +108,7 @@ import type {
   VictoryCause,
   Winner,
 } from './types'
-import { pickColor, wardrobeFor } from './worldIdentity'
+import { cleanName, pickColor, wardrobeFor } from './worldIdentity'
 
 const SPAWN_RADIUS = 2.5
 const SPAWN_RING_SIZE = 10
@@ -187,8 +187,6 @@ export interface Inspected extends Point {
 }
 
 const IDENTITY_CHANGES_KEPT = 5
-
-export const cleanName = (name: unknown): string => String(name).trim().slice(0, NAME_LENGTH)
 
 export class World {
   phase: Phase = 'lobby'
@@ -360,12 +358,9 @@ export class World {
     return { building: this.current.id, state: encode(state, { classes: CLASSES, wiring: { random: this.random }, shared: this.current }) }
   }
 
-  // The human who takes over if the host disappears, when the setting is on: a ghost, then the living who joined first, then a waiting player.
   successor(): string | null {
     if (!this.settings.hostMigration) return null
-    const humans = this.all().filter((p) => !p.bot && p.connected && p.id !== this.host)
-    const rank = (p: Player) => (p.waiting ? 2 : p.alive ? 1 : 0)
-    return humans.sort((a, b) => rank(a) - rank(b))[0]?.id ?? null
+    return successorOf(this.all(), this.host)
   }
 
   nameOf(id: string): string | undefined {

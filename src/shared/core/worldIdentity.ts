@@ -1,3 +1,4 @@
+import { NAME_LENGTH } from './config'
 import { COLORS, SILHOUETTES } from './identity'
 import {
   botWardrobe,
@@ -12,10 +13,11 @@ import {
   TINT_IDS,
   type Wardrobe,
 } from './outfit'
-import type { Player } from './player'
+
+export const cleanName = (name: unknown): string => String(name).trim().slice(0, NAME_LENGTH)
 
 // The colour is the identity of a player: the preferred one if free, else the one already worn, else any free one.
-export const pickColor = (players: Player[], random: () => number, preferred: string | null, self?: Player): string => {
+export const pickColor = <P extends { color: string }>(players: P[], random: () => number, preferred: string | null, self?: P): string => {
   const used = new Set(players.filter((p) => p !== self).map((p) => p.color))
   if (preferred && !used.has(preferred)) return preferred
   if (self && !used.has(self.color)) return self.color

@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/language'
 import { watchSession } from '../monitoring/watchSession'
 import { claimName } from '../net/claimName'
+import { type GameMode, loadRealLife } from '../net/gameModes'
 import { GameSession } from '../net/gameSession'
 import type { Replica, Session, Transport } from '../net/session'
 import { createTrysteroTransport, loadSavedGame, type SavedGame, savedGames } from '../net/session'
 import type { Snapshot } from '../shared/core/types'
+import { isRealSave, REAL_LIFE } from '../shared/realLife/types'
 import type { LessonId } from '../shared/tutorial/lesson'
 import { VoiceChat } from './audio/voiceChat'
 import { savedGameCode } from './common/hostedGame'
@@ -16,10 +18,13 @@ import { loadDress, loadPlayerName, loadPlayerToken, savePlayerToken } from './c
 import { useWakeLock } from './common/useWakeLock'
 import { DebugGrid } from './debug/DebugGrid'
 import { debugParams } from './debug/debugParams'
-import { GameScreen } from './screens/GameScreen'
 import { Home } from './screens/Home'
+import { PlayScreen } from './screens/PlayScreen'
 import { ResumePrompt } from './screens/ResumePrompt'
 import { TutorialScreen } from './tutorial/TutorialScreen'
+
+// The real-life mode is not open to everyone yet.
+const offersRealLife = new URLSearchParams(location.search).has('irl')
 
 const debugPlayers = Number(debugParams.get('debug'))
 
@@ -28,6 +33,7 @@ interface Game {
   voice: VoiceChat | undefined
   code: string
   hosting: boolean
+  realLife: boolean
   rejoin?: string
   unwatch: () => void
 }
@@ -36,7 +42,7 @@ const namesOf = (snapshot: Snapshot) => Object.fromEntries(snapshot.roster.map((
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
 
-const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame): Game => {
+const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame, kind: GameMode = '3d'): Game => {
   const transport = createTrysteroTransport(code)
   const token = loadPlayerToken(code)
   const arrival = { name, token, dress: loadDress() }
@@ -45,18 +51,19 @@ const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame): Ga
     mode === 'join'
       ? GameSession.join(transport, arrival)
       : mode === 'host'
-        ? GameSession.host(transport, arrival, persist)
+        ? GameSession.host(transport, arrival, persist, kind)
         : GameSession.resume(transport, arrival, mode, persist)
   const hosting = mode !== 'join'
   const unwatch = watchSession(session, hosting, typeof mode === 'object')
-  return { code, hosting, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch }
+  const realLife = kind === REAL_LIFE || (typeof mode === 'object' && isRealSave(mode.replica.game))
+  return { code, hosting, realLife, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch }
 }
 
-const hostGame = (code: string, name: string): Game => {
+const hostGame = (code: string, name: string, kind?: GameMode): Game => {
   void savedGames.clear(code)
   rememberCode(code)
   saveLastGame()
-  return play(code, name, 'host')
+  return play(code, name, 'host', kind)
 }
 
 const joinGame = (code: string, name: string): Game => {
@@ -85,6 +92,7 @@ export const App = () => {
   const { t } = useI18n()
   const netDebug = useNetDebug()
   const netLabels = { title: t.netOverlayTitle, none: t.netNone, direct: t.netDirect, relayed: t.netRelayed, hops: t.netHops }
+  const [unavailable, setUnavailable] = useState(false)
   const [resumable, setResumable] = useState<SavedGame | null>(null)
   const [lesson, setLesson] = useState<LessonId | null>(null)
   useWakeLock(Boolean(game || lesson))
@@ -131,13 +139,23 @@ export const App = () => {
 
   if (tutorial && !game) return tutorial
 
+  // The mode is downloaded before the game exists, which it cannot do without.
+  const withRealLife = (then: () => void) => {
+    setUnavailable(false)
+    loadRealLife().then(then, () => setUnavailable(true))
+  }
+
   if (!game) {
     return (
-      <Home
-        onCreate={(name, code) => setGame(hostGame(code, name))}
-        onJoin={(name, code) => setGame(joinTypedGame(code, name))}
-        onTutorial={setLesson}
-      />
+      <>
+        <Home
+          onCreate={(name, code) => setGame(hostGame(code, name))}
+          onJoin={(name, code) => setGame(joinTypedGame(code, name))}
+          onCreateReal={offersRealLife ? (name, code) => withRealLife(() => setGame(hostGame(code, name, REAL_LIFE))) : undefined}
+          onTutorial={setLesson}
+        />
+        {unavailable && <p className="notice">{t.real.loadFailed}</p>}
+      </>
     )
   }
 
@@ -154,11 +172,13 @@ export const App = () => {
     setGame(null)
   }
 
-  const resume = (saved: SavedGame) => {
+  const restart = (saved: SavedGame) => {
     close()
     rememberCode(game.code)
     setGame(play(game.code, loadPlayerName(), saved))
   }
+
+  const resume = (saved: SavedGame) => (isRealSave(saved.replica.game) ? withRealLife(() => restart(saved)) : restart(saved))
 
   const discard = () => {
     void savedGames.clear(game.code)
@@ -167,7 +187,8 @@ export const App = () => {
 
   return (
     <main className="fullscreen">
-      <GameScreen
+      <PlayScreen
+        realLife={game.realLife}
         session={game.session}
         voice={game.voice}
         code={game.code}
@@ -178,6 +199,7 @@ export const App = () => {
         onQuit={quit}
       />
       {tutorial && <div className="tutorial-overlay">{tutorial}</div>}
+      {unavailable && <p className="notice">{t.real.loadFailed}</p>}
       {netDebug && <NetOverlay session={game.session} namesOf={namesOf} labels={netLabels} />}
       {resumable && !game.hosting && <ResumePrompt session={game.session} onResume={() => resume(resumable)} onDiscard={discard} />}
     </main>

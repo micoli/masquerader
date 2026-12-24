@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ignoreHeldKeys, readKeyboard } from '../../game/input'
 import { GameRenderer } from '../../game/renderer'
 import { useI18n } from '../../i18n/language'
+import { isRealState } from '../../net/gameModes'
 import type { Session, SessionState } from '../../net/session'
 import { BUILDINGS, type Building } from '../../shared/building/building'
 import { locate, spots } from '../../shared/building/locate'
@@ -177,6 +178,8 @@ export const GameScreen = ({ session, voice, code, rejoin, active, shareable, go
     renderer.setTaskLabel(labelRef.current)
     rendererRef.current = renderer
     const unsubscribe = session.subscribe((next) => {
+      // This screen is about to be replaced by the one of the real-life mode.
+      if (isRealState(next)) return
       if (next.snapshot) renderer.update(next.snapshot)
       setState((current) => (sameSessionState(current, next) ? current : next))
     })

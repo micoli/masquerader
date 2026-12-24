@@ -18,7 +18,7 @@ import { RejoinDialog } from './RejoinDialog'
 interface Props {
   rejoin?: string
   voice?: VoiceChat
-  voiceChat: VoiceChatState
+  voiceChat?: VoiceChatState
   outfit?: OutfitAccess
   onQuit?: () => void
 }
@@ -64,9 +64,9 @@ export const TopMenu = ({ rejoin, voice, voiceChat, outfit, onQuit }: Props) => 
               <BusVolume bus="sfx" label={t.volumeEffects} />
             </>
           )}
-          {voice && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
-          {voice && voiceChat.enabled && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
-          {voice && voiceChat.enabled && <VoiceVolume voice={voice} />}
+          {voice && voiceChat && <VoiceToggle enabled={voiceChat.enabled} onToggle={voiceChat.toggle} />}
+          {voice && voiceChat?.enabled && <VoiceModeSwitch mode={voiceChat.mode} onToggle={voiceChat.toggleMode} />}
+          {voice && voiceChat?.enabled && <VoiceVolume voice={voice} />}
           {rejoin && (
             <button
               onClick={() => {
