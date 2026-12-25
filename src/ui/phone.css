@@ -74,6 +74,41 @@
   }
 }
 
+/* Tablets only: a thumb travels further there, and often lands beside the pad. */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 521px) {
+  .touch-pad {
+    width: 13rem;
+    height: 13rem;
+  }
+  .touch-pad::before {
+    content: "";
+    position: absolute;
+    inset: -2rem;
+    border-radius: 50%;
+  }
+  .touch-pad i {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .voice-panel {
+    bottom: 15rem;
+  }
+  .notebook,
+  .task-list.practice {
+    bottom: 18rem;
+  }
+}
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 521px) and (orientation: portrait) {
+  .tutorial-panel:not([data-meeting]) {
+    bottom: 15rem;
+  }
+}
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 521px) and (orientation: landscape) {
+  .tutorial-panel:not([data-meeting]) {
+    width: min(34rem, calc(100% - 32rem));
+  }
+}
+
 /* The window comes above the menu and the room, which would hide its title and its cross. */
 @container (max-width: 600px) or (max-height: 480px) {
   .task-modal {
