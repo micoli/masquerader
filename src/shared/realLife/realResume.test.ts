@@ -97,6 +97,28 @@ const SCENES: Record<string, () => RealWorld> = {
 
 const views = (world: RealWorld) => world.snapshotFor('p0').roster.map(({ id }) => world.snapshotFor(id))
 
+// Whatever its host knows, the screen of a device without a place can be seen by everyone.
+describe('the snapshot of a device without a place', () => {
+  it.each(Object.entries(SCENES))('tells no role, task nor fate during: %s', (name, scene) => {
+    const world = scene()
+    const snapshot = world.snapshotFor('host')
+    const { roster, phase, seconds, pause } = world.snapshotFor('p0')
+    expect(snapshot).toMatchObject({ own: null, open: null, found: null, call: null, meeting: null, scan: null, progress: 0 })
+    expect(snapshot).toMatchObject({ phase, pause, roster: roster.map((player) => ({ ...player, dead: false })) })
+    expect(snapshot.outcome?.summary.players ?? []).toEqual([])
+    if (name !== 'discussion' && name !== 'vote') expect(snapshot.seconds).toBe(seconds)
+    if (phase === 'meeting') expect(snapshot.seconds).toBe(world.snapshotFor('p0').meeting?.seconds)
+  })
+
+  it('hides a death that the players know of', () => {
+    const world = called()
+    const ejected = guestOf(world, 1)
+    holdMeeting(world, ejected)
+    expect(world.snapshotFor('p0').roster.find(({ id }) => id === ejected)?.dead).toBe(true)
+    expect(world.snapshotFor('host').roster.some(({ dead }) => dead)).toBe(false)
+  })
+})
+
 describe('a real-life game taken over by another host', () => {
   it.each(Object.entries(SCENES))('goes on identically from: %s', (_, scene) => {
     const world = scene()

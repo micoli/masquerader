@@ -190,8 +190,8 @@ export interface RealSnapshot {
   meetingPoint: string | null
   // The answer to the player's last scan.
   scan: ScanView | null
-  // Who froze the round.
-  pause: { by: string } | null
+  // Who froze the round, null for a host without a place.
+  pause: { by: string | null } | null
 }
 
 export interface RealSave {

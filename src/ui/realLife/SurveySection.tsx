@@ -13,6 +13,7 @@ export const SurveySection = ({ snapshot, onNameSurveyor, onSurvey }: Props) => 
   const stations = Object.values(survey ?? {})
   const tasks = stations.filter(({ use }) => use === 'task').length
   const notes = [
+    !surveyor && !!onNameSurveyor && !stations.length && t.real.nameSurveyor,
     blockers.includes('emergency') && t.real.missingEmergency,
     blockers.includes('tasks') && t.real.missingTasks,
     warnings.includes('crowded') && t.real.crowded,

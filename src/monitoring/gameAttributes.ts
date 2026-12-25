@@ -39,11 +39,16 @@ export const endAttributes = (snapshot: Snapshot): Attributes => {
   const summary = snapshot.summary
   if (!summary) return { winner: snapshot.winner ?? 'none' }
   const total = (count: (player: PlayerSummary) => number) => summary.players.reduce((sum, player) => sum + count(player), 0)
-  return {
+  const round = {
     winner: snapshot.winner ?? 'none',
     cause: summary.cause,
     durationSeconds: Math.round(summary.duration),
     progress: summary.progress,
+  }
+  // A host without a place is not told who did what.
+  if (!summary.players.length) return round
+  return {
+    ...round,
     kills: total((player) => player.kills),
     sabotages: total((player) => player.sabotages),
     vents: total((player) => player.vents),

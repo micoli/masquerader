@@ -15,6 +15,8 @@ export interface RealProtocol extends Protocol {
 export interface RealHostControls {
   start: () => void
   backToLobby: () => void
+  // For a host without a place, who cannot act as a player.
+  pause: () => void
   resume: () => void
   configure: (changes: Partial<RealSettings>) => void
   remove: (id: string) => void

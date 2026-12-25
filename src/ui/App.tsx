@@ -39,10 +39,10 @@ const namesOf = (snapshot: Snapshot) => Object.fromEntries(snapshot.roster.map((
 
 const voiceOf = (transport: Transport) => (transport.media ? new VoiceChat(transport.media) : undefined)
 
-const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame, kind: GameMode = '3d'): Game => {
+const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame, kind: GameMode = '3d', seatless = false): Game => {
   const transport = createTrysteroTransport(code)
   const token = loadPlayerToken(code)
-  const arrival = { name, token, dress: loadDress() }
+  const arrival = { name, token, dress: loadDress(), ...(seatless ? { seatless } : {}) }
   const persist = (replica: Replica, selfId: string) => void savedGames.save(code, { replica, selfId, savedAt: Date.now() })
   const session =
     mode === 'join'
@@ -56,11 +56,11 @@ const play = (code: string, name: string, mode: 'host' | 'join' | SavedGame, kin
   return { code, hosting, realLife, session, voice: voiceOf(transport), rejoin: rejoinUrl(code, token), unwatch }
 }
 
-const hostGame = (code: string, name: string, kind?: GameMode): Game => {
+const hostGame = (code: string, name: string, kind?: GameMode, seatless?: boolean): Game => {
   void savedGames.clear(code)
   rememberCode(code)
   saveLastGame()
-  return play(code, name, 'host', kind)
+  return play(code, name, 'host', kind, seatless)
 }
 
 const joinGame = (code: string, name: string): Game => {
@@ -148,7 +148,7 @@ export const App = () => {
         <Home
           onCreate={(name, code) => setGame(hostGame(code, name))}
           onJoin={(name, code) => setGame(joinTypedGame(code, name))}
-          onCreateReal={(name, code) => withRealLife(() => setGame(hostGame(code, name, REAL_LIFE)))}
+          onCreateReal={(name, code, seatless) => withRealLife(() => setGame(hostGame(code, name, REAL_LIFE, seatless)))}
           onTutorial={setLesson}
         />
         {unavailable && <p className="notice">{t.real.loadFailed}</p>}

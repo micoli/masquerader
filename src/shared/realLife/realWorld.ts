@@ -66,7 +66,8 @@ interface Repairs {
 }
 
 interface Pause {
-  by: string
+  // Null for a host without a place.
+  by: string | null
 }
 
 interface RealWorldState {
@@ -302,9 +303,10 @@ export class RealWorld {
   }
 
   // Whoever is in the round can freeze it at once: a doorbell or an injury does not wait.
-  private halt(player: RealPlayer): void {
-    if (this.pause || player.waiting || this.phase === 'lobby' || this.phase === 'ended') return
-    this.pause = { by: player.id }
+  halt(by: string | null): void {
+    if (this.pause || this.phase === 'lobby' || this.phase === 'ended') return
+    this.pause = { by }
+    this.revision++
     this.players.forEach((other) => (other.working = null))
   }
 
@@ -322,7 +324,7 @@ export class RealWorld {
     this.revision++
     if (action.kind === 'rename') return void (player.name = cleanName(action.name) || player.name)
     if (action.kind === 'scan') return this.scan(player, action.text)
-    if (action.kind === 'pause') return this.halt(player)
+    if (action.kind === 'pause') return player.waiting ? undefined : this.halt(id)
     if (this.pause) return
     if (action.kind === 'completeTask') return this.completeTask(player, action.id)
     if (action.kind === 'closeTask') return void (player.working = null)
@@ -351,6 +353,24 @@ export class RealWorld {
 
   snapshotFor(selfId: string): RealSnapshot {
     const self = this.players.get(selfId)
+    const snapshot = this.viewFor(selfId, self)
+    return self ? snapshot : this.neutral(snapshot)
+  }
+
+  // For a device without a place, which people stand around: nothing about anyone's role, tasks or fate.
+  private neutral(snapshot: RealSnapshot): RealSnapshot {
+    const { roster, outcome } = snapshot
+    return {
+      ...snapshot,
+      roster: roster.map((player) => ({ ...player, dead: false })),
+      seconds: this.meeting ? this.meeting.viewFor('', false).seconds : snapshot.seconds,
+      call: null,
+      progress: 0,
+      outcome: outcome && { ...outcome, summary: { ...outcome.summary, players: [] } },
+    }
+  }
+
+  private viewFor(selfId: string, self: RealPlayer | undefined): RealSnapshot {
     return {
       mode: REAL_LIFE,
       phase: this.phase,

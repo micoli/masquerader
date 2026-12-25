@@ -11,6 +11,7 @@ export const realCuesBetween = (before: RealSnapshot, after: RealSnapshot): Cue[
   if (before.pause && !after.pause && !ended && after.phase !== 'lobby') return ['start']
   if (before.phase !== after.phase) {
     if (after.phase === 'gathering') return ['meeting']
+    if (after.phase === 'ended' && !after.own && !after.outcome?.summary.players.length) return []
     if (after.phase === 'ended') return [hasWon(after) ? 'win' : 'defeat']
     return after.phase === 'reveal' ? ['start'] : []
   }

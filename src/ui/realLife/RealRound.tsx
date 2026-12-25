@@ -35,7 +35,7 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
   if (pause) {
     return (
       <div className="real-page">
-        <PauseCard name={nameOf(pause.by)} onResume={controls?.resume} />
+        <PauseCard name={pause.by ? nameOf(pause.by) : t.real.theHost} onResume={controls?.resume} />
         <RoundPlayers snapshot={snapshot} onRemove={controls?.remove} />
         {controls && <BackToLobbyButton message={t.confirmInterruptRound} onBack={controls.backToLobby} />}
       </div>

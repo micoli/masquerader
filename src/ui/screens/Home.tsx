@@ -35,8 +35,8 @@ const drawUniverse = () => UNIVERSES[Math.floor(Math.random() * UNIVERSES.length
 interface Props {
   universe?: Universe
   onCreate: (name: string, code: string) => void
-  // Only given where the real-life mode is offered.
-  onCreateReal: (name: string, code: string) => void
+  // Without a place, the device hosts the game and nobody plays on it.
+  onCreateReal: (name: string, code: string, seatless: boolean) => void
   onJoin: (name: string, code: string) => void
   onTutorial: (lesson: LessonId) => void
 }
@@ -82,7 +82,7 @@ export const Home = ({ universe: forced, onCreate, onCreateReal, onJoin, onTutor
         code={code}
         onCode={setCode}
         onCreate={() => onCreate(playerName, createCode())}
-        onCreateReal={() => onCreateReal(playerName, createCode())}
+        onCreateReal={(seatless) => onCreateReal(playerName, createCode(), seatless)}
         onJoin={join}
       />
       {hidden ? (

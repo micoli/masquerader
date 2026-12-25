@@ -29,7 +29,7 @@ export const RealLobby = ({ snapshot, code, controls, onAct, onRename, scan }: P
   const count = snapshot.roster.length
   const [surveying, setSurveying] = useState(false)
   const { blockers } = snapshot
-  const badge = snapshot.roster.find(({ id }) => id === snapshot.selfId)?.badge
+  const self = snapshot.roster.find(({ id }) => id === snapshot.selfId)
 
   const label = () => {
     if (blockers.includes('players')) return t.needPlayers
@@ -45,17 +45,18 @@ export const RealLobby = ({ snapshot, code, controls, onAct, onRename, scan }: P
     <div className="real-page">
       <h2>{t.real.lobby}</h2>
       {controls && touch && <p className="real-warning">{t.real.keepAwake}</p>}
+      {!self && <p>{controls ? t.real.unseated : t.real.watching}</p>}
       <InviteShare code={code} />
       <section className="real-section">
         <h3>{t.real.playerCount(count, MAX_REAL_PLAYERS)}</h3>
         <RealRoster snapshot={snapshot} onRename={onRename} onRemove={controls?.remove} />
       </section>
-      {!badge && <p className="real-warning">{t.real.scanYourBadge}</p>}
+      {self && !self.badge && <p className="real-warning">{t.real.scanYourBadge}</p>}
       <SurveySection snapshot={snapshot} onNameSurveyor={controls?.nameSurveyor} onSurvey={() => setSurveying(true)} />
       <RealSettingsPanel settings={snapshot.settings} onChange={controls?.configure} />
       <RealRolesPanel settings={snapshot.settings} onChange={controls?.configure} />
       <HouseRules />
-      <ScanButton scan={scan} />
+      {self && <ScanButton scan={scan} />}
       <footer>
         {controls ? (
           <button className="primary real-main" disabled={blockers.length > 0} onClick={controls.start}>

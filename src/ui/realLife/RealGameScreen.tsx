@@ -3,6 +3,7 @@ import type { RealSession } from '../../net/realProtocol'
 import type { RealAction } from '../../shared/realLife/types'
 import { savePlayerName } from '../common/storage'
 import { TopMenu } from '../menu/TopMenu'
+import { NeutralRound } from './NeutralRound'
 import { RealLobby } from './RealLobby'
 import { RealNotice } from './RealNotice'
 import { RealRound } from './RealRound'
@@ -24,6 +25,7 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
   const { snapshot } = state
   const scan = useScan(session, state)
   const { controls } = session
+  const seated = !!snapshot?.roster.some(({ id }) => id === snapshot.selfId)
   useRealCues(snapshot)
   const act = useCallback((action: RealAction) => session.act(action), [session])
   const rename = useCallback(
@@ -40,7 +42,8 @@ export const RealGameScreen = ({ session, code, rejoin, onQuit }: Props) => {
       {snapshot?.phase === 'lobby' && (
         <RealLobby snapshot={snapshot} code={code} controls={controls} onAct={act} onRename={rename} scan={scan} />
       )}
-      {snapshot && snapshot.phase !== 'lobby' && <RealRound snapshot={snapshot} controls={controls} scan={scan} onAct={act} />}
+      {snapshot && snapshot.phase !== 'lobby' && !seated && <NeutralRound snapshot={snapshot} controls={controls} />}
+      {snapshot && snapshot.phase !== 'lobby' && seated && <RealRound snapshot={snapshot} controls={controls} scan={scan} onAct={act} />}
       {snapshot?.open && <StationWindow open={snapshot.open} onAct={act} />}
       <RealNotice state={state} />
     </section>

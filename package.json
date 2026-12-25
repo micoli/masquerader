@@ -22,7 +22,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@micoli/p2p-game": "git+https://github.com/micoli/p2p-game.git#v0.1.4",
+    "@micoli/p2p-game": "git+https://github.com/micoli/p2p-game.git#v0.1.5",
     "@sentry/react": "^11.26.0",
     "howler": "^2.2.4",
     "qr-scanner": "^1.4.2",

@@ -75,16 +75,15 @@ export const screen = (page: Page, phase: string) => page.locator(`section[data-
 export const host = async (page: Page, name: string): Promise<string> => {
   await page.goto('', { waitUntil: 'domcontentloaded' })
   await page.getByRole('textbox', { name: 'Nickname' }).fill(name)
-  // The second one creates a real-life game.
-  await page.getByRole('button', { name: 'Create', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
   await expect(screen(page, 'lobby')).toBeVisible()
   return page.url().split('/').pop()!
 }
 
-export const realHost = async (page: Page, name: string): Promise<string> => {
+export const realHost = async (page: Page, name: string, choice = 'Host and play'): Promise<string> => {
   await page.goto('', { waitUntil: 'domcontentloaded' })
   await page.getByRole('textbox', { name: 'Nickname' }).fill(name)
-  await page.locator('.home-card', { hasText: 'Real-life game' }).getByRole('button').click()
+  await page.getByRole('button', { name: choice }).click()
   await expect(screen(page, 'lobby')).toBeVisible()
   return page.url().split('/').pop()!
 }

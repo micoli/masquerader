@@ -19,22 +19,29 @@ export const HOUSE: Survey = {
 // A lobby in a house already surveyed, where everyone wears their badge: the first seat hosts and has badge 1.
 export const gather = async (pages: Page[], settings: Partial<RealSettings>): Promise<void> => {
   const [host, ...guests] = pages as [Page, ...Page[]]
-  await host.addInitScript(
+  await furnish(host, settings)
+  const code = await realHost(host, 'Player 1')
+  await Promise.all(guests.map((guest, i) => join(guest, `Player ${i + 2}`, code)))
+  await wearBadges(pages)
+}
+
+// The survey and the settings the host's device remembers from another evening.
+export const furnish = (host: Page, settings: Partial<RealSettings>): Promise<unknown> =>
+  host.addInitScript(
     ([survey, chosen]) => {
       localStorage.setItem('realLifeSurvey', survey!)
       localStorage.setItem('realHostSettings', chosen!)
     },
     [JSON.stringify(HOUSE), JSON.stringify(settings)],
   )
-  const code = await realHost(host, 'Player 1')
-  await Promise.all(guests.map((guest, i) => join(guest, `Player ${i + 2}`, code)))
-  await Promise.all(
+
+export const wearBadges = (pages: Page[]): Promise<unknown> =>
+  Promise.all(
     pages.map(async (page, i) => {
       await scanCode(page, badgeText(BADGES[i]!))
       await expect(page.locator('.real-toast')).toHaveText(`Badge ${i + 1} is yours.`)
     }),
   )
-}
 
 export const pagesOf = (seats: Seat[]): Page[] => seats.map(({ page }) => page)
 

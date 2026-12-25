@@ -114,6 +114,7 @@ export const meeting = (overrides: Partial<RealMeetingView> = {}): RealMeetingVi
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 
 export const realControls = {
+  pause: () => {},
   resume: () => {},
   start: () => {},
   backToLobby: () => {},

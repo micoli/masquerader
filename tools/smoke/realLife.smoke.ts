@@ -1,7 +1,20 @@
 import type { Page } from '@playwright/test'
 import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import { scanCode } from './camera'
-import { doTask, everyone, gather, pagesOf, playKeypad, progressOf, rolesOf, sabotageBoiler, secretOf, shot } from './house'
+import {
+  doTask,
+  everyone,
+  furnish,
+  gather,
+  pagesOf,
+  playKeypad,
+  progressOf,
+  rolesOf,
+  sabotageBoiler,
+  secretOf,
+  shot,
+  wearBadges,
+} from './house'
 import { expect, join, realHost, test } from './table'
 
 test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not deployed yet')
@@ -157,4 +170,37 @@ test('goes on with the successor when the host disappears during a round', async
   await expect(successor.getByRole('dialog')).toContainText('It counts as a desertion')
   await successor.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
   await expect(successor.locator('.real-roster li.away')).toHaveCount(0)
+})
+
+test('is held by a device that does not play', async ({ sit }) => {
+  test.setTimeout(240_000)
+  const seats = await Promise.all(['desktop', 'a', 'b', 'c', 'd'].map(sit))
+  const [desktop, ...phones] = pagesOf(seats) as [Page, ...Page[]]
+  await furnish(desktop, { scatterSeconds: 15 })
+  const code = await realHost(desktop, 'Desktop', 'Host without playing')
+  await expect(desktop.getByText('without playing it')).toBeVisible()
+  await Promise.all(phones.map((phone, i) => join(phone, `Player ${i + 1}`, code)))
+  await expect(desktop.locator('.real-roster li')).toHaveCount(4)
+  await wearBadges(phones)
+  await shot(desktop, 'desktop-lobby')
+  await desktop.getByRole('button', { name: 'Start the round' }).click()
+  await everyone([desktop, ...phones], 'reveal')
+  await expect(desktop.getByRole('button', { name: 'Hold to see my role' })).toHaveCount(0)
+  await everyone([desktop, ...phones], 'playing')
+  await shot(desktop, 'desktop-round')
+  await desktop.getByRole('button', { name: 'Pause' }).click()
+  await expect(phones[0]!.getByText('The host asked for a pause.')).toBeVisible()
+  await desktop.getByRole('button', { name: 'Resume the game' }).click()
+  await everyone([desktop, ...phones], 'scatter')
+
+  await desktop.waitForTimeout(REPLICA_MS)
+  const invite = desktop.url()
+  // Any address without the game: a blank page has neither storage nor camera.
+  await desktop.goto('title.png')
+  const running = (page: Page) => page.getByRole('button', { name: 'Back to lobby' }).isVisible()
+  await expect.poll(async () => (await Promise.all(phones.map(running))).filter(Boolean).length, { timeout: 60_000 }).toBe(1)
+  await desktop.goto(invite)
+  await expect(desktop.getByText('This device does not play.')).toBeVisible({ timeout: 60_000 })
+  await expect(desktop.getByRole('button', { name: 'Back to lobby' })).toHaveCount(0)
+  await shot(desktop, 'desktop-back')
 })

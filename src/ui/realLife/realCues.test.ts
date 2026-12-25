@@ -30,6 +30,11 @@ describe('sounds of a real-life round', () => {
     expect(realCuesBetween(paused, { ...playing, phase: 'lobby' })).toEqual([])
   })
 
+  it('ends quietly on a device without a place', () => {
+    const neutral = { ...playing, own: null }
+    expect(realCuesBetween(neutral, { ...neutral, phase: 'ended' })).toEqual([])
+  })
+
   it('tells that the vote opens, and its result', () => {
     const [talk, vote, result] = [
       meeting({ stage: 'discussion' }),

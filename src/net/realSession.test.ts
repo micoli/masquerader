@@ -39,11 +39,11 @@ describe('sessions of a real-life game', () => {
     return follow(session)
   }
 
-  const hostOf = (hub: LocalHub) =>
+  const hostOf = (hub: LocalHub, seatless = false) =>
     keep(
       GameSession.host(
         hub.connect('host'),
-        arrivalOf('Host'),
+        { ...arrivalOf('Host'), ...(seatless ? { seatless } : {}) },
         (replica, selfId) => (saved = structuredClone({ replica, selfId, savedAt: 0 })),
         'real',
       ),
@@ -137,6 +137,44 @@ describe('sessions of a real-life game', () => {
     const again = joinAs(hub, 'Bob', 'other-phone')
     await wait(500)
     expect(again.snapshot()).toMatchObject({ selfId, phase: 'playing', own: { role: own!.role, tasks: own!.tasks } })
+  })
+
+  it('is run by a device without a place, until a player takes over', async () => {
+    const hub = new LocalHub()
+    const host = hostOf(hub, true)
+    const guests = ['Ann', 'Bob', 'Cid', 'Dan'].map((name) => joinAs(hub, name))
+    await wait(500)
+    expect(host.snapshot()).toMatchObject({ selfId: 'host', surveyor: null, successor: 'player-1' })
+    expect(host.snapshot().roster.map(({ name }) => name)).toEqual(['Ann', 'Bob', 'Cid', 'Dan'])
+
+    const controls = asRealSession(host.session).controls!
+    controls.nameSurveyor('player-1')
+    Object.entries(HOUSE).forEach(([station, entry]) => asRealSession(guests[0]!.session).act({ kind: 'survey', station, entry }))
+    guests.forEach(({ session }, i) => asRealSession(session).act({ kind: 'scan', text: badgeText(BADGES[i]!) }))
+    await wait(1500)
+    controls.configure({ scatterSeconds: 15 })
+    expect(host.snapshot().roster.map(({ badge }) => badge)).toEqual([1, 2, 3, 4])
+    controls.start()
+    await wait((REVEAL_SECONDS + 16) * 1000)
+    expect(host.snapshot()).toMatchObject({ phase: 'playing', own: null })
+    controls.pause()
+    await wait(500)
+    expect(guests[2]!.snapshot().pause).toEqual({ by: null })
+    controls.resume()
+    await wait(16_000)
+    const { own } = guests[1]!.snapshot()
+
+    hub.disconnect('host')
+    await wait(HOST_GRACE_MS + 3000)
+    expect(guests[0]!.session.hosting).toBe(true)
+    expect(guests[0]!.snapshot()).toMatchObject({ phase: 'playing', host: 'player-1', own: { fate: 'alive' } })
+    expect(guests[1]!.snapshot().own).toMatchObject({ role: own!.role, tasks: own!.tasks })
+
+    const back = joinAs(hub, 'Host', 'host-again')
+    await wait(1000)
+    expect(back.session.hosting).toBe(false)
+    expect(back.snapshot()).toMatchObject({ selfId: 'host', host: 'player-1', phase: 'playing', own: null })
+    expect(back.snapshot().roster).toHaveLength(4)
   })
 
   it('resumes a saved real-life game with everyone else away', async () => {
