@@ -1,6 +1,6 @@
 # Real-life mode
 
-A way of playing where the players walk through a real house; the phone scans codes and shows the tasks, the role, the notebook and the votes. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the rules shared with the 3D game are in [rules.md](rules.md); the choice of a separate world is in [ADR 0013](adr/0013-real-life-mode-as-a-separate-world.md). Only the printable boards exist so far.
+A way of playing where the players walk through a real house; the phone scans codes and shows the tasks, the role, the notebook and the votes. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the rules shared with the 3D game are in [rules.md](rules.md); the choice of a separate world is in [ADR 0013](adr/0013-real-life-mode-as-a-separate-world.md).
 
 ## Principles
 

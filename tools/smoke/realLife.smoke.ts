@@ -1,10 +1,13 @@
 import type { Page } from '@playwright/test'
 import { BADGES, badgeText, STATION_IDS, stationText } from '../../src/shared/realLife/codes'
 import { scanCode } from './camera'
-import { doTask, everyone, gather, pagesOf, playKeypad, progressOf, rolesOf, sabotageBoiler, shot } from './house'
+import { doTask, everyone, gather, pagesOf, playKeypad, progressOf, rolesOf, sabotageBoiler, secretOf, shot } from './house'
 import { expect, join, realHost, test } from './table'
 
-test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not offered to everyone yet')
+test.skip(!process.env.SMOKE_LOCAL, 'the real-life mode is not deployed yet')
+
+// A successor is sent the game every 10 s.
+const REPLICA_MS = 12_000
 
 test.use({ viewport: { width: 390, height: 780 }, hasTouch: true })
 
@@ -127,4 +130,31 @@ test('plays a round: roles, tasks, a murder, its report, the vote and the end', 
   await host.getByRole('dialog').getByRole('button', { name: 'Back to lobby' }).click()
   await everyone(pages, 'lobby')
   await expect(host.getByRole('button', { name: 'Start the round' })).toBeEnabled()
+})
+
+test('goes on with the successor when the host disappears during a round', async ({ sit }) => {
+  test.setTimeout(240_000)
+  const seats = await Promise.all(['a', 'b', 'c', 'd', 'e'].map(sit))
+  const [host, ...guests] = pagesOf(seats) as [Page, ...Page[]]
+  await gather([host, ...guests], { scatterSeconds: 15 })
+  await host.getByRole('button', { name: 'Start the round' }).click()
+  await everyone(guests, 'reveal')
+  await host.waitForTimeout(REPLICA_MS)
+  const secrets: string[] = []
+  for (const guest of guests) secrets.push(await secretOf(guest))
+  await seats[0]!.leave()
+
+  // The guests join in any order, and the first one takes over.
+  const running = (page: Page) => page.getByRole('button', { name: 'Back to lobby' }).isVisible()
+  const hosts = async () => (await Promise.all(guests.map(running))).filter(Boolean).length
+  await expect.poll(hosts, { timeout: 60_000 }).toBe(1)
+  const successor = guests[(await Promise.all(guests.map(running))).indexOf(true)]!
+  await everyone(guests, 'playing')
+  for (const [i, guest] of guests.entries()) expect((await secretOf(guest)).split('\n')[0]).toBe(secrets[i]!.split('\n')[0])
+  await successor.getByText('Players (away: 1)').click()
+  await shot(successor, 'successor')
+  await successor.getByRole('button', { name: 'Remove' }).click()
+  await expect(successor.getByRole('dialog')).toContainText('It counts as a desertion')
+  await successor.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await expect(successor.locator('.real-roster li.away')).toHaveCount(0)
 })

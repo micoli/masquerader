@@ -11,6 +11,7 @@ import { RealEnd } from './RealEnd'
 import { RealMeeting } from './RealMeeting'
 import { RealTaskList } from './RealTaskList'
 import { ReportDialog } from './ReportDialog'
+import { RoundPlayers } from './RoundPlayers'
 import { SabotageCard } from './SabotageCard'
 import { ScanButton } from './ScanButton'
 import { SecretCard } from './SecretCard'
@@ -35,6 +36,7 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
     return (
       <div className="real-page">
         <PauseCard name={nameOf(pause.by)} onResume={controls?.resume} />
+        <RoundPlayers snapshot={snapshot} onRemove={controls?.remove} />
         {controls && <BackToLobbyButton message={t.confirmInterruptRound} onBack={controls.backToLobby} />}
       </div>
     )
@@ -61,6 +63,7 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
       {sabotage && phase === 'playing' && <SabotageCard sabotage={sabotage} />}
       {active && !own.jammed && <RealTaskList tasks={own.tasks} progress={progress} />}
       {phase === 'playing' && found && <ReportDialog name={nameOf(found)} onAct={onAct} />}
+      {!outcome && <RoundPlayers snapshot={snapshot} onRemove={controls?.remove} />}
       {own && !outcome && (
         <button type="button" onClick={() => onAct({ kind: 'pause' })}>
           ⏸ {t.real.pause}

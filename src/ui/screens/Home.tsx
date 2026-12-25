@@ -36,7 +36,7 @@ interface Props {
   universe?: Universe
   onCreate: (name: string, code: string) => void
   // Only given where the real-life mode is offered.
-  onCreateReal?: (name: string, code: string) => void
+  onCreateReal: (name: string, code: string) => void
   onJoin: (name: string, code: string) => void
   onTutorial: (lesson: LessonId) => void
 }
@@ -82,7 +82,7 @@ export const Home = ({ universe: forced, onCreate, onCreateReal, onJoin, onTutor
         code={code}
         onCode={setCode}
         onCreate={() => onCreate(playerName, createCode())}
-        onCreateReal={onCreateReal && (() => onCreateReal(playerName, createCode()))}
+        onCreateReal={() => onCreateReal(playerName, createCode())}
         onJoin={join}
       />
       {hidden ? (

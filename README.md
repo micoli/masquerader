@@ -16,6 +16,10 @@ Work in progress: roles, kills, meetings, votes, tasks, sabotages, secret passag
 
 The game installs as an app: on an iPhone, open it in Safari, then Share > Add to Home Screen. The smallest supported screen is the iPhone SE (375 × 667 points), in both orientations. Reopening the app within three hours goes back to the game it was in, since iOS often closes apps left in the background.
 
+## Playing in a real house
+
+The home screen also offers a real-life game for 4 to 12 players: everyone walks through a real house with a badge on their back, and the phones scan the codes of the printed boards. See [docs/real-life.md](docs/real-life.md).
+
 ## Development
 
 Requires Node.js 24 or later.

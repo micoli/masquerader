@@ -4,7 +4,7 @@ import { Home } from './Home'
 const meta = {
   title: 'Screens/Home',
   component: Home,
-  args: { onCreate: () => {}, onJoin: () => {}, onTutorial: () => {} },
+  args: { onCreate: () => {}, onCreateReal: () => {}, onJoin: () => {}, onTutorial: () => {} },
 } satisfies Meta<typeof Home>
 
 export default meta

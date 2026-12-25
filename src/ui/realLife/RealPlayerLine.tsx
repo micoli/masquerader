@@ -13,6 +13,7 @@ export const RealPlayerLine = ({ player, snapshot }: Props) => {
     player.id === snapshot.host && t.real.host,
     snapshot.phase === 'lobby' && (player.badge ? t.real.badge(player.badge) : t.real.noBadge),
     player.id === snapshot.successor && '👑',
+    player.dead && snapshot.phase !== 'lobby' && t.real.ghostMark,
     !player.connected && t.real.away,
   ].filter(Boolean)
 

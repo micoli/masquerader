@@ -1,6 +1,6 @@
 # Real-life mode is a separate world without geometry
 
-The real-life mode takes place in a real house: players walk, see each other and talk, and their phones only scan codes. The `World` is built around positions, sight, collisions and doors, none of which exists there. A separate `RealWorld` in `src/shared/irl` knows rooms, stations and players, no coordinates. It is chosen when the game is created, and plugs into the peer-to-peer module as a second `HostGame`, so replication, the saved game and host migration (ADR 0009) are shared with the 3D game. The rules of the mode are in [real-life.md](../real-life.md).
+The real-life mode takes place in a real house: players walk, see each other and talk, and their phones only scan codes. The `World` is built around positions, sight, collisions and doors, none of which exists there. A separate `RealWorld` in `src/shared/realLife` knows rooms, stations and players, no coordinates. It is chosen when the game is created, and plugs into the peer-to-peer module as a second `HostGame`, so replication, the saved game and host migration (ADR 0009) are shared with the 3D game. The rules of the mode are in [real-life.md](../real-life.md).
 
 The codes carry opaque identifiers only: a station code or a back code means nothing without the host's table. Everything aimed at a player is a scan of their back code; a task step is a scan of a station code. Nothing proves that the scanner stands near the code, and the game accepts it: it is played among friends in one house.
 

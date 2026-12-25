@@ -8,7 +8,7 @@ interface Props {
   code: string
   onCode: (code: string) => void
   onCreate: () => void
-  onCreateReal?: () => void
+  onCreateReal: () => void
   onJoin: (event: FormEvent) => void
 }
 
@@ -25,13 +25,11 @@ export const HomeGameSection = ({ universe, code, onCode, onCreate, onCreateReal
             {t.createButton}
           </button>
         </div>
-        {onCreateReal && (
-          <div className="home-card">
-            <h3>{t.real.create}</h3>
-            <p>{t.real.createNote}</p>
-            <button onClick={onCreateReal}>{t.createButton}</button>
-          </div>
-        )}
+        <div className="home-card">
+          <h3>{t.real.create}</h3>
+          <p>{t.real.createNote}</p>
+          <button onClick={onCreateReal}>{t.createButton}</button>
+        </div>
         <form className="home-card" onSubmit={onJoin}>
           <h3>{t.home[universe].joinGame}</h3>
           <div className="inline-field">

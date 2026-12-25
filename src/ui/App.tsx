@@ -23,9 +23,6 @@ import { PlayScreen } from './screens/PlayScreen'
 import { ResumePrompt } from './screens/ResumePrompt'
 import { TutorialScreen } from './tutorial/TutorialScreen'
 
-// The real-life mode is not open to everyone yet.
-const offersRealLife = new URLSearchParams(location.search).has('irl')
-
 const debugPlayers = Number(debugParams.get('debug'))
 
 interface Game {
@@ -151,7 +148,7 @@ export const App = () => {
         <Home
           onCreate={(name, code) => setGame(hostGame(code, name))}
           onJoin={(name, code) => setGame(joinTypedGame(code, name))}
-          onCreateReal={offersRealLife ? (name, code) => withRealLife(() => setGame(hostGame(code, name, REAL_LIFE))) : undefined}
+          onCreateReal={(name, code) => withRealLife(() => setGame(hostGame(code, name, REAL_LIFE)))}
           onTutorial={setLesson}
         />
         {unavailable && <p className="notice">{t.real.loadFailed}</p>}

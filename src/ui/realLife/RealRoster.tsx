@@ -15,6 +15,8 @@ export const RealRoster = ({ snapshot, onRename, onRemove }: Props) => {
   const { t } = useI18n()
   const [removing, setRemoving] = useState<RealPlayerInfo | null>(null)
 
+  const inRound = snapshot.phase !== 'lobby' && snapshot.phase !== 'ended'
+
   return (
     <>
       <ul className="real-roster">
@@ -37,7 +39,7 @@ export const RealRoster = ({ snapshot, onRename, onRemove }: Props) => {
       </ul>
       {removing && onRemove && (
         <ConfirmDialog
-          message={t.real.confirmRemove(removing.name)}
+          message={(inRound ? t.real.confirmDesertion : t.real.confirmRemove)(removing.name)}
           action={t.real.remove}
           onConfirm={() => {
             onRemove(removing.id)

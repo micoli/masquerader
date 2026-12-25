@@ -12,6 +12,11 @@ export const frRealLife = {
   away: 'absent',
   remove: 'Retirer',
   confirmRemove: (name: string) => `Retirer ${name} de la partie ?`,
+  confirmDesertion: (name: string) =>
+    `Retirer ${name} de la manche ? Cela compte comme une désertion : la manche peut se terminer aussitôt.`,
+  players: 'Joueurs',
+  awayCount: (count: number) => `absents : ${count}`,
+  ghostMark: 'fantôme',
   keepAwake: 'La partie tourne sur ce téléphone : gardez l’écran allumé et cette page ouverte, sinon elle s’arrête pour tout le monde.',
   settings: 'Réglages',
   scatterSeconds: 'Dispersion (s)',

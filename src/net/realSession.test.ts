@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { BADGES, badgeText } from '../shared/realLife/codes'
+import { REVEAL_SECONDS } from '../shared/realLife/limits'
+import { HOUSE } from '../shared/realLife/realWorld.fixture'
 import type { RealSnapshot } from '../shared/realLife/types'
 import { asRealSession, loadRealLife } from './gameModes'
 import { GameSession } from './gameSession'
@@ -91,6 +94,49 @@ describe('sessions of a real-life game', () => {
     asRealSession(ann.session).controls?.remove('host')
     await wait(500)
     expect(bob.snapshot().roster).toHaveLength(2)
+  })
+
+  // Host, Ann, Bob, Cid and Dan, badges on, once the scatter is over.
+  const startRound = async (hub: LocalHub) => {
+    const host = hostOf(hub)
+    const guests = ['Ann', 'Bob', 'Cid', 'Dan'].map((name) => joinAs(hub, name))
+    await wait(500)
+    const session = asRealSession(host.session)
+    Object.entries(HOUSE).forEach(([station, entry]) => session.act({ kind: 'survey', station, entry }))
+    ;[host, ...guests].forEach(({ session }, i) => asRealSession(session).act({ kind: 'scan', text: badgeText(BADGES[i]!) }))
+    await wait(1500)
+    session.controls!.configure({ scatterSeconds: 15 })
+    session.controls!.start()
+    await wait((REVEAL_SECONDS + 16) * 1000)
+    return { host, guests }
+  }
+
+  it('keeps the roles, tasks and badges of a round when the host disappears', async () => {
+    const hub = new LocalHub()
+    const { guests } = await startRound(hub)
+    const before = guests.map((guest) => guest.snapshot())
+    expect(before[0]).toMatchObject({ phase: 'playing', successor: 'player-1' })
+    hub.disconnect('host')
+    await wait(HOST_GRACE_MS + 3000)
+    guests.forEach((guest, i) => {
+      const { phase, own, roster } = guest.snapshot()
+      expect(phase).toBe('playing')
+      expect(own).toMatchObject({ role: before[i]!.own!.role, tasks: before[i]!.own!.tasks })
+      expect(roster.map(({ badge }) => badge)).toEqual([1, 2, 3, 4, 5])
+    })
+    expect(guests[1]!.snapshot().mechanics).toEqual(before[1]!.mechanics)
+  })
+
+  it('gives the role, tasks and badge of a dead phone back to another one', async () => {
+    const hub = new LocalHub()
+    const { host, guests } = await startRound(hub)
+    const { own, selfId } = guests[1]!.snapshot()
+    hub.disconnect('Bob')
+    await wait(HOST_GRACE_MS + 3000)
+    expect(host.snapshot().roster.find(({ id }) => id === selfId)).toMatchObject({ connected: false, badge: 3 })
+    const again = joinAs(hub, 'Bob', 'other-phone')
+    await wait(500)
+    expect(again.snapshot()).toMatchObject({ selfId, phase: 'playing', own: { role: own!.role, tasks: own!.tasks } })
   })
 
   it('resumes a saved real-life game with everyone else away', async () => {
