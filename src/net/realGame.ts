@@ -13,6 +13,7 @@ export class RealGame implements Hosted {
   readonly controls: RealHostControls = {
     start: () => this.world.start(),
     backToLobby: () => this.world.backToLobby(),
+    resume: () => this.world.resume(),
     remove: (id) => this.world.remove(id),
     nameSurveyor: (id) => this.world.nameSurveyor(id),
     configure: (changes) => {

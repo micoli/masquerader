@@ -54,6 +54,8 @@ test('surveys the house, and finds it again for the next game', async ({ sit }) 
 })
 
 test('plays a round: roles, tasks, a murder, its report, the vote and the end', async ({ sit }) => {
+  // The countdowns alone last a minute, more on a busy machine.
+  test.setTimeout(240_000)
   const pages = pagesOf(await Promise.all(['a', 'b', 'c', 'd'].map(sit)))
   await gather(pages, { scatterSeconds: 15 })
   const [host] = pages as [Page]
@@ -80,6 +82,14 @@ test('plays a round: roles, tasks, a murder, its report, the vote and the end', 
   }).toPass()
   await expect(victim.getByRole('heading', { name: 'You are dead' })).toBeVisible()
   await shot(victim, 'dead')
+
+  await worker.getByRole('button', { name: 'Pause' }).click()
+  await Promise.all(pages.map((page) => expect(page.getByRole('heading', { name: 'Game paused' })).toBeVisible()))
+  await expect(killer.getByRole('button', { name: 'Resume the game' })).toHaveCount(killer === host ? 1 : 0)
+  await shot(host, 'pause')
+  await host.getByRole('button', { name: 'Resume the game' }).click()
+  await everyone(pages, 'scatter')
+  await everyone(pages, 'playing')
 
   await sabotageBoiler(killer)
   await expect(host.getByRole('alert')).toContainText('The boiler is about to blow up')

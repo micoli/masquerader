@@ -23,6 +23,8 @@ export type RealAction =
   | { kind: 'report' }
   | { kind: 'leaveBody' }
   | { kind: 'sabotage'; sabotage: RealSabotage }
+  // Freezes the round for everyone, until the host resumes it.
+  | { kind: 'pause' }
   // The next scan of a badge uses the power, or no longer does.
   | { kind: 'arm' }
   // A power whose target is picked from a list.
@@ -188,6 +190,8 @@ export interface RealSnapshot {
   meetingPoint: string | null
   // The answer to the player's last scan.
   scan: ScanView | null
+  // Who froze the round.
+  pause: { by: string } | null
 }
 
 export interface RealSave {

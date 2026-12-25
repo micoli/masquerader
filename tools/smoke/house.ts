@@ -61,7 +61,7 @@ export const doTask = async (page: Page, station: number): Promise<void> => {
 }
 
 export const everyone = (pages: Page[], phase: string): Promise<unknown> =>
-  Promise.all(pages.map((page) => expect(screen(page, phase)).toBeVisible({ timeout: 40_000 })))
+  Promise.all(pages.map((page) => expect(screen(page, phase)).toBeVisible({ timeout: 60_000 })))
 
 export const rolesOf = async (pages: Page[]): Promise<{ killer: Page; crew: Page[] }> => {
   const secrets: string[] = []

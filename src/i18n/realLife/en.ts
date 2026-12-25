@@ -141,6 +141,12 @@ export const enRealLife: RealLifeMessages = {
     },
     pickpocket: { power: 'Scans the back of a guest doing a task: their window closes and they must start the step again.' },
   },
+  pause: 'Pause',
+  paused: 'Game paused',
+  pausedBy: (name: string) => `${name} asked for a pause.`,
+  pausedHelp: 'Nobody can do anything and every countdown is stopped.',
+  pausedHost: 'Only the host can resume the game.',
+  resume: 'Resume the game',
   progress: 'Crew progress',
   where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

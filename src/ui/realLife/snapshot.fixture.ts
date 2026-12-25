@@ -56,6 +56,7 @@ export const realSnapshot = (overrides: Partial<RealSnapshot> = {}): RealSnapsho
   mechanics: { boiler: true, communications: false },
   meetingPoint: 'Living room',
   scan: null,
+  pause: null,
   ...overrides,
 })
 
@@ -112,7 +113,14 @@ export const meeting = (overrides: Partial<RealMeetingView> = {}): RealMeetingVi
 
 export const idleScan: Scan = { status: 'idle', send: () => {}, dismiss: () => {} }
 
-export const realControls = { start: () => {}, backToLobby: () => {}, configure: () => {}, remove: () => {}, nameSurveyor: () => {} }
+export const realControls = {
+  resume: () => {},
+  start: () => {},
+  backToLobby: () => {},
+  configure: () => {},
+  remove: () => {},
+  nameSurveyor: () => {},
+}
 
 const summarized = (): NonNullable<RealSnapshot['outcome']>['summary'] => {
   const record = new RoundRecord(

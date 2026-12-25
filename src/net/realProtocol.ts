@@ -15,6 +15,7 @@ export interface RealProtocol extends Protocol {
 export interface RealHostControls {
   start: () => void
   backToLobby: () => void
+  resume: () => void
   configure: (changes: Partial<RealSettings>) => void
   remove: (id: string) => void
   nameSurveyor: (id: string) => void

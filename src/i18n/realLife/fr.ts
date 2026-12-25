@@ -139,6 +139,12 @@ export const frRealLife = {
     },
     pickpocket: { power: 'Scanne le dos d’un invité pendant sa tâche : sa fenêtre se ferme et il doit recommencer l’étape.' },
   } as Partial<Record<SpecialRole, Partial<RoleTexts>>>,
+  pause: 'Pause',
+  paused: 'Partie en pause',
+  pausedBy: (name: string) => `${name} a demandé une pause.`,
+  pausedHelp: 'Personne ne peut rien faire et tous les comptes à rebours sont arrêtés.',
+  pausedHost: 'Seul l’hôte peut reprendre la partie.',
+  resume: 'Reprendre la partie',
   progress: 'Avancement de l’équipe',
   where: (room: string, station: string) => `${room} (${station.toLowerCase()})`,
 }

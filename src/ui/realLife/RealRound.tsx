@@ -5,6 +5,7 @@ import { BackToLobbyButton } from '../lobby/BackToLobbyButton'
 import { DeathNotice } from './DeathNotice'
 import { HoldPanel } from './HoldPanel'
 import { MeetingCallCard } from './MeetingCallCard'
+import { PauseCard } from './PauseCard'
 import { PhaseCountdown } from './PhaseCountdown'
 import { RealEnd } from './RealEnd'
 import { RealMeeting } from './RealMeeting'
@@ -24,11 +25,20 @@ interface Props {
 
 export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
   const { t } = useI18n()
-  const { phase, seconds, own, progress, found, call, meeting, outcome, sabotage } = snapshot
+  const { phase, seconds, own, progress, found, call, meeting, outcome, sabotage, pause } = snapshot
 
   const alive = own?.fate === 'alive'
   const active = own && phase === 'playing' && own.fate !== 'fallen'
   const nameOf = (id: string) => snapshot.roster.find((player) => player.id === id)?.name ?? '?'
+
+  if (pause) {
+    return (
+      <div className="real-page">
+        <PauseCard name={nameOf(pause.by)} onResume={controls?.resume} />
+        {controls && <BackToLobbyButton message={t.confirmInterruptRound} onBack={controls.backToLobby} />}
+      </div>
+    )
+  }
 
   return (
     <div className="real-page">
@@ -50,7 +60,12 @@ export const RealRound = ({ snapshot, controls, scan, onAct }: Props) => {
       {phase === 'playing' && own?.poison && <PhaseCountdown title={t.real.poison} help={t.real.poisonHelp} seconds={own.poison} />}
       {sabotage && phase === 'playing' && <SabotageCard sabotage={sabotage} />}
       {active && !own.jammed && <RealTaskList tasks={own.tasks} progress={progress} />}
-      {found && <ReportDialog name={nameOf(found)} onAct={onAct} />}
+      {phase === 'playing' && found && <ReportDialog name={nameOf(found)} onAct={onAct} />}
+      {own && !outcome && (
+        <button type="button" onClick={() => onAct({ kind: 'pause' })}>
+          ⏸ {t.real.pause}
+        </button>
+      )}
       {controls && <BackToLobbyButton message={outcome ? t.confirmBackToLobby : t.confirmInterruptRound} onBack={controls.backToLobby} />}
       {own && !outcome && (
         <div className="real-bar">

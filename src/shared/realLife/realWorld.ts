@@ -65,6 +65,10 @@ interface Repairs {
   boilerB: string[]
 }
 
+interface Pause {
+  by: string
+}
+
 interface RealWorldState {
   phase: RealPhase
   timer: number
@@ -82,6 +86,7 @@ interface RealWorldState {
   sabotage: Sabotage | null
   repairs: Repairs
   sabotageCooldown: number
+  pause: Pause | null
 }
 
 // The game of a real house: no position, no sight and no bot, only what the players tell their phones.
@@ -105,6 +110,7 @@ export class RealWorld {
   private sabotage: Sabotage | null = null
   private repairs: Repairs = { boilerA: [], boilerB: [] }
   private sabotageCooldown = 0
+  private pause: Pause | null = null
   private readonly powers = new RealPowers({
     phase: () => this.sharedPhase(),
     players: () => this.all(),
@@ -142,6 +148,7 @@ export class RealWorld {
       sabotage: this.sabotage,
       repairs: this.repairs,
       sabotageCooldown: this.sabotageCooldown,
+      pause: this.pause,
     }
     return { mode: REAL_LIFE, state: encode(state, { classes: CLASSES }) }
   }
@@ -279,6 +286,7 @@ export class RealWorld {
     this.record = null
     this.outcome = null
     this.sabotage = null
+    this.pause = null
     this.players.forEach((player) => {
       player.waiting = false
       player.found = null
@@ -293,12 +301,29 @@ export class RealWorld {
     this.enter('lobby')
   }
 
+  // Whoever is in the round can freeze it at once: a doorbell or an injury does not wait.
+  private halt(player: RealPlayer): void {
+    if (this.pause || player.waiting || this.phase === 'lobby' || this.phase === 'ended') return
+    this.pause = { by: player.id }
+    this.players.forEach((other) => (other.working = null))
+  }
+
+  // Only the host. Players may have gathered meanwhile, so they walk away again; the cooldowns go on where they stood.
+  resume(): void {
+    if (!this.pause) return
+    this.pause = null
+    this.revision++
+    if (this.phase === 'playing' || this.phase === 'scatter') this.enter('scatter', this.settings.scatterSeconds)
+  }
+
   act(id: string, action: RealAction): void {
     const player = this.players.get(id)
     if (!player) return
     this.revision++
     if (action.kind === 'rename') return void (player.name = cleanName(action.name) || player.name)
     if (action.kind === 'scan') return this.scan(player, action.text)
+    if (action.kind === 'pause') return this.halt(player)
+    if (this.pause) return
     if (action.kind === 'completeTask') return this.completeTask(player, action.id)
     if (action.kind === 'closeTask') return void (player.working = null)
     if (action.kind === 'report') return this.report(player)
@@ -315,6 +340,7 @@ export class RealWorld {
 
   step(dt: number): void {
     this.answerScans(dt)
+    if (this.pause) return
     if (this.phase === 'reveal') return this.countDown(dt, () => this.scatter())
     if (this.phase === 'scatter') return this.countDown(dt, () => this.enter('playing'))
     if (this.phase === 'gathering') return this.gather(dt)
@@ -357,6 +383,7 @@ export class RealWorld {
       mechanics: mechanicsOf(this.survey),
       meetingPoint: stationFor(this.survey, 'emergency')?.room ?? null,
       scan: self?.scan ?? null,
+      pause: this.pause,
     }
   }
 
@@ -482,6 +509,7 @@ export class RealWorld {
     this.call = null
     this.meeting = null
     this.sabotage = null
+    this.pause = null
     this.players.forEach((player) => {
       player.announced = !player.alive
       player.working = null
@@ -518,6 +546,7 @@ export class RealWorld {
   }
 
   private resolveScan(player: RealPlayer, text: string): ScanAnswer {
+    if (this.pause) return NOTHING
     const code = readCode(text)
     if (!code) return NOTHING
     if (code.family === 'station') return this.phase === 'lobby' ? this.tryStation(player, code) : this.scanStation(player, code.id)
